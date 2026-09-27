@@ -5,6 +5,8 @@ export interface BackendHanokItem {
   name: string;
   category: string;
   regionName: string;
+  address?: string | null;
+  coordinates?: { lat: number; lng: number } | null;
   thumbnailUrl: string | null;
   summary: string;
   tags: string[];

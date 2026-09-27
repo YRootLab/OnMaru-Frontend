@@ -1,4 +1,5 @@
 import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
+import type { CongestionLevel, HeatSpot } from '@/features/map/types';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
 
@@ -15,7 +16,18 @@ type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
 
 
 export interface HeatmapSpot {
-  [key: string]: unknown;
+  id: string;
+  placeId: string;
+  name: string;
+  region: { regionCode: string; name: string; level: string; parentRegionCode: string | null };
+  coordinates: { lat: number; lng: number };
+  visitorCount: number | null;
+  congestionScore: number | null;
+  congestionLevel: string | null;
+  surgeMultiplier: number | null;
+  coverageStatus: string;
+  observedDate: string;
+  metric: string;
 }
 
 export interface HeatmapResult {
@@ -46,8 +58,34 @@ export interface ObservationsResult {
 }
 
 export interface MapInsightsRepository {
-  getHeatmap(input: { date: string; regionCode?: string; metric?: string }): Promise<HeatmapResult>;
+  getHeatmap(input: { date?: string; regionCode?: string; metric?: string }): Promise<HeatmapResult>;
   getObservations(input: { regionCode: string; metric?: string; from?: string; to?: string }): Promise<ObservationsResult>;
+}
+
+function congestionLevel(value: string | null): CongestionLevel {
+  const normalized = value?.toLowerCase();
+  return normalized === 'relaxed' || normalized === 'moderate'
+    || normalized === 'busy' || normalized === 'surge'
+    ? normalized
+    : 'moderate';
+}
+
+export function toHeatSpot(spot: HeatmapSpot, generatedAt: string): HeatSpot {
+  const score = spot.congestionScore ?? 0;
+  return {
+    id: spot.id,
+    placeId: spot.placeId,
+    name: spot.name,
+    lat: spot.coordinates.lat,
+    lng: spot.coordinates.lng,
+    district: spot.region.name,
+    visitorCount: spot.visitorCount ?? 0,
+    congestionScore: score,
+    congestionLevel: congestionLevel(spot.congestionLevel),
+    surgeMultiplier: spot.surgeMultiplier ?? 1,
+    intensity: Number(Math.max(0, Math.min(1, score / 100)).toFixed(3)),
+    updatedAt: generatedAt,
+  };
 }
 
 export function createMapInsightsRepository(request: RequestFn = apiRequest): MapInsightsRepository {
