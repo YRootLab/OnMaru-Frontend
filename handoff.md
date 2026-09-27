@@ -1,6 +1,7 @@
 # handoff.md
 
 ## Current Work
+- 2026-09-27 (#222): 운영 지도·한옥 API 연동 회귀를 수정했다. 지도 백엔드 우선 분기가 `NEXT_PUBLIC_API_URL`만 확인하던 문제를 고쳐 `NEXT_PUBLIC_API_BASE_URL`만 설정된 배포에서도 `/api/v1/map/places`를 호출한다. 한옥 `/api/tourapi` 라우트는 Spring `/api/v1/hanoks` 배열을 화면이 소비하는 `{ villages, meta }` 계약으로 변환한다. 관련 Vitest 7건, 변경 파일 ESLint, `tsc --noEmit` 통과. PR 생성 전 사용자 최종 승인 필요.
 - 2026-09-27: Issue #262 한옥 수결첩 FE를 API 계약 `1.3`에 연결했다. 공개 카탈로그·개인 수결첩·위치 기반 체크인·익명 공개 랭킹·내 참여 상태·참여/철회 여섯 API를 `domain/application/infrastructure/presentation` 경계로 분리했다. `onmaru_hanok_stamps_v1`의 demo 판정과 Zustand persist를 제거했고, 개인 수결첩 조회 성공 뒤에만 legacy key를 삭제한다. 랭킹은 서버 생성 `GENERATED` 별명만 표시하며 사용자 닉네임 입력과 하드코딩 칭호를 제공하지 않는다. 위치 payload와 익명 랭킹 식별자는 저장·로그·analytics에 전달하지 않는다.
 - 2026-09-27 검증: `npm test -- src/features/stamp src/lib/api/client.contract.test.ts` 10 files/36 tests 통과, `npx tsc --noEmit` 통과, `npm run lint` 통과, `npm run build` 통과. Playwright 로컬 스모크에서 API fixture 기준 `/stamps` 카탈로그 12개와 서버 생성 익명 별명의 공개 랭킹을 desktop·mobile(390×844)로 확인했고, `/map`의 전통 한옥 상세에서 수결첩 방문 기록과 체크인 버튼 렌더링을 확인했다. 현재 `.env.local`이 가리키는 배포 백엔드는 새 stamp endpoint에 404를 반환하므로 실제 API 스모크는 백엔드 배포 후 재확인이 필요하다. 콘솔의 Clarity 외부 script 오류와 비로그인 `/members/me` 401은 이번 변경과 무관하다.
 - PR 생성 직전 최신 `origin/develop`을 병합한 최종 트리에서 전체 `npm test` 80 files/250 tests가 통과했다. 앞서 확인된 소리마루·여정 계약 테스트 5개 실패는 최신 develop 변경으로 해소됐다.

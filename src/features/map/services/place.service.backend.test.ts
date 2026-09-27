@@ -10,6 +10,7 @@ vi.mock('@/lib/tour-api/tourApiClient', () => ({
 
 describe('PlaceService.getNearbyPlaces backend-first (FE #90)', () => {
   const originalEnv = process.env.NEXT_PUBLIC_API_URL;
+  const originalBaseEnv = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   beforeEach(() => {
     apiGetMock.mockReset();
@@ -18,8 +19,37 @@ describe('PlaceService.getNearbyPlaces backend-first (FE #90)', () => {
   });
 
   afterEach(() => {
-    process.env.NEXT_PUBLIC_API_URL = originalEnv;
+    if (originalEnv === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+    else process.env.NEXT_PUBLIC_API_URL = originalEnv;
+    if (originalBaseEnv === undefined) delete process.env.NEXT_PUBLIC_API_BASE_URL;
+    else process.env.NEXT_PUBLIC_API_BASE_URL = originalBaseEnv;
     vi.resetModules();
+  });
+
+  it('uses backend /map/places when only NEXT_PUBLIC_API_BASE_URL is configured', async () => {
+    delete process.env.NEXT_PUBLIC_API_URL;
+    process.env.NEXT_PUBLIC_API_BASE_URL = 'https://api.onmaru.test';
+    apiGetMock.mockResolvedValue({
+      items: [
+        {
+          placeId: 'p-1',
+          name: '전주 한옥마을',
+          category: '한옥',
+          region: { regionCode: 'kr-45-jeonju', name: '전북 전주시' },
+          coordinates: { lat: 35.8151, lng: 127.153 },
+          thumbnailUrl: null,
+          summary: '설명',
+          savedByMe: false,
+        },
+      ],
+    });
+
+    const { PlaceService } = await import('./place.service');
+    const items = await PlaceService.getNearbyPlaces({ lat: 35.8151, lng: 127.153, radius: 3000 });
+
+    expect(apiGetMock).toHaveBeenCalled();
+    expect(items).toHaveLength(1);
+    expect(tourApiGetMock).not.toHaveBeenCalled();
   });
 
   it('uses backend /map/places for an unfiltered query when it returns results', async () => {
