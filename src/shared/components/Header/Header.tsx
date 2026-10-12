@@ -3,11 +3,12 @@
 import React, { useState, useRef, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { BookOpen01Icon, Cancel01Icon, ChevronRightIcon, HeadphonesIcon, Home01Icon, MapIcon, Menu01Icon, SearchAreaIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft } from 'lucide-react';
 import { transientProps } from '@/design-system/styled';
 import { lightPalette, meok, fontSize, ringShadow } from '@/design-system/tokens';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
@@ -177,6 +178,20 @@ const LogoLink = styled(Link)`
   &:hover {
     opacity: 0.82;
   }
+`;
+
+const MobileBackButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 `;
 
 const LogoTitle = styled.span<{ $isLanding?: boolean }>`
@@ -533,6 +548,16 @@ const LoginChevron = styled.span`
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [hasInAppHistory, setHasInAppHistory] = useState(false);
+  const previousPathRef = useRef(pathname);
+  useEffect(() => {
+    if (previousPathRef.current !== pathname) {
+      previousPathRef.current = pathname;
+      setHasInAppHistory(true);
+    }
+  }, [pathname]);
+  const showSeasonsBack = pathname === '/seasons' && hasInAppHistory;
   const isMapPage = pathname.startsWith('/map');
   const isLandingPage = pathname === '/';
   const isSoriMaruPage = pathname.startsWith('/sorimaru') || pathname.startsWith('/sorimaru');
@@ -693,6 +718,11 @@ export default function Header() {
       <MobileStatusBlur $isLanding={usesDarkSurface} aria-hidden="true" />
 
       <MobileTopBar $isLanding={usesDarkSurface}$isMapPage={isMapPage}>
+        {showSeasonsBack && (
+          <MobileBackButton type="button" aria-label="이전 페이지로 돌아가기" onClick={() => router.back()}>
+            <ArrowLeft size={22} aria-hidden="true" />
+          </MobileBackButton>
+        )}
         <LogoLink href="/" aria-label="온마루 홈으로 이동" onClick={resetJourney}>
           <Image
             src={ONMARU_LOGO_SRC}
@@ -732,7 +762,7 @@ export default function Header() {
         <CenterNav $isMapPage={isMapPage}>
           {[
             { href: '/', label: '홈', icon: Home01Icon, active: pathname === '/' },
-            { href: '/hanok', label: '한옥마루', icon: BookOpen01Icon, active: pathname.startsWith('/hanok') },
+            { href: '/hanok', label: '한옥마루', icon: BookOpen01Icon, active: pathname.startsWith('/hanok') || pathname.startsWith('/seasons') },
             { href: '/sorimaru', label: '소리마루', icon: HeadphonesIcon, active: isSoriMaruPage },
             { href: '/map', label: '지도마루', icon: MapIcon, active: pathname.startsWith('/map') },
           ].map((item) => {
