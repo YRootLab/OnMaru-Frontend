@@ -44,7 +44,7 @@ export default function SeasonPreview() {
     }}>
       <div className={styles.header}>
         <div><h2 id="season-preview-title">가을에서 시작해,<br />다시 가을로.</h2><p>지난 열두 달 · 2025.10 — 2026.09</p></div>
-        <Link href="/journal/retrospective/2025-10_2026-09">열두 달 모두 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link href="/seasons/retrospective/2025-10_2026-09">열두 달 모두 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </div>
       <div className={styles.viewport} onTouchStart={(event) => setStartX(event.touches[0].clientX)} onTouchEnd={(event) => {
         if (startX === null) return;

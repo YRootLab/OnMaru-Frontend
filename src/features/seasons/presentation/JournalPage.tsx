@@ -30,7 +30,7 @@ export default function JournalPage({ report, letters, edition }: { report: Jour
 
       <section className={styles.issueGateway} aria-labelledby="issue-gateway-title">
         <div className={styles.gatewayIndex}><span>ONMARU MONTHLY</span><span>VOL. 01 / OCTOBER 2026</span></div>
-        <div className={styles.gatewayGrid}><div><h2 id="issue-gateway-title">집을 나서면,<br /><span>동네가 이어집니다.</span></h2><p>한옥의 대문을 지나 공예의 손길, 전통시장의 불빛, 지역 사람들의 삶으로. 10월 창간호는 한국의 오래된 공간이 오늘 어떻게 살아가는지 묻습니다.</p><Link href="/journal/issues/2026-10" className={styles.gatewayButton}>2026년 10월호 읽기 <ArrowUpRight size={20} aria-hidden="true" /></Link></div><div className={styles.gatewayStack}><span className={styles.stackLabel}>이번 호의 네 갈래</span>{edition.stories.map((story) => <Link key={story.id} href="/journal/issues/2026-10"><small>{story.topic === 'market' ? '시장과 골목' : story.topic === 'hanok' ? '한옥과 공간' : story.topic === 'craft' ? '공예와 손길' : '지역의 맛'} · {story.locality}</small><strong>{story.title}</strong><span>원문 {story.sourceName} · 확인 {story.verifiedAt.replaceAll('-', '.')}</span><ArrowUpRight size={19} aria-hidden="true" /></Link>)}<p>검증된 자료부터 발행합니다. 수를 채우기 위해 소식을 만들지 않습니다.</p></div></div>
+        <div className={styles.gatewayGrid}><div><h2 id="issue-gateway-title">집을 나서면,<br /><span>동네가 이어집니다.</span></h2><p>한옥의 대문을 지나 공예의 손길, 전통시장의 불빛, 지역 사람들의 삶으로. 10월 창간호는 한국의 오래된 공간이 오늘 어떻게 살아가는지 묻습니다.</p><Link href="/seasons/issues/2026-10" className={styles.gatewayButton}>2026년 10월호 읽기 <ArrowUpRight size={20} aria-hidden="true" /></Link></div><div className={styles.gatewayStack}><span className={styles.stackLabel}>이번 호의 네 갈래</span>{edition.stories.map((story) => <Link key={story.id} href="/seasons/issues/2026-10"><small>{story.topic === 'market' ? '시장과 골목' : story.topic === 'hanok' ? '한옥과 공간' : story.topic === 'craft' ? '공예와 손길' : '지역의 맛'} · {story.locality}</small><strong>{story.title}</strong><span>원문 {story.sourceName} · 확인 {story.verifiedAt.replaceAll('-', '.')}</span><ArrowUpRight size={19} aria-hidden="true" /></Link>)}<p>검증된 자료부터 발행합니다. 수를 채우기 위해 소식을 만들지 않습니다.</p></div></div>
       </section>
 
       <section id="journal-feed" className={styles.feedSection} aria-labelledby="feed-title">
@@ -79,7 +79,7 @@ export default function JournalPage({ report, letters, edition }: { report: Jour
         <h2 id="report-title">모은 이야기만큼,<br />기록도 자랍니다.</h2>
         <p>2026년 기록은 발행된 호, 확인한 출처, 다룬 지역과 빠진 영역을 함께 공개합니다. 완결된 연간 통계인 것처럼 꾸미지 않습니다.</p>
         <div className={styles.reportRule}><span>2026 기록 장부</span><span>발행 1호 · 자료 확인 기준 2026.10.06</span></div>
-        <Link href="/journal/report/2026" className={styles.reportLink}>집계 기준과 기록 보기 <ArrowRight size={17} aria-hidden="true" /></Link>
+        <Link href="/seasons/report/2026" className={styles.reportLink}>집계 기준과 기록 보기 <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
     </main>
   );

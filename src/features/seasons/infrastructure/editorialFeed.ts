@@ -8,7 +8,7 @@ export const editorialFeed: JournalItem[] = [
     title: '추석 장보기, 시장에서 이어진 동네의 명절',
     summary: '서울시는 2026년 추석을 앞두고 61개 전통시장·상점가의 할인과 체험 행사를 안내했습니다. 행사는 종료된 과거 기록이며, 현재 이용 혜택이 아닙니다.',
     source: '서울특별시 · 전통시장 행사안내', sourceUrl: 'https://news.seoul.go.kr/economy/archives/574596',
-    publishedAt: '2026-09-08', verifiedAt: '2026-10-06', relatedHref: '/journal/retrospective/2025-10_2026-09',
+    publishedAt: '2026-09-08', verifiedAt: '2026-10-06', relatedHref: '/seasons/retrospective/2025-10_2026-09',
   },
   {
     id: 'seoul-hanok-week-2026', category: 'culture', locality: '서울',

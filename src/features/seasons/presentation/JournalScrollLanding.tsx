@@ -20,10 +20,10 @@ export default function JournalScrollLanding({ chapters, edition }: { chapters: 
         <p>한옥의 열두 장면은 계절별 편집 이야기입니다. 실제 발행한 월간호와 자료 기록은 아래에서 구분해 읽을 수 있습니다.</p>
       </div>
       <div className={styles.editionGrid}>
-        <Link className={styles.currentIssue} href="/journal/issues/2026-10"><span>정식 발행 / VOL. 01</span><strong>2026년<br />10월호.</strong><small>집을 나서면, 동네가 이어집니다.</small><ArrowUpRight size={23} aria-hidden="true" /></Link>
+        <Link className={styles.currentIssue} href="/seasons/issues/2026-10"><span>정식 발행 / VOL. 01</span><strong>2026년<br />10월호.</strong><small>집을 나서면, 동네가 이어집니다.</small><ArrowUpRight size={23} aria-hidden="true" /></Link>
         <div className={styles.recordLinks}>
-          <Link href="/journal/retrospective/2025-10_2026-09"><span>지난 열두 달 / 회고</span><strong>2025.10 — 2026.09</strong><ArrowUpRight size={20} aria-hidden="true" /></Link>
-          <Link href="/journal/report/2026"><span>한 해의 기록 / 진행 중</span><strong>2026 기록 장부</strong><ArrowUpRight size={20} aria-hidden="true" /></Link>
+          <Link href="/seasons/retrospective/2025-10_2026-09"><span>지난 열두 달 / 회고</span><strong>2025.10 — 2026.09</strong><ArrowUpRight size={20} aria-hidden="true" /></Link>
+          <Link href="/seasons/report/2026"><span>한 해의 기록 / 진행 중</span><strong>2026 기록 장부</strong><ArrowUpRight size={20} aria-hidden="true" /></Link>
           <p>2026년 10월이 첫 정식 월간호입니다. 이전 달을 과거에 발행한 호처럼 표시하지 않습니다.</p>
         </div>
       </div>
@@ -43,7 +43,7 @@ export default function JournalScrollLanding({ chapters, edition }: { chapters: 
 
     <section className={styles.reportSection} aria-labelledby="report-title">
       <div><h2 id="report-title">한 해의 기록은<br />쌓인 만큼.</h2><p>발행한 호와 확인한 자료만 셉니다. 열두 개의 계절 장면을 열두 개의 월간호로 집계하지 않습니다.</p></div>
-      <div className={styles.reportNumbers}><div><strong>01</strong><span>정식 월간호</span></div><div><strong>{String(sourceCount).padStart(2, '0')}</strong><span>10월호의 서로 다른 공식 원문</span></div><Link href="/journal/report/2026">연간 기록과 집계 방법 <ArrowRight size={18} aria-hidden="true" /></Link><small>자료 확인 {edition.asOf.replaceAll('-', '.')} · 최종 연간 보고서 발행 전</small></div>
+      <div className={styles.reportNumbers}><div><strong>01</strong><span>정식 월간호</span></div><div><strong>{String(sourceCount).padStart(2, '0')}</strong><span>10월호의 서로 다른 공식 원문</span></div><Link href="/seasons/report/2026">연간 기록과 집계 방법 <ArrowRight size={18} aria-hidden="true" /></Link><small>자료 확인 {edition.asOf.replaceAll('-', '.')} · 최종 연간 보고서 발행 전</small></div>
     </section>
   </main>;
 }

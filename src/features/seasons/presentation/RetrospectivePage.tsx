@@ -10,7 +10,7 @@ const seasonNames = { autumn: '가을', winter: '겨울', spring: '봄', summer:
 
 export default function RetrospectivePage({ months, records }: { months: RetrospectiveMonth[]; records: JournalItem[] }) {
   return <main className={styles.page}>
-    <header className={styles.hero}><h1>지난 열두 달,<br />집에서 동네까지.</h1><p>2025.10 — 2026.09 · 이 페이지는 과거에 발행한 월간호가 아니라, 지금 다시 읽는 사계절 회고입니다.</p><Link href="/journal">온마루 저널로 돌아가기 ↗</Link></header>
+    <header className={styles.hero}><h1>지난 열두 달,<br />집에서 동네까지.</h1><p>2025.10 — 2026.09 · 이 페이지는 과거에 발행한 월간호가 아니라, 지금 다시 읽는 사계절 회고입니다.</p><Link href="/seasons">온마루 저널로 돌아가기 ↗</Link></header>
     <SeasonPreview />
     <section className={styles.archive} aria-labelledby="archive-title"><div className={styles.archiveHead}><h2 id="archive-title">달마다 남은 장면.</h2><p>월별 한옥 이야기는 계절을 읽는 편집 제안입니다. 아래 확인된 소식의 발표일과는 별개이며, 장소 사진의 촬영 연도가 회고 기간과 같다는 뜻이 아닙니다.</p></div>
       <div className={styles.months}>{months.map((frame) => {
