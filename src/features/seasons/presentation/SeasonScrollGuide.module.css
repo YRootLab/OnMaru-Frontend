@@ -283,6 +283,8 @@
 @media(max-width:768px){.nearbyPlaces[data-open=true]{width:100%}}
 @media(prefers-reduced-motion:reduce){.nearbyBody,.nearbyPlaces[data-open=true] .nearbyBody{transition:none!important}}
 
+.seasonNotice{max-width:470px;margin:14px 0 0;color:#d7e1df;font-size:.85rem;line-height:1.6;word-break:keep-all}
+
 /* Keep the season switcher compact without reducing its horizontal tap targets. */
 .seasonNav{padding-block:4.5px}
 .seasonNavItem{padding-block:6.5px}

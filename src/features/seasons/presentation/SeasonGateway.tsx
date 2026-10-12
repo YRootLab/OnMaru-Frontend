@@ -1,12 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { type MouseEvent, useEffect } from 'react';
+import { type CSSProperties, type MouseEvent, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { getSeasonParticles } from '@/features/hanok-year/presentation/seasonParticles';
 import type { SeasonId } from '../domain/seasons';
 import styles from './SeasonGateway.module.css';
+
+const PARTICLE_MONTH: Record<SeasonId, number> = { spring: 4, summer: 7, autumn: 10, winter: 1 };
 
 export interface SeasonGatewayData {
   id: SeasonId;
@@ -28,6 +31,11 @@ export default function SeasonGateway({ season }: { season: SeasonGatewayData })
     router.prefetch('/seasons');
   }, [router]);
 
+  const particles = useMemo(
+    () => getSeasonParticles(PARTICLE_MONTH[season.id], season.id === 'summer' ? 24 : 34),
+    [season.id],
+  );
+
   const handleNavigate = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -42,7 +50,12 @@ export default function SeasonGateway({ season }: { season: SeasonGatewayData })
   };
 
   return (
-    <section id="hanok-seasons" className={styles.gateway} aria-labelledby="hanok-seasons-title">
+    <section id="hanok-seasons" className={styles.gateway} data-season={season.id} aria-labelledby="hanok-seasons-title">
+      <div className={styles.atmosphere} aria-hidden="true">
+        {particles.map((particle, index) => (
+          <i key={index} style={{ '--left': particle.left, '--top': particle.top, '--size': particle.size, '--duration': particle.duration, '--delay': particle.delay, '--drift': particle.drift, '--opacity': particle.opacity } as CSSProperties} />
+        ))}
+      </div>
       <div className={styles.copy}>
         <div className={styles.fourSeasonsOniRow} aria-hidden="true">
           {(['spring', 'summer', 'autumn', 'winter'] as const).map((seasonKey) => {

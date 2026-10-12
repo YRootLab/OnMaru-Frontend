@@ -226,6 +226,7 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
       </div>
       <h1 id="season-title" className={styles.heroTitle}>한옥의 사계.</h1>
       <p className={styles.introLead}>집은 같은 자리에, 계절은 다시 찾아옵니다.</p>
+      {scenes[1] && <p className={styles.seasonNotice}>지금은 {scenes[0].name}, 다음은 {scenes[1].name}이에요. 계절이 바뀌면 다시 걸어 보세요.</p>}
       <p>지금의 {scenes[0].name}에서 시작해 네 계절의 한옥을 걸어보세요. 장소는 실제 관광정보를 확인하고, 이미지와 계절의 관계는 구분해 전합니다.</p>
       <a
         href={`#season-${scenes[0].id}`}

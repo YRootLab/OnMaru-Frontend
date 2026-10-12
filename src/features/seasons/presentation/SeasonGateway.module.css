@@ -38,3 +38,12 @@
 @media(prefers-reduced-motion:reduce){.copy a{transition:none}.copy a:hover{transform:none}}
 
 
+
+.atmosphere{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.atmosphere i{position:absolute;left:var(--left);top:var(--top);width:var(--size);height:calc(var(--size) * .72);opacity:var(--opacity);background:#bc8a65;border-radius:8% 70% 12% 70%;animation:drift var(--duration) linear var(--delay) infinite;will-change:transform}
+.gateway[data-season=spring] .atmosphere i{background:#efc8d7;border-radius:80% 20% 70% 25%}
+.gateway[data-season=summer] .atmosphere i{width:calc(var(--size) * .45);height:calc(var(--size) * .45);border-radius:50%;background:#e3f2cd;box-shadow:0 0 15px rgba(226,245,202,.7);animation-name:rise}
+.gateway[data-season=winter] .atmosphere i{width:calc(var(--size) * .48);height:calc(var(--size) * .48);border-radius:50%;background:#f5faff;box-shadow:0 0 8px rgba(255,255,255,.7)}
+@keyframes drift{from{transform:translate3d(0,-20vh,0) rotate(-35deg)}to{transform:translate3d(var(--drift),112vh,0) rotate(310deg)}}
+@keyframes rise{from{transform:translate3d(0,28vh,0)}to{transform:translate3d(var(--drift),-105vh,0)}}
+@media(prefers-reduced-motion:reduce){.atmosphere i{animation:none}}
