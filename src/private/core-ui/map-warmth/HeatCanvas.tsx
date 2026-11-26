@@ -139,6 +139,10 @@ const FIELD_SCALE = 0.2;
 const FIELD_MAX_DIM = 360;
 const KERNEL_SPRITE_SIZE = 96;
 const CLICK_DRAG_THRESHOLD_PX = 6;
+const ORGANIC_LOBES = 3; // seeded satellite blobs per spot → irregular, non-circular silhouette
+// Scales down additive field density so a lone blob reads as a yellow→orange gradient
+// instead of saturating to solid red; deep red is then reserved for genuine overlaps.
+const FIELD_GAIN = 0.5; // ponytail: raise toward 1 for hotter/redder, lower for cooler/softer
 
 const CONGESTION_LABEL: Record<HeatSpot['congestionLevel'], string> = {
   relaxed: '여유',
@@ -364,17 +368,28 @@ function drawHeatmapFxFrame(
       fieldCtx.save();
       fieldCtx.translate(fx, fy);
       fieldCtx.rotate(angle);
-      fieldCtx.globalAlpha = effectiveWeight;
+      fieldCtx.globalAlpha = effectiveWeight * FIELD_GAIN;
       fieldCtx.drawImage(kernelSprite, -frx, -fry, frx * 2, fry * 2);
 
-      // Secondary orbiting thermal eddy breaks up rigid circle silhouettes into organic blobs
-      if (spot.weight >= 0.38 || spot.hoverLevel > 0.12) {
-        const eddyAngle = t * (0.9 + spot.seed * 0.6) + phase;
-        const eddyOffX = Math.cos(eddyAngle) * frx * 0.24;
-        const eddyOffY = Math.sin(eddyAngle) * fry * 0.24;
-        const eddyR = Math.max(frx, fry) * 0.64;
-        fieldCtx.globalAlpha = effectiveWeight * 0.42;
-        fieldCtx.drawImage(kernelSprite, eddyOffX - eddyR, eddyOffY - eddyR, eddyR * 2, eddyR * 2);
+      // Organic multi-lobe stamping: seeded satellite blobs drift wide around the core
+      // and fuse (via 'lighter' compositing + LUT threshold) into an irregular, amoeba-
+      // like mass — so even an isolated hotspot never reads as a clean circle. Lobes are
+      // pushed out far enough to dent the silhouette and scale with the blob so big
+      // district fields stay lumpy too.
+      const baseR = (frx + fry) / 2;
+      for (let l = 0; l < ORGANIC_LOBES; l++) {
+        const ls = (spot.seed * (l + 1) * 7.37 + l * 2.17) % 1; // stable per-lobe seed 0..1
+        const ang = ls * Math.PI * 2 + Math.sin(t * (0.45 + ls * 0.55) + phase + l) * 0.6;
+        const dist = (0.5 + ls * 0.5) * baseR;
+        const lr = (0.5 + ls * 0.38) * Math.max(frx, fry);
+        fieldCtx.globalAlpha = effectiveWeight * (0.42 + ls * 0.26) * FIELD_GAIN;
+        fieldCtx.drawImage(
+          kernelSprite,
+          Math.cos(ang) * dist - lr,
+          Math.sin(ang) * dist - lr,
+          lr * 2,
+          lr * 2,
+        );
       }
       fieldCtx.restore();
     }
@@ -385,7 +400,7 @@ function drawHeatmapFxFrame(
       const py = pointer.y * sy;
       const pr = (48 + maxProximity * 44) * sx;
       fieldCtx.save();
-      fieldCtx.globalAlpha = Math.min(0.68, maxProximity * 0.62);
+      fieldCtx.globalAlpha = Math.min(0.68, maxProximity * 0.62) * FIELD_GAIN;
       fieldCtx.drawImage(kernelSprite, px - pr, py - pr, pr * 2, pr * 2);
       fieldCtx.restore();
     }
@@ -1027,6 +1042,14 @@ export default function HeatCanvas({ spots }: Props) {
 
       if (warmthViewTypeRef.current === 'heatmap') {
         const maxRadius = Math.min(220, Math.max(52, Math.round(baseRadius * 1.55)));
+        // Backend heat data is one centroid point per 시군구 (SIGUNGU) — there is no
+        // dong/place-level granularity. So size each blob to its district polygon's
+        // on-screen span to fill the whole 구/시/군 instead of a tiny centroid dot;
+        // neighbouring blobs then fuse (lighter compositing) into a continuous field.
+        // Falls back to the zoom-based radius when the district polygon is unknown.
+        const DISTRICT_FILL = 0.5; // ponytail: single knob — raise for more spread/overlap
+        const DISTRICT_BLOB_MAX = 320;
+        const cullMargin = DISTRICT_BLOB_MAX;
         const needsStaticPaint = reducedMotionRef.current;
         if (needsStaticPaint) ctx.globalCompositeOperation = 'lighter';
 
@@ -1034,16 +1057,31 @@ export default function HeatCanvas({ spots }: Props) {
           if (painted >= MAX_KERNELS) break;
           const { x, y } = project(spot.lng, spot.lat);
           if (
-            x < -maxRadius ||
-            y < -maxRadius ||
-            x > W + maxRadius ||
-            y > H + maxRadius
+            x < -cullMargin ||
+            y < -cullMargin ||
+            x > W + cullMargin ||
+            y > H + cullMargin
           ) {
             continue;
           }
 
           const weight = Math.min(1, Math.max(0.18, spot.intensity));
-          const radius = Math.round(maxRadius * (0.55 + weight * 0.45));
+          // SIGUNGU centroid spots (placeId "region:…") fill their whole district;
+          // real place-level spots (e.g. user 온기 reviews) stay a tight local hotspot.
+          const isRegionCentroid = spot.placeId?.startsWith('region:') ?? false;
+          const feature =
+            isRegionCentroid && features.length > 0
+              ? lookupDistrict(features, spot.lng, spot.lat)
+              : null;
+          let radius: number;
+          if (feature) {
+            const a = project(feature.bbox[0], feature.bbox[1]);
+            const b = project(feature.bbox[2], feature.bbox[3]);
+            const span = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+            radius = Math.round(Math.min(DISTRICT_BLOB_MAX, Math.max(46, span * DISTRICT_FILL)));
+          } else {
+            radius = Math.round(maxRadius * (0.55 + weight * 0.45));
+          }
           const seed = seedFromCoords(spot.lng, spot.lat);
           if (needsStaticPaint) {
             stampKernel(ctx, x, y, radius, weight, seed);

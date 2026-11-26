@@ -773,6 +773,7 @@ export default function WarmthLayer() {
   const mode = useMapStore((s) => s.mode);
   const panelOpen = useMapStore((s) => s.panelOpen);
   const heatSpots = useMapStore((s) => s.heatSpots);
+  const warmths = useMapStore((s) => s.warmths);
   const warmthCongestionFilter = useMapStore((s) => s.warmthCongestionFilter);
   const level = useMapStore((s) => s.level);
   const heatDayIndex = useMapStore((s) => s.heatDayIndex);
@@ -797,6 +798,60 @@ export default function WarmthLayer() {
     if (warmthCongestionFilter === 'quiet') return daily.filter((s) => s.congestionLevel === 'relaxed' || s.congestionLevel === 'moderate');
     return daily;
   }, [heatSpots, heatDayIndex, warmthCongestionFilter]);
+
+
+  // 온기 남기기(리뷰)를 히트맵 열원으로 변환: 리뷰가 쌓인 장소일수록 더 뜨겁게.
+  // 장소 단위 placeId라 HeatCanvas에서 구-크기가 아닌 좁은 장소 핫스팟으로 그려진다.
+  const reviewHeatSpots = useMemo<HeatSpot[]>(() => {
+    if (warmthViewType !== 'heatmap' || warmths.length === 0) return [];
+
+    const groups = new Map<
+      string,
+      { lat: number; lng: number; name: string; count: number; busy: number; placeId: string }
+    >();
+    for (const w of warmths) {
+      if (!Number.isFinite(w.lat) || !Number.isFinite(w.lng)) continue;
+      const key = w.placeId || `${w.lat.toFixed(4)}_${w.lng.toFixed(4)}`;
+      const g = groups.get(key);
+      if (g) {
+        g.count += 1;
+        if (w.mood === '북적') g.busy += 1;
+      } else {
+        groups.set(key, {
+          lat: w.lat,
+          lng: w.lng,
+          name: w.placeName,
+          count: 1,
+          busy: w.mood === '북적' ? 1 : 0,
+          placeId: w.placeId || key,
+        });
+      }
+    }
+
+    return [...groups].map(([key, g]) => {
+      const busyRatio = g.count > 0 ? g.busy / g.count : 0;
+      const intensity = Math.min(1, Math.max(0.32, 0.32 + (g.count - 1) * 0.13 + busyRatio * 0.2));
+      const score = Math.round(intensity * 100);
+      return {
+        id: `review-heat-${key}`,
+        placeId: g.placeId,
+        name: g.name,
+        lat: g.lat,
+        lng: g.lng,
+        district: g.name,
+        visitorCount: g.count,
+        congestionScore: score,
+        congestionLevel: levelOf(score),
+        surgeMultiplier: 1,
+        intensity,
+      } satisfies HeatSpot;
+    });
+  }, [warmths, warmthViewType]);
+
+  const heatFieldSpots = useMemo<HeatSpot[]>(
+    () => (reviewHeatSpots.length > 0 ? [...baseList, ...reviewHeatSpots] : baseList),
+    [baseList, reviewHeatSpots],
+  );
 
   useEffect(() => {
     if (!map || mode !== 'warmth' || warmthViewType === 'heatmap' || baseList.length === 0) return;
@@ -1252,7 +1307,7 @@ export default function WarmthLayer() {
   return (
     <>
       <Global styles={styles} />
-      {mode === 'warmth' && <HeatCanvas spots={baseList} />}
+      {mode === 'warmth' && <HeatCanvas spots={heatFieldSpots} />}
     </>
   );
 }
