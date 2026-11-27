@@ -848,9 +848,11 @@ export default function WarmthLayer() {
     });
   }, [warmths, warmthViewType]);
 
+  // 히트맵(블롭) 뷰는 온기 남기기(리뷰)만으로 생성 — 시군구 중심점 데이터는 쓰지 않는다.
+  // (district 뷰는 그대로 구 폴리곤/구 데이터 유지.)
   const heatFieldSpots = useMemo<HeatSpot[]>(
-    () => (reviewHeatSpots.length > 0 ? [...baseList, ...reviewHeatSpots] : baseList),
-    [baseList, reviewHeatSpots],
+    () => (warmthViewType === 'heatmap' ? reviewHeatSpots : baseList),
+    [warmthViewType, reviewHeatSpots, baseList],
   );
 
   useEffect(() => {
