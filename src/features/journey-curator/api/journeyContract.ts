@@ -17,6 +17,16 @@ export type JourneyDegradedReason =
   | 'SAFETY_BLOCKED';
 export type JourneyRunOutcome = 'INITIAL_BOARD' | 'PROPOSAL' | 'CLARIFICATION_REQUIRED' | 'NO_RESULTS';
 
+/** Additive grounding metadata from the AI/BE wire contract. */
+export type JourneySupportType =
+  | 'CANONICAL_VALUE'
+  | 'HISTORICAL_FACT'
+  | 'VERIFIED_RELATION'
+  | 'CONDITIONAL_PREFERENCE'
+  | 'INTERPRETATION';
+
+export type UnverifiedConditionsStatus = 'NOT_REPORTED' | 'REPORTED';
+
 export type JourneyClarification = {
   id: string;
   reason: 'REGION_MISSING' | 'REGION_AMBIGUOUS' | 'UNSUPPORTED_CONDITION';
@@ -35,6 +45,10 @@ export type JourneyRunSnapshot = {
   sequence: number | null;
   outcome: JourneyRunOutcome | null;
   clarification: JourneyClarification | null;
+  /** Omitted/null is the legacy payload; the UI intentionally does not render it yet. */
+  supportType?: JourneySupportType | null;
+  unverifiedConditionsStatus?: UnverifiedConditionsStatus | null;
+  unverifiedConditions?: string[] | null;
   retryAfterMs: number;
   createdAt: string;
   startedAt: string | null;

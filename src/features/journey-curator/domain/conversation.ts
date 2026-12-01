@@ -1,5 +1,10 @@
 import type { JourneyBoard, JourneyProposal, ResourceRef } from '../types/exploration.types';
-import type { JourneyRunSnapshot, JourneySchemaVersion } from '../api/journeyContract';
+import type {
+  JourneyRunSnapshot,
+  JourneySchemaVersion,
+  JourneySupportType,
+  UnverifiedConditionsStatus,
+} from '../api/journeyContract';
 
 export type ExplorationSummary = {
   explorationId: string;
@@ -27,6 +32,10 @@ export type TurnResponse = {
   board: JourneyBoard | null;
   proposal: JourneyProposal | null;
   clarification: JourneyRunSnapshot['clarification'];
+  /** Preserved for additive grounding compatibility; presentation remains unchanged. */
+  supportType?: JourneySupportType | null;
+  unverifiedConditionsStatus?: UnverifiedConditionsStatus | null;
+  unverifiedConditions?: string[] | null;
   error: JourneyRunSnapshot['error'];
 };
 

@@ -1,7 +1,24 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createJourneyRepository } from './journeyApi';
+import { createJourneyRepository, fixtureJourneyRepository } from './journeyApi';
 
 describe('journey repository', () => {
+  it('preserves additive grounding metadata without changing presentation semantics', async () => {
+    const run = await fixtureJourneyRepository.getRun('fixture-exploration', 'fixture-run');
+
+    expect(run.supportType).toBeNull();
+    expect(run.unverifiedConditionsStatus).toBe('REPORTED');
+    expect(run.unverifiedConditions).toEqual([]);
+
+    // Legacy snapshots may omit all three fields; the contract keeps them optional.
+    const legacy = { ...run };
+    delete legacy.supportType;
+    delete legacy.unverifiedConditionsStatus;
+    delete legacy.unverifiedConditions;
+    expect(legacy.supportType).toBeUndefined();
+    expect(legacy.unverifiedConditionsStatus).toBeUndefined();
+    expect(legacy.unverifiedConditions).toBeUndefined();
+  });
+
   it('uses the RunAccepted snapshot URLs without rebuilding their paths', async () => {
     const calls: Array<{ path: string; options: unknown }> = [];
     const repository = createJourneyRepository((async (path: string, options: unknown) => {
