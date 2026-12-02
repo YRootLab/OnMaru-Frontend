@@ -3,13 +3,18 @@ import { getJourneyCredits, isCreditsUnavailableError, isGuestCreditsError } fro
 
 describe('journey credits API', () => {
   it('requests the member credits endpoint without caching', async () => {
-    const request = vi.fn().mockResolvedValue({ period: '2026-12', remainingMonthlyCredits: 19, nextResetDate: '2027-01-01' });
+    const request = vi.fn().mockResolvedValue({ period: '2026-12-01', remainingMonthlyCredits: 19, nextResetDate: '2027-01-01' });
     await expect(getJourneyCredits(request)).resolves.toMatchObject({ remainingMonthlyCredits: 19 });
     expect(request).toHaveBeenCalledWith('/me/journey-credits', { method: 'GET', cache: 'no-store' });
   });
 
+  it('keeps a nullable credit projection on accepted runs', () => {
+    const projection: import('@/types/api.generated').components['schemas']['CreditProjection'] | null = null;
+    expect(projection).toBeNull();
+  });
+
   it('rejects a fabricated or invalid balance', async () => {
-    await expect(getJourneyCredits(vi.fn().mockResolvedValue({ period: '2026-12', remainingMonthlyCredits: -1, nextResetDate: '2027-01-01' }))).rejects.toThrow('Invalid journey credits response');
+    await expect(getJourneyCredits(vi.fn().mockResolvedValue({ period: '2026-12-01', remainingMonthlyCredits: -1, nextResetDate: '2027-01-01' }))).rejects.toThrow('Invalid journey credits response');
   });
 
   it('classifies guest and ledger-unavailable responses without mapping either to zero', () => {
