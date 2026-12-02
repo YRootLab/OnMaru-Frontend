@@ -16,7 +16,7 @@ function readInitialQuery(): string | null {
 }
 
 export default function JourneyChatPage() {
-  const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(readExplorationId);
+  const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(null);
   const conversation = useJourneyConversation(selectedExplorationId);
   const credits = useJourneyCredits();
   const lastTurn = conversation.turns[conversation.turns.length - 1];
@@ -27,6 +27,7 @@ export default function JourneyChatPage() {
 
   useEffect(() => {
     const syncFromUrl = () => setSelectedExplorationId(readExplorationId());
+    syncFromUrl();
     window.addEventListener('popstate', syncFromUrl);
     return () => window.removeEventListener('popstate', syncFromUrl);
   }, []);
