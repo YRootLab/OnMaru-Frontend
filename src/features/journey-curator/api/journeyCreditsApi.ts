@@ -1,11 +1,8 @@
 import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
 import { isOnmaruApiError } from '@/lib/api/errors';
+import type { components } from '@/types/api.generated';
 
-export type JourneyCredits = {
-  period: string;
-  remainingMonthlyCredits: number;
-  nextResetDate: string;
-};
+export type JourneyCredits = components['schemas']['JourneyCreditBalance'];
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
 
