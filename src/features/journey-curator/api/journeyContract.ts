@@ -1,3 +1,5 @@
+import type { components } from '@/types/api.generated';
+
 export type JourneySchemaVersion = '1.2' | '1.3' | '1.4';
 
 export type JourneyRunStatus = 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
@@ -18,10 +20,7 @@ export type JourneyDegradedReason =
 export type JourneyRunOutcome = 'INITIAL_BOARD' | 'PROPOSAL' | 'CLARIFICATION_REQUIRED' | 'NO_RESULTS';
 
 /** Persisted, validated planner conditions shown only on completed successful proposals. */
-export type JourneyNeedState = {
-  where: string[];
-  what: string[];
-};
+export type JourneyNeedState = components['schemas']['NeedState'];
 
 /** Additive grounding metadata from the AI/BE wire contract. */
 export type JourneySupportType =
