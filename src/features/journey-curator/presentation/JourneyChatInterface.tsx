@@ -435,8 +435,6 @@ const FreeTextAnswer = styled.div`
 const SkipButton = styled.button`
   margin-top: 8px; border: 0; background: transparent; color: #777; padding: 4px 0; cursor: pointer; font: inherit; font-size: 12px;
 `;
-const NeedStateRow = styled.div`display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;`;
-const NeedStateChip = styled.span`padding: 4px 8px; border-radius: 999px; background: #f1f1ef; color: #555; font-size: 12px;`;
 const GroundingBox = styled.div`display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: #666; font-size: 12px; a { color: inherit; text-decoration: underline; } small { width: 100%; color: #888; }`;
 
 const PlacesScroll = styled.div`
