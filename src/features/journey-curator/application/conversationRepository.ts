@@ -16,7 +16,7 @@ export interface ConversationRepository {
     query: string;
     baseVersion: number;
     clientTurnId: string;
-    clarificationAnswer?: { clarificationId: string; choiceId: string | null; text: string | null } | null;
+    clarificationAnswer?: { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean } | null;
     idempotencyKey: string;
   }): Promise<RunAccepted>;
   getAcceptedSnapshots(accepted: RunAccepted): Promise<{ run: JourneyRunSnapshot; snapshot: ConversationSnapshot }>;

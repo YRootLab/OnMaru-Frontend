@@ -280,6 +280,20 @@ describe('JourneyChatInterface', () => {
       expect(markup).toContain('서울');
     });
 
+    it('renders free-text and the contract skip action for clarification', () => {
+      const markup = renderChat({ turns: [turn({ outcome: 'CLARIFICATION_REQUIRED', clarification: { id: 'clar-1', reason: 'REGION_MISSING', question: '어느 지역?', choices: [], allowFreeText: true, allowSkip: true } })] });
+      expect(markup).toContain('명확화 답변 직접 입력');
+      expect(markup).toContain('이대로 찾아줘');
+    });
+
+    it('renders reported unverified conditions and evidence sources', () => {
+      const place = { ref: { type: 'PLACE', id: 'p1' }, title: '한옥', category: '한옥', regionRef: { type: 'REGION', id: 'r1' }, summary: null, image: null, location: null, sourceRefs: [], unavailableFields: [] };
+      const markup = renderChat({ turns: [turn({ board: { resources: [place, { ref: { type: 'REGION', id: 'r1' }, title: '서울' }], candidates: [{ placeRef: place.ref, reason: '조용함', evidenceRefs: ['e1'] }], evidence: [{ id: 'e1', kind: 'PROVIDER_FIELD', sourceName: '서울시 문화포털', sourceUrl: null, sourceRevision: null, summary: '설명', asOf: null }] }, unverifiedConditionsStatus: 'REPORTED', unverifiedConditions: ['반려동물 동반 여부'] })] });
+      expect(markup).toContain('확인되지 않은 조건');
+      expect(markup).toContain('반려동물 동반 여부');
+      expect(markup).toContain('서울시 문화포털');
+    });
+
     it('uses the rate-limit copy for a RATE_LIMITED failure', () => {
       const markup = renderChat({ turns: [turn({ status: 'FAILED', error: { code: 'RATE_LIMITED', requestId: 'req-1' } })] });
       expect(markup).toContain('잠시 뒤에 다시 시도해 주세요.');
