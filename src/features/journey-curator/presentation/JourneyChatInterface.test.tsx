@@ -214,7 +214,7 @@ describe('JourneyChatInterface', () => {
       },
     });
 
-    const renderChat = (options: { turns?: unknown[]; progress?: JourneyProgress | null; pendingQuery?: string | null }) =>
+    const renderChat = (options: { turns?: unknown[]; progress?: JourneyProgress | null; pendingQuery?: string | null; credits?: { remainingMonthlyCredits: number; nextResetDate: string } | null; creditsUnavailable?: boolean }) =>
       renderToStaticMarkup(
         <JourneyChatInterface
           explorations={[]}
@@ -231,6 +231,8 @@ describe('JourneyChatInterface', () => {
           onSend={async () => undefined}
           onCancel={async () => undefined}
           onToggleProgress={vi.fn()}
+          credits={options.credits}
+          creditsUnavailable={options.creditsUnavailable}
         />,
       );
 
@@ -243,6 +245,18 @@ describe('JourneyChatInterface', () => {
       const markup = renderChat({ pendingQuery: '서울 궁궐 추천해줘', progress: runningProgress('RUNNING') });
       expect(markup).toContain('장소 찾기 중');
       expect(markup).toContain('>취소</button>');
+    });
+
+    it('shows the remaining credit badge and disables the composer at zero', () => {
+      const markup = renderChat({ credits: { remainingMonthlyCredits: 0, nextResetDate: '2027-01-01' } });
+      expect(markup).toContain('이번 달 추천 횟수를 모두 사용했어요');
+      expect(markup).toContain('disabled=""');
+    });
+
+    it('does not treat an unavailable credit service as an exhausted balance', () => {
+      const markup = renderChat({ creditsUnavailable: true });
+      expect(markup).toContain('추천 횟수를 확인할 수 없어요');
+      expect(markup).not.toContain('모두 사용했어요');
     });
 
     it('does not offer cancel while the run is still queued', () => {
@@ -278,6 +292,20 @@ describe('JourneyChatInterface', () => {
       });
       expect(markup).toContain('어느 지역으로 떠나 볼까요?');
       expect(markup).toContain('서울');
+    });
+
+    it('renders free-text and the contract skip action for clarification', () => {
+      const markup = renderChat({ turns: [turn({ outcome: 'CLARIFICATION_REQUIRED', clarification: { id: 'clar-1', reason: 'REGION_MISSING', question: '어느 지역?', choices: [], allowFreeText: true, allowSkip: true } })] });
+      expect(markup).toContain('명확화 답변 직접 입력');
+      expect(markup).toContain('이대로 찾아줘');
+    });
+
+    it('renders reported unverified conditions and evidence sources', () => {
+      const place = { ref: { type: 'PLACE', id: 'p1' }, title: '한옥', category: '한옥', regionRef: { type: 'REGION', id: 'r1' }, summary: null, image: null, location: null, sourceRefs: [], unavailableFields: [] };
+      const markup = renderChat({ turns: [turn({ board: { resources: [place, { ref: { type: 'REGION', id: 'r1' }, title: '서울' }], candidates: [{ placeRef: place.ref, reason: '조용함', evidenceRefs: ['e1'] }], evidence: [{ id: 'e1', kind: 'PROVIDER_FIELD', sourceName: '서울시 문화포털', sourceUrl: null, sourceRevision: null, summary: '설명', asOf: null }] }, unverifiedConditionsStatus: 'REPORTED', unverifiedConditions: ['반려동물 동반 여부'] })] });
+      expect(markup).toContain('확인되지 않은 조건');
+      expect(markup).toContain('반려동물 동반 여부');
+      expect(markup).toContain('서울시 문화포털');
     });
 
     it('uses the rate-limit copy for a RATE_LIMITED failure', () => {

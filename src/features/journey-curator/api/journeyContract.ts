@@ -29,10 +29,16 @@ export type UnverifiedConditionsStatus = 'NOT_REPORTED' | 'REPORTED';
 
 export type JourneyClarification = {
   id: string;
-  reason: 'REGION_MISSING' | 'REGION_AMBIGUOUS' | 'UNSUPPORTED_CONDITION';
+  reason: 'REGION_MISSING' | 'REGION_AMBIGUOUS' | 'UNSUPPORTED_CONDITION' | 'AMBIGUOUS_TARGET' | 'CONFLICTING_CONDITIONS' | 'UNSUPPORTED_SCOPE' | 'SEMANTIC_LOSS';
   question: string;
   choices: Array<{ id: string; label: string; regionCode: string | null }>;
   allowFreeText: boolean;
+  slot?: string;
+  preface?: string | null;
+  options?: Array<{ id: string; label: string }>;
+  allowSkip?: boolean;
+  round?: number;
+  maxRounds?: number;
 };
 
 export type JourneyRunSnapshot = {

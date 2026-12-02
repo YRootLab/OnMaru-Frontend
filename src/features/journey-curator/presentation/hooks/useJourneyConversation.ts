@@ -138,6 +138,9 @@ export function useJourneyConversation(
               board: snapshot.board,
               proposal: snapshot.pendingProposal,
               clarification: snapshot.latestRun?.clarification ?? null,
+              supportType: snapshot.latestRun?.supportType,
+              unverifiedConditionsStatus: snapshot.latestRun?.unverifiedConditionsStatus,
+              unverifiedConditions: snapshot.latestRun?.unverifiedConditions,
               error: snapshot.latestRun?.error ?? null,
             },
           },
@@ -292,7 +295,7 @@ export function useJourneyConversation(
     }
   }, [beginRun, repository]);
 
-  const sendTurn = useCallback(async (query: string, clarificationAnswer?: { clarificationId: string; choiceId: string | null; text: string | null }) => {
+  const sendTurn = useCallback(async (query: string, clarificationAnswer?: { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean }) => {
     const trimmed = query.trim();
     const snapshot = state.snapshot;
     if (!trimmed || !snapshot || isActiveRun(snapshot.latestRun) || requestInFlightRef.current) return;
