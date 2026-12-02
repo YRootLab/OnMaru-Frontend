@@ -214,7 +214,7 @@ describe('JourneyChatInterface', () => {
       },
     });
 
-    const renderChat = (options: { turns?: unknown[]; progress?: JourneyProgress | null; pendingQuery?: string | null }) =>
+    const renderChat = (options: { turns?: unknown[]; progress?: JourneyProgress | null; pendingQuery?: string | null; credits?: { remainingMonthlyCredits: number; nextResetDate: string } | null; creditsUnavailable?: boolean }) =>
       renderToStaticMarkup(
         <JourneyChatInterface
           explorations={[]}
@@ -231,6 +231,8 @@ describe('JourneyChatInterface', () => {
           onSend={async () => undefined}
           onCancel={async () => undefined}
           onToggleProgress={vi.fn()}
+          credits={options.credits}
+          creditsUnavailable={options.creditsUnavailable}
         />,
       );
 
@@ -243,6 +245,18 @@ describe('JourneyChatInterface', () => {
       const markup = renderChat({ pendingQuery: '서울 궁궐 추천해줘', progress: runningProgress('RUNNING') });
       expect(markup).toContain('장소 찾기 중');
       expect(markup).toContain('>취소</button>');
+    });
+
+    it('shows the remaining credit badge and disables the composer at zero', () => {
+      const markup = renderChat({ credits: { remainingMonthlyCredits: 0, nextResetDate: '2027-01-01' } });
+      expect(markup).toContain('이번 달 추천 횟수를 모두 사용했어요');
+      expect(markup).toContain('disabled=""');
+    });
+
+    it('does not treat an unavailable credit service as an exhausted balance', () => {
+      const markup = renderChat({ creditsUnavailable: true });
+      expect(markup).toContain('추천 횟수를 확인할 수 없어요');
+      expect(markup).not.toContain('모두 사용했어요');
     });
 
     it('does not offer cancel while the run is still queued', () => {

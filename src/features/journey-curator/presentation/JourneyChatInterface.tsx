@@ -44,6 +44,9 @@ type Props = {
   onLoadOlder: () => void;
   onSend: (query: string, clarificationAnswer?: ClarificationAnswer) => Promise<void>;
   onCancel: () => Promise<void>;
+  credits?: { remainingMonthlyCredits: number; nextResetDate: string } | null;
+  creditsLoading?: boolean;
+  creditsUnavailable?: boolean;
 };
 
 const Page = styled.main`
@@ -1505,6 +1508,9 @@ export default function JourneyChatInterface({
   onLoadOlder,
   onSend,
   onCancel,
+  credits,
+  creditsLoading = false,
+  creditsUnavailable = false,
 }: Props) {
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -1520,7 +1526,7 @@ export default function JourneyChatInterface({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const query = draft.trim();
-    if (!query || isRunning) return;
+    if (!query || isRunning || credits?.remainingMonthlyCredits === 0) return;
     setDraft('');
     await onSend(query);
   };
@@ -1608,6 +1614,8 @@ export default function JourneyChatInterface({
 
           <ComposerArea>
               <ComposerInner>
+              {!creditsLoading && credits && <CreditNotice $exhausted={credits.remainingMonthlyCredits === 0}>{credits.remainingMonthlyCredits === 0 ? '이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.' : `이번 달 남은 추천 ${credits.remainingMonthlyCredits}회 · ${credits.nextResetDate} 초기화`}</CreditNotice>}
+              {!creditsLoading && creditsUnavailable && <CreditNotice $exhausted={false}>추천 횟수를 확인할 수 없어요.</CreditNotice>}
               <QuickChipsRow aria-label="추천 질문 키워드">
                 {DEFAULT_SUGGESTED_KEYWORDS.map((keyword) => (
                   <QuickChipButton
@@ -1638,7 +1646,7 @@ export default function JourneyChatInterface({
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="여행 조건을 이어서 물어보세요"
                     aria-label="여행 질문"
-                    disabled={isRunning}
+                    disabled={isRunning || credits?.remainingMonthlyCredits === 0}
                   />
                   {cancelable ? (
                     <SendButton type="button" onClick={() => void onCancel()}>취소</SendButton>
