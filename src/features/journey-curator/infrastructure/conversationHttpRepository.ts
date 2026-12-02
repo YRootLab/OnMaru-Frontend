@@ -198,6 +198,35 @@ const mockSnapshots = new Map<string, ConversationSnapshot>([
   [fixtureAccepted.explorationId, fixtureSnapshot],
 ]);
 
+const needStateFixtureId = 'fixture-need-state';
+const needStateFixtureRun: JourneyRunSnapshot = {
+  ...fixtureRun,
+  runId: 'fixture-need-state-run',
+  engine: 'LLM',
+  degradedReason: null,
+  sequence: 2,
+  outcome: 'PROPOSAL',
+};
+const needStateFixtureSnapshot: ConversationSnapshot = {
+  ...fixtureSnapshot,
+  explorationId: needStateFixtureId,
+  stateVersion: 2,
+  latestRun: needStateFixtureRun,
+  needState: { where: ['kr-11'], what: ['concept:temple'] },
+};
+const needStateFixtureTurn: ExplorationTurn = {
+  ...initialFixtureTurn,
+  turnId: 'fixture-need-state-turn',
+  runId: needStateFixtureRun.runId,
+  response: {
+    ...initialFixtureTurn.response,
+    outcome: 'PROPOSAL',
+    needState: needStateFixtureSnapshot.needState,
+  },
+};
+mockSnapshots.set(needStateFixtureId, needStateFixtureSnapshot);
+mockTurns.set(needStateFixtureId, [needStateFixtureTurn]);
+
 export const fixtureConversationRepository: ConversationRepository = {
   async listExplorations() {
     return {
