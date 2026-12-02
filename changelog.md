@@ -4,6 +4,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- FE #477: polling의 nullable `needState.where/what`를 기존 대화 턴에 연결하고, 안전한 표시명만 이해 조건 칩으로 렌더링한다. 칩 수정은 기존 REFINE 입력·전송 흐름을 사용하며 원시 코드값은 UI에 표시하지 않는다.
 - FE #474/#476: 여정 되묻기 카드가 BE의 질문·선택지·자유 입력·건너뛰기 계약을 사용하고, 장소 추천 이유의 근거 출처와 확인되지 않은 조건을 표시하도록 보강했다. #478 크레딧 UI는 BE OpenAPI 조회 계약이 준비될 때까지 대기한다.
 
 - Windows에서도 `npm run dev:prod-api`가 로컬 Next 프록시를 통해 실제 Spring API에 연결되도록 플랫폼 독립 실행 스크립트를 추가했다.

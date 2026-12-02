@@ -17,6 +17,12 @@ export type JourneyDegradedReason =
   | 'SAFETY_BLOCKED';
 export type JourneyRunOutcome = 'INITIAL_BOARD' | 'PROPOSAL' | 'CLARIFICATION_REQUIRED' | 'NO_RESULTS';
 
+/** Persisted, validated planner conditions shown only on completed successful proposals. */
+export type JourneyNeedState = {
+  where: string[];
+  what: string[];
+};
+
 /** Additive grounding metadata from the AI/BE wire contract. */
 export type JourneySupportType =
   | 'CANONICAL_VALUE'
