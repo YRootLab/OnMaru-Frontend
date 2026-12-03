@@ -201,4 +201,84 @@ describe('useJourneyConversation progress timeline', () => {
     expect(result.current.progress?.currentStage).toBe('GENERATING');
     expect(result.current.progress?.steps.find((step) => step.stage === 'RETRIEVING')).toEqual({ stage: 'RETRIEVING', state: 'done', count: 12 });
   });
+
+  it('hydrates missing turn clarification from snapshot.latestRun and carries forward initial query on reply', async () => {
+    const clarification = {
+      id: 'region',
+      reason: 'REGION_MISSING' as const,
+      question: '어느 지역을 둘러보고 싶으신가요?',
+      choices: [],
+      allowFreeText: true,
+    };
+    const completedClarificationRun = runSnapshot({
+      runId: 'run-clar-1',
+      status: 'COMPLETED',
+      engine: 'BASELINE',
+      outcome: 'CLARIFICATION_REQUIRED',
+      clarification,
+    });
+    const fake = createFakeRepository([completedClarificationRun]);
+    fake.repository.getExploration = vi.fn(async () => ({
+      ...conversationSnapshot,
+      schemaVersion: '1.3' as const,
+      stateVersion: 0,
+      board: null,
+      latestRun: completedClarificationRun,
+    }));
+    fake.repository.listTurns = vi.fn(async () => ({
+      schemaVersion: '1.3' as const,
+      items: [
+        {
+          turnId: 'turn-1',
+          query: '숲과 정원이 어우러져 고즈넉하게 머물기 좋은 한옥 숙소 여정',
+          createdAt: '2026-12-03T00:00:00Z',
+          runId: 'run-clar-1',
+          response: {
+            status: 'COMPLETED' as const,
+            outcome: 'CLARIFICATION_REQUIRED' as const,
+            summary: null,
+            board: null,
+            proposal: null,
+            clarification: null,
+            error: null,
+          },
+        },
+      ],
+      nextCursor: null,
+      hasMore: false,
+    }));
+
+    const { result } = renderHook(() => useJourneyConversation('exp-1', fake.repository));
+    await waitFor(() => expect(result.current.turns).toHaveLength(1));
+    expect(result.current.turns[0].response.clarification?.question).toBe('어느 지역을 둘러보고 싶으신가요?');
+
+    await act(async () => {
+      await result.current.sendTurn('대전에서 말이야');
+    });
+
+    expect(fake.repository.createTurn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: '숲과 정원이 어우러져 고즈넉하게 머물기 좋은 한옥 숙소 여정 (대전에서 말이야)',
+        clarificationAnswer: {
+          clarificationId: 'region',
+          choiceId: null,
+          text: '대전에서 말이야',
+        },
+      }),
+    );
+  });
+
+  it('surfaces backend intake scope rejection message instead of generic start error', async () => {
+    const fake = createFakeRepository([]);
+    fake.repository.createExploration = vi.fn(async () => {
+      throw { status: 422, code: 'JOURNEY_SCOPE_UNSUPPORTED' };
+    });
+
+    const { result } = renderHook(() => useJourneyConversation(null, fake.repository));
+    await act(async () => {
+      await result.current.startConversation('대전 칼국수 맛집');
+    });
+
+    expect(result.current.error).toContain('한옥·고택·전통시장');
+  });
 });

@@ -506,4 +506,71 @@ describe('JourneyChatInterface', () => {
     expect(markup).toContain('조건을 넓히거나 바꿔 보세요.');
     expect(markup).not.toContain('잠시 연결이 불안정해요');
   });
+
+  it('keeps suggested quick chips aligned with backend AI supported scope without blocked keywords', () => {
+    const markup = renderToStaticMarkup(
+      <JourneyChatInterface
+        explorations={[]}
+        activeExplorationId={null}
+        turns={[]}
+        pendingQuery={null}
+        progress={null}
+        loading={false}
+        loadingOlder={false}
+        hasOlderTurns={false}
+        error={null}
+        onSelectConversation={vi.fn()}
+        onLoadOlder={vi.fn()}
+        onSend={async () => undefined}
+        onCancel={async () => undefined}
+      />,
+    );
+
+    expect(markup).toContain('근처 전통시장도 함께 넣어줘');
+    expect(markup).toContain('도보로 걷기 편한 동선으로 바꿔줘');
+    expect(markup).not.toContain('주변 맛집도 함께 알려줘');
+    expect(markup).not.toContain('대중교통으로 가기 편해?');
+  });
+
+  it('renders backend uppercase DefaultPlanAuthorityGate concept codes in NeedState chips', () => {
+    const markup = renderToStaticMarkup(
+      <JourneyChatInterface
+        explorations={[]}
+        activeExplorationId="exp-1"
+        turns={[
+          {
+            turnId: 'turn-1',
+            query: '전주 한옥과 전통시장 코스',
+            createdAt: '2026-12-03T00:00:00Z',
+            runId: 'run-1',
+            response: {
+              status: 'COMPLETED',
+              outcome: 'PROPOSAL',
+              summary: '전주 코스를 준비했어요.',
+              board: { resources: [{ ref: { type: 'REGION', id: 'kr-45-jeonju' }, title: '전주' }], candidates: [] },
+              proposal: null,
+              clarification: null,
+              error: null,
+              needState: { where: ['kr-45-jeonju'], what: ['HANOK', 'TRADITIONAL_MARKET', 'WALKABLE'] },
+            },
+          },
+        ] as never}
+        pendingQuery={null}
+        progress={null}
+        loading={false}
+        loadingOlder={false}
+        hasOlderTurns={false}
+        error={null}
+        onSelectConversation={vi.fn()}
+        onLoadOlder={vi.fn()}
+        onSend={async () => undefined}
+        onCancel={async () => undefined}
+      />,
+    );
+
+    expect(markup).toContain('지역: 전주');
+    expect(markup).toContain('한옥');
+    expect(markup).toContain('전통시장');
+    expect(markup).toContain('걷기 좋은 길');
+  });
 });

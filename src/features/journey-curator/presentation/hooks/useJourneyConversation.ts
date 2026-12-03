@@ -8,6 +8,12 @@ import type {
   ExplorationTurn,
 } from '../../domain/conversation';
 import {
+  composeClarificationFollowUpQuery,
+  normalizeClarificationAnswer,
+  type ClarificationAnswerDraft,
+} from '../../domain/journeyConversation';
+import { getIntakeErrorCopy } from '../../domain/journeyStepCopy';
+import {
   applyHeartbeat,
   applyItemFrame,
   applyStageFrame,
@@ -28,6 +34,27 @@ const createUuid = generateUUID;
 
 /** 스트림 오류 후 이 시간 안에 프레임이 다시 오지 않으면 스냅샷으로 진행 상태를 다시 맞춘다. */
 const RECONNECT_FALLBACK_MS = 5_000;
+
+function extractErrorMeta(err: unknown): { code: string | null; retryAfterSeconds: number | null } {
+  if (typeof err !== 'object' || err === null) {
+    return { code: null, retryAfterSeconds: null };
+  }
+  const record = err as { code?: unknown; status?: unknown; headers?: Record<string, unknown> };
+  const code =
+    typeof record.code === 'string' && record.code.trim()
+      ? record.code.trim()
+      : record.status === 401
+        ? 'AUTH_REQUIRED'
+        : record.status === 429
+          ? 'RATE_LIMITED'
+          : null;
+  const rawRetryAfter = record.headers?.['retry-after'];
+  const parsedRetry = typeof rawRetryAfter === 'string' || typeof rawRetryAfter === 'number' ? Number(rawRetryAfter) : NaN;
+  return {
+    code,
+    retryAfterSeconds: Number.isFinite(parsedRetry) && parsedRetry > 0 ? parsedRetry : null,
+  };
+}
 
 function isActiveRun(run: JourneyRunSnapshot | null): boolean {
   return run?.status === 'QUEUED' || run?.status === 'RUNNING';
@@ -122,6 +149,19 @@ export function useJourneyConversation(
 
       let turns = [...turnPage.items].reverse();
       const latestRun = snapshot.latestRun;
+      if (
+        latestRun?.status === 'COMPLETED' &&
+        latestRun.outcome === 'CLARIFICATION_REQUIRED' &&
+        latestRun.clarification
+      ) {
+        turns = turns.map((turn, index) => {
+          const matchesLatestRun = turn.runId ? turn.runId === latestRun.runId : index === turns.length - 1;
+          if (matchesLatestRun && turn.response.outcome === 'CLARIFICATION_REQUIRED' && !turn.response.clarification) {
+            return { ...turn, response: { ...turn.response, clarification: latestRun.clarification } };
+          }
+          return turn;
+        });
+      }
       if (
         snapshot.needState &&
         latestRun?.status === 'COMPLETED' &&
@@ -300,37 +340,58 @@ export function useJourneyConversation(
       if (selectionVersion !== selectionVersionRef.current) return null;
       await beginRun(accepted);
       return accepted.explorationId;
-    } catch {
-      if (selectionVersion === selectionVersionRef.current) setState((current) => ({ ...current, pendingQuery: null, error: '여정을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.' }));
+    } catch (err) {
+      if (selectionVersion === selectionVersionRef.current) {
+        const { code, retryAfterSeconds } = extractErrorMeta(err);
+        const errorMessage = getIntakeErrorCopy(code, '여정을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.', retryAfterSeconds);
+        setState((current) => ({ ...current, pendingQuery: null, error: errorMessage }));
+      }
       return null;
     } finally {
       requestInFlightRef.current = false;
     }
   }, [beginRun, repository]);
 
-  const sendTurn = useCallback(async (query: string, clarificationAnswer?: { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean }) => {
+  const sendTurn = useCallback(async (query: string, clarificationAnswer?: ClarificationAnswerDraft) => {
     const trimmed = query.trim();
     const snapshot = state.snapshot;
     if (!trimmed || !snapshot || isActiveRun(snapshot.latestRun) || requestInFlightRef.current) return;
+    const effectiveQuery = composeClarificationFollowUpQuery({
+      query: trimmed,
+      turns: state.turns,
+      hasConfirmedBoard: Boolean(snapshot.board),
+    });
+    const normalizedAnswer = normalizeClarificationAnswer({
+      latestRun: snapshot.latestRun,
+      answer: clarificationAnswer,
+      fallbackText: trimmed,
+    });
     const selectionVersion = selectionVersionRef.current;
     requestInFlightRef.current = true;
     setState((current) => ({ ...current, pendingQuery: trimmed, error: null }));
     try {
       const accepted = await repository.createTurn({
         explorationId: snapshot.explorationId,
-        query: trimmed,
+        query: effectiveQuery,
         baseVersion: snapshot.stateVersion,
         clientTurnId: createUuid(),
-        clarificationAnswer,
+        clarificationAnswer: normalizedAnswer,
         idempotencyKey: createUuid(),
       });
       if (selectionVersion === selectionVersionRef.current) await beginRun(accepted);
-    } catch {
-      if (selectionVersion === selectionVersionRef.current) setState((current) => ({ ...current, pendingQuery: null, error: '질문을 보내지 못했어요. 잠시 후 다시 시도해 주세요.' }));
+    } catch (err) {
+      if (selectionVersion === selectionVersionRef.current) {
+        const { code, retryAfterSeconds } = extractErrorMeta(err);
+        const errorMessage = getIntakeErrorCopy(code, '질문을 보내지 못했어요. 잠시 후 다시 시도해 주세요.', retryAfterSeconds);
+        setState((current) => ({ ...current, pendingQuery: null, error: errorMessage }));
+        if (code === 'VERSION_CONFLICT') {
+          void loadConversation(snapshot.explorationId, { preserveTurns: true });
+        }
+      }
     } finally {
       requestInFlightRef.current = false;
     }
-  }, [beginRun, repository, state.snapshot]);
+  }, [beginRun, loadConversation, repository, state.snapshot, state.turns]);
 
   const loadOlderTurns = useCallback(async () => {
     const explorationId = state.activeExplorationId;
