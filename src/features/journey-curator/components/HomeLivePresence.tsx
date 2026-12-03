@@ -3,39 +3,80 @@
 import { useEffect, useMemo, useState } from 'react';
 import styled from '@emotion/styled';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
-import { surface } from '@/design-system/tokens';
+import { palette, ringShadow, surface } from '@/design-system/tokens';
 import type { IPresenceTransport } from '@/features/realtime-presence/application/presence.port';
 import { usePresenceRoom } from '@/features/realtime-presence/application/usePresenceRoom';
 import { createConfiguredPresenceTransport } from '@/features/realtime-presence/infrastructure/presenceTransportFactory';
 import { ROOM_ID_HANOK_ARCHIVE } from '@/features/realtime-presence/domain/presence.rooms';
-import { LivePresenceBadge } from '@/features/realtime-presence/presentation/components/LivePresenceBadge';
+import { getTodayVisitorsText } from '@/features/realtime-presence/presentation/badgeLogic';
 
 const SectionHeader = styled(SharedSectionHeading)`
   margin-bottom: 16px;
 `;
 
-const PresenceCard = styled.div`
+const Card = styled.div`
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
   border-radius: 18px;
-  border: 1px solid #ececea;
-  background: linear-gradient(135deg, #fff7f2 0%, #ffffff 60%);
+  background: #ffffff;
+  box-shadow: ${ringShadow.light.card};
 
   [data-theme='dark'] & {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: ${surface.dark.card};
+    background: ${surface.dark.surface};
+    box-shadow: ${ringShadow.dark.card};
+  }
+
+  @media (max-width: 560px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 `;
 
-const PresenceCopy = styled.p`
-  margin: 0;
-  color: #777;
-  font-size: 13px;
-  line-height: 1.5;
+const Live = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+`;
 
-  [data-theme='dark'] & { color: rgba(216, 229, 255, 0.6); }
+const Dot = styled.span`
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: ${palette.juhong[500]};
+  box-shadow: 0 0 0 4px ${palette.juhong[100]};
+  animation: onmaru-live-pulse 1.9s ease-in-out infinite;
+
+  [data-theme='dark'] & { box-shadow: 0 0 0 4px ${palette.juhong[950]}; }
+
+  @keyframes onmaru-live-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+`;
+
+const MainText = styled.span`
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #242424;
+
+  [data-theme='dark'] & { color: #f5f5f5; }
+`;
+
+const Today = styled.span`
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: #8b95a1;
+
+  [data-theme='dark'] & { color: #a1a1aa; }
 `;
 
 export default function HomeLivePresence() {
@@ -59,13 +100,20 @@ function HomeLivePresenceRoom({ transport }: { transport: IPresenceTransport }) 
   // 연결 실패(degraded)·스냅샷 없음이면 섹션 자체를 숨겨 빈 자리를 남기지 않는다.
   if (connection === 'degraded' || !snapshot) return null;
 
+  const count = snapshot.activeCount;
+  const mainText = count >= 2 ? `${count}명이 지금 함께 둘러보는 중` : '지금 온이와 함께 둘러보는 중이에요';
+  const todayText = getTodayVisitorsText(snapshot.todayVisitors);
+
   return (
     <section>
-      <SectionHeader title="지금 온마루" subtitle="같은 시간, 다른 여행자들과 함께 둘러보는 중이에요." />
-      <PresenceCard>
-        <LivePresenceBadge connection={connection} snapshot={snapshot} />
-        <PresenceCopy>마음에 드는 한옥에서 반딧불로 온기를 남겨 보세요.</PresenceCopy>
-      </PresenceCard>
+      <SectionHeader title="지금 온마루" subtitle="지금 이 순간, 함께 둘러보는 사람들." />
+      <Card>
+        <Live>
+          <Dot aria-hidden="true" />
+          <MainText>{mainText}</MainText>
+        </Live>
+        {todayText && <Today>{todayText}</Today>}
+      </Card>
     </section>
   );
 }
