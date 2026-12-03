@@ -28,6 +28,9 @@ export type TurnResponse = {
   proposal: JourneyProposal | null;
   clarification: JourneyRunSnapshot['clarification'];
   error: JourneyRunSnapshot['error'];
+  supportType?: JourneyRunSnapshot['supportType'];
+  unverifiedConditionsStatus?: JourneyRunSnapshot['unverifiedConditionsStatus'];
+  unverifiedConditions?: JourneyRunSnapshot['unverifiedConditions'];
 };
 
 export type ExplorationTurn = {

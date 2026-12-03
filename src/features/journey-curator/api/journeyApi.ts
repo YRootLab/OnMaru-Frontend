@@ -3,6 +3,7 @@ import type { BentoJourneyPlan } from '../types/journey.types';
 import { JOURNEY_PLANS } from '../data/curatedJourneys';
 import type { JourneyRunSnapshot, JourneySchemaVersion, JourneySseFrame } from './journeyContract';
 import { parseJourneySseFrame } from '../reducers/journeySseParser';
+import type { components } from '@/types/api.generated';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
 
@@ -14,6 +15,7 @@ export type RunAccepted = {
   runUrl: string;
   eventsUrl: string;
   snapshotUrl: string;
+  credit?: components['schemas']['CreditProjection'] | null;
 };
 
 export type ExplorationSnapshot = {
@@ -199,6 +201,9 @@ const fixtureRun: JourneyRunSnapshot = {
   sequence: 1,
   outcome: 'INITIAL_BOARD',
   clarification: null,
+  supportType: null,
+  unverifiedConditionsStatus: 'REPORTED',
+  unverifiedConditions: [],
   retryAfterMs: 0,
   createdAt: '2026-09-14T00:00:00.000Z',
   startedAt: '2026-09-14T00:00:01.000Z',
