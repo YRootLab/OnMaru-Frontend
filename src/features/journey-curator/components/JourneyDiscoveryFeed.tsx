@@ -20,6 +20,7 @@ import { palette, surface, ringShadow, fontSize } from '@/design-system/tokens';
 import { HomeCourseTagList } from './HomeCourseTagList';
 import HomePersonalizedBlocks from './HomePersonalizedBlocks';
 import HomeLivePresence from './HomeLivePresence';
+import { useFreshItemIds } from '../presentation/hooks/useFreshItemIds';
 import {
   POPULAR_SOUND_CARD_MIN_WIDTH,
   POPULAR_SOUND_DESKTOP_COLUMNS,
@@ -252,6 +253,23 @@ const CourseCard = styled.button`
     flex-basis: 68%;
     height: auto;
   }
+`;
+
+const NewBadge = styled.span`
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: #1562FF;
+  box-shadow: 0 1px 5px rgba(21, 98, 255, 0.4);
 `;
 
 const CourseImageWrap = styled.div`
@@ -1173,6 +1191,8 @@ export default function JourneyDiscoveryFeed() {
     api(storyId).catch(() => setSavedOverrides((prev) => ({ ...prev, [storyId]: currentlySaved })));
   };
   const featuredCourses = selectHomeFeaturedCourses(courses);
+  const freshCourseIds = useFreshItemIds('home-courses', featuredCourses.map((c) => c.placeId));
+  const freshFestivalIds = useFreshItemIds('home-festivals', festivals.slice(0, 12).map((f) => f.id));
   const courseViewportRef = useRef<HTMLDivElement>(null);
   const [visibleCourseCount, setVisibleCourseCount] = useState(3);
   const [activeCourseIndex, setActiveCourseIndex] = useState(0);
@@ -1268,6 +1288,7 @@ export default function JourneyDiscoveryFeed() {
     >
       <CourseImageWrap>
         <CourseImageLayer name={course.name} thumbnailUrl={course.thumbnailUrl} />
+        {freshCourseIds.has(course.placeId) && <NewBadge>NEW</NewBadge>}
       </CourseImageWrap>
       <CourseBody>
         <CourseTitle>{course.name}</CourseTitle>
@@ -1493,6 +1514,7 @@ export default function JourneyDiscoveryFeed() {
                           <HugeiconsIcon icon={SparklesIcon} size={10} />
                           축제·기획전
                         </FestivalBadge>
+                        {freshFestivalIds.has(item.id) && <NewBadge>NEW</NewBadge>}
                       </FestivalThumb>
                       <FestivalBody>
                         <FestivalTitle title={item.name}>{item.name}</FestivalTitle>
