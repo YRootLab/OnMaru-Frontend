@@ -5,9 +5,9 @@ import styled from '@emotion/styled';
 import { Link } from '@/i18n/navigation';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { surface } from '@/design-system/tokens';
-import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
 import { useRecentPlacesStore } from '@/features/map/hooks/useRecentPlacesStore';
 import { useRecentExplorations } from '../presentation/hooks/useRecentExplorations';
+import { useSavedPlaces } from '../presentation/hooks/useSavedPlaces';
 
 const SectionHeader = styled(SharedSectionHeading)`
   margin-bottom: 16px;
@@ -134,13 +134,12 @@ export default function HomePersonalizedBlocks() {
   useEffect(() => setMounted(true), []);
 
   const explorations = useRecentExplorations(6);
-  const bookmarks = useBookmarkStore((s) => s.bookmarks);
+  const savedPlaces = useSavedPlaces(10);
   const recent = useRecentPlacesStore((s) => s.recent);
 
   if (!mounted) return null;
 
   const journeys = explorations.slice(0, 6);
-  const savedPlaces = bookmarks.slice(0, 10);
   // 저장한 장소는 "저장한 장소" 블록에서 이미 보이므로 최근 본 목록에서는 제외해 중복을 줄인다.
   const savedIds = new Set(savedPlaces.map((b) => b.id));
   const recentPlaces = recent.filter((p) => !savedIds.has(p.id)).slice(0, 10);
