@@ -105,6 +105,7 @@ export function useJourneyConversation(
   const latestSequenceRef = useRef(0);
   const recoveringRunIdsRef = useRef(new Set<string>());
   const selectionVersionRef = useRef(0);
+  const explorationsRef = useRef<ExplorationSummary[]>([]);
   const requestInFlightRef = useRef(false);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -121,6 +122,7 @@ export function useJourneyConversation(
 
   const refreshSidebar = useCallback(async () => {
     const page = await repository.listExplorations({ limit: 20 });
+    explorationsRef.current = page.items;
     setState((current) => ({ ...current, explorations: page.items }));
   }, [repository]);
 
@@ -173,10 +175,14 @@ export function useJourneyConversation(
           ? { ...turn, response: { ...turn.response, needState: snapshot.needState } }
           : turn);
       }
-      if (turns.length === 0 && snapshot.board) {
+      if (turns.length === 0 && !isActiveRun(snapshot.latestRun)) {
+        // 보드가 없는 되묻기(REGION_MISSING 등) 대화는 서버가 턴을 저장하지 않아 빈 화면이 된다.
+        // 사이드바 요약의 마지막 질문과 스냅샷의 되묻기 정보로 최소 1턴을 합성해 항상 내용을 보여준다.
+        // 단, 실행 중(QUEUED/RUNNING)인 대화는 진행 UI가 담당하므로 합성하지 않는다.
         const recentQueries = (snapshot as { recentHistory?: Array<{ query?: string }> }).recentHistory;
         const queryFromHistory = recentQueries?.find((h) => h?.query)?.query;
-        const initialQuery = queryFromHistory || snapshot.board.querySummary || '추천 여행 일정';
+        const previewQuery = explorationsRef.current.find((e) => e.explorationId === explorationId)?.lastUserQueryPreview;
+        const initialQuery = queryFromHistory || snapshot.board?.querySummary || previewQuery || '추천 여행 일정';
         turns = [
           {
             turnId: snapshot.latestRun?.runId ?? `init-${snapshot.explorationId}`,
@@ -185,8 +191,8 @@ export function useJourneyConversation(
             runId: snapshot.latestRun?.runId ?? null,
             response: {
               status: (snapshot.latestRun?.status as any) ?? 'COMPLETED',
-              outcome: snapshot.latestRun?.outcome ?? 'INITIAL_BOARD',
-              summary: snapshot.board.querySummary || `${initialQuery}에 어울리는 추천 여정 코스예요.`,
+              outcome: snapshot.latestRun?.outcome ?? (snapshot.board ? 'INITIAL_BOARD' : 'CLARIFICATION_REQUIRED'),
+              summary: snapshot.board?.querySummary || `${initialQuery}에 어울리는 추천 여정 코스예요.`,
               board: snapshot.board,
               proposal: snapshot.pendingProposal,
               clarification: snapshot.latestRun?.clarification ?? null,
@@ -418,14 +424,46 @@ export function useJourneyConversation(
     const snapshot = state.snapshot;
     const runId = acceptedRef.current?.runId ?? snapshot?.latestRun?.runId;
     if (!snapshot || !runId) return;
+    const selectionVersion = selectionVersionRef.current;
     try {
       await repository.cancelRun({ explorationId: snapshot.explorationId, runId, idempotencyKey: createUuid() });
+      // 취소 요청 중 다른 대화로 전환·삭제됐으면 되살리지 않는다.
+      if (selectionVersion !== selectionVersionRef.current || activeIdRef.current !== snapshot.explorationId) return;
       if (acceptedRef.current) await recoverAcceptedRun(acceptedRef.current);
       else await loadConversation(snapshot.explorationId);
     } catch {
+      if (selectionVersion !== selectionVersionRef.current) return;
       setState((current) => ({ ...current, error: '실행을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.' }));
     }
   }, [loadConversation, recoverAcceptedRun, repository, state.snapshot]);
+
+  const deleteConversation = useCallback(async (explorationId: string): Promise<boolean> => {
+    try {
+      await repository.deleteExploration({ explorationId, idempotencyKey: createUuid() });
+    } catch {
+      setState((current) => ({ ...current, error: '대화를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.' }));
+      return false;
+    }
+    if (activeIdRef.current === explorationId) {
+      closeStream();
+      acceptedRef.current = null;
+      activeIdRef.current = null;
+      selectionVersionRef.current += 1;
+      setState((current) => ({ ...current, activeExplorationId: null, snapshot: null, turns: [], progress: null, pendingQuery: null, error: null }));
+    }
+    // 서버 삭제는 성공했으므로, 목록 갱신이 실패해도 삭제를 거절하지 않는다(비치명적).
+    try {
+      await refreshSidebar();
+    } catch {
+      explorationsRef.current = explorationsRef.current.filter((e) => e.explorationId !== explorationId);
+      setState((current) => ({
+        ...current,
+        explorations: current.explorations.filter((e) => e.explorationId !== explorationId),
+        error: '목록을 갱신하지 못했어요. 삭제는 반영되었어요.',
+      }));
+    }
+    return true;
+  }, [closeStream, refreshSidebar, repository]);
 
   const toggleProgress = useCallback(() => {
     setState((current) => (current.progress ? { ...current, progress: toggleCollapsed(current.progress) } : current));
@@ -464,6 +502,7 @@ export function useJourneyConversation(
     sendTurn,
     loadOlderTurns,
     cancelRun,
+    deleteConversation,
     toggleProgress,
     recoverCurrentRun,
     refreshSidebar,

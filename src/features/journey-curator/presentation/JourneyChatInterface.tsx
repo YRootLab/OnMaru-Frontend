@@ -41,6 +41,7 @@ type Props = {
   hasOlderTurns: boolean;
   error: string | null;
   onSelectConversation: (explorationId: string | null) => void;
+  onDeleteConversation?: (explorationId: string) => void;
   onLoadOlder: () => void;
   onSend: (query: string, clarificationAnswer?: ClarificationAnswer) => Promise<void>;
   onCancel: () => Promise<void>;
@@ -97,7 +98,7 @@ const Sidebar = styled.aside`
   flex-direction: column;
   min-width: 0;
   border-right: 1px solid #e5e5e3;
-  background: #f5f5f4;
+  background: #ffffff;
 
   [data-theme='dark'] & {
     background: ${surface.dark.surface};
@@ -168,9 +169,48 @@ const ConversationList = styled.div`
   }
 `;
 
+const ConversationRow = styled.div`
+  position: relative;
+
+  &:hover .conv-delete,
+  &:focus-within .conv-delete {
+    opacity: 1;
+  }
+`;
+
+const ConversationDeleteButton = styled.button`
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #9a9a97;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+
+  &:hover { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+  &:focus-visible { opacity: 1; outline: 2px solid #dc2626; outline-offset: 1px; }
+
+  @media (max-width: 720px) { opacity: 1; }
+
+  [data-theme='dark'] & {
+    color: rgba(216, 229, 255, 0.5);
+    &:hover { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+  }
+`;
+
 const ConversationButton = styled.button<{ $active: boolean }>`
   width: 100%;
-  padding: 11px 12px;
+  padding: 11px 34px 11px 12px;
   border: 0;
   border-radius: 12px;
   background: ${({ $active }) => ($active ? '#FFF1E8' : 'transparent')};
@@ -310,7 +350,7 @@ const MessageGroup = styled.article<{ $user?: boolean }>`
 
 const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
-  padding: 13px 16px;
+  padding: 10px 15px;
   border-radius: ${({ $user }) => ($user ? '18px 18px 4px 18px' : '18px 18px 18px 4px')};
   background: ${({ $user }) => ($user ? '#FF5500' : '#f1f1ef')};
   color: ${({ $user }) => ($user ? '#fff' : '#242424')};
@@ -399,7 +439,7 @@ const SearchingTimelineArea = styled.div`
 const SearchingStatusRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: #555;
   font-size: 14px;
   font-weight: 500;
@@ -408,15 +448,42 @@ const SearchingStatusRow = styled.div`
   [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.8);
   }
+`;
 
-  .sparkle-icon {
-    display: inline-flex;
-    animation: sparkleSpin 3s linear infinite;
+// 로딩 중 오니 마스코트가 AI와 함께 고민하는 연출: 둥실거리고 생각 스파클이 점멸한다.
+const OniThinking = styled.span`
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+
+  img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    animation: oniBob 2.4s ease-in-out infinite;
   }
 
-  @keyframes sparkleSpin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  .spark {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    display: inline-flex;
+    transform-origin: center;
+    animation: sparkPulse 1.6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img, .spark { animation: none; }
+  }
+
+  @keyframes oniBob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
+  }
+
+  @keyframes sparkPulse {
+    0%, 100% { transform: scale(0.65); opacity: 0.45; }
+    50% { transform: scale(1); opacity: 1; }
   }
 `;
 
@@ -424,11 +491,11 @@ const ResponseContainer = styled.div`
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 `;
 
 const FreeTextAnswer = styled.div`
-  display: flex; gap: 8px; margin-top: 10px;
+  display: flex; gap: 8px;
   input { flex: 1; min-width: 0; border: 1px solid #d9d9d7; border-radius: 9px; padding: 9px 10px; font: inherit; }
   button { border: 0; border-radius: 9px; padding: 0 12px; background: #202124; color: white; font: inherit; cursor: pointer; &:disabled { opacity: .45; cursor: default; } }
 `;
@@ -444,7 +511,7 @@ const VisuallyHiddenLabel = styled.label`
   white-space: nowrap;
 `;
 const SkipButton = styled.button`
-  margin-top: 8px; border: 0; background: transparent; color: #777; padding: 4px 0; cursor: pointer; font: inherit; font-size: 12px;
+  min-height: 24px; border: 0; background: transparent; color: #777; padding: 2px 0; cursor: pointer; font: inherit; font-size: 12px;
 `;
 const GroundingBox = styled.div`display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: #666; font-size: 12px; a { color: inherit; text-decoration: underline; } small { width: 100%; color: #888; }`;
 
@@ -847,6 +914,13 @@ const QuickChipsRow = styled.div`
   &::-webkit-scrollbar {
     display: none;
   }
+`;
+
+// 입력창 위 추천 칩 행: 가로 스크롤바가 숨겨져 데스크톱에서 넘길 수 없으므로
+// 줄바꿈으로 모든 칩이 항상 보이게 한다.
+const ComposerChipsRow = styled(QuickChipsRow)`
+  flex-wrap: wrap;
+  overflow: visible;
 `;
 
 const NeedStateBlock = styled.div`
@@ -1663,6 +1737,7 @@ export default function JourneyChatInterface({
   hasOlderTurns,
   error,
   onSelectConversation,
+  onDeleteConversation,
   onLoadOlder,
   onSend,
   onCancel,
@@ -1696,15 +1771,34 @@ export default function JourneyChatInterface({
           <NewChatButton type="button" onClick={() => onSelectConversation(null)}>새 대화</NewChatButton>
           <ConversationList>
             {explorations.map((conversation) => (
-              <ConversationButton
-                key={conversation.explorationId}
-                type="button"
-                $active={conversation.explorationId === activeExplorationId}
-                onClick={() => onSelectConversation(conversation.explorationId)}
-              >
-                <ConversationTitle>{conversation.title}</ConversationTitle>
-                <ConversationMeta>{conversation.lastUserQueryPreview ?? '여정 대화'}</ConversationMeta>
-              </ConversationButton>
+              <ConversationRow key={conversation.explorationId}>
+                <ConversationButton
+                  type="button"
+                  $active={conversation.explorationId === activeExplorationId}
+                  onClick={() => onSelectConversation(conversation.explorationId)}
+                >
+                  <ConversationTitle>{conversation.title}</ConversationTitle>
+                  <ConversationMeta>{conversation.lastUserQueryPreview ?? '여정 대화'}</ConversationMeta>
+                </ConversationButton>
+                {onDeleteConversation && (
+                  <ConversationDeleteButton
+                    type="button"
+                    className="conv-delete"
+                    aria-label={`${conversation.title} 대화 삭제`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (window.confirm('이 대화를 삭제할까요? 되돌릴 수 없어요.')) {
+                        onDeleteConversation(conversation.explorationId);
+                      }
+                    }}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+                        stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </ConversationDeleteButton>
+                )}
+              </ConversationRow>
             ))}
           </ConversationList>
         </Sidebar>
@@ -1765,9 +1859,10 @@ export default function JourneyChatInterface({
                     </SearchingTimelineArea>
                   ) : (
                     <SearchingStatusRow>
-                      <span className="sparkle-icon">
-                        <SparkleClusterIcon />
-                      </span>
+                      <OniThinking>
+                        <img src="/images/character/Oni_search.png" alt="" aria-hidden="true" />
+                        <span className="spark"><SparkleClusterIcon /></span>
+                      </OniThinking>
                       <span>{getPreparingCopy()}</span>
                     </SearchingStatusRow>
                   )}
@@ -1781,7 +1876,7 @@ export default function JourneyChatInterface({
               <ComposerInner>
               {!creditsLoading && credits && <CreditNotice $exhausted={credits.remainingMonthlyCredits === 0}>{credits.remainingMonthlyCredits === 0 ? '이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.' : `이번 달 남은 추천 ${credits.remainingMonthlyCredits}회 · ${credits.nextResetDate} 초기화`}</CreditNotice>}
               {!creditsLoading && creditsUnavailable && <CreditNotice $exhausted={false}>추천 횟수를 확인할 수 없어요.</CreditNotice>}
-              <QuickChipsRow aria-label="추천 질문 키워드">
+              <ComposerChipsRow aria-label="추천 질문 키워드">
                 {DEFAULT_SUGGESTED_KEYWORDS.map((keyword) => (
                   <QuickChipButton
                     key={keyword}
@@ -1791,7 +1886,7 @@ export default function JourneyChatInterface({
                     {keyword}
                   </QuickChipButton>
                 ))}
-              </QuickChipsRow>
+              </ComposerChipsRow>
 
               <ComposerWrapper
                 onMouseMove={(e) => {

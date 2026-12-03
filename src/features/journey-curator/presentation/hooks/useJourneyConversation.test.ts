@@ -281,4 +281,27 @@ describe('useJourneyConversation progress timeline', () => {
 
     expect(result.current.error).toContain('한옥·고택·전통시장');
   });
+
+  it('deletes a conversation, refreshes the sidebar exactly once, and clears the active view when it was open', async () => {
+    const fake = createFakeRepository([]);
+    const listExplorations = fake.repository.listExplorations as unknown as ReturnType<typeof vi.fn>;
+    const { result } = renderHook(() => useJourneyConversation('exp-1', fake.repository));
+    await waitFor(() => expect(result.current.activeExplorationId).toBe('exp-1'));
+    await waitFor(() => expect(listExplorations).toHaveBeenCalled());
+    const callsAfterLoad = listExplorations.mock.calls.length;
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.deleteConversation('exp-1');
+    });
+
+    expect(ok).toBe(true);
+    expect(fake.repository.deleteExploration).toHaveBeenCalledWith(
+      expect.objectContaining({ explorationId: 'exp-1' }),
+    );
+    expect(result.current.activeExplorationId).toBeNull();
+    expect(result.current.turns).toEqual([]);
+    // 삭제 후 사이드바 갱신 조회가 정확히 한 번 늘어난다.
+    expect(listExplorations.mock.calls.length).toBe(callsAfterLoad + 1);
+  });
 });
