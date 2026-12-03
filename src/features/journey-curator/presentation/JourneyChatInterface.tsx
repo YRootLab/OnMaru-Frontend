@@ -310,7 +310,7 @@ const MessageGroup = styled.article<{ $user?: boolean }>`
 
 const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
-  padding: 13px 16px;
+  padding: 10px 15px;
   border-radius: ${({ $user }) => ($user ? '18px 18px 4px 18px' : '18px 18px 18px 4px')};
   background: ${({ $user }) => ($user ? '#FF5500' : '#f1f1ef')};
   color: ${({ $user }) => ($user ? '#fff' : '#242424')};
@@ -424,11 +424,11 @@ const ResponseContainer = styled.div`
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 `;
 
 const FreeTextAnswer = styled.div`
-  display: flex; gap: 8px; margin-top: 10px;
+  display: flex; gap: 8px;
   input { flex: 1; min-width: 0; border: 1px solid #d9d9d7; border-radius: 9px; padding: 9px 10px; font: inherit; }
   button { border: 0; border-radius: 9px; padding: 0 12px; background: #202124; color: white; font: inherit; cursor: pointer; &:disabled { opacity: .45; cursor: default; } }
 `;
@@ -444,7 +444,7 @@ const VisuallyHiddenLabel = styled.label`
   white-space: nowrap;
 `;
 const SkipButton = styled.button`
-  margin-top: 8px; border: 0; background: transparent; color: #777; padding: 4px 0; cursor: pointer; font: inherit; font-size: 12px;
+  border: 0; background: transparent; color: #777; padding: 2px 0; cursor: pointer; font: inherit; font-size: 12px;
 `;
 const GroundingBox = styled.div`display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: #666; font-size: 12px; a { color: inherit; text-decoration: underline; } small { width: 100%; color: #888; }`;
 
