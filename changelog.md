@@ -4,7 +4,9 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
-- 홈 탐색 피드에 '진행 중인 축제·기획전' 가로 스크롤 섹션과 1:1 규격 동기화 스켈레톤 및 재시도 오류 상태를 추가하고, 백엔드 지도 장소 카테고리(`축제`, `문화`, `체험`, `음식`, `시장`) 매핑을 보강했다.
+- FE #477: polling의 nullable `needState.where/what`를 HTTP repository와 대화 훅을 통해 해당 proposal 턴에 전달하는 계약 회귀 테스트를 추가했다. 안전한 표시명만 이해 조건 칩으로 렌더링하며, 칩 수정은 기존 REFINE 입력·전송 흐름을 사용한다. URL의 exploration ID는 mount 후 읽어 deep-link hydration 불일치를 막는다.
+- FE #474/#476: 여정 되묻기 카드가 BE의 질문·선택지·자유 입력·건너뛰기 계약을 사용하고, 장소 추천 이유의 근거 출처와 확인되지 않은 조건을 표시하도록 보강했다. #478 크레딧 UI는 BE OpenAPI 조회 계약이 준비될 때까지 대기한다.
+
 - Windows에서도 `npm run dev:prod-api`가 로컬 Next 프록시를 통해 실제 Spring API에 연결되도록 플랫폼 독립 실행 스크립트를 추가했다.
 - 여정 대화 fixture의 턴 반환 순서를 최신순으로 고정하고, 대화 전환 중 대기 중인 생성 요청과 실패한 턴 조회를 안전하게 처리했습니다.
 - Bento 여정 대체 장소 카드가 계획 ID를 사용하고, 계획 ID가 없으면 대화 turn ID를 사용하며, 실제 좌표가 없을 때 위치 정보를 만들지 않도록 회귀 테스트를 추가했습니다.

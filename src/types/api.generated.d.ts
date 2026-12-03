@@ -324,6 +324,10 @@ export interface components {
             /** Format: date */
             nextResetDate: string;
         };
+        NeedState: {
+            where: string[];
+            what: string[];
+        };
         RunSnapshot: {
             /** @constant */
             schemaVersion: "1.3";
@@ -589,6 +593,8 @@ export interface components {
             unavailableRefs: components["schemas"]["PlaceRef"][];
             execution: components["schemas"]["JourneyExecution"];
             latestRun: components["schemas"]["RunSnapshot"] | null;
+            /** @description Validated */
+            needState?: components["schemas"]["NeedState"] | null;
             credit?: components["schemas"]["CreditProjection"] | null;
             pendingProposal: components["schemas"]["JourneyProposal"] | null;
             recentHistory: components["schemas"]["JourneyHistoryItem"][];

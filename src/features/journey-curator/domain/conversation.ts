@@ -1,5 +1,5 @@
 import type { JourneyBoard, JourneyProposal, ResourceRef } from '../types/exploration.types';
-import type { JourneyRunSnapshot, JourneySchemaVersion } from '../api/journeyContract';
+import type { JourneyNeedState, JourneyRunSnapshot, JourneySchemaVersion } from '../api/journeyContract';
 
 export type ExplorationSummary = {
   explorationId: string;
@@ -31,6 +31,7 @@ export type TurnResponse = {
   supportType?: JourneyRunSnapshot['supportType'];
   unverifiedConditionsStatus?: JourneyRunSnapshot['unverifiedConditionsStatus'];
   unverifiedConditions?: JourneyRunSnapshot['unverifiedConditions'];
+  needState?: JourneyNeedState | null;
 };
 
 export type ExplorationTurn = {
@@ -57,6 +58,7 @@ export type ConversationSnapshot = {
   excludedRefs: ResourceRef[];
   unavailableRefs: ResourceRef[];
   latestRun: JourneyRunSnapshot | null;
+  needState?: JourneyNeedState | null;
   pendingProposal: JourneyProposal | null;
   updatedAt: string;
 };

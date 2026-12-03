@@ -838,6 +838,19 @@ const QuickChipsRow = styled.div`
   }
 `;
 
+const NeedStateBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+`;
+
+const NeedStateLabel = styled.span`
+  color: #777;
+  font-size: 12px;
+`;
+
 const QuickChipButton = styled.button`
   display: inline-flex;
   align-items: center;
@@ -1241,6 +1254,29 @@ function buildRegionTitles(resourceLists: Array<ReadonlyArray<unknown> | undefin
   return titles;
 }
 
+const safeNeedLabels: Readonly<Record<string, string>> = {
+  'concept:temple': '사찰',
+  'concept:quiet': '조용한 분위기',
+  'concept:hanok': '한옥',
+  'concept:walk': '산책',
+};
+
+function resolveNeedStateLabels(
+  needState: ExplorationTurn['response']['needState'],
+  regionTitles: ReadonlyMap<string, string>,
+): string[] {
+  if (!needState) return [];
+  const whereLabels = needState.where.flatMap((code) => {
+    const title = regionTitles.get(code);
+    return title ? [`지역: ${title}`] : [];
+  });
+  const whatLabels = needState.what.flatMap((code) => {
+    const label = safeNeedLabels[code];
+    return label ? [label] : [];
+  });
+  return [...whereLabels, ...whatLabels];
+}
+
 const ResultPlaceReason = styled.p`
   margin: 6px 0 0;
   font-size: 13px;
@@ -1385,9 +1421,11 @@ function ClarificationBlock({
 function AssistantResponse({
   turn,
   onAnswerClarification,
+  onEditNeedState,
 }: {
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
+  onEditNeedState?: (label: string) => void;
 }) {
   const { response } = turn;
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
@@ -1408,6 +1446,7 @@ function AssistantResponse({
 
   const places = extractPlaces(turn);
   const regionTitles = buildRegionTitles([response.board?.resources, response.proposal?.board?.resources]);
+  const needStateLabels = resolveNeedStateLabels(response.needState, regionTitles);
   const reasonByPlace = buildReasonMap([response.board?.candidates, response.proposal?.board?.candidates]);
   const resultBoard = response.board ?? response.proposal?.board;
   const evidenceById = new Map((resultBoard?.evidence ?? []).map((e) => [e.id, e.sourceName]));
@@ -1447,6 +1486,18 @@ function AssistantResponse({
       {/* 4번째 결과 텍스트: 자연어 설명 + 좋아요/아쉬워요/복사 액션 */}
       <NarrativeBubble>
         <NarrativeText>{textSummary}</NarrativeText>
+        {needStateLabels.length > 0 && (
+          <NeedStateBlock aria-label="이해한 조건">
+            <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
+            <QuickChipsRow>
+              {needStateLabels.map((label) => (
+                <QuickChipButton key={label} type="button" aria-label={`${label} 조건 수정`} onClick={() => onEditNeedState?.(label)}>
+                  {label}
+                </QuickChipButton>
+              ))}
+            </QuickChipsRow>
+          </NeedStateBlock>
+        )}
         {response.unverifiedConditionsStatus === 'REPORTED' && response.unverifiedConditions?.length ? (
           <GroundingBox>
             <span>확인되지 않은 조건</span>
@@ -1573,7 +1624,7 @@ export default function JourneyChatInterface({
             {turns.map((turn) => (
               <div key={turn.turnId}>
                 <MessageGroup $user><Bubble $user>{turn.query}</Bubble></MessageGroup>
-                <MessageGroup data-message-role="assistant"><AssistantResponse turn={turn} onAnswerClarification={(label, answer) => void onSend(label, answer)} /></MessageGroup>
+                <MessageGroup data-message-role="assistant"><AssistantResponse turn={turn} onAnswerClarification={(label, answer) => void onSend(label, answer)} onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }} /></MessageGroup>
               </div>
             ))}
             {progress?.finished && (

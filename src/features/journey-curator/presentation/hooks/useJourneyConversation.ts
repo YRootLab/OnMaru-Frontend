@@ -121,6 +121,18 @@ export function useJourneyConversation(
       latestSequenceRef.current = snapshot.latestRun?.sequence ?? 0;
 
       let turns = [...turnPage.items].reverse();
+      const latestRun = snapshot.latestRun;
+      if (
+        snapshot.needState &&
+        latestRun?.status === 'COMPLETED' &&
+        latestRun.engine === 'LLM' &&
+        latestRun.degradedReason === null &&
+        latestRun.outcome === 'PROPOSAL'
+      ) {
+        turns = turns.map((turn) => turn.runId === latestRun.runId && turn.response.status === 'COMPLETED' && turn.response.outcome === 'PROPOSAL'
+          ? { ...turn, response: { ...turn.response, needState: snapshot.needState } }
+          : turn);
+      }
       if (turns.length === 0 && snapshot.board) {
         const recentQueries = (snapshot as { recentHistory?: Array<{ query?: string }> }).recentHistory;
         const queryFromHistory = recentQueries?.find((h) => h?.query)?.query;
@@ -141,6 +153,7 @@ export function useJourneyConversation(
               supportType: snapshot.latestRun?.supportType,
               unverifiedConditionsStatus: snapshot.latestRun?.unverifiedConditionsStatus,
               unverifiedConditions: snapshot.latestRun?.unverifiedConditions,
+              needState: snapshot.needState ?? null,
               error: snapshot.latestRun?.error ?? null,
             },
           },
