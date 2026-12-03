@@ -48,6 +48,22 @@ describe('home repository', () => {
     } });
   });
 
+  it('requests the course-categories catalog endpoint', async () => {
+    const calls: Array<{ path: string; options: ApiRequestOptions | undefined }> = [];
+    const request = async <T,>(path: string, options?: ApiRequestOptions): Promise<T> => {
+      calls.push({ path, options });
+      return { items: [] } as T;
+    };
+    const repository = createHomeRepository(request);
+
+    await repository.listCourseCategories();
+
+    expect(calls[0]).toEqual({ path: '/home/course-categories', options: {
+      method: 'GET',
+      cache: 'no-store',
+    } });
+  });
+
   it('treats languageStatus FALLBACK as a valid response', async () => {
     const request = async <T,>(): Promise<T> =>
       ({ items: [{ storyId: 's1', title: '여름 빗소리' }], basis: 'POPULARITY', languageStatus: 'FALLBACK' }) as T;

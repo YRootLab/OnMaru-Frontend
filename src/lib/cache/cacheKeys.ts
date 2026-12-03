@@ -18,6 +18,8 @@ function roundCoord(v: number): number {
 export const CK = {
   homeCuratedCourses: (category?: string) =>
     `home:curated-courses:${category ?? ''}`,
+  homeCourseCategories: () =>
+    'home:course-categories',
   homeTrendingSounds: (lang = 'ko-KR') =>
     `home:trending-sounds:${lang}`,
   homePopularSounds: (window = 'week', lang = 'ko-KR') =>

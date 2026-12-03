@@ -4,6 +4,15 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- 홈 "이번 주 추천 코스" 수정 및 카테고리 하드코딩 제거:
+  - 코스 카드 "일정 보기" 클릭 시 `regionName`(실제로는 전체 도로명 주소)을 검색어에 섞어 여정 AI가 되묻기만 반복하던 문제를 장소명만 전달하도록 수정.
+  - 카테고리 라벨(`한옥 숙박`)과 백엔드 태그(`한옥숙박`)가 띄어쓰기만 달라 칩이 이중 노출되던 문제를 공백 무시 비교로 수정.
+  - 카테고리 코드→라벨 맵과 필터 칩 목록 하드코딩을 제거하고 신설 백엔드 API(`GET /home/course-categories`)에서 받아 쓰도록 전환(미도착 시 안전 폴백).
+- AI홈마루(`journey-curator`)를 백엔드 여정 AI 정책 및 입력·되묻기 계약에 맞춰 보강:
+  - `listTurns` 응답에 `clarification`이 누락된 경우 `ExplorationSnapshot.latestRun.clarification`으로 복원하고, 지역 미지정 되묻기에 빠른 지역 선택 칩을 제공하며 중복 종료 안내 문구를 제거.
+  - 확정된 보드가 없는 초기 되묻기 응답 직후 후속 턴에서 1턴 여행 의도를 함께 전달하고, `ExplorationController` 검증 규칙에 맞게 `clarificationAnswer`(`choiceId: null`, 비어 있지 않은 `text`)를 정규화.
+  - 백엔드 AI 허용 범위 밖이거나 차단 키워드(`교통` 등)를 포함하던 추천 질문 칩과 홈 무드 옵션을 한옥·고택·전통시장·도보·역사 해설 중심으로 교체하고, 홈 검색창 입력어와 무드 칩 결합을 지원.
+  - 백엔드 `DefaultPlanAuthorityGate.CONCEPTS` 20종 코드의 `needState.what` 한국어 칩 라벨 매핑과 동기 Intake 거절(`JOURNEY_SCOPE_UNSUPPORTED`, `PRIVACY_REDACT_REQUIRED`, `SAFETY_BLOCKED`, `RATE_LIMITED`) 사유별 안내 문구를 추가.
 - FE #477: polling의 nullable `needState.where/what`를 HTTP repository와 대화 훅을 통해 해당 proposal 턴에 전달하는 계약 회귀 테스트를 추가했다. 안전한 표시명만 이해 조건 칩으로 렌더링하며, 칩 수정은 기존 REFINE 입력·전송 흐름을 사용한다. URL의 exploration ID는 mount 후 읽어 deep-link hydration 불일치를 막는다.
 - FE #474/#476: 여정 되묻기 카드가 BE의 질문·선택지·자유 입력·건너뛰기 계약을 사용하고, 장소 추천 이유의 근거 출처와 확인되지 않은 조건을 표시하도록 보강했다. #478 크레딧 UI는 BE OpenAPI 조회 계약이 준비될 때까지 대기한다.
 
