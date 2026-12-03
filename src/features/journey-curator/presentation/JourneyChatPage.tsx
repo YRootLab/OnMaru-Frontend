@@ -56,17 +56,20 @@ export default function JourneyChatPage() {
     setSelectedExplorationId(conversation.activeExplorationId);
   }, [conversation.activeExplorationId, selectedExplorationId]);
 
+  const selectedIdRef = useRef(selectedExplorationId);
+  selectedIdRef.current = selectedExplorationId;
+
   const deleteConversation = useCallback(async (explorationId: string) => {
-    const wasActive = selectedExplorationId === explorationId;
-    await conversation.deleteConversation(explorationId);
-    if (wasActive) {
+    const ok = await conversation.deleteConversation(explorationId);
+    // 서버 삭제 성공 + 완료 시점에도 그 대화가 열려 있을 때만 URL·선택을 초기화한다.
+    if (ok && selectedIdRef.current === explorationId) {
       const url = new URL(window.location.href);
       url.searchParams.delete('exploration');
       url.searchParams.delete('query');
       window.history.pushState({}, '', `${url.pathname}${url.search}`);
       setSelectedExplorationId(null);
     }
-  }, [conversation, selectedExplorationId]);
+  }, [conversation]);
 
   useEffect(() => {
     if (initialQueryHandledRef.current) return;

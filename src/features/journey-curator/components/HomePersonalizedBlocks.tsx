@@ -167,7 +167,7 @@ export default function HomePersonalizedBlocks() {
 
       {savedPlaces.length > 0 && (
         <section>
-          <SectionHeader title="저장한 장소" subtitle="다시 보고 싶었던 곳들이에요." actionLabel="전체 보기" actionHref="/discover" />
+          <SectionHeader title="저장한 장소" subtitle="다시 보고 싶었던 곳들이에요." actionLabel="전체 보기" actionHref="/mypage" />
           <Scroller>
             {savedPlaces.map((place) => (
               <PlaceCard key={place.id} href={`/discover/places/${encodeURIComponent(place.id)}`}>
