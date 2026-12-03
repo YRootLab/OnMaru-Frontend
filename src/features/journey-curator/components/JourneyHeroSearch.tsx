@@ -1,16 +1,39 @@
-'use client';
+"use client";
 
-import React, { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import styled from '@emotion/styled';
-import { HugeiconsIcon } from '@hugeicons/react'
-import { SparklesIcon, Search01Icon, ArrowRight01Icon, Compass01Icon, CloudIcon, ShoppingBag01Icon, HeadphonesIcon, CloudRainIcon, Leaf01Icon, SproutIcon, LoaderCircleIcon, Cancel01Icon } from '@hugeicons/core-free-icons'
-import { palette, lightPalette, meok, surface, fontSize, ringShadow } from '@/design-system/tokens';
-import { useJourneyStore } from '../store/useJourneyStore';
-import { HOME_HERO_PLACEHOLDER, HOME_HERO_TITLE } from './homePresentationContracts';
-import { useAuth } from '@/features/auth';
-import { useIsAppleDevice } from '@/shared/hooks/useIsAppleDevice';
-import type { MoodId } from '../types/journey.types';
+import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import styled from "@emotion/styled";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  SparklesIcon,
+  Search01Icon,
+  ArrowRight01Icon,
+  Compass01Icon,
+  CloudIcon,
+  ShoppingBag01Icon,
+  HeadphonesIcon,
+  CloudRainIcon,
+  Leaf01Icon,
+  SproutIcon,
+  LoaderCircleIcon,
+  Cancel01Icon,
+} from "@hugeicons/core-free-icons";
+import {
+  palette,
+  lightPalette,
+  meok,
+  surface,
+  fontSize,
+  ringShadow,
+} from "@/design-system/tokens";
+import { useJourneyStore } from "../store/useJourneyStore";
+import {
+  HOME_HERO_PLACEHOLDER,
+  HOME_HERO_TITLE,
+} from "./homePresentationContracts";
+import { useAuth } from "@/features/auth";
+import { useIsAppleDevice } from "@/shared/hooks/useIsAppleDevice";
+import type { MoodId } from "../types/journey.types";
 
 interface MoodOption {
   id: MoodId;
@@ -25,7 +48,7 @@ function useMoodOptions(): { moods: MoodOption[]; loading: boolean } {
 
   React.useEffect(() => {
     let cancelled = false;
-    fetch('/api/home/mood-options')
+    fetch("/api/home/mood-options")
       .then((r) => r.json())
       .then((data: { moods: MoodOption[] }) => {
         if (cancelled) return;
@@ -37,7 +60,9 @@ function useMoodOptions(): { moods: MoodOption[]; loading: boolean } {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return { moods, loading };
@@ -49,13 +74,13 @@ const Container = styled.div<{ $compact?: boolean }>`
   align-items: center;
   text-align: center;
   width: 100%;
-  max-width: ${({ $compact }) => ($compact ? '760px' : '900px')};
+  max-width: ${({ $compact }) => ($compact ? "760px" : "900px")};
   margin: 0 auto;
-  padding: ${({ $compact }) => ($compact ? '0 20px 16px' : '64px 20px 24px')};
+  padding: ${({ $compact }) => ($compact ? "0 20px 16px" : "64px 20px 24px")};
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 
   @media (max-width: 640px) {
-    padding: ${({ $compact }) => ($compact ? '0 12px 12px' : '40px 12px 16px')};
+    padding: ${({ $compact }) => ($compact ? "0 12px 12px" : "40px 12px 16px")};
   }
 `;
 
@@ -75,7 +100,7 @@ const EyebrowBadge = styled.div`
   margin-bottom: 18px;
   backdrop-filter: blur(8px);
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     background: rgba(255, 110, 30, 0.12);
     box-shadow: ${ringShadow.dark.button};
     color: ${palette.juhong[400]};
@@ -99,7 +124,7 @@ const Title = styled.h1`
   line-height: 1.28;
   margin: 0 0 14px;
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     color: #f8fafc;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
   }
@@ -121,7 +146,7 @@ const Subtitle = styled.p`
   max-width: 640px;
   word-break: keep-all;
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     color: #cbd5e1;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   }
@@ -137,7 +162,7 @@ const SearchFormWrapper = styled.div<{ $compact?: boolean }>`
   position: relative;
   isolation: isolate;
   width: 100%;
-  max-width: ${({ $compact }) => ($compact ? '640px' : '720px')};
+  max-width: ${({ $compact }) => ($compact ? "640px" : "720px")};
   margin: 0 auto;
 `;
 
@@ -159,11 +184,13 @@ const OniBubble = styled.div<{ $visible?: boolean }>`
   border: 1px solid rgba(255, 255, 255, 0.16);
   pointer-events: none;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
   z-index: 30;
 
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 100%;
     left: 50%;
@@ -173,13 +200,14 @@ const OniBubble = styled.div<{ $visible?: boolean }>`
     border-color: rgba(14, 16, 22, 0.85) transparent transparent transparent;
   }
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     background: rgba(255, 255, 255, 0.88);
     color: #111827;
     border-color: rgba(0, 0, 0, 0.12);
 
     &::after {
-      border-color: rgba(255, 255, 255, 0.88) transparent transparent transparent;
+      border-color: rgba(255, 255, 255, 0.88) transparent transparent
+        transparent;
     }
   }
 
@@ -197,11 +225,11 @@ const OniTrack = styled.div<{ $compact?: boolean; $isTyping?: boolean }>`
   right: 0;
   height: 140px;
   pointer-events: none;
-  overflow: ${({ $isTyping }) => ($isTyping ? 'visible' : 'hidden')};
+  overflow: ${({ $isTyping }) => ($isTyping ? "visible" : "hidden")};
   z-index: 10;
   ${({ $isTyping }) =>
     $isTyping
-      ? ''
+      ? ""
       : `
     mask-image: linear-gradient(
       to right,
@@ -233,7 +261,10 @@ const OniTrack = styled.div<{ $compact?: boolean; $isTyping?: boolean }>`
   }
 `;
 
-const OniVideoBox = styled.div<{ $isTyping?: boolean; $direction?: 'right' | 'left' }>`
+const OniVideoBox = styled.div<{
+  $isTyping?: boolean;
+  $direction?: "right" | "left";
+}>`
   position: relative;
   width: 96px;
   height: 82px;
@@ -243,8 +274,8 @@ const OniVideoBox = styled.div<{ $isTyping?: boolean; $direction?: 'right' | 'le
   background: transparent;
   ${({ $isTyping, $direction }) =>
     $isTyping
-      ? `transform: ${$direction === 'left' ? 'scaleX(-1)' : 'scaleX(1)'};`
-      : 'animation: oniFlip 42s linear infinite;'}
+      ? `transform: ${$direction === "left" ? "scaleX(-1)" : "scaleX(1)"};`
+      : "animation: oniFlip 42s linear infinite;"}
   transform-origin: center bottom;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -269,7 +300,8 @@ const OniVideoBox = styled.div<{ $isTyping?: boolean; $direction?: 'right' | 'le
     }
   }
 
-  img, video {
+  img,
+  video {
     position: absolute;
     bottom: -22px;
     left: 50%;
@@ -292,8 +324,8 @@ const OniVideoBox = styled.div<{ $isTyping?: boolean; $direction?: 'right' | 'le
     height: 68px;
     ${({ $isTyping, $direction }) =>
       $isTyping
-        ? `transform: ${$direction === 'left' ? 'scaleX(-1)' : 'scaleX(1)'};`
-        : 'animation: oniFlipMobile 42s linear infinite;'}
+        ? `transform: ${$direction === "left" ? "scaleX(-1)" : "scaleX(1)"};`
+        : "animation: oniFlipMobile 42s linear infinite;"}
 
     img, video {
       bottom: -18px;
@@ -345,7 +377,7 @@ const OniWalkerContainer = styled.div<{
   transform-origin: center bottom;
 
   ${({ $isTyping, $typingLeft }) =>
-    $isTyping && typeof $typingLeft === 'number'
+    $isTyping && typeof $typingLeft === "number"
       ? `
     left: ${$typingLeft}px;
     animation: none;
@@ -516,7 +548,7 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 9999px;
-  padding: ${({ $compact }) => ($compact ? '6px 8px 6px 20px' : '8px 10px 8px 24px')};
+  padding: ${({ $compact }) => ($compact ? "6px 8px 6px 20px" : "8px 10px 8px 24px")};
   border: 1.5px solid rgba(255, 85, 0, 0.32);
   box-shadow:
     0 0 0 1px rgba(255, 85, 0, 0.12),
@@ -528,73 +560,7 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
     border-color: rgba(255, 85, 0, 0.5);
   }
 
-  @keyframes heroAmbientGlow {
-    0% {
-      background-position: 0% 50%;
-      filter: blur(14px);
-      transform: scale(0.99);
-      opacity: 0.72;
-    }
-    50% {
-      background-position: 100% 50%;
-      filter: blur(18px);
-      transform: scale(1.01);
-      opacity: 0.9;
-    }
-    100% {
-      background-position: 0% 50%;
-      filter: blur(14px);
-      transform: scale(0.99);
-      opacity: 0.72;
-    }
-  }
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -6px;
-    border-radius: 9999px;
-    background: linear-gradient(
-      120deg,
-      rgba(255, 85, 0, 0.28) 0%,
-      rgba(255, 136, 64, 0.2) 35%,
-      rgba(255, 60, 0, 0.14) 70%,
-      rgba(255, 106, 16, 0.26) 100%
-    );
-    background-size: 250% 250%;
-    filter: blur(14px);
-    opacity: 0.75;
-    pointer-events: none;
-    animation: heroAmbientGlow 7s ease-in-out infinite;
-    transition: opacity 0.3s ease, filter 0.3s ease;
-    z-index: -2;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: 9999px;
-    background: radial-gradient(
-      220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(255, 85, 0, 0.18) 0%,
-      rgba(255, 136, 64, 0.08) 45%,
-      transparent 80%
-    );
-    filter: blur(16px);
-    opacity: calc(var(--mouse-active, 0) * 0.7);
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-    z-index: -1;
-  }
-
-  &:hover::before,
-  &:focus-within::before {
-    opacity: 0.35;
-    filter: blur(16px);
-  }
-
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     background: rgba(22, 28, 40, 0.82);
     border: 1.5px solid rgba(255, 106, 16, 0.4);
     box-shadow:
@@ -605,47 +571,18 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
     &:hover {
       border-color: rgba(255, 106, 16, 0.6);
     }
-
-    &::before {
-      background: linear-gradient(
-        120deg,
-        rgba(255, 106, 16, 0.35) 0%,
-        rgba(255, 136, 64, 0.22) 35%,
-        rgba(255, 60, 0, 0.16) 70%,
-        rgba(255, 106, 16, 0.32) 100%
-      );
-      background-size: 250% 250%;
-      filter: blur(16px);
-      opacity: 0.85;
-      animation: heroAmbientGlow 7s ease-in-out infinite;
-    }
-
-    &::after {
-      background: radial-gradient(
-        220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        rgba(255, 106, 16, 0.2) 0%,
-        rgba(255, 136, 64, 0.09) 45%,
-        transparent 80%
-      );
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::before {
-      animation: none;
-    }
   }
 
   &:focus-within {
     transform: translateY(-2px);
-    border-color: #FF5500;
+    border-color: #ff5500;
     box-shadow:
       0 0 0 2px rgba(255, 85, 0, 0.3),
       0 0 16px rgba(255, 85, 0, 0.1),
       0 8px 24px rgba(255, 136, 64, 0.08);
 
-    [data-theme='dark'] & {
-      border-color: #FF6A10;
+    [data-theme="dark"] & {
+      border-color: #ff6a10;
       box-shadow:
         0 0 0 2px rgba(255, 106, 16, 0.4),
         0 0 16px rgba(255, 106, 16, 0.12),
@@ -654,7 +591,7 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   }
 
   @media (max-width: 640px) {
-    padding: ${({ $compact }) => ($compact ? '4px 6px 4px 14px' : '6px 6px 6px 16px')};
+    padding: ${({ $compact }) => ($compact ? "4px 6px 4px 14px" : "6px 6px 6px 16px")};
     gap: 8px;
   }
 `;
@@ -665,7 +602,7 @@ const SearchIconWrap = styled.div`
   color: ${palette.juhong[500]};
   flex-shrink: 0;
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     color: ${palette.juhong[400]};
   }
 `;
@@ -683,7 +620,7 @@ const Input = styled.input`
   color: #111827;
   padding: 8px 0;
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     color: #ffffff;
     caret-color: ${palette.juhong[400]};
   }
@@ -692,7 +629,7 @@ const Input = styled.input`
     color: #9ca3af;
     font-weight: 400;
 
-    [data-theme='dark'] & {
+    [data-theme="dark"] & {
       color: #6b7280;
     }
   }
@@ -707,8 +644,8 @@ const SubmitButton = styled.button<{ $disabled?: boolean; $compact?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: ${({ $compact }) => ($compact ? '36px' : '44px')};
-  height: ${({ $compact }) => ($compact ? '36px' : '44px')};
+  width: ${({ $compact }) => ($compact ? "36px" : "44px")};
+  height: ${({ $compact }) => ($compact ? "36px" : "44px")};
   border-radius: 50%;
   border: none;
   background: #f3f4f6;
@@ -718,8 +655,8 @@ const SubmitButton = styled.button<{ $disabled?: boolean; $compact?: boolean }>`
   box-shadow: none;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
-  [data-theme='dark'] & {
-    background: rgba(255, 255, 255, 0.10);
+  [data-theme="dark"] & {
+    background: rgba(255, 255, 255, 0.1);
     color: #e4e4e7;
     box-shadow: none;
   }
@@ -730,7 +667,7 @@ const SubmitButton = styled.button<{ $disabled?: boolean; $compact?: boolean }>`
     box-shadow: none;
     transform: scale(1.05);
 
-    [data-theme='dark'] & {
+    [data-theme="dark"] & {
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
       box-shadow: none;
@@ -742,7 +679,7 @@ const SubmitButton = styled.button<{ $disabled?: boolean; $compact?: boolean }>`
     transform: scale(0.95);
     box-shadow: none;
 
-    [data-theme='dark'] & {
+    [data-theme="dark"] & {
       background: rgba(255, 255, 255, 0.24);
     }
   }
@@ -782,8 +719,8 @@ const MoodChip = styled.button<{ $active: boolean }>`
   border-radius: 9999px;
   border: none;
   box-shadow: ${({ $active }) => ($active ? ringShadow.light.focusJuhong : ringShadow.light.button)};
-  background: ${({ $active }) => ($active ? '#18181b' : 'rgba(0, 0, 0, 0.045)')};
-  color: ${({ $active }) => ($active ? '#ffffff' : '#374151')};
+  background: ${({ $active }) => ($active ? "#18181b" : "rgba(0, 0, 0, 0.045)")};
+  color: ${({ $active }) => ($active ? "#ffffff" : "#374151")};
   font-family: inherit;
   font-size: 13.5px;
   font-weight: ${({ $active }) => ($active ? 650 : 500)};
@@ -793,21 +730,24 @@ const MoodChip = styled.button<{ $active: boolean }>`
   -webkit-backdrop-filter: blur(12px);
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 
-  [data-theme='dark'] & {
-    border: 1px solid ${({ $active }) => ($active ? 'transparent' : 'rgba(255, 255, 255, 0.12)')};
-    box-shadow: ${({ $active }) => ($active ? '0 4px 16px rgba(255, 255, 255, 0.25)' : '0 2px 8px rgba(0, 0, 0, 0.2)')};
-    background: ${({ $active }) => ($active ? '#ffffff' : 'rgba(255, 255, 255, 0.09)')};
-    color: ${({ $active }) => ($active ? '#18181b' : '#f1f5f9')};
+  [data-theme="dark"] & {
+    border: 1px solid
+      ${({ $active }) => ($active ? "transparent" : "rgba(255, 255, 255, 0.12)")};
+    box-shadow: ${({ $active }) => ($active ? "0 4px 16px rgba(255, 255, 255, 0.25)" : "0 2px 8px rgba(0, 0, 0, 0.2)")};
+    background: ${({ $active }) => ($active ? "#ffffff" : "rgba(255, 255, 255, 0.09)")};
+    color: ${({ $active }) => ($active ? "#18181b" : "#f1f5f9")};
   }
 
   svg {
-    color: ${({ $active }) => ($active ? `${palette.juhong[400]}` : '#6b7280')};
-    transition: color 0.2s ease, transform 0.2s ease;
+    color: ${({ $active }) => ($active ? `${palette.juhong[400]}` : "#6b7280")};
+    transition:
+      color 0.2s ease,
+      transform 0.2s ease;
   }
 
   &:hover {
-    background: ${({ $active }) => ($active ? '#27272a' : 'rgba(0, 0, 0, 0.075)')};
-    color: ${({ $active }) => ($active ? '#ffffff' : '#111827')};
+    background: ${({ $active }) => ($active ? "#27272a" : "rgba(0, 0, 0, 0.075)")};
+    color: ${({ $active }) => ($active ? "#ffffff" : "#111827")};
     box-shadow: ${({ $active }) => ($active ? ringShadow.light.focusJuhong : ringShadow.light.buttonHoverGlow)};
     transform: translateY(-2px);
 
@@ -816,9 +756,9 @@ const MoodChip = styled.button<{ $active: boolean }>`
       transform: scale(1.1);
     }
 
-    [data-theme='dark'] & {
-      background: ${({ $active }) => ($active ? '#f4f4f5' : 'rgba(255, 255, 255, 0.14)')};
-      color: ${({ $active }) => ($active ? '#18181b' : '#ffffff')};
+    [data-theme="dark"] & {
+      background: ${({ $active }) => ($active ? "#f4f4f5" : "rgba(255, 255, 255, 0.14)")};
+      color: ${({ $active }) => ($active ? "#18181b" : "#ffffff")};
       box-shadow: ${({ $active }) => ($active ? ringShadow.dark.focusJuhong : ringShadow.dark.buttonHoverGlow)};
 
       svg {
@@ -864,7 +804,7 @@ const RefineChip = styled.button`
   white-space: nowrap;
   transition: all 0.18s ease;
 
-  [data-theme='dark'] & {
+  [data-theme="dark"] & {
     background: rgba(255, 255, 255, 0.08);
     box-shadow: ${ringShadow.dark.button};
     color: #d1d5db;
@@ -876,7 +816,7 @@ const RefineChip = styled.button`
     box-shadow: ${ringShadow.light.buttonHoverGlow};
     transform: translateY(-1px);
 
-    [data-theme='dark'] & {
+    [data-theme="dark"] & {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
       box-shadow: ${ringShadow.dark.buttonHoverGlow};
@@ -888,20 +828,19 @@ const RefineChip = styled.button`
   }
 `;
 
-
 function getMoodIcon(id: string) {
   switch (id) {
-    case 'quiet':
+    case "quiet":
       return <HugeiconsIcon icon={CloudIcon} size={15} />;
-    case 'market':
+    case "market":
       return <HugeiconsIcon icon={ShoppingBag01Icon} size={15} />;
-    case 'story':
+    case "story":
       return <HugeiconsIcon icon={HeadphonesIcon} size={15} />;
-    case 'rain':
-    case 'rainy':
+    case "rain":
+    case "rainy":
       return <HugeiconsIcon icon={CloudRainIcon} size={15} />;
-    case 'nature':
-    case 'rest':
+    case "nature":
+    case "rest":
       return <HugeiconsIcon icon={SproutIcon} size={15} />;
     default:
       return <HugeiconsIcon icon={SparklesIcon} size={15} />;
@@ -909,13 +848,15 @@ function getMoodIcon(id: string) {
 }
 
 type JourneyHeroSearchProps = {
-
   searchFormRef?: React.RefObject<HTMLFormElement | null>;
 
   moodChipsRef?: React.RefObject<HTMLDivElement | null>;
 };
 
-export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: JourneyHeroSearchProps) {
+export default function JourneyHeroSearch({
+  searchFormRef,
+  moodChipsRef,
+}: JourneyHeroSearchProps) {
   const currentQuery = useJourneyStore((s) => s.currentQuery);
   const setQuery = useJourneyStore((s) => s.setQuery);
   const activeMood = useJourneyStore((s) => s.activeMood);
@@ -937,7 +878,9 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
 
   // 타이핑 위치 실시간 추적 상태 및 Ref
   const [typingX, setTypingX] = useState<number | null>(null);
-  const [facingDirection, setFacingDirection] = useState<'right' | 'left'>('right');
+  const [facingDirection, setFacingDirection] = useState<"right" | "left">(
+    "right",
+  );
   const prevQueryLenRef = useRef<number>(0);
   const textMeasurerRef = useRef<HTMLSpanElement>(null);
   const localFormRef = useRef<HTMLFormElement | null>(null);
@@ -945,7 +888,9 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
   const handleFormRef = (node: HTMLFormElement | null) => {
     localFormRef.current = node;
     if (searchFormRef) {
-      (searchFormRef as React.MutableRefObject<HTMLFormElement | null>).current = node;
+      (
+        searchFormRef as React.MutableRefObject<HTMLFormElement | null>
+      ).current = node;
     }
   };
 
@@ -961,7 +906,7 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
   }, [hasSearched]);
 
   useEffect(() => {
-    const trimmed = currentQuery || '';
+    const trimmed = currentQuery || "";
     if (!trimmed) {
       setTypingX(null);
       prevQueryLenRef.current = 0;
@@ -970,9 +915,9 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
 
     const currentLen = trimmed.length;
     if (currentLen > prevQueryLenRef.current) {
-      setFacingDirection('right');
+      setFacingDirection("right");
     } else if (currentLen < prevQueryLenRef.current) {
-      setFacingDirection('left');
+      setFacingDirection("left");
     }
     prevQueryLenRef.current = currentLen;
 
@@ -984,7 +929,10 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
       const oniWidth = isMobile ? 80 : 96;
       const targetLeft = Math.max(
         12,
-        Math.min(formWidth - oniWidth - 52, startPadding + textWidth - oniWidth / 2)
+        Math.min(
+          formWidth - oniWidth - 52,
+          startPadding + textWidth - oniWidth / 2,
+        ),
       );
       setTypingX(targetLeft);
     }
@@ -996,7 +944,7 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
     video.defaultMuted = true;
     video.muted = true;
     video.playbackRate = 0.8;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       video.pause();
     } else {
       video.play().catch(() => {});
@@ -1004,10 +952,10 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
   }, []);
 
   const defaultSuggestions = [
-    '+ 전통 찻집 더보기',
-    '+ 비 오는 날 코스',
-    '+ 걷는 시간 줄이기',
-    '+ 역사 해설 포함',
+    "+ 전통 찻집 더보기",
+    "+ 비 오는 날 코스",
+    "+ 걷는 시간 줄이기",
+    "+ 역사 해설 포함",
   ];
 
   const suggestions = currentPlan?.refineSuggestions?.length
@@ -1017,7 +965,7 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
   const guardAuth = () => {
     if (isAuthLoading) return false;
     if (!isLoggedIn) {
-      router.push('/auth/login');
+      router.push("/auth/login");
       return false;
     }
     return true;
@@ -1063,16 +1011,16 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
         <span
           ref={textMeasurerRef}
           style={{
-            position: 'absolute',
-            visibility: 'hidden',
+            position: "absolute",
+            visibility: "hidden",
             height: 0,
-            overflow: 'hidden',
-            whiteSpace: 'pre',
-            pointerEvents: 'none',
+            overflow: "hidden",
+            whiteSpace: "pre",
+            pointerEvents: "none",
           }}
           aria-hidden="true"
         >
-          {currentQuery || ''}
+          {currentQuery || ""}
         </span>
 
         {!hasSearched && (
@@ -1084,11 +1032,24 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
               aria-hidden="true"
             >
               <OniBubble $visible={Boolean(currentQuery)}>
-                {currentQuery ? '온이가 길을 비추고 있어요' : '온이가 길을 밝히고 있어요'}
+                {currentQuery
+                  ? "온이가 길을 비추고 있어요"
+                  : "온이가 길을 밝히고 있어요"}
               </OniBubble>
-              <OniVideoBox $isTyping={Boolean(currentQuery)} $direction={facingDirection}>
+              <OniVideoBox
+                $isTyping={Boolean(currentQuery)}
+                $direction={facingDirection}
+              >
                 {isApple || oniVideoError ? (
-                  <img src="/images/character/Oni_walking.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                  <img
+                    src="/images/character/Oni_walking.png"
+                    alt=""
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                    }}
+                  />
                 ) : (
                   <video
                     ref={oniVideoRef}
@@ -1105,7 +1066,11 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
                       e.currentTarget.play().catch(() => {});
                     }}
                   >
-                    <source src="/videos/Oni_walking_no_bg.webm" type="video/webm" onError={() => setOniVideoError(true)} />
+                    <source
+                      src="/videos/Oni_walking_no_bg.webm"
+                      type="video/webm"
+                      onError={() => setOniVideoError(true)}
+                    />
                   </video>
                 )}
               </OniVideoBox>
@@ -1127,15 +1092,29 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
             aria-label="여행하고 싶은 한옥이나 지역 입력"
           />
           {isGenerating ? (
-            <SubmitButton type="button" $disabled={isCancelling} $compact={hasSearched} onClick={handleCancel} aria-label="생성 취소">
+            <SubmitButton
+              type="button"
+              $disabled={isCancelling}
+              $compact={hasSearched}
+              onClick={handleCancel}
+              aria-label="생성 취소"
+            >
               {isCancelling ? (
-                <HugeiconsIcon icon={LoaderCircleIcon} size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                <HugeiconsIcon
+                  icon={LoaderCircleIcon}
+                  size={16}
+                  style={{ animation: "spin 1s linear infinite" }}
+                />
               ) : (
                 <HugeiconsIcon icon={Cancel01Icon} size={16} />
               )}
             </SubmitButton>
           ) : (
-            <SubmitButton type="submit" $compact={hasSearched} aria-label="맞춤 코스 찾기">
+            <SubmitButton
+              type="submit"
+              $compact={hasSearched}
+              aria-label="맞춤 코스 찾기"
+            >
               <HugeiconsIcon icon={Search01Icon} size={16} />
             </SubmitButton>
           )}
@@ -1152,7 +1131,7 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
                 disabled={isGenerating}
                 onClick={() => handleRefineClick(item)}
               >
-                {item.startsWith('+') ? item : `+ ${item}`}
+                {item.startsWith("+") ? item : `+ ${item}`}
               </RefineChip>
             ))}
           </RefineChipsContainer>
@@ -1172,17 +1151,25 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
                   if (guardAuth()) {
                     const moodQuery = mood.query || mood.label;
                     const typed = currentQuery.trim();
-                    const isPreviousMoodQuery = moods.some((item) => (item.query || item.label) === typed);
+                    const isPreviousMoodQuery = moods.some(
+                      (item) => (item.query || item.label) === typed,
+                    );
                     const combinedQuery =
-                      typed && !isPreviousMoodQuery && !moodQuery.includes(typed)
+                      typed &&
+                      !isPreviousMoodQuery &&
+                      !moodQuery.includes(typed)
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
                     selectMood(mood.id);
-                    router.push(`/journey?query=${encodeURIComponent(combinedQuery)}`);
+                    router.push(
+                      `/journey?query=${encodeURIComponent(combinedQuery)}`,
+                    );
                   }
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center' }}>{getMoodIcon(mood.id)}</span>
+                <span style={{ display: "inline-flex", alignItems: "center" }}>
+                  {getMoodIcon(mood.id)}
+                </span>
                 <span>{mood.label}</span>
               </MoodChip>
             );
