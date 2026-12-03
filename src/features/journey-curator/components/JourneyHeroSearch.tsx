@@ -119,14 +119,50 @@ const Title = styled.h1`
   font-family: var(--font-display);
   font-size: clamp(24px, 4.5vw, 42px);
   font-weight: 400;
-  color: #0f172a;
   letter-spacing: -0.035em;
   line-height: 1.28;
   margin: 0 0 14px;
 
+  /* 반사광이 쓱 지나가는 샤인 스윕: 평소엔 짙은 네이비, 밝은 밴드가 한 번 지나가고 멈춤 */
+  background: linear-gradient(
+    100deg,
+    #0f172a 0%,
+    #0f172a 45%,
+    #8296bd 49%,
+    #d6deef 50%,
+    #8296bd 51%,
+    #0f172a 55%,
+    #0f172a 100%
+  );
+  background-size: 300% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: heroTitleShine 4.5s ease-in-out infinite;
+
+  @keyframes heroTitleShine {
+    0% {
+      background-position: 100% 0;
+    }
+    30%,
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
   [data-theme="dark"] & {
+    background: none;
     color: #f8fafc;
+    -webkit-text-fill-color: #f8fafc;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-position: 0% 0;
   }
 
   @media (max-width: 640px) {
