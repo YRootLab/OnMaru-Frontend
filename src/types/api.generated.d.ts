@@ -4,89 +4,16 @@
  */
 
 export interface paths {
-    "/api/v1/visit-reviews/{reviewId}/likes/me": {
+    "/me/journey-credits": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        /**
-         * 방문 후기 좋아요 등록
-         * @description 방문 후기에 좋아요를 등록합니다. (본인이 작성한 후기에는 좋아요 불가)
-         */
-        put: operations["like"];
-        post?: never;
-        /**
-         * 방문 후기 좋아요 취소
-         * @description 이전에 등록한 방문 후기 좋아요를 취소합니다.
-         */
-        delete: operations["unlike"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saved-resources/places/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * 장소/한옥 북마크 및 찜하기 저장
-         * @description 특정 장소 또는 한옥을 내 보관함에 찜하기(저장) 처리합니다.
-         */
-        put: operations["savePlace"];
-        post?: never;
-        /**
-         * 장소/한옥 북마크 저장 취소
-         * @description 내 보관함에서 저장된 장소를 삭제합니다.
-         */
-        delete: operations["deletePlace"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saved-resources/odii-stories/{storyId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * 오디 오디오 도슨트 스토리 북마크/저장
-         * @description 특정 오디 오디오 스토리를 내 보관함에 저장(북마크)합니다.
-         */
-        put: operations["saveOdii"];
-        post?: never;
-        /**
-         * 오디 오디오 도슨트 스토리 북마크/저장 취소
-         * @description 보관함에 저장해 둔 오디 오디오 스토리를 삭제합니다.
-         */
-        delete: operations["deleteOdii"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/stamp-ranking": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 내 수결 랭킹 참여 상태 조회 */
-        get: operations["status"];
-        /** 내 수결 랭킹 참여 설정 변경 */
-        put: operations["update"];
+        /** Get the authenticated member's monthly AI journey credit balance */
+        get: operations["getJourneyCreditBalance"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -94,144 +21,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/curations/{placeId}": {
+    "/explorations": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        /** 큐레이션 override 저장 */
-        put: operations["upsert"];
+        /**
+         * List conversations available to the current actor
+         * @description Member-owned conversations do not expire automatically and remain until explicitly deleted or account deletion. Guest-owned conversations expire 24 hours after creation. A member may also see an exploration covered by a valid guest-to-member grant. Results are ordered by updatedAt DESC, explorationId DESC. Full paged turns are loaded from the turns resource.
+         */
+        get: operations["listExplorations"];
+        put?: never;
+        post: operations["createExploration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/explorations/{explorationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getExploration"];
+        put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/corpus/revisions/{revisionId}/ack": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
         /**
-         * 코퍼스 동기화 완료 수신확인(ACK)
-         * @description FastAPI AI 서비스가 리비전 문서 색인을 완료한 후 수신 확인(ACK)을 전송합니다.
+         * Delete one conversation and its turns/runs
+         * @description Only the actual guest/member owner may delete the conversation. A guest-to-member grant allows continuation but does not grant deletion of the guest-owned exploration. The exploration is hidden immediately, any active run is cancelled, and stored turns/result snapshots are physically removed by the deletion worker within 24 hours.
          */
-        post: operations["acknowledge"];
-        delete?: never;
+        delete: operations["deleteExploration"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/internal/v1/corpus/hanok/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 현재 공개 한옥 코퍼스 발행
-         * @description 공개 카탈로그에서 한옥 계열만 정규화해 bounded corpus revision으로 발행합니다.
-         */
-        post: operations["publishHanokCorpus"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/ai/source-revocations/snapshots": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createSnapshot"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/ai/runs/{runId}/progress": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["recordProgress"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/mcp/quality/tools/quality_get_run_observation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["getRunObservation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/mcp/quality/tools/quality_get_public_source_state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["getPublicSourceState"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/mcp/journey/tools/journey_execute_approved_lookup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["executeApprovedLookup"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/visit-reviews": {
+    "/explorations/{explorationId}/turns": {
         parameters: {
             query?: never;
             header?: never;
@@ -239,284 +69,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * 방문 후기 목록 조회 (글로벌/지역 범위)
-         * @description 스코프(ALL, REGION, MY 등)와 행정구역 코드를 지정하여 커서 페이징 방식의 방문 후기 피드를 조회합니다.
+         * Read the conversation transcript in pages
+         * @description Returns the owner-visible original user query with the corresponding sanitized structured assistant result snapshot. Items are ordered createdAt DESC, turnId DESC; the client reverses a page for chronological rendering. A cursor continues toward older turns. The newest active/pending turn may have response.status=PENDING. Text deltas are not part of the transcript contract.
          */
-        get: operations["listVisitReviews"];
+        get: operations["listExplorationTurns"];
         put?: never;
-        /**
-         * 외부 장소 방문 후기 작성 (멱등성 보장)
-         * @description Kakao 장소 정보와 방문 후기를 함께 받아 내부 장소를 resolve-or-create한 뒤 후기를 작성합니다.
-         */
-        post: operations["createExternalPlaceReview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/visit-reviews/{reviewId}/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 방문 후기 신고 접수
-         * @description 부적절하거나 유해한 방문 후기를 신고합니다. (본인 작성 후기는 신고 불가)
-         */
-        post: operations["report"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saved-journeys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 내가 저장한 AI 여정 목록 조회
-         * @description 로그인한 회원이 보관함에 저장해 둔 여정 목록을 커서 페이징 방식으로 조회합니다.
-         */
-        get: operations["list"];
-        put?: never;
-        /**
-         * 완성된 AI 여정 코스 내 보관함에 저장
-         * @description AI 탐색으로 구성된 여행 코스를 회원의 저장 여정 목록에 보관합니다.
-         */
-        post: operations["create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saved-journeys/{savedJourneyId}/resume": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 저장된 여정으로부터 AI 탐색 재개 (Resume)
-         * @description 과거에 저장해 둔 여정 스냅샷을 기반으로 새로운 AI 대화 세션을 생성하여 여행 계획을 이어서 수정/탐색합니다.
-         */
-        post: operations["resume"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/realtime/warmth": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 온기 반응 전송
-         * @description 같은 룸의 다른 SSE 구독자에게 warmth 이벤트를 브로드캐스트합니다. 응답은 fire-and-forget이므로 프론트는 응답을 기다리지 않아도 됩니다.
-         */
-        post: operations["warmth"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/places/{placeId}/visit-reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 특정 장소의 방문 후기 목록 조회
-         * @description 장소 ID(placeId)에 등록된 방문 후기들을 커서 페이징 방식으로 조회합니다.
-         */
-        get: operations["listPlaceVisitReviews"];
-        put?: never;
-        /**
-         * 방문 후기 작성 (멱등성 보장)
-         * @description 특정 장소에 방문 후기를 작성합니다. 멱등성 키(Idempotency-Key)를 지원하여 중복 제출을 방지합니다.
-         */
-        post: operations["createReview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/places/{placeId}/check-ins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 현재 위치로 한옥 방문 체크인 */
-        post: operations["checkIn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/operations/moderation/visit-reviews/{reviewId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 운영자 후기 검수 및 상태 변경
-         * @description 운영자가 신고되거나 검수 대기 중인 후기를 승인(PUBLISHED), 숨김(HIDDEN), 삭제(DELETED) 처리합니다.
-         */
-        post: operations["moderate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/operations/datalab/visitor-sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["sync"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/odii/stories/{storyId}/plays": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 오디오 스토리 재생 기록
-         * @description 오디오 스토리 재생 시작을 기록한다. 이번 주 인기 랭킹(popular-sounds)의 재생 수 신호로 사용된다.
-         */
-        post: operations["recordPlay"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createMapRoom"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/{roomId}/pins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["addMapRoomPin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/{roomId}/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["issueMapRoomInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/joins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["joinMapRoom"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/explorations/{explorationId}/turns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 여정 대화 transcript (턴 이력) 커서 페이징 조회
-         * @description 여정 대화에 기록된 사용자의 원문 질문 및 구조화된 어시스턴트 응답 스냅샷(TurnResponse) 이력을 조회합니다.
-         */
-        get: operations["listTurns"];
-        put?: never;
-        /**
-         * AI 대화 턴 추가 (추가 질의/피드백)
-         * @description 기존 여정 탐색 세션에 사용자의 추가 요구사항이나 명확화 응답(clarificationAnswer)을 전달하여 새로운 AI 런을 실행합니다.
-         */
         post: operations["createTurn"];
         delete?: never;
         options?: never;
@@ -524,7 +81,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/explorations/{explorationId}/runs/{runId}/cancel": {
+    "/explorations/{explorationId}/actions": {
         parameters: {
             query?: never;
             header?: never;
@@ -533,1178 +90,21 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * 진행 중인 AI 실행 런(Run) 취소
-         * @description 대기열(QUEUED) 또는 실행 중(RUNNING)인 AI 추천 생성을 즉시 취소합니다.
-         */
-        post: operations["cancelRun"];
+        /** @description Applies a state-versioned command. Reusing commandId with the same payload returns the original response; reuse with a different payload returns IDEMPOTENCY_CONFLICT. */
+        post: operations["applyExplorationAction"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/explorations/{explorationId}/actions": {
+    "/explorations/{explorationId}/runs/{runId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /**
-         * 여정 수정 액션 적용 (PIN, EXCLUDE, PROPOSAL)
-         * @description 코스 내 장소 고정(PIN), 제외(EXCLUDE), AI 추천 제안 수락/거절(APPLY_PROPOSAL, DISMISS_PROPOSAL) 액션을 적용합니다.
-         */
-        post: operations["applyAction"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 로그아웃
-         * @description 현재 활성화된 회원 세션을 만료시키고 세션 쿠키를 삭제합니다.
-         */
-        post: operations["logout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/admin/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 관리자 access token 갱신 */
-        post: operations["refresh"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/admin/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 관리자 로그아웃 */
-        post: operations["logout_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/admin/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 관리자 로그인 */
-        post: operations["login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/{memberId}/sanctions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 회원 제재 이력 조회 */
-        get: operations["list_1"];
-        put?: never;
-        /** 회원 제재 생성 */
-        post: operations["create_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reviews/{reviewId}/moderation-actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 관리자 후기 검수 상태 변경 */
-        post: operations["moderate_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipelines/{dataset}/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** pipeline 실행 요청 */
-        post: operations["run"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/journey-curator/explore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * AI 여정 탐색 세션 생성 (비동기 런 접수)
-         * @description 여행 질의(query), 지역 코드(regionCode)를 전달하여 AI 여정 탐색 세션을 생성하고 비동기 생성 런(Run)을 시작합니다.
-         */
-        post: operations["create_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/explorations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 대화형 여정 탐색 목록 조회
-         * @description 현재 사용자가 접근 가능한 여정 대화 목록을 최신순으로 커서 페이징 조회합니다.
-         */
-        get: operations["list_2"];
-        put?: never;
-        /**
-         * AI 여정 탐색 세션 생성 (비동기 런 접수)
-         * @description 여행 질의(query), 지역 코드(regionCode)를 전달하여 AI 여정 탐색 세션을 생성하고 비동기 생성 런(Run)을 시작합니다.
-         */
-        post: operations["create_3"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/members/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 현재 로그인한 내 프로필 조회
-         * @description 세션 쿠키 기반으로 현재 인증된 회원의 ID 및 닉네임 정보를 조회합니다.
-         */
-        get: operations["currentMember"];
-        put?: never;
-        post?: never;
-        /**
-         * 회원 탈퇴 및 계정 삭제 요청
-         * @description 회원 탈퇴를 접수하고 세션을 즉시 만료시키며 비식별화/삭제 프로세스를 시작합니다.
-         */
-        delete: operations["deleteCurrentMember"];
-        options?: never;
-        head?: never;
-        /**
-         * 내 익명 프로필 수정
-         * @description 표시 이름, 온니 캐릭터, 배경 중 전달한 값만 수정합니다.
-         */
-        patch: operations["updateCurrentMember"];
-        trace?: never;
-    };
-    "/internal/v1/corpus/revisions/{revisionId}/manifest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 코퍼스 리비전 매니페스트 조회
-         * @description 특정 리비전 ID에 포함된 모든 청크 및 문서 메타데이터 목록을 조회합니다.
-         */
-        get: operations["manifest"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/corpus/revisions/{revisionId}/documents/{documentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 코퍼스 단일 문서 내용 조회
-         * @description 특정 리비전에 속한 개별 문서의 원문 및 청크 상세 내용을 조회합니다.
-         */
-        get: operations["document"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/ai/source-revocations/watermark": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["watermark"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/ai/source-revocations/snapshots/{snapshotId}/public-places": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["snapshotPublicPlaces"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/ai/source-revocations/snapshots/{snapshotId}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["snapshotEvents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/v1/ai/source-revocations/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["events"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/kakao/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 카카오 소셜 로그인 시작 (OAuth2 인가 코드 요청)
-         * @description PKCE 보안 검증 및 Nonce 쿠키를 설정하고 카카오 로그인 인증 페이지로 302 리다이렉트합니다.
-         */
-        get: operations["startLogin"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/kakao/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 카카오 소셜 로그인 콜백 (인가 코드 수신 및 세션 발급)
-         * @description 카카오 인증 서버로부터 수신한 인가 코드를 검증하고 토큰을 교환하여 회원 세션 쿠키(__Host-onmaru-session)를 발급한 뒤 프론트엔드로 303 리다이렉트합니다.
-         */
-        get: operations["completeLogin"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/csrf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * CSRF 토큰 및 게스트 세션 발급
-         * @description 상태 변경(POST/PUT/PATCH/DELETE) API 호출 시 CSRF 방어를 위한 헤더 토큰 및 쿠키를 발급하며, 비회원인 경우 게스트 식별용 쿠키를 함께 설정합니다.
-         */
-        get: operations["csrfToken"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/visit-review-regions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 1.2 행정구역 목록 및 방문 후기 통계 조회
-         * @description 시/도(1단계) 또는 특정 시/도 하위의 시/군/구(2단계) 행정구역 목록과 각 구역별 누적 방문 후기 건수/지도 메트릭을 조회합니다.
-         */
-        get: operations["listVisitReviewRegions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stamps": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 수결 카탈로그 조회 */
-        get: operations["catalog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stamps/leaderboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 익명 수결 랭킹 조회 */
-        get: operations["leaderboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saved-resources": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 내가 저장한 리소스 목록 조회 (PLACE / ODII_STORY)
-         * @description 타입(type: PLACE 또는 ODII_STORY)별로 회원이 저장한 리소스 목록을 커서 페이징 방식으로 조회합니다.
-         */
-        get: operations["list_3"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saved-journeys/{savedJourneyId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 저장된 AI 여정 상세 조회
-         * @description 저장된 여정 ID(savedJourneyId)를 기반으로 코스 스냅샷, 방문 순서, 포함된 장소 상세 정보를 조회합니다.
-         */
-        get: operations["get"];
-        put?: never;
-        post?: never;
-        /**
-         * 저장된 AI 여정 삭제
-         * @description 보관함에 저장된 여정을 삭제합니다.
-         */
-        delete: operations["delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/regions/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * GPS 좌표 기반 행정구역 역지오코딩 해석 (Point-in-Polygon)
-         * @description 위도(lat)와 경도(lng) 좌표가 속한 1.2 행정구역(시/도, 시/군/구) 코드 및 명칭을 조회합니다.
-         */
-        get: operations["resolveRegion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/realtime/presence/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 룸 실시간 존재 SSE 스트림
-         * @description 연결 즉시 snapshot을 수신하고, 인원 변화·온기 반응을 실시간으로 push합니다. 25초마다 ping 코멘트가 전송됩니다.
-         */
-        get: operations["stream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/places/{placeId}/k-contents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["relations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/places/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 관광지/장소 표준 상세 조회
-         * @description 장소 ID(placeId)를 기반으로 기본 정보, 위치 좌표, 개요, 대표 사진, Odii 오디오 매핑 정보를 포함한 상세 정보를 조회합니다.
-         */
-        get: operations["canonicalPlace"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/place/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 관광지/장소 표준 상세 조회
-         * @description 장소 ID(placeId)를 기반으로 기본 정보, 위치 좌표, 개요, 대표 사진, Odii 오디오 매핑 정보를 포함한 상세 정보를 조회합니다.
-         */
-        get: operations["canonicalPlace_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/operations/moderation/queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 운영자 검수 대기열 큐 조회
-         * @description 운영자가 검수해야 할 신고 목록 및 대기열(Queue) 스냅샷을 조회합니다.
-         */
-        get: operations["queue"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/odii/stories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 오디 오디오 도슨트 스토리 목록 조회
-         * @description 언어, 카테고리, 행정구역 코드를 기반으로 오디 오디오 스토리 목록과 재생 시간, 커서 페이징 결과를 조회합니다.
-         */
-        get: operations["listStories"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/odii/stories/{storyId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 오디 오디오 도슨트 상세 및 스크립트 조회
-         * @description 오디오 스토리 ID를 기반으로 스트리밍 오디오 URL, 전체 자막/스크립트 텍스트, 장소 매핑 정보를 조회합니다.
-         */
-        get: operations["storyDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/odii/regions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 오디 오디오 지역 그룹 조회
-         * @description 광역 지역 그룹(서울·경기·인천 등)별 활성 오디오 스토리 수를 조회합니다. "지도로 듣는 이야기" 지역 탭에 사용합니다.
-         */
-        get: operations["regionGroups"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/members/nickname/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 닉네임 중복 확인
-         * @description 현재 회원의 기존 닉네임은 사용 가능한 것으로 판정합니다.
-         */
-        get: operations["checkNickname"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 내 활동 타임라인 조회 (월별 그룹화)
-         * @description 특정 월(YYYY-MM)에 발생한 나의 활동(방문 후기 작성, 여정 저장, 장소 찜하기, 오디오 도슨트 청취/북마크)을 일자별 그룹으로 묶어 커서 페이징 조회합니다.
-         */
-        get: operations["getTimeline"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/stamp-book": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 내 수결첩 조회 */
-        get: operations["book"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/journey-threads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 내 여정 탐색 대화 스레드 히스토리 목록 조회
-         * @description 로그인한 회원이 진행했던 AI 여정 탐색 스레드 목록을 최신순으로 커서 페이징 조회합니다.
-         */
-        get: operations["list_4"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me/journey-threads/{threadId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 여정 탐색 대화 스레드 상세 및 대화 턴 히스토리 조회
-         * @description 스레드 ID를 기반으로 대화 질의 내용, AI 생성 상태, 추천 결과, 턴별 변경 이력을 상세 조회합니다.
-         */
-        get: operations["get_1"];
-        put?: never;
-        post?: never;
-        /**
-         * 여정 탐색 대화 스레드 삭제
-         * @description 대화 스레드 기록을 삭제합니다.
-         */
-        delete: operations["delete_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map/places": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 지도 뷰포트/영역 기반 장소 검색
-         * @description 지도의 바운딩 박스(minLng,minLat,maxLng,maxLat) 또는 중심점(lat, lng, radius) 기반으로 화면 내 한옥 및 관광지 목록을 조회합니다.
-         */
-        get: operations["listMapPlaces"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/map/places": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 지도 뷰포트/영역 기반 장소 검색
-         * @description 지도의 바운딩 박스(minLng,minLat,maxLng,maxLat) 또는 중심점(lat, lng, radius) 기반으로 화면 내 한옥 및 관광지 목록을 조회합니다.
-         */
-        get: operations["listMapPlaces_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map/info/viewport": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["viewport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map/info/places": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_5"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/{roomId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMapRoom"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/{roomId}/snapshot": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMapRoomSnapshot"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listMyMapRooms"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/k-contents/works": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["works"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/k-contents/works/{workId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["work"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/insights/observations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 지역별 관측 데이터 및 방문 메트릭 시계열 조회
-         * @description 특정 행정구역(regionCode)의 기간별(from ~ to) 방문 통계, 체류 시간, 선호도 등 관측 지표 시계열 목록을 조회합니다.
-         */
-        get: operations["listObservations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/insights/heatmap": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 지도 히트맵 통계 지표 조회
-         * @description 특정 기준일자(date)와 지역 기준의 지도 히트맵 집계 데이터를 조회합니다.
-         */
-        get: operations["heatmap"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/trending-sounds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 홈 인기 오디오 조회
-         * @description 활성화된 Odii 오디오 스토리를 홈 인기 사운드 카드로 조회합니다.
-         */
-        get: operations["trendingSounds"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/popular-sounds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 홈 인기 오디오 TOP N 조회
-         * @description 최근 7일 재생 수·저장 수 기반 점수(2×재생+저장)로 랭킹한 오디오 스토리 TOP N을 조회한다. 신호가 없으면 최근 게시순으로 폴백한다(basis: FALLBACK_RECENT).
-         */
-        get: operations["popularSounds"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/popular-regions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 홈 인기 지역 조회
-         * @description 공개 방문 후기 집계를 기준으로 지역별 인기 지표를 조회합니다.
-         */
-        get: operations["popularRegions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/home/curated-courses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 홈 큐레이션 코스 조회
-         * @description 게시된 장소 목록을 홈 큐레이션 카드로 조회합니다.
-         */
-        get: operations["curatedCourses"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 서버 상태 확인
-         * @description 외부 저장소에 의존하지 않고 애플리케이션의 liveness를 확인합니다.
-         */
-        get: operations["health"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hanoks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 한옥 목록 조회 및 검색
-         * @description 키워드, 행정구역 코드, 카테고리(STAY, EXPERIENCE, HISTORIC), 대표 사진 유무를 기반으로 커서 페이징 방식의 한옥 목록을 조회합니다.
-         */
-        get: operations["listHanoks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hanoks/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 한옥 전용 상세 정보 조회
-         * @description 한옥 ID를 기반으로 건축 양식, 숙박/체험 정보, 편의시설, 에디토리얼 태그를 포함한 한옥 특화 상세 정보를 조회합니다.
-         */
-        get: operations["hanok"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hanoks/screen-hanok": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 스크린 속 한옥(K-콘텐츠) 조회
-         * @description 실제 촬영/등장이 출처와 함께 확인된 K-드라마·영화·K-POP 뮤직비디오 촬영지 한옥 목록을 조회합니다. AI가 출처(URL)와 함께 매칭한 항목만 게시되며, 사람 검수는 거치지 않습니다(ADR-0010).
-         */
-        get: operations["screenHanok"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/hanoks/monthly": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 이달의 한옥 에디토리얼 조회
-         * @description 특정 연/월(YYYY-MM)의 큐레이션된 이달의 한옥 매거진 에디토리얼 콘텐츠를 조회합니다.
-         */
-        get: operations["monthly"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/explorations/{explorationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * AI 여정 탐색 상태 및 스냅샷 조회
-         * @description 탐색 세션 ID를 기반으로 현재 확정된 코스, 제안 목록, 장소 상세 하이드레이션 데이터, 액션 상태를 조회합니다.
-         */
-        get: operations["get_2"];
-        put?: never;
-        post?: never;
-        /**
-         * 대화형 여정 탐색 삭제
-         * @description 지정된 여정 대화를 삭제(소프트 삭제)하고 진행 중인 비동기 run을 취소합니다. 오직 소유자만 삭제할 수 있습니다.
-         */
-        delete: operations["delete_2"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/explorations/{explorationId}/runs/{runId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * AI 실행 런(Run) 단건 상태 조회
-         * @description 비동기로 실행 중인 AI 추천 런(Run)의 현재 진행 상태(QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED)를 조회합니다.
-         */
         get: operations["getRun"];
         put?: never;
         post?: never;
@@ -1714,18 +114,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/explorations/{explorationId}/runs/{runId}/events": {
+    "/explorations/{explorationId}/runs/{runId}/events": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * AI 여정 생성 실시간 SSE 이벤트 스트림
-         * @description AI 여정 생성 과정(토큰 스트리밍, 코스 구성, 제안 생성, 상태 전이)을 Server-Sent Events(text/event-stream)로 실시간 수신합니다. Last-Event-ID 헤더를 통한 재연결 및 유실 이벤트 리플레이를 지원합니다.
-         */
-        get: operations["events_1"];
+        /** @description Notification channel only. The client must GET run and exploration snapshots after terminal, reset, reconnect, or tab restore. Event payload follows journey-sse-event.schema.json. First release emits run.stage, heartbeat, reset, auth_closed and run.terminal; run.text.delta is not emitted or rendered in this release. Last-Event-ID is the Spring-assigned per-run sequence. If the requested cursor is outside the replay window, ahead of the current sequence, or cannot be continued after restart, the server emits reset without an id; the client fetches snapshots, closes this EventSource, and opens a fresh stream without a stale cursor. */
+        get: operations["streamRunEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1734,341 +131,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/discovery/topics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 전통문화 탐색 주제 조회 */
-        get: operations["topics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/discovery/places": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 승인된 탐색 장소 목록·facet 조회 */
-        get: operations["places"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/discovery/places/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 승인된 탐색 장소 상세 조회 */
-        get: operations["place"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/admin/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 현재 관리자 조회 */
-        get: operations["me"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 관리자 회원 목록 조회 */
-        get: operations["users"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 관리자 후기 목록 조회 */
-        get: operations["reviews"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 관리자 미처리 신고 목록 조회 */
-        get: operations["reports"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipelines/{dataset}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** pipeline 상태 조회 */
-        get: operations["status_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipelines/{dataset}/runs/{runId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** pipeline 실행 단건 조회 */
-        get: operations["runDetails"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipelines/{dataset}/runs/{runId}/failures": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** pipeline 실행 실패 로그 조회 */
-        get: operations["failures"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/moderation/queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 관리자 moderation queue 조회 */
-        get: operations["queue_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/dashboard/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 관리자 대시보드 요약 조회 */
-        get: operations["summary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/curations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 큐레이션 override 목록 조회 */
-        get: operations["list_6"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/audit-logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 관리자 감사 로그 조회 */
-        get: operations["list_7"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tour/{operation}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["proxy"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 소리마루 스토리 검색
-         * @description 활성 Odii 스토리를 키워드로 검색합니다.
-         */
-        get: operations["searchStories"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stories/nearby": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 근처 소리마루 스토리 조회
-         * @description 좌표와 반경 안의 활성 Odii 스토리를 거리순으로 조회합니다.
-         */
-        get: operations["nearbyStories"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/recommendation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 소리마루 키워드 추천
-         * @description 키워드 일치도와 게시일을 기준으로 활성 Odii 스토리를 결정론적으로 추천합니다.
-         */
-        get: operations["recommendations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/map/heat": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 프론트엔드 지도 온기모드 히트맵 조회
-         * @description 지도 중심 좌표와 반경 안의 실제 시군구 방문 관측값을 FE 온기모드 계약으로 조회합니다.
-         */
-        get: operations["mapHeat"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/visit-reviews/{reviewId}": {
+    "/explorations/{explorationId}/runs/{runId}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -2077,61 +140,78 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        post: operations["cancelRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saved-journeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List only saved journeys owned by the current member. */
+        get: operations["listSavedJourneys"];
+        put?: never;
+        /** @description Save a committed exploration owned by the current member; conceal another actor's exploration as 404. */
+        post: operations["createSavedJourney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saved-journeys/{savedJourneyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSavedJourney"];
+        put?: never;
         post?: never;
+        delete: operations["deleteSavedJourney"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saved-journeys/{savedJourneyId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resumeSavedJourney"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/explorations/{explorationId}/turns/{turnId}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * 방문 후기 삭제
-         * @description 작성자 본인의 방문 후기를 삭제합니다.
+         * Record a content-free reaction to an owned turn
+         * @description turnId is the clientTurnId returned in the transcript. The actor must own the live conversation. Only eventId and type are accepted; free input, choice labels, chip text, queries and user identifiers must never be included. An eventId is unique within its turn. Identical replay is accepted; reusing the eventId with another type is invalid. Idempotency-Key replay does not consume the separate 60 reactions/minute/actor budget. This endpoint never consumes journey.ai usage.
          */
-        delete: operations["deleteReview"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/{roomId}/pins/{pinId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["removeMapRoomPin"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/map-rooms/{roomId}/invites/{inviteId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["revokeMapRoomInvite"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/{memberId}/sanctions/{sanctionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 회원 제재 해제 */
-        delete: operations["revoke"];
+        post: operations["recordJourneyTurnReaction"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2141,4709 +221,920 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ApiErrorResponse: {
-            schemaVersion?: string;
-            code?: string;
-            message?: string;
-            requestId?: string;
-            details?: {
-                [key: string]: Record<string, never>;
-            };
+        JourneyCreditBalance: {
+            /**
+             * Format: date
+             * @description First day of the current KST month
+             */
+            period: string;
+            remainingMonthlyCredits: number;
+            /** Format: date */
+            nextResetDate: string;
         };
-        StampRankingUpdateRequest: {
-            participating?: Record<string, never>;
-            unknownFields?: {
-                [key: string]: Record<string, never>;
-            };
-        };
-        CurationRequest: {
-            category?: string;
-            included?: boolean;
-            badges?: string[];
-        };
-        CorpusAcknowledgement: {
-            contractVersion?: string;
-            revisionId?: string;
-            manifestHash?: string;
+        JourneyReactionRequest: {
+            /** Format: uuid */
+            eventId: string;
             /** @enum {string} */
-            status?: "ACTIVE" | "REJECTED";
-            /** Format: int32 */
-            documentCount?: number;
-            /** Format: int32 */
-            tombstoneCount?: number;
-            embeddingProfile?: string;
-            /** Format: date-time */
-            completedAt?: string;
-            errorCode?: string;
+            type: "CLARIFICATION_CHOICE" | "CLARIFICATION_FREE_INPUT" | "CLARIFICATION_SKIP" | "CHIP_EDIT" | "CARD_CLICK" | "LIKE" | "DISLIKE" | "NO_RESPONSE_EXIT";
         };
-        CorpusManifest: {
-            contractVersion?: string;
-            revisionId?: string;
-            /** Format: date-time */
-            publishedAt?: string;
-            manifestHash?: string;
-            documents?: components["schemas"]["CorpusManifestEntry"][];
-        };
-        CorpusManifestEntry: {
-            documentId?: string;
-            kind?: string;
-            documentHash?: string;
-            state?: string;
-            contentUrl?: string;
-        };
-        InternalAiProgressPayload: {
-            schemaVersion?: string;
+        JourneyReactionAccepted: {
+            /** @constant */
+            schemaVersion: "1.3";
             /** Format: uuid */
-            runId?: string;
-            planHash?: string;
-            /** Format: int32 */
-            ordinal?: number;
-            stage?: string;
-            stepKey?: string;
-            status?: string;
-            /** Format: int32 */
-            count?: number;
+            eventId: string;
+            /** @constant */
+            accepted: true;
         };
-        QualityRunObservationRequest: {
-            runId?: string;
-        };
-        QualityPublicSourceStateRequest: {
-            sourceId?: string;
-            sourceRevision?: string;
-        };
-        JourneyQueryToolRequest: {
-            queryGrantId?: string;
-            regionCode?: string;
-            category?: string;
-            /** Format: int32 */
-            limit?: number;
-        };
-        CreateExternalPlaceReviewRequest: {
-            place?: components["schemas"]["ExternalPlaceRequest"];
-            text?: string;
-            mood?: string;
-            /** Format: int32 */
-            score?: number;
-            tags?: string[];
-        };
-        ExternalPlaceRequest: {
-            provider?: string;
-            externalId?: string;
-            name?: string;
-            /** Format: double */
-            lat?: number;
-            /** Format: double */
-            lng?: number;
-        };
-        /** @description 방문 후기 신고 요청 DTO */
-        ReportRequest: {
-            /**
-             * @description 신고 사유 (SPAM, ABUSE, OFFENSIVE, COPYRIGHT, PRIVACY, OTHER)
-             * @example SPAM
-             */
-            reason?: string;
-            /**
-             * @description 신고 상세 설명
-             * @example 장소와 전혀 무관한 광고성 글입니다.
-             */
-            detail?: string;
-        };
-        CreateRequest: {
-            /** Format: uuid */
-            explorationId?: string;
-            /** Format: int32 */
-            baseVersion?: number;
-            title?: string;
-            unknownFields?: {
-                [key: string]: Record<string, never>;
-            };
-        };
-        JourneyResponse: {
-            schemaVersion?: string;
-            /** Format: uuid */
-            savedJourneyId?: string;
-            title?: string;
-            /** Format: uuid */
-            sourceExplorationId?: string;
-            /** Format: int32 */
-            sourceVersion?: number;
-            /** Format: date-time */
-            savedAt?: string;
-            /** Format: int32 */
-            candidateCount?: number;
-            snapshot?: components["schemas"]["SnapshotResponse"];
-        };
-        SnapshotResponse: {
-            schemaVersion?: string;
-            board?: Record<string, never>;
-            pinnedRefs?: Record<string, never>[];
-            excludedRefs?: Record<string, never>[];
-            execution?: {
-                [key: string]: Record<string, never>;
-            };
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        ExplorationResumeResponse: {
-            schemaVersion?: string;
-            /** Format: uuid */
-            explorationId?: string;
-            /** Format: int32 */
-            stateVersion?: number;
-            board?: Record<string, never>;
-            pinnedRefs?: Record<string, never>[];
-            excludedRefs?: Record<string, never>[];
-            unavailableRefs?: Record<string, never>[];
-            execution?: {
-                [key: string]: Record<string, never>;
-            };
-            latestRun?: Record<string, never>;
-            pendingProposal?: Record<string, never>;
-            recentHistory?: Record<string, never>[];
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        ResumeResponse: {
-            schemaVersion?: string;
-            exploration?: components["schemas"]["ExplorationResumeResponse"];
-            unavailableRefs?: Record<string, never>[];
-        };
-        WarmthRequest: {
-            roomId?: string;
-            clientId?: string;
-            type?: string;
-            /** Format: double */
-            x?: number;
-        };
-        /** @description 방문 후기 작성 요청 DTO */
-        CreateReviewRequest: {
-            /**
-             * @description 후기 본문 내용 (최대 300 code points, 최대 5줄)
-             * @example 한옥의 고즈넉한 정취와 마당의 풍경이 정말 인상 깊었습니다.
-             */
-            text?: string;
-            /**
-             * @description 장소의 체감 분위기. 생략 가능
-             * @example 한적
-             * @enum {string}
-             */
-            mood?: "북적" | "한적";
-            /**
-             * Format: int32
-             * @description 정취 점수. 1부터 5까지, 생략 가능
-             * @example 5
-             */
-            score?: number;
-            /**
-             * @description 감성 키워드. 최대 5개, 항목당 최대 20 code points
-             * @example [
-             *       "고즈넉함",
-             *       "처마"
-             *     ]
-             */
-            tags?: string[];
-        };
-        CheckInRequest: {
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            /** Format: double */
-            accuracyMeters?: number;
-            unknownFields?: {
-                [key: string]: Record<string, never>;
-            };
-        };
-        /** @description 운영자 검수 조치 요청 DTO */
-        ModerationRequest: {
-            /**
-             * @description 변경할 다음 상태 (PUBLISHED, HIDDEN, DELETED)
-             * @example HIDDEN
-             */
-            nextStatus?: string;
-            /**
-             * @description 조치 사유 (POLICY_VIOLATION, SPAM_CONFIRMED, FALSE_REPORT, OTHER)
-             * @example SPAM_CONFIRMED
-             */
-            reason?: string;
-        };
-        DataLabOperationsResponse: {
-            buildGitSha?: string;
-            published?: boolean;
-            /** Format: int32 */
-            observationCount?: number;
-            /** Format: int32 */
-            skippedCount?: number;
-            /** Format: int32 */
-            quarantinedCount?: number;
-            reasons?: {
-                [key: string]: number;
-            };
-        };
-        CreateMapRoomResponse: {
-            schemaVersion?: string;
-            room?: components["schemas"]["RoomWithRoleDto"];
-            invite?: components["schemas"]["InviteWithTokenDto"];
-        };
-        InviteWithTokenDto: {
-            token?: string;
-            shareUrl?: string;
-            /** Format: date-time */
-            expiresAt?: string;
-        };
-        RoomWithRoleDto: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "CLOSED";
-            /** Format: date-time */
-            expiresAt?: string;
-            /** @enum {string} */
-            role?: "OWNER" | "MEMBER";
-        };
-        AddMapRoomPinRequest: {
-            /** Format: uuid */
-            opId?: string;
-            placeId?: string;
-        };
-        MapRoomPinCommandResponse: {
-            schemaVersion?: string;
-            /** Format: int64 */
-            seq?: number;
-            pin?: components["schemas"]["PinDto"];
-        };
-        PinDto: {
-            /** Format: uuid */
-            pinId?: string;
-            placeId?: string;
-            placeName?: string;
-            /** Format: double */
-            lat?: number;
-            /** Format: double */
-            lng?: number;
-            /** Format: uuid */
-            addedBy?: string;
-            /** Format: date-time */
-            addedAt?: string;
-            /** Format: int64 */
-            order?: number;
-        };
-        IssueMapRoomInviteResponse: {
-            schemaVersion?: string;
-            invite?: components["schemas"]["InviteWithTokenDto"];
-        };
-        JoinMapRoomRequest: {
-            token?: string;
-        };
-        JoinMapRoomResponse: {
-            schemaVersion?: string;
-            room?: components["schemas"]["RoomRefDto"];
-            /** @enum {string} */
-            role?: "OWNER" | "MEMBER";
-            alreadyMember?: boolean;
-        };
-        RoomRefDto: {
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "CLOSED";
-            /** Format: date-time */
-            expiresAt?: string;
-        };
-        ClarificationAnswer: {
-            clarificationId?: string;
-            choiceId?: string;
-            text?: string;
+        CreateExplorationRequest: {
+            query: string;
+            /** @constant */
+            locale: "ko-KR";
+            regionCode?: string | null;
         };
         CreateTurnRequest: {
             /** Format: uuid */
-            clientTurnId?: string;
-            /** Format: int32 */
-            baseVersion?: number;
-            query?: string;
-            clarificationAnswer?: components["schemas"]["ClarificationAnswer"];
+            clientTurnId: string;
+            baseVersion: number;
+            query: string;
+            clarificationAnswer?: components["schemas"]["ClarificationAnswer"] | null;
         };
-        JourneyRateLimitedResponse: {
-            schemaVersion?: string;
-            code?: string;
-            message?: string;
-            requestId?: string;
-            details?: {
-                [key: string]: Record<string, never>;
-            };
-            classification?: string;
-            /** Format: int32 */
-            status?: number;
-        };
-        RunAcceptedResponse: {
-            schemaVersion?: string;
+        ClarificationAnswer: {
+            clarificationId: string;
+            slot?: string | null;
+            optionId?: string | null;
+            choiceId?: string | null;
+            text?: string | null;
+            /** @default false */
+            skip: boolean;
+        } & ({
+            choiceId?: string;
+            text?: null;
+        } | {
+            choiceId?: null;
+            text?: string;
+        });
+        ActionCommandRequest: {
             /** Format: uuid */
-            explorationId?: string;
-            /** Format: uuid */
-            runId?: string;
-            /** Format: int32 */
-            stateVersion?: number;
-            runUrl?: string;
-            eventsUrl?: string;
-            snapshotUrl?: string;
+            commandId: string;
+            baseVersion: number;
+            action: components["schemas"]["ResourceAction"] | components["schemas"]["ProposalAction"];
         };
-        ClarificationResponse: {
-            id?: string;
-            reason?: string;
-            question?: string;
-            choices?: Record<string, never>[];
-            allowFreeText?: boolean;
+        ResourceAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PIN" | "UNPIN" | "EXCLUDE" | "UNEXCLUDE";
+            resourceRef: components["schemas"]["PlaceRef"];
         };
-        RunResponse: {
-            schemaVersion?: string;
+        ProposalAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "APPLY_PROPOSAL" | "DISMISS_PROPOSAL";
             /** Format: uuid */
-            runId?: string;
-            status?: string;
-            engine?: string;
-            degradedReason?: string;
-            stage?: string;
-            outcome?: string;
-            clarification?: components["schemas"]["ClarificationResponse"];
-            /** Format: int32 */
-            retryAfterMs?: number;
+            proposalId: string;
+        };
+        CreateSavedJourneyRequest: {
+            /** Format: uuid */
+            explorationId: string;
+            baseVersion: number;
+            title: string;
+        };
+        RunAccepted: {
+            /** @constant */
+            schemaVersion: "1.3";
+            /** Format: uuid */
+            explorationId: string;
+            /** Format: uuid */
+            runId: string;
+            stateVersion: number;
+            runUrl: string;
+            eventsUrl: string;
+            snapshotUrl: string;
+            credit?: components["schemas"]["CreditProjection"] | null;
+        };
+        CreditProjection: {
+            /** Format: uuid */
+            runId: string;
+            remainingMonthlyCredits: number;
+            /** Format: date */
+            period: string;
+            /** Format: date */
+            nextResetDate: string;
+        };
+        NeedState: {
+            where: string[];
+            what: string[];
+        };
+        RunSnapshot: {
+            /** @constant */
+            schemaVersion: "1.3";
+            /** Format: uuid */
+            runId: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** @enum {string} */
+            engine: "LLM" | "BASELINE";
+            /** @enum {string|null} */
+            degradedReason: "AI_QUOTA_EXCEEDED" | "AI_TIMEOUT" | "AI_INVALID_RESPONSE" | "AI_SERVICE_UNAVAILABLE" | null;
+            /**
+             * @description Public Spring-owned stage. FastAPI progress maps PREPARING_INPUT to INTERPRETING, RETRIEVING to RETRIEVING, SELECTING_EVIDENCE to itself, GENERATING to itself, and CHECKING_OUTPUT to VALIDATING. Spring final validation remains VALIDATING; persistence is PERSISTING.
+             * @enum {string|null}
+             */
+            stage: "INTERPRETING" | "RETRIEVING" | "SELECTING_EVIDENCE" | "GENERATING" | "VALIDATING" | "PERSISTING" | null;
+            /** @description Highest Spring-owned per-run SSE event sequence committed with this snapshot. QUEUED starts at 0; each new public event advances it once. A terminal snapshot includes the sequence of its run.terminal event. FastAPI ordinal is never exposed. */
+            sequence: number;
+            /** @enum {string|null} */
+            outcome: "INITIAL_BOARD" | "PROPOSAL" | "CLARIFICATION_REQUIRED" | "NO_RESULTS" | null;
+            clarification: components["schemas"]["RunClarification"] | null;
+            retryAfterMs: number;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            deadlineAt: string;
+            error: components["schemas"]["RunError"] | null;
+        } & ({
+            /** @constant */
+            status?: "QUEUED";
+            stage?: null;
+            outcome?: null;
+            clarification?: null;
+            startedAt?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "RUNNING";
+            /** @enum {string} */
+            stage?: "INTERPRETING" | "RETRIEVING" | "SELECTING_EVIDENCE" | "GENERATING" | "VALIDATING" | "PERSISTING";
+            outcome?: null;
+            clarification?: null;
             /** Format: date-time */
             startedAt?: string;
-            /** Format: date-time */
-            deadlineAt?: string;
-            error?: Record<string, never>;
-        };
-        ActionBody: {
-            type?: string;
-            resourceRef?: components["schemas"]["ResourceBody"];
-            /** Format: uuid */
-            proposalId?: string;
-        };
-        ActionRequest: {
-            /** Format: uuid */
-            commandId?: string;
-            /** Format: int32 */
-            baseVersion?: number;
-            action?: components["schemas"]["ActionBody"];
-        };
-        ResourceBody: {
-            type?: string;
-            id?: string;
-        };
-        ExplorationResponse: {
-            schemaVersion?: string;
-            /** Format: uuid */
-            explorationId?: string;
-            /** Format: int32 */
-            stateVersion?: number;
-            board?: Record<string, never>;
-            pinnedRefs?: Record<string, never>[];
-            excludedRefs?: Record<string, never>[];
-            unavailableRefs?: Record<string, never>[];
-            execution?: {
-                [key: string]: Record<string, never>;
-            };
-            latestRun?: components["schemas"]["RunResponse"];
-            pendingProposal?: Record<string, never>;
-            recentHistory?: Record<string, never>[];
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        AdminLoginRequest: {
-            email?: string;
-            password?: string;
-        };
-        SanctionRequest: {
-            reason?: string;
-            /** Format: date-time */
-            startsAt?: string;
-            /** Format: date-time */
-            endsAt?: string;
-        };
-        PipelineRunRequest: {
-            scope?: string;
-        };
-        JsonNode: {
-            floatingPointNumber?: boolean;
-            integralNumber?: boolean;
-            container?: boolean;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            stage?: null;
             /** @enum {string} */
-            nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
-            valueNode?: boolean;
-            pojo?: boolean;
-            short?: boolean;
-            int?: boolean;
-            double?: boolean;
-            bigDecimal?: boolean;
-            bigInteger?: boolean;
-            boolean?: boolean;
-            binary?: boolean;
-            missingNode?: boolean;
-            /** @deprecated */
-            textual?: boolean;
-            object?: boolean;
-            string?: boolean;
-            long?: boolean;
-            number?: boolean;
-            array?: boolean;
-            empty?: boolean;
-            null?: boolean;
-            float?: boolean;
-            embeddedValue?: boolean;
+            outcome?: "INITIAL_BOARD" | "PROPOSAL" | "NO_RESULTS";
+            clarification?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            stage?: null;
+            /** @constant */
+            outcome?: "CLARIFICATION_REQUIRED";
+            clarification?: components["schemas"]["RunClarification"];
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "FAILED";
+            stage?: null;
+            outcome?: null;
+            clarification?: null;
+            error?: components["schemas"]["RunError"];
+        } | {
+            /** @constant */
+            status?: "CANCELLED";
+            stage?: null;
+            outcome?: null;
+            clarification?: null;
+            error?: null;
+        });
+        RunClarification: {
+            id: string;
+            /** @enum {string} */
+            reason: "REGION_MISSING" | "REGION_AMBIGUOUS" | "UNSUPPORTED_CONDITION" | "AMBIGUOUS_TARGET" | "CONFLICTING_CONDITIONS" | "UNSUPPORTED_SCOPE" | "SEMANTIC_LOSS";
+            question: string;
+            slot: string;
+            preface: string | null;
+            options: {
+                id: string;
+                label: string;
+            }[];
+            choices: components["schemas"]["ClarificationChoice"][];
+            allowFreeText: boolean;
+            allowSkip: boolean;
+            round: number;
+            maxRounds: number;
         };
-        MemberMeResponse: {
-            schemaVersion?: string;
-            id?: string;
-            displayName?: string;
-            characterId?: string;
-            backgroundId?: string;
+        ClarificationChoice: {
+            id: string;
+            label: string;
+            regionCode: string | null;
         };
-        CorpusDocument: {
-            contractVersion?: string;
-            revisionId?: string;
-            documentId?: string;
-            kind?: string;
-            sourceId?: string;
-            sourceRevision?: string;
-            provenanceId?: string;
-            category?: string;
-            region?: string;
-            publicationEligible?: boolean;
-            text?: string;
-            documentHash?: string;
-        };
-        /** @description CSRF 토큰 발급 응답 */
-        CsrfTokenResponse: {
+        PlaceRef: {
             /**
-             * @description CSRF 검증용 마스킹 토큰
-             * @example d94b15c7-8c35-430b-9304-4b53efba8a19
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
-            token?: string;
+            type: "PlaceRef";
+            id: string;
+        };
+        RegionRef: {
             /**
-             * @description 클라이언트가 전송할 요청 헤더 키
-             * @example X-CSRF-TOKEN
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
-            headerName?: string;
+            type: "RegionRef";
+            id: string;
         };
-        StampCatalogResponse: {
-            schemaVersion?: string;
-            stamps?: components["schemas"]["StampDefinitionResponse"][];
+        TopicRef: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicRef";
+            id: string;
         };
-        StampDefinitionResponse: {
-            code?: string;
-            name?: string;
-            description?: string;
-            conditionLabel?: string;
-            sealText?: string;
-            iconName?: string;
-            color?: string;
-            rarity?: string;
-            conditionType?: string;
-            /** Format: int32 */
-            requiredCount?: number;
-            regionGroup?: string;
-            /** Format: int32 */
-            sortOrder?: number;
+        ResourceRef: components["schemas"]["PlaceRef"] | components["schemas"]["RegionRef"] | components["schemas"]["TopicRef"];
+        GeoPoint: {
+            latitude: number;
+            longitude: number;
+            /** @enum {string} */
+            accuracy: "EXACT" | "APPROXIMATE";
         };
-        RankingEntryResponse: {
-            /** Format: int32 */
-            rank?: number;
+        ImageAsset: {
+            /** Format: uri */
+            url: string;
+            alt: string;
+            sourceName: string;
+        };
+        PlaceResource: {
+            ref: components["schemas"]["PlaceRef"];
+            title: string;
+            category: string;
+            regionRef: components["schemas"]["RegionRef"];
+            summary: string | null;
+            /** @description 도로명 또는 지번 주소. 선택 필드이며 카탈로그에 없으면 null */
+            address?: string | null;
+            image: components["schemas"]["ImageAsset"] | null;
+            location: components["schemas"]["GeoPoint"] | null;
+            sourceRefs: string[];
+            unavailableFields: string[];
+        };
+        RegionResource: {
+            ref: components["schemas"]["RegionRef"];
+            title: string;
+        };
+        TopicResource: {
+            ref: components["schemas"]["TopicRef"];
+            title: string;
+            description: string | null;
+        };
+        Evidence: {
+            id: string;
+            /** @enum {string} */
+            kind: "PROVIDER_FIELD" | "EDITORIAL_NOTE" | "SPATIAL_CALCULATION";
+            sourceName: string;
+            /** Format: uri */
+            sourceUrl: string | null;
+            sourceRevision: string | null;
+            summary: string;
+            /** Format: date-time */
+            asOf: string | null;
+        };
+        Relation: {
+            id: string;
+            sourceRef: components["schemas"]["ResourceRef"];
+            targetRef: components["schemas"]["ResourceRef"];
+            /** @enum {string} */
+            type: "LOCATED_IN" | "NEARBY" | "SHARES_VERIFIED_TOPIC" | "EDITORIAL_PAIRING";
+            label: string;
+            evidenceRefs: string[];
+        };
+        ConstraintCheck: {
+            /** @enum {string} */
+            key: "REGION" | "TOPIC" | "PACE" | "TIME_BUDGET";
+            /** @enum {string} */
+            status: "SATISFIED" | "VIOLATED" | "UNKNOWN";
+            label: string;
+            evidenceRefs: string[];
+        };
+        JourneyCandidate: {
+            placeRef: components["schemas"]["PlaceRef"];
+            reason: string;
+            evidenceRefs: string[];
+            relationRefs: string[];
+            constraintChecks: components["schemas"]["ConstraintCheck"][];
+        };
+        JourneyLeg: {
+            fromRef: components["schemas"]["PlaceRef"];
+            toRef: components["schemas"]["PlaceRef"];
+            order: number;
+            distanceMeters: number | null;
+            /** @enum {string} */
+            distanceKind: "STRAIGHT_LINE" | "UNKNOWN";
+            /** @enum {string} */
+            distanceBand: "NEAR" | "MEDIUM" | "FAR" | "UNKNOWN";
+        };
+        JourneyBoard: {
+            grounding?: components["schemas"]["GroundingDetails"];
+            title: string;
+            querySummary: string;
+            regionRef: components["schemas"]["RegionRef"];
+            candidates: components["schemas"]["JourneyCandidate"][];
+            legs: components["schemas"]["JourneyLeg"][];
+            resources: (components["schemas"]["PlaceResource"] | components["schemas"]["RegionResource"] | components["schemas"]["TopicResource"])[];
+            relations: components["schemas"]["Relation"][];
+            evidence: components["schemas"]["Evidence"][];
+        };
+        JourneyProposal: {
             /** Format: uuid */
-            publicId?: string;
-            nickname?: string;
-            /** @enum {string} */
-            nicknameType?: "GENERATED";
-            /** Format: int32 */
-            stampCount?: number;
-            /** Format: int32 */
-            visitedRegionCount?: number;
-            /** Format: int32 */
-            completionRate?: number;
-        };
-        StampLeaderboardResponse: {
-            schemaVersion?: string;
+            id: string;
+            baseVersion: number;
             /** Format: date-time */
-            generatedAt?: string;
-            entries?: components["schemas"]["RankingEntryResponse"][];
+            expiresAt: string;
+            /** @enum {string} */
+            status: "PENDING" | "INVALIDATED";
+            keptRefs: components["schemas"]["PlaceRef"][];
+            addedRefs: components["schemas"]["PlaceRef"][];
+            removedRefs: components["schemas"]["PlaceRef"][];
+            orderedRefs: components["schemas"]["PlaceRef"][];
+            board: components["schemas"]["JourneyBoard"];
+            unknowns: string[];
         };
-        PageResponse: {
-            schemaVersion?: string;
-            items?: components["schemas"]["SummaryResponse"][];
-            /** Format: int64 */
-            totalCount?: number;
-            nextCursor?: string;
-            hasMore?: boolean;
-        };
-        SummaryResponse: {
+        JourneyHistoryItem: {
             /** Format: uuid */
-            savedJourneyId?: string;
-            title?: string;
+            id: string;
+            /** @enum {string} */
+            type: "QUERY_SUBMITTED" | "BOARD_COMMITTED" | "PIN_CHANGED" | "PROPOSAL_READY" | "PROPOSAL_APPLIED" | "PROPOSAL_DISMISSED" | "RUN_FAILED";
+            /** Format: date-time */
+            createdAt: string;
+            query: string | null;
             /** Format: uuid */
-            sourceExplorationId?: string;
-            /** Format: int32 */
-            sourceVersion?: number;
-            /** Format: date-time */
-            savedAt?: string;
-            /** Format: int32 */
-            candidateCount?: number;
-        };
-        SseEmitter: {
-            /** Format: int64 */
-            timeout?: number;
-        };
-        CanonicalPlaceDetail: {
-            schemaVersion?: string;
-            placeId?: string;
-            name?: string;
-            category?: string;
-            region?: components["schemas"]["RegionProjection"];
-            address?: string;
-            coordinates?: components["schemas"]["CoordinatesProjection"];
-            images?: components["schemas"]["ImageProjection"][];
-            description?: string;
-            contentTags?: string[];
-            savedByMe?: boolean;
-        };
-        CoordinatesProjection: {
-            /** Format: double */
-            lat?: number;
-            /** Format: double */
-            lng?: number;
-        };
-        ImageProjection: {
-            url?: string;
-            alt?: string;
-        };
-        RegionProjection: {
-            regionCode?: string;
-            name?: string;
-        };
-        OdiiCoordinates: {
-            /** Format: double */
-            lat?: number;
-            /** Format: double */
-            lng?: number;
-        };
-        OdiiRegionRef: {
-            regionCode?: string;
-            name?: string;
-            level?: string;
-            parentRegionCode?: string;
-        };
-        OdiiStoryPage: {
-            schemaVersion?: string;
-            /** @enum {string} */
-            coverageStatus?: "COMPLETE" | "PARTIAL" | "MISSING" | "STALE";
-            language?: string;
-            /** @enum {string} */
-            languageStatus?: "EXACT" | "FALLBACK" | "MISSING";
-            items?: components["schemas"]["OdiiStorySummary"][];
-            /** Format: int64 */
-            totalCount?: number;
-            nextCursor?: string;
-            hasMore?: boolean;
-        };
-        OdiiStorySummary: {
-            storyId?: string;
-            title?: string;
-            audioTitle?: string;
-            category?: string;
-            region?: components["schemas"]["OdiiRegionRef"];
-            coordinates?: components["schemas"]["OdiiCoordinates"];
-            /** Format: int32 */
-            durationSeconds?: number;
-            imageUrl?: string;
-            linkedPlaceId?: string;
-            contentTags?: string[];
-            savedByMe?: boolean;
-        };
-        OdiiStoryDetail: {
-            schemaVersion?: string;
-            /** @enum {string} */
-            coverageStatus?: "COMPLETE" | "PARTIAL" | "MISSING" | "STALE";
-            language?: string;
-            /** @enum {string} */
-            languageStatus?: "EXACT" | "FALLBACK" | "MISSING";
-            story?: components["schemas"]["OdiiStorySummary"];
-            audioUrl?: string;
-            /** @enum {string} */
-            transcriptStatus?: "OFFICIAL" | "ESTIMATED" | "MISSING";
-            transcript?: components["schemas"]["OdiiTranscriptLine"][];
-        };
-        OdiiTranscriptLine: {
-            /** Format: int32 */
-            index?: number;
-            /** Format: double */
-            startSecond?: number;
-            text?: string;
-        };
-        OdiiRegionGroup: {
-            label?: string;
-            regionCodes?: string[];
-            /** Format: int64 */
-            storyCount?: number;
-        };
-        OdiiRegionGroupsPage: {
-            schemaVersion?: string;
-            language?: string;
-            /** @enum {string} */
-            languageStatus?: "EXACT" | "FALLBACK" | "MISSING";
-            groups?: components["schemas"]["OdiiRegionGroup"][];
-        };
-        NicknameAvailabilityResponse: {
-            available?: boolean;
-        };
-        MemberTimelineResponse: {
-            schemaVersion?: string;
-            month?: string;
-            groups?: components["schemas"]["TimelineGroupResponse"][];
-            /** Format: int64 */
-            totalCount?: number;
-            nextCursor?: string;
-            hasMore?: boolean;
-            /** Format: int32 */
-            unavailableCount?: number;
-        };
-        TimelineGroupResponse: {
-            date?: string;
-            items?: components["schemas"]["TimelineItemResponse"][];
-        };
-        TimelineItemResponse: {
-            id?: string;
-            /** @enum {string} */
-            type?: "SAVED_PLACE" | "SAVED_ODII_STORY" | "SAVED_JOURNEY" | "WROTE_VISIT_REVIEW";
-            /** Format: date-time */
-            occurredAt?: string;
-            title?: string;
-            subtitle?: string;
-            thumbnailUrl?: string;
-            target?: Record<string, never>;
-        };
-        MapRoomDetailResponse: {
-            schemaVersion?: string;
-            room?: components["schemas"]["RoomWithRoleDto"];
-            members?: components["schemas"]["MemberDto"][];
-        };
-        MemberDto: {
+            runId: string | null;
+            stateVersion: number;
             /** Format: uuid */
-            memberId?: string;
-            displayName?: string;
+            proposalId: string | null;
+            affectedRefs: components["schemas"]["PlaceRef"][];
+        };
+        JourneyExecution: {
+            dataMode: string;
             /** @enum {string} */
-            role?: "OWNER" | "MEMBER";
-            /** Format: date-time */
-            joinedAt?: string;
-            online?: boolean;
+            engine: "BASELINE" | "LLM";
+            rankingVersion: string;
+            datasetRevision: string;
         };
-        MapRoomSnapshotResponse: {
-            schemaVersion?: string;
-            /** Format: int64 */
-            lastSeq?: number;
-            pins?: components["schemas"]["PinDto"][];
-        };
-        MyMapRoomsResponse: {
-            schemaVersion?: string;
-            rooms?: components["schemas"]["MyRoomItemDto"][];
-        };
-        MyRoomItemDto: {
+        ExplorationSnapshot: {
+            /** @constant */
+            schemaVersion: "1.3";
             /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "CLOSED";
+            explorationId: string;
+            stateVersion: number;
+            board: components["schemas"]["JourneyBoard"] | null;
+            pinnedRefs: components["schemas"]["PlaceRef"][];
+            excludedRefs: components["schemas"]["PlaceRef"][];
+            unavailableRefs: components["schemas"]["PlaceRef"][];
+            execution: components["schemas"]["JourneyExecution"];
+            latestRun: components["schemas"]["RunSnapshot"] | null;
+            /** @description Validated */
+            needState?: components["schemas"]["NeedState"] | null;
+            credit?: components["schemas"]["CreditProjection"] | null;
+            pendingProposal: components["schemas"]["JourneyProposal"] | null;
+            recentHistory: components["schemas"]["JourneyHistoryItem"][];
             /** Format: date-time */
-            expiresAt?: string;
-            /** @enum {string} */
-            role?: "OWNER" | "MEMBER";
-            /** Format: date-time */
-            joinedAt?: string;
-        };
-        PublicHealthResponse: {
-            status?: string;
-        };
-        HanokCard: {
-            placeId?: string;
-            name?: string;
-            /** @enum {string} */
-            category?: "HANOK" | "HANOK_STAY" | "HANOK_CAFE" | "HANOK_EXPERIENCE" | "HISTORIC_SITE" | "NATURE_SITE" | "TRADITIONAL_MARKET" | "CULTURE_ART" | "TRADITIONAL_FOOD" | "GARDEN_ECOLOGY" | "LOCAL_SCENE" | "LEISURE_ACTIVITY";
-            regionName?: string;
-            address?: string;
-            coordinates?: components["schemas"]["MapCoordinates"];
-            thumbnailUrl?: string;
-            summary?: string;
-            tags?: string[];
-            savedByMe?: boolean;
-            /** Format: double */
-            lat?: number;
-            /** Format: double */
-            lng?: number;
-        };
-        HanokListPage: {
-            schemaVersion?: string;
-            items?: components["schemas"]["HanokCard"][];
-            /** Format: int64 */
-            totalCount?: number;
-            nextCursor?: string;
-            hasMore?: boolean;
-        };
-        MapCoordinates: {
-            /** Format: double */
-            lat?: number;
-            /** Format: double */
-            lng?: number;
-        };
-        HanokDetail: {
-            schemaVersion?: string;
-            placeId?: string;
-            name?: string;
-            /** @enum {string} */
-            category?: "HANOK" | "HANOK_STAY" | "HANOK_CAFE" | "HANOK_EXPERIENCE" | "HISTORIC_SITE" | "NATURE_SITE" | "TRADITIONAL_MARKET" | "CULTURE_ART" | "TRADITIONAL_FOOD" | "GARDEN_ECOLOGY" | "LOCAL_SCENE" | "LEISURE_ACTIVITY";
-            region?: components["schemas"]["RegionProjection"];
-            address?: string;
-            coordinates?: components["schemas"]["CoordinatesProjection"];
-            images?: components["schemas"]["ImageProjection"][];
-            description?: string;
-            highlights?: string[];
-            contentTags?: string[];
-            savedByMe?: boolean;
-            mapCard?: components["schemas"]["LinkedPlaceCard"];
-            odiiLinkedCard?: components["schemas"]["LinkedPlaceCard"];
-        };
-        LinkedPlaceCard: {
-            placeId?: string;
-            name?: string;
-            category?: string;
-            regionName?: string;
-            thumbnailUrl?: string;
-            savedByMe?: boolean;
-        };
-        ExplorationPage: {
-            schemaVersion?: string;
-            items?: components["schemas"]["ExplorationSummary"][];
-            /** Format: int64 */
-            totalCount?: number;
-            nextCursor?: string;
-            hasMore?: boolean;
+            updatedAt: string;
         };
         ExplorationSummary: {
             /** Format: uuid */
-            explorationId?: string;
-            title?: string;
-            lastUserQueryPreview?: string;
-            /** @enum {string} */
-            latestRunStatus?: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
-            /** Format: int32 */
-            candidateCount?: number;
-            /** Format: int32 */
-            pinnedCount?: number;
+            explorationId: string;
+            /** @description Safe display title derived from validated journey scope; not an editable title in v1. */
+            title: string;
+            /** @description Owner-visible preview of the original user query; never used as model memory or telemetry. */
+            lastUserQueryPreview: string | null;
+            /** @enum {string|null} */
+            latestRunStatus: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED" | null;
+            candidateCount: number;
+            pinnedCount: number;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
+        };
+        ExplorationPage: {
+            /** @constant */
+            schemaVersion: "1.3";
+            items: components["schemas"]["ExplorationSummary"][];
+            /** Format: int64 */
+            totalCount: number;
+            nextCursor: string | null;
+            hasMore: boolean;
+        };
+        ExplorationTurnPage: {
+            /** @constant */
+            schemaVersion: "1.3";
+            items: components["schemas"]["ExplorationTurn"][];
+            nextCursor: string | null;
+            hasMore: boolean;
         };
         ExplorationTurn: {
             /** Format: uuid */
-            turnId?: string;
-            query?: string;
+            turnId: string;
+            /** @description Original accepted user query for the owning actor's transcript display. Never include in logs */
+            query: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            runId?: string;
-            response?: components["schemas"]["TurnResponse"];
+            runId: string | null;
+            response: components["schemas"]["TurnResponse"];
+            /** @description 이 턴이 추천한 공개 장소 id 목록. 응답 response.board가 비어 있으면 서버가 이 목록으로 카드를 채운다. 선택 필드. */
             orderedRefs?: string[];
+            /** @description 기존 serializer의 검증된 턴별 이유 map. 선택 필드이며 HTML이 아닌 text로 렌더링한다. */
             placeReasons?: {
                 [key: string]: string;
             };
-            degradedReason?: string;
+            /**
+             * @description 추천 장소가 없을 때의 사유. 검색 후보 0건은 NO_CANDIDATES, 후보는 있었으나 선정 0건은 NO_RELEVANT_CANDIDATES. 추천이 있으면 null.
+             * @enum {string|null}
+             */
+            degradedReason?: "NO_CANDIDATES" | "NO_RELEVANT_CANDIDATES" | null;
         };
-        ExplorationTurnPage: {
-            schemaVersion?: string;
-            items?: components["schemas"]["ExplorationTurn"][];
-            nextCursor?: string;
-            hasMore?: boolean;
-        };
+        /** @description Immutable sanitized result captured for this turn. PENDING has the original result payload members null; COMPLETED has a non-null outcome and optional matching board/proposal/clarification; FAILED has only error non-null; CANCELLED has no result payload. PROPOSAL explicitly permits the original board=null/proposal-object variant OR the existing hydrated transcript board-object/proposal=null variant; both-object and both-null remain invalid. */
         TurnResponse: {
-            status?: string;
-            outcome?: string;
-            summary?: string;
-            board?: {
-                [key: string]: Record<string, never>;
+            grounding?: components["schemas"]["GroundingDetails"];
+            /** @enum {string} */
+            status: "PENDING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** @enum {string|null} */
+            outcome: "INITIAL_BOARD" | "PROPOSAL" | "CLARIFICATION_REQUIRED" | "NO_RESULTS" | null;
+            /** @description Plain text grounded summary; render as text */
+            summary: string | null;
+            board: components["schemas"]["JourneyBoard"] | null;
+            proposal: components["schemas"]["JourneyProposal"] | null;
+            clarification: components["schemas"]["RunClarification"] | null;
+            error: components["schemas"]["RunError"] | null;
+        } & ({
+            /** @constant */
+            status?: "PENDING";
+            outcome?: null;
+            summary?: null;
+            board?: null;
+            proposal?: null;
+            clarification?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            /** @constant */
+            outcome?: "INITIAL_BOARD";
+            board?: components["schemas"]["JourneyBoard"];
+            proposal?: null;
+            clarification?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            /** @constant */
+            outcome?: "PROPOSAL";
+            board?: null;
+            proposal?: components["schemas"]["JourneyProposal"];
+            clarification?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            /** @constant */
+            outcome?: "PROPOSAL";
+            board?: components["schemas"]["JourneyBoard"];
+            proposal?: null;
+            clarification?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            /** @constant */
+            outcome?: "CLARIFICATION_REQUIRED";
+            board?: null;
+            proposal?: null;
+            clarification?: components["schemas"]["RunClarification"];
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "COMPLETED";
+            /** @constant */
+            outcome?: "NO_RESULTS";
+            board?: null;
+            proposal?: null;
+            clarification?: null;
+            error?: null;
+        } | {
+            /** @constant */
+            status?: "FAILED";
+            outcome?: null;
+            summary?: null;
+            board?: null;
+            proposal?: null;
+            clarification?: null;
+            error?: components["schemas"]["RunError"];
+        } | {
+            /** @constant */
+            status?: "CANCELLED";
+            outcome?: null;
+            summary?: null;
+            board?: null;
+            proposal?: null;
+            clarification?: null;
+            error?: null;
+        });
+        /** @description Optional additive attribution; old responses may omit it. Tiers are AI-reported and BE reference-structure checked only, not independent semantic/source certification. Legacy absent tier is null, never inferred C. NOT_REPORTED with [] means no condition report; it does NOT mean a confirmed empty list or all constraints satisfied. REPORTED with [] is distinct from NOT_REPORTED; values are AI-reported and BE only validates shape, ownership and privacy bounds. */
+        GroundingDetails: {
+            places: {
+                [key: string]: components["schemas"]["PlaceGrounding"];
             };
-            proposal?: {
-                [key: string]: Record<string, never>;
-            };
-            clarification?: {
-                [key: string]: Record<string, never>;
-            };
-            error?: {
-                [key: string]: Record<string, never>;
-            };
+            summaryClaims: components["schemas"]["GroundingClaim"][];
+            /** @constant */
+            verificationScope: "STRUCTURAL_ONLY";
+            /** @enum {string|null} */
+            unverifiedConditionsStatus: "NOT_REPORTED" | "REPORTED" | null;
+            unverifiedConditions: string[] | null;
+        } & ({
+            /** @constant */
+            unverifiedConditionsStatus?: "NOT_REPORTED";
+            unverifiedConditions?: unknown[];
+        } | {
+            /** @constant */
+            unverifiedConditionsStatus?: "REPORTED";
+            unverifiedConditions?: unknown[];
+        });
+        PlaceGrounding: {
+            claims: components["schemas"]["GroundingClaim"][];
         };
-        MemberDeletingStatusResponse: {
-            schemaVersion?: string;
-            status?: string;
+        /** @description Total at most24 claims/6000 text characters. Explicit claim tier cannot exceed ANY referenced tier (A<B<C); unknown support cannot promote a claim. */
+        GroundingClaim: {
+            claimId: string;
+            /** @description Tiered claims use FACT/INTERPRETATION/PREFERENCE/CONNECTOR; legacy kinds remain unchanged with null tier. */
+            kind: string;
+            /** @enum {string|null} */
+            supportType?: "CANONICAL_VALUE" | "HISTORICAL_FACT" | "VERIFIED_RELATION" | "CONDITIONAL_PREFERENCE" | "INTERPRETATION" | null;
+            /** @description Render as text only. */
+            text: string;
+            /** @enum {string|null} */
+            tier: "A" | "B" | "C" | null;
+            reportedSources: components["schemas"]["ReportedGroundingSource"][];
         };
-        MapRoomPinRemoveResponse: {
-            schemaVersion?: string;
-            /** Format: int64 */
-            seq?: number;
+        /** @description AI-reported source identifiers, not a guessed URL or independent source authenticity proof. */
+        ReportedGroundingSource: {
+            evidenceId: string;
+            placeId: string;
+            sourceId: string | null;
+            sourceRevision: string | null;
+            /** @enum {string|null} */
+            tier: "A" | "B" | "C" | null;
+        };
+        /** @description Safe public error code only; provider message, stack and prompt are never exposed. */
+        RunError: {
+            /** @enum {string} */
+            code: "SERVICE_UNAVAILABLE" | "AI_QUOTA_EXCEEDED" | "AI_SERVICE_UNAVAILABLE" | "AI_INVALID_RESPONSE" | "AI_TIMEOUT" | "SAFETY_BLOCKED" | "JOURNEY_SCOPE_UNSUPPORTED";
+            requestId: string;
+        };
+        SavedJourneySummary: {
             /** Format: uuid */
-            pinId?: string;
+            savedJourneyId: string;
+            title: string;
+            /** Format: uuid */
+            sourceExplorationId: string | null;
+            sourceVersion: number;
+            /** Format: date-time */
+            savedAt: string;
+            candidateCount: number;
+        };
+        SavedJourney: {
+            /** Format: uuid */
+            savedJourneyId: string;
+            title: string;
+            /** Format: uuid */
+            sourceExplorationId: string | null;
+            sourceVersion: number;
+            /** Format: date-time */
+            savedAt: string;
+            candidateCount: number;
+            snapshot: components["schemas"]["SavedJourneySnapshot"];
+        };
+        /** @description Immutable sanitized snapshot without run, proposal, history, raw turn, or actor data. */
+        SavedJourneySnapshot: {
+            /** @constant */
+            schemaVersion: "1.2";
+            board: components["schemas"]["SavedJourneyBoard"];
+            pinnedRefs: components["schemas"]["PlaceRef"][];
+            excludedRefs: components["schemas"]["PlaceRef"][];
+            execution: components["schemas"]["JourneyExecution"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description Committed board that stores only canonical region/topic refs instead of a free-text query summary. */
+        SavedJourneyBoard: {
+            title: string;
+            summaryRefs: (components["schemas"]["RegionRef"] | components["schemas"]["TopicRef"])[];
+            regionRef: components["schemas"]["RegionRef"];
+            candidates: components["schemas"]["JourneyCandidate"][];
+            legs: components["schemas"]["JourneyLeg"][];
+            resources: (components["schemas"]["PlaceResource"] | components["schemas"]["RegionResource"] | components["schemas"]["TopicResource"])[];
+            relations: components["schemas"]["Relation"][];
+            evidence: components["schemas"]["Evidence"][];
+        };
+        SavedJourneyPage: {
+            /** @constant */
+            schemaVersion: "1.2";
+            items: components["schemas"]["SavedJourneySummary"][];
+            /** Format: int64 */
+            totalCount: number;
+            nextCursor: string | null;
+            hasMore: boolean;
+        };
+        ResumeSavedJourneyResponse: {
+            /** @constant */
+            schemaVersion: "1.2";
+            exploration: components["schemas"]["ExplorationSnapshot"];
+            unavailableRefs: components["schemas"]["PlaceRef"][];
+        };
+        /** @description Journey AI의 HTTP 429 응답은 기존 오류 필드와 함께 classification=RATE_LIMITED, status=429 호환 필드를 반환한다. 다른 오류에는 이 두 필드가 없다. Retry-After 헤더는 초, details.retryAfterMs는 밀리초 단위다. */
+        Error: {
+            /** @constant */
+            schemaVersion: "1.2";
+            /** @enum {string} */
+            code: "AUTH_REQUIRED" | "CSRF_INVALID" | "NOT_FOUND" | "VALIDATION_ERROR" | "RATE_LIMITED" | "PAYLOAD_TOO_LARGE" | "JOURNEY_SCOPE_UNSUPPORTED" | "PRIVACY_REDACT_REQUIRED" | "SAFETY_BLOCKED" | "SERVICE_UNAVAILABLE" | "VERSION_CONFLICT" | "ACTIVE_RUN" | "PINNED_REF" | "IDEMPOTENCY_CONFLICT" | "PROPOSAL_EXPIRED" | "SAVE_LIMIT" | "CURSOR_INVALID" | "CURSOR_EXPIRED";
+            message: string;
+            requestId: string;
+            details: Record<string, never>;
+            /** @constant */
+            classification?: "RATE_LIMITED";
+            /** @constant */
+            status?: 429;
         };
     };
-    responses: never;
-    parameters: never;
+    responses: {
+        /** @description Error envelope */
+        Error: {
+            headers: {
+                "Cache-Control": components["headers"]["NoStore"];
+                "Retry-After": components["headers"]["RetryAfter"];
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+    };
+    parameters: {
+        ExplorationId: string;
+        RunId: string;
+        SavedJourneyId: string;
+        IdempotencyKey: string;
+        CsrfToken: string;
+        Limit: number;
+        /** @description Opaque actor/filter/limit-bound cursor; expires after 10 minutes. On 410, restart from the first page. */
+        Cursor: string;
+    };
     requestBodies: never;
-    headers: never;
+    headers: {
+        NoStore: "no-store";
+        RetryAfter: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    like: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 후기 고유 식별자 (UUID)
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                reviewId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 좋아요 등록 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 본인 작성 후기 좋아요 금지 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    unlike: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 후기 고유 식별자 (UUID)
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                reviewId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 좋아요 취소 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    savePlace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 장소 고유 식별자
-                 * @example place-seoul-bukchon-001
-                 */
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 장소 저장 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 장소를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 최대 저장 한도 초과 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    deletePlace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 장소 고유 식별자
-                 * @example place-seoul-bukchon-001
-                 */
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 저장 취소 완료 */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    saveOdii: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 오디 스토리 ID
-                 * @example story-gyeongbokgung-01
-                 */
-                storyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 오디오 스토리 저장 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 오디오 스토리를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 최대 저장 한도 초과 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    deleteOdii: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 오디 스토리 ID
-                 * @example story-gyeongbokgung-01
-                 */
-                storyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 저장 취소 완료 */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    status: {
+    getJourneyCreditBalance: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
+            cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description Current KST monthly balance */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["JourneyCreditBalance"];
                 };
             };
+            401: components["responses"]["Error"];
+            503: components["responses"]["Error"];
         };
     };
-    update: {
+    listExplorations: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque actor/filter/limit-bound cursor; expires after 10 minutes. On 410, restart from the first page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
             header?: never;
             path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
+            cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["StampRankingUpdateRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description Conversation summaries available to the current member or guest */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["ExplorationPage"];
                 };
             };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            410: components["responses"]["Error"];
         };
     };
-    upsert: {
+    createExploration: {
         parameters: {
             query?: never;
-            header?: {
-                Authorization?: string;
-                "Idempotency-Key"?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
             };
-            path: {
-                placeId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CurationRequest"];
+                "application/json": components["schemas"]["CreateExplorationRequest"];
             };
         };
         responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    acknowledge: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 코퍼스 리비전 식별자
-                 * @example rev-2026-09-001
-                 */
-                revisionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CorpusAcknowledgement"];
-            };
-        };
-        responses: {
-            /** @description 수신확인 처리 접수 완료 */
+            /** @description Run accepted */
             202: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-            /** @description 리비전 불일치 또는 검증 오류 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
+                content: {
+                    "application/json": components["schemas"]["RunAccepted"];
                 };
-                content?: never;
             };
+            400: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
         };
     };
-    publishHanokCorpus: {
+    getExploration: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                explorationId: components["parameters"]["ExplorationId"];
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description Authoritative exploration snapshot. When latestRun is present, its sequence is the current public SSE high-water mark for reconnect and duplicate filtering. */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["CorpusManifest"];
+                    "application/json": components["schemas"]["ExplorationSnapshot"];
                 };
             };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
-    createSnapshot: {
+    deleteExploration: {
         parameters: {
             query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    recordProgress: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Run-Progress-Token"?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
             };
             path: {
-                runId: string;
+                explorationId: components["parameters"]["ExplorationId"];
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InternalAiProgressPayload"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Deleted or already deleted by the current owner */
+            204: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
-    getRunObservation: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Scope"?: string;
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["QualityRunObservationRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    getPublicSourceState: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Scope"?: string;
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["QualityPublicSourceStateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    executeApprovedLookup: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JourneyQueryToolRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    listVisitReviews: {
-        parameters: {
-            query: {
-                /**
-                 * @description 조회 범위 스코프 (ALL, REGION, MY)
-                 * @example ALL
-                 */
-                scope: string;
-                /**
-                 * @description 행정구역 코드 (스코프가 REGION일 때 필수)
-                 * @example 11110
-                 */
-                regionCode?: string;
-                /**
-                 * @description 조회 건수 (기본값 20)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 방문 후기 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 스코프 또는 커서 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    createExternalPlaceReview: {
-        parameters: {
-            query?: never;
-            header?: {
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExternalPlaceReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    report: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /**
-                 * @description 신고할 후기 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                reviewId: string;
-            };
-            cookie?: never;
-        };
-        /** @description 신고 요청 본문 */
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReportRequest"];
-            };
-        };
-        responses: {
-            /** @description 신고 접수 완료 */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 신고 사유 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 본인 작성 후기 신고 금지 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    list: {
+    listExplorationTurns: {
         parameters: {
             query?: {
-                /**
-                 * @description 조회 개수 (기본값 20)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 저장 여정 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    create: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** @description 여정 저장 요청 본문 */
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateRequest"];
-            };
-        };
-        responses: {
-            /** @description 여정 저장 성공 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["JourneyResponse"];
-                };
-            };
-            /** @description 유효하지 않은 요청 데이터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 진행 중인 AI 런이 있거나 최대 저장 한도(30개) 초과 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    resume: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /**
-                 * @description 저장 여정 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                savedJourneyId: string;
-            };
-            cookie?: never;
-        };
-        /** @description 빈 JSON 객체 */
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: Record<string, never>;
-                };
-            };
-        };
-        responses: {
-            /** @description AI 탐색 재개 세션 생성 완료 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ResumeResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 저장 여정을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    warmth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WarmthRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listPlaceVisitReviews: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 조회 건수 (기본값 20)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque actor/filter/limit-bound cursor; expires after 10 minutes. On 410, restart from the first page. */
+                cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
             path: {
-                /**
-                 * @description 장소 고유 식별자
-                 * @example place-seoul-bukchon-001
-                 */
-                placeId: string;
+                explorationId: components["parameters"]["ExplorationId"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 장소별 방문 후기 목록 조회 성공 */
+            /** @description A page of user and structured assistant turn history */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["ExplorationTurnPage"];
                 };
             };
-            /** @description 유효하지 않은 요청 또는 커서 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    createReview: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 보장 키 (UUID)
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /**
-                 * @description 장소 고유 식별자
-                 * @example place-seoul-bukchon-001
-                 */
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        /** @description 방문 후기 내용 */
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description 방문 후기 작성 성공 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 본문 내용 (글자 수 초과 또는 비어있음) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 장소를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    checkIn: {
-        parameters: {
-            query?: never;
-            header?: {
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                placeId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CheckInRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    moderate: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 운영자 인증 헤더 (Bearer 토큰) */
-                Authorization?: string;
-                /**
-                 * @description 운영자 식별자 (ID/이메일)
-                 * @example operator-admin
-                 */
-                "X-OnMaru-Operator"?: string;
-            };
-            path: {
-                /**
-                 * @description 검수할 후기 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                reviewId: string;
-            };
-            cookie?: never;
-        };
-        /** @description 검수 조치 본문 */
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ModerationRequest"];
-            };
-        };
-        responses: {
-            /** @description 검수 상태 변경 완료 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 검수 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 운영자 인증 실패 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    sync: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DataLabOperationsResponse"];
-                };
-            };
-        };
-    };
-    recordPlay: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 오디오 스토리 ID
-                 * @example odii-story-jeonju-hanok-01
-                 */
-                storyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 재생 기록 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 스토리를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 오디오 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    createMapRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CreateMapRoomResponse"];
-                };
-            };
-        };
-    };
-    addMapRoomPin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddMapRoomPinRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MapRoomPinCommandResponse"];
-                };
-            };
-        };
-    };
-    issueMapRoomInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["IssueMapRoomInviteResponse"];
-                };
-            };
-        };
-    };
-    joinMapRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JoinMapRoomRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["JoinMapRoomResponse"];
-                };
-            };
-        };
-    };
-    listTurns: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                explorationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ExplorationTurnPage"];
-                };
-            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            410: components["responses"]["Error"];
         };
     };
     createTurn: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
             };
             path: {
-                /**
-                 * @description 탐색 세션 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId: string;
+                explorationId: components["parameters"]["ExplorationId"];
             };
             cookie?: never;
         };
-        /** @description 대화 턴 추가 요청 DTO */
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateTurnRequest"];
             };
         };
         responses: {
-            /** @description 대화 턴 런 접수 완료 */
+            /** @description Run accepted */
             202: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RunAcceptedResponse"];
+                    "application/json": components["schemas"]["RunAccepted"];
                 };
             };
-            /** @description 유효하지 않은 턴 요청 본문 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description AI 사용량 또는 동시 실행 정원 초과 */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["JourneyRateLimitedResponse"];
-                };
-            };
+            400: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            429: components["responses"]["Error"];
         };
     };
-    cancelRun: {
+    applyExplorationAction: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
             };
             path: {
-                /**
-                 * @description 탐색 세션 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId: string;
-                /**
-                 * @description AI 실행 런 UUID
-                 * @example c1d2e3f4-a5b6-7c8d-9e0f-1a2b3c4d5e6f
-                 */
-                runId: string;
-            };
-            cookie?: never;
-        };
-        /** @description 빈 JSON 객체 */
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: Record<string, never>;
-                };
-            };
-        };
-        responses: {
-            /** @description AI 실행 취소 완료 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RunResponse"];
-                };
-            };
-            /** @description 런 또는 탐색 세션을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    applyAction: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /**
-                 * @description 탐색 세션 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId: string;
-            };
-            cookie?: never;
-        };
-        /** @description 여정 수정 액션 요청 DTO */
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ActionRequest"];
-            };
-        };
-        responses: {
-            /** @description 액션 적용 성공 및 갱신된 스냅샷 반환 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ExplorationResponse"];
-                };
-            };
-            /** @description 유효하지 않은 액션 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 베이스 버전 불일치 (CAS 낙관적 락 충돌) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: Record<string, never>;
-                };
-            };
-        };
-        responses: {
-            /** @description 로그아웃 완료 및 쿠키 파기 */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    refresh: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-admin-refresh"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    logout_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-admin-refresh"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    login: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminLoginRequest"];
-            };
-        };
-        responses: {
-            /** @description access token 발급 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 요청 형식 오류 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 관리자 인증 실패 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    list_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path: {
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    create_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                memberId: string;
+                explorationId: components["parameters"]["ExplorationId"];
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SanctionRequest"];
+                "application/json": components["schemas"]["ActionCommandRequest"];
             };
         };
         responses: {
-            /** @description OK */
+            /** @description Authoritative snapshot after the command */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["ExplorationSnapshot"];
                 };
             };
-        };
-    };
-    moderate_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                reviewId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ModerationRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    run: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                dataset: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PipelineRunRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    create_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** @description 여정 탐색 시작 요청 DTO */
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateRequest"];
-            };
-        };
-        responses: {
-            /** @description 여정 생성 런 접수 완료 (SSE 또는 폴링으로 상태 확인) */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RunAcceptedResponse"];
-                };
-            };
-            /** @description 유효하지 않은 요청 본문 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description AI 사용량 또는 동시 실행 정원 초과 */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["JourneyRateLimitedResponse"];
-                };
-            };
-        };
-    };
-    list_2: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ExplorationPage"];
-                };
-            };
-        };
-    };
-    create_3: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** @description 여정 탐색 시작 요청 DTO */
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["CreateRequest"];
-            };
-        };
-        responses: {
-            /** @description 여정 생성 런 접수 완료 (SSE 또는 폴링으로 상태 확인) */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RunAcceptedResponse"];
-                };
-            };
-            /** @description 유효하지 않은 요청 본문 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description AI 사용량 또는 동시 실행 정원 초과 */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["JourneyRateLimitedResponse"];
-                };
-            };
-        };
-    };
-    currentMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 회원 정보 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MemberMeResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    deleteCurrentMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 회원 탈퇴 요청 접수 완료 */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MemberDeletingStatusResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    updateCurrentMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["JsonNode"];
-            };
-        };
-        responses: {
-            /** @description 프로필 수정 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MemberMeResponse"];
-                };
-            };
-            /** @description 프로필 입력값 오류 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description CSRF 검증 실패 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    manifest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 코퍼스 리비전 식별자
-                 * @example rev-2026-09-001
-                 */
-                revisionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 매니페스트 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CorpusManifest"];
-                };
-            };
-            /** @description 해당 리비전이 존재하지 않음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    document: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 코퍼스 리비전 식별자
-                 * @example rev-2026-09-001
-                 */
-                revisionId: string;
-                /**
-                 * @description 문서 고유 식별자
-                 * @example doc-hanok-001
-                 */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 문서 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CorpusDocument"];
-                };
-            };
-            /** @description 해당 리비전 또는 문서가 존재하지 않음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    watermark: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    snapshotPublicPlaces: {
-        parameters: {
-            query?: {
-                afterPublicId?: string;
-                limit?: number;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path: {
-                snapshotId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    snapshotEvents: {
-        parameters: {
-            query: {
-                afterSequence: number;
-                limit?: number;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path: {
-                snapshotId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    events: {
-        parameters: {
-            query: {
-                afterSequence: number;
-                limit?: number;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    startLogin: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 로그인 완료 후 이동할 프론트엔드 경로
-                 * @example /discover
-                 */
-                returnTo?: string;
-                /**
-                 * @description 게스트 탐색 세션과 회원 연동을 위한 탐색 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 카카오 인증 서버로 리다이렉트 */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    completeLogin: {
-        parameters: {
-            query?: {
-                /** @description 카카오 인가 코드 */
-                code?: string;
-                /** @description OAuth 상태 토큰 (CSRF 방어용) */
-                state?: string;
-                /** @description 오류 코드 (인증 실패/취소 시) */
-                error?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 로그인 성공 후 결과 페이지로 리다이렉트 */
-            303: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    csrfToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description CSRF 토큰 및 쿠키 발급 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CsrfTokenResponse"];
-                };
-            };
-        };
-    };
-    listVisitReviewRegions: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 상위 시/도 행정구역 코드 (미입력 시 전국 17개 광역시/도 목록 반환)
-                 * @example 11
-                 */
-                parentRegionCode?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 행정구역 통계 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 부모 행정구역 코드 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 행정구역 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    catalog: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StampCatalogResponse"];
-                };
-            };
-        };
-    };
-    leaderboard: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["StampLeaderboardResponse"];
-                };
-            };
-        };
-    };
-    list_3: {
-        parameters: {
-            query: {
-                /**
-                 * @description 저장 리소스 타입 (PLACE, ODII_STORY)
-                 * @example PLACE
-                 */
-                type: string;
-                /**
-                 * @description 조회 개수 (기본값 20, 최대 50)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 저장 리소스 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 타입 또는 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 저장 여정 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                savedJourneyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 저장 여정 상세 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["JourneyResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 저장 여정을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /**
-                 * @description 저장 여정 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                savedJourneyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 저장 여정 삭제 완료 */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 저장 여정을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    resolveRegion: {
-        parameters: {
-            query: {
-                /**
-                 * @description 위도 (WGS84)
-                 * @example 37.5665
-                 */
-                lat: number;
-                /**
-                 * @description 경도 (WGS84)
-                 * @example 126.978
-                 */
-                lng: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 행정구역 해석 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 좌표 값 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 행정구역 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    stream: {
-        parameters: {
-            query: {
-                roomId: string;
-                clientId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": components["schemas"]["SseEmitter"];
-                };
-            };
-        };
-    };
-    relations: {
-        parameters: {
-            query?: {
-                type?: string;
-                limit?: string;
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    canonicalPlace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 장소 고유 식별자
-                 * @example place-seoul-bukchon-001
-                 */
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 장소 상세 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CanonicalPlaceDetail"];
-                };
-            };
-            /** @description 장소를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    canonicalPlace_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 장소 고유 식별자
-                 * @example place-seoul-bukchon-001
-                 */
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 장소 상세 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["CanonicalPlaceDetail"];
-                };
-            };
-            /** @description 장소를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    queue: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 조회 건수 (기본값 20, 최대 100)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 이전 페이지 응답의 서명된 nextCursor */
-                cursor?: string;
-            };
-            header?: {
-                /** @description 운영자 인증 헤더 (Bearer 토큰) */
-                Authorization?: string;
-                /**
-                 * @description 운영자 식별자
-                 * @example operator-admin
-                 */
-                "X-OnMaru-Operator"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 검수 대기열 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 limit 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 운영자 인증 실패 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    listStories: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 해설 언어 코드 (ko-KR, en-US 등)
-                 * @example ko-KR
-                 */
-                language?: string;
-                /**
-                 * @description 스토리 카테고리
-                 * @example HISTORIC
-                 */
-                category?: string;
-                /**
-                 * @description 행정구역 코드
-                 * @example 11110
-                 */
-                regionCode?: string;
-                /**
-                 * @description 조회 건수 (기본값 20)
-                 * @example 20
-                 */
-                limit?: string;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 오디오 스토리 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OdiiStoryPage"];
-                };
-            };
-            /** @description 유효하지 않은 요청 또는 만료된 커서 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 오디 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    storyDetail: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 해설 언어 코드
-                 * @example ko-KR
-                 */
-                language?: string;
-            };
-            header?: never;
-            path: {
-                /**
-                 * @description 오디 스토리 고유 ID
-                 * @example story-gyeongbokgung-01
-                 */
-                storyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 오디오 스토리 상세 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OdiiStoryDetail"];
-                };
-            };
-            /** @description 오디오 스토리를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 오디 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    regionGroups: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 해설 언어 코드 (ko-KR, en-US 등)
-                 * @example ko-KR
-                 */
-                language?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 지역 그룹 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OdiiRegionGroupsPage"];
-                };
-            };
-            /** @description 유효하지 않은 언어 코드 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 오디 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    checkNickname: {
-        parameters: {
-            query?: {
-                value?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 중복 확인 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["NicknameAvailabilityResponse"];
-                };
-            };
-            /** @description 닉네임 형식 오류 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    getTimeline: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 조회 대상 연/월 (YYYY-MM, 미입력 시 이번 달)
-                 * @example 2026-09
-                 */
-                month?: string;
-                /**
-                 * @description 조회 건수 (기본값 20, 최대 50)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 타임라인 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MemberTimelineResponse"];
-                };
-            };
-            /** @description 유효하지 않은 월(month) 형식 또는 커서 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    book: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    list_4: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 조회 개수 (기본값 20)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 스레드 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    get_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 스레드 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                threadId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 스레드 상세 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 스레드를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /**
-                 * @description 멱등성 키
-                 * @example 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
-                 */
-                "Idempotency-Key"?: string;
-            };
-            path: {
-                /**
-                 * @description 스레드 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                threadId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 스레드 삭제 완료 */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 스레드를 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    listMapPlaces: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 응답 언어 (기본값 ko-KR)
-                 * @example ko-KR
-                 */
-                language?: string;
-                /**
-                 * @description 행정구역 코드 (시/도 또는 시/군/구)
-                 * @example 11110
-                 */
-                regionCode?: string;
-                /**
-                 * @description 지도 바운딩 박스 (minLng,minLat,maxLng,maxLat)
-                 * @example 126.97,37.56,127.01,37.60
-                 */
-                bbox?: string;
-                /**
-                 * @description 중심 위도 (WGS84)
-                 * @example 37.58
-                 */
-                lat?: number;
-                /**
-                 * @description 중심 경도 (WGS84)
-                 * @example 126.98
-                 */
-                lng?: number;
-                /**
-                 * @description 검색 반경 (미터 단위)
-                 * @example 3000
-                 */
-                radius?: number;
-                /**
-                 * @description 장소 카테고리 (HANOK, TOURIST, RESTAURANT 등)
-                 * @example HANOK
-                 */
-                category?: string;
-                /**
-                 * @description 최대 조회 건수 (기본값 100, 최대 1000)
-                 * @example 100
-                 */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 지도 장소 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 좌표 바운딩 박스 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    listMapPlaces_1: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 응답 언어 (기본값 ko-KR)
-                 * @example ko-KR
-                 */
-                language?: string;
-                /**
-                 * @description 행정구역 코드 (시/도 또는 시/군/구)
-                 * @example 11110
-                 */
-                regionCode?: string;
-                /**
-                 * @description 지도 바운딩 박스 (minLng,minLat,maxLng,maxLat)
-                 * @example 126.97,37.56,127.01,37.60
-                 */
-                bbox?: string;
-                /**
-                 * @description 중심 위도 (WGS84)
-                 * @example 37.58
-                 */
-                lat?: number;
-                /**
-                 * @description 중심 경도 (WGS84)
-                 * @example 126.98
-                 */
-                lng?: number;
-                /**
-                 * @description 검색 반경 (미터 단위)
-                 * @example 3000
-                 */
-                radius?: number;
-                /**
-                 * @description 장소 카테고리 (HANOK, TOURIST, RESTAURANT 등)
-                 * @example HANOK
-                 */
-                category?: string;
-                /**
-                 * @description 최대 조회 건수 (기본값 100, 최대 1000)
-                 * @example 100
-                 */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 지도 장소 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 좌표 바운딩 박스 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    viewport: {
-        parameters: {
-            query: {
-                bbox: string;
-                zoomLevel: number;
-                category?: string;
-                regionCode?: string;
-                snapshotId?: string;
-                language?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    list_5: {
-        parameters: {
-            query?: {
-                category?: string;
-                regionCode?: string;
-                bbox?: string;
-                cursor?: string;
-                snapshotId?: string;
-                language?: string;
-                limit?: number;
-                sort?: string;
-                lat?: number;
-                lng?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    getMapRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MapRoomDetailResponse"];
-                };
-            };
-        };
-    };
-    getMapRoomSnapshot: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MapRoomSnapshotResponse"];
-                };
-            };
-        };
-    };
-    listMyMapRooms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyMapRoomsResponse"];
-                };
-            };
-        };
-    };
-    works: {
-        parameters: {
-            query?: {
-                q?: string;
-                type?: string;
-                artistId?: string;
-                releaseYear?: string;
-                workTagCodes?: string;
-                sort?: string;
-                limit?: string;
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    work: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    listObservations: {
-        parameters: {
-            query: {
-                /**
-                 * @description 행정구역 코드
-                 * @example 11110
-                 */
-                regionCode: string;
-                /**
-                 * @description 메트릭 유형 (VISIT_COUNT, REVIEW_COUNT 등)
-                 * @example VISIT_COUNT
-                 */
-                metric?: string;
-                /**
-                 * @description 시작일 (YYYY-MM-DD)
-                 * @example 2026-09-01
-                 */
-                from?: string;
-                /**
-                 * @description 종료일 (YYYY-MM-DD)
-                 * @example 2026-09-18
-                 */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 관측 데이터 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 날짜 또는 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    heatmap: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 행정구역 코드 (미지정 시 전국)
-                 * @example 11
-                 */
-                regionCode?: string;
-                /**
-                 * @description 기준 일자 (YYYY-MM-DD, 미지정 시 최신 발행일)
-                 * @example 2026-09-18
-                 */
-                date?: string;
-                /**
-                 * @description 메트릭 유형
-                 * @example VISIT_COUNT
-                 */
-                metric?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 히트맵 데이터 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 날짜 또는 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    trendingSounds: {
-        parameters: {
-            query?: {
-                language?: string;
-                category?: string;
-                regionCode?: string;
-                limit?: string;
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 인기 오디오 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 오디오 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    popularSounds: {
-        parameters: {
-            query?: {
-                /** @description 해설 언어 코드 */
-                language?: string;
-                /** @description 스토리 카테고리 */
-                category?: string;
-                /** @description 조회 개수 (1~20, 기본 7) */
-                limit?: number;
-                /** @description 인기 집계 기간 (week, all) */
-                window?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 인기 오디오 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 요청 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 오디오 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    popularRegions: {
-        parameters: {
-            query?: {
-                /** @description 상위 시/도 지역 코드 */
-                parentRegionCode?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 인기 지역 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 지역 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    curatedCourses: {
-        parameters: {
-            query?: {
-                keyword?: string;
-                regionCode?: string;
-                category?: string;
-                hasImage?: boolean;
-                limit?: number;
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 큐레이션 코스 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    health: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 서버가 요청을 처리할 수 있음 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PublicHealthResponse"];
-                };
-            };
-        };
-    };
-    listHanoks: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 검색 키워드 (한옥 이름 또는 설명)
-                 * @example 북촌
-                 */
-                keyword?: string;
-                /**
-                 * @description 행정구역 코드 (시/도 또는 시/군/구)
-                 * @example 11110
-                 */
-                regionCode?: string;
-                /**
-                 * @description 한옥 카테고리 (STAY, EXPERIENCE, HISTORIC)
-                 * @example STAY
-                 */
-                category?: string;
-                /**
-                 * @description 사진 보유 한옥만 필터링
-                 * @example true
-                 */
-                hasImage?: boolean;
-                /**
-                 * @description 조회 개수 (기본값 20, 최대 500)
-                 * @example 20
-                 */
-                limit?: number;
-                /** @description 다음 페이지 조회를 위한 커서 토큰 */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 한옥 목록 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["HanokListPage"];
-                };
-            };
-            /** @description 유효하지 않거나 만료된 페이징 커서 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    hanok: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 한옥 고유 식별자
-                 * @example hanok-jeonju-hakindang-001
-                 */
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 한옥 상세 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["HanokDetail"];
-                };
-            };
-            /** @description 한옥을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    screenHanok: {
-        parameters: {
-            query?: {
-                /**
-                 * @description 지역명 필터
-                 * @example 충남
-                 */
-                region?: string;
-                /**
-                 * @description 매체 유형 필터
-                 * @example K_DRAMA
-                 */
-                mediaType?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    monthly: {
-        parameters: {
-            query: {
-                /**
-                 * @description 조회 대상 연/월 (YYYY-MM)
-                 * @example 2026-09
-                 */
-                month: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 에디토리얼 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 카탈로그 서비스 일시적 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    get_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description 탐색 세션 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 여정 탐색 스냅샷 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ExplorationResponse"];
-                };
-            };
-            /** @description 탐색 세션을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                explorationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
         };
     };
     getRun: {
@@ -6851,834 +1142,287 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /**
-                 * @description 탐색 세션 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId: string;
-                /**
-                 * @description AI 실행 런 UUID
-                 * @example c1d2e3f4-a5b6-7c8d-9e0f-1a2b3c4d5e6f
-                 */
-                runId: string;
+                explorationId: components["parameters"]["ExplorationId"];
+                runId: components["parameters"]["RunId"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 런 상태 조회 성공 */
+            /** @description Authoritative run snapshot including the last committed Spring SSE sequence. After reset or terminal notification, this snapshot determines the UI state. */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RunResponse"];
+                    "application/json": components["schemas"]["RunSnapshot"];
                 };
             };
-            /** @description 런을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
-    events_1: {
+    streamRunEvents: {
         parameters: {
             query?: never;
             header?: {
-                /**
-                 * @description 마지막 수신 이벤트 ID (SSE 재연결 시)
-                 * @example 42
-                 */
+                /** @description Last Spring SSE sequence received by this EventSource; 0 is valid before the first event. */
                 "Last-Event-ID"?: string;
             };
             path: {
-                /**
-                 * @description 탐색 세션 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                explorationId: string;
-                /**
-                 * @description AI 실행 런 UUID
-                 * @example c1d2e3f4-a5b6-7c8d-9e0f-1a2b3c4d5e6f
-                 */
-                runId: string;
+                explorationId: components["parameters"]["ExplorationId"];
+                runId: components["parameters"]["RunId"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description SSE 스트림 연결 수립 (text/event-stream) */
+            /** @description text/event-stream. A fresh stream emits the current RUNNING run.stage snapshot once when stage is non-null (using its existing sequence, without incrementing it); a QUEUED run may send heartbeat until it enters a stage. A terminal run emits its terminal notification and closes. Auth expiry may close with auth_closed/data 0 instead of JSON. */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/event-stream": components["schemas"]["SseEmitter"];
+                    "text/event-stream": string;
                 };
             };
-            /** @description 런 또는 탐색 세션을 찾을 수 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": components["schemas"]["SseEmitter"];
-                };
-            };
+            404: components["responses"]["Error"];
         };
     };
-    topics: {
+    cancelRun: {
         parameters: {
             query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
+            };
+            path: {
+                explorationId: components["parameters"]["ExplorationId"];
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
             };
         };
-        requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description Current terminal or cancelled snapshot */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["RunSnapshot"];
                 };
             };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
+            400: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
         };
     };
-    places: {
+    listSavedJourneys: {
         parameters: {
             query?: {
-                topic?: string;
-                regionCode?: string;
-                placeRole?: string;
-                workId?: string;
-                type?: string;
-                artistId?: string;
-                workTagCodes?: string;
-                relationTagCodes?: string;
-                odiiLinked?: string;
-                sort?: string;
-                limit?: string;
-                cursor?: string;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque actor/filter/limit-bound cursor; expires after 10 minutes. On 410, restart from the first page. */
+                cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
             path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
+            cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description Saved journeys ordered by savedAt DESC and id DESC */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["SavedJourneyPage"];
                 };
             };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Gone */
-            410: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            410: components["responses"]["Error"];
         };
     };
-    place: {
+    createSavedJourney: {
         parameters: {
             query?: never;
-            header?: never;
-            path: {
-                placeId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    me: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
             };
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSavedJourneyRequest"];
+            };
+        };
         responses: {
-            /** @description 현재 관리자 principal */
+            /** @description Existing save for the same exploration version */
             200: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["SavedJourney"];
                 };
             };
-            /** @description 유효한 관리자 Bearer token 필요 */
-            401: {
+            /** @description Saved journey created */
+            201: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["SavedJourney"];
                 };
             };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            422: components["responses"]["Error"];
         };
     };
-    users: {
-        parameters: {
-            query?: {
-                status?: string;
-                limit?: number;
-                cursor?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    reviews: {
-        parameters: {
-            query?: {
-                status?: string;
-                query?: string;
-                limit?: number;
-                cursor?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    reports: {
-        parameters: {
-            query?: {
-                reason?: string;
-                limit?: number;
-                cursor?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    status_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path: {
-                dataset: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    runDetails: {
-        parameters: {
-            query?: never;
-            header?: {
-                Authorization?: string;
-            };
-            path: {
-                dataset: string;
-                runId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    failures: {
-        parameters: {
-            query?: {
-                limit?: string;
-                cursor?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path: {
-                dataset: string;
-                runId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    queue_1: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    summary: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    list_6: {
-        parameters: {
-            query?: {
-                category?: string;
-                included?: boolean;
-                limit?: number;
-                cursor?: string;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    list_7: {
-        parameters: {
-            query?: {
-                actorAdminId?: string;
-                resourceType?: string;
-                resourceId?: string;
-                limit?: number;
-            };
-            header?: {
-                Authorization?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    proxy: {
-        parameters: {
-            query: {
-                parameters: {
-                    [key: string]: string;
-                };
-            };
-            header?: never;
-            path: {
-                operation: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    searchStories: {
-        parameters: {
-            query?: {
-                keyword?: string;
-                language?: string;
-                limit?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 스토리 검색 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 잘못된 검색 조건 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Odii 데이터 일시 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    nearbyStories: {
-        parameters: {
-            query?: {
-                lat?: string;
-                lng?: string;
-                radius?: string;
-                language?: string;
-                limit?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 근처 스토리 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 잘못된 좌표 또는 반경 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Odii 데이터 일시 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    recommendations: {
-        parameters: {
-            query?: {
-                keyword?: string;
-                language?: string;
-                limit?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 추천 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 잘못된 추천 조건 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Odii 데이터 일시 이용 불가 */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-        };
-    };
-    mapHeat: {
-        parameters: {
-            query: {
-                lat: string;
-                lng: string;
-                level: string;
-                radius: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description viewport 히트맵 조회 성공 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 유효하지 않은 viewport 파라미터 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    deleteReview: {
+    getSavedJourney: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /**
-                 * @description 삭제할 후기 UUID
-                 * @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
-                 */
-                reviewId: string;
+                savedJourneyId: components["parameters"]["SavedJourneyId"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 방문 후기 삭제 완료 */
+            /** @description Read-only saved journey snapshot */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedJourney"];
+                };
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    deleteSavedJourney: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
+            };
+            path: {
+                savedJourneyId: components["parameters"]["SavedJourneyId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted or already deleted by the owning member */
             204: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description 로그인 세션 필요 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-            /** @description 후기를 찾을 수 없거나 삭제 권한 없음 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiErrorResponse"];
-                };
-            };
-        };
-    };
-    removeMapRoomPin: {
-        parameters: {
-            query: {
-                opId: string;
-            };
-            header?: never;
-            path: {
-                roomId: string;
-                pinId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MapRoomPinRemoveResponse"];
-                };
-            };
-        };
-    };
-    revokeMapRoomInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-                inviteId: string;
-            };
-            cookie?: {
-                "__Host-onmaru-session"?: string;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
-    revoke: {
+    resumeSavedJourney: {
         parameters: {
             query?: never;
-            header?: {
-                Authorization?: string;
-                "Idempotency-Key"?: string;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
             };
             path: {
-                memberId: string;
-                sanctionId: string;
+                savedJourneyId: components["parameters"]["SavedJourneyId"];
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description New exploration created from currently available resources */
+            201: {
                 headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "application/json": components["schemas"]["ResumeSavedJourneyResponse"];
                 };
             };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+        };
+    };
+    recordJourneyTurnReaction: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                "X-CSRF-TOKEN": components["parameters"]["CsrfToken"];
+            };
+            path: {
+                explorationId: components["parameters"]["ExplorationId"];
+                turnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyReactionRequest"];
+            };
+        };
+        responses: {
+            /** @description Reaction recorded or identical request replayed */
+            202: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyReactionAccepted"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            429: components["responses"]["Error"];
         };
     };
 }

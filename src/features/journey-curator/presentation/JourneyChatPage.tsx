@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import JourneyChatInterface from './JourneyChatInterface';
 import { useJourneyConversation } from './hooks/useJourneyConversation';
+import { useJourneyCredits } from './hooks/useJourneyCredits';
 
 function readExplorationId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -15,12 +16,18 @@ function readInitialQuery(): string | null {
 }
 
 export default function JourneyChatPage() {
-  const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(readExplorationId);
+  const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(null);
   const conversation = useJourneyConversation(selectedExplorationId);
+  const credits = useJourneyCredits();
+  const lastTurn = conversation.turns[conversation.turns.length - 1];
+  useEffect(() => {
+    if (lastTurn && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(lastTurn.response.status)) void credits.refresh();
+  }, [lastTurn?.turnId, lastTurn?.response.status, credits.refresh]);
   const initialQueryHandledRef = useRef(false);
 
   useEffect(() => {
     const syncFromUrl = () => setSelectedExplorationId(readExplorationId());
+    syncFromUrl();
     window.addEventListener('popstate', syncFromUrl);
     return () => window.removeEventListener('popstate', syncFromUrl);
   }, []);
@@ -77,6 +84,9 @@ export default function JourneyChatPage() {
         else await conversation.startConversation(query);
       }}
       onCancel={() => conversation.cancelRun()}
+      credits={credits.credits}
+      creditsLoading={credits.loading}
+      creditsUnavailable={credits.unavailable}
     />
   );
 }

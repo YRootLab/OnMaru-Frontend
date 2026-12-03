@@ -121,6 +121,18 @@ export function useJourneyConversation(
       latestSequenceRef.current = snapshot.latestRun?.sequence ?? 0;
 
       let turns = [...turnPage.items].reverse();
+      const latestRun = snapshot.latestRun;
+      if (
+        snapshot.needState &&
+        latestRun?.status === 'COMPLETED' &&
+        latestRun.engine === 'LLM' &&
+        latestRun.degradedReason === null &&
+        latestRun.outcome === 'PROPOSAL'
+      ) {
+        turns = turns.map((turn) => turn.runId === latestRun.runId && turn.response.status === 'COMPLETED' && turn.response.outcome === 'PROPOSAL'
+          ? { ...turn, response: { ...turn.response, needState: snapshot.needState } }
+          : turn);
+      }
       if (turns.length === 0 && snapshot.board) {
         const recentQueries = (snapshot as { recentHistory?: Array<{ query?: string }> }).recentHistory;
         const queryFromHistory = recentQueries?.find((h) => h?.query)?.query;
@@ -138,6 +150,10 @@ export function useJourneyConversation(
               board: snapshot.board,
               proposal: snapshot.pendingProposal,
               clarification: snapshot.latestRun?.clarification ?? null,
+              supportType: snapshot.latestRun?.supportType,
+              unverifiedConditionsStatus: snapshot.latestRun?.unverifiedConditionsStatus,
+              unverifiedConditions: snapshot.latestRun?.unverifiedConditions,
+              needState: snapshot.needState ?? null,
               error: snapshot.latestRun?.error ?? null,
             },
           },
@@ -292,7 +308,7 @@ export function useJourneyConversation(
     }
   }, [beginRun, repository]);
 
-  const sendTurn = useCallback(async (query: string, clarificationAnswer?: { clarificationId: string; choiceId: string | null; text: string | null }) => {
+  const sendTurn = useCallback(async (query: string, clarificationAnswer?: { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean }) => {
     const trimmed = query.trim();
     const snapshot = state.snapshot;
     if (!trimmed || !snapshot || isActiveRun(snapshot.latestRun) || requestInFlightRef.current) return;

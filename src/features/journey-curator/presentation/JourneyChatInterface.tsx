@@ -27,7 +27,7 @@ import {
 } from '../domain/journeyStepCopy';
 import JourneyProgressTimeline from './JourneyProgressTimeline';
 
-export type ClarificationAnswer = { clarificationId: string; choiceId: string | null; text: string | null };
+export type ClarificationAnswer = { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean };
 
 type Props = {
   explorations: ExplorationSummary[];
@@ -44,6 +44,9 @@ type Props = {
   onLoadOlder: () => void;
   onSend: (query: string, clarificationAnswer?: ClarificationAnswer) => Promise<void>;
   onCancel: () => Promise<void>;
+  credits?: { remainingMonthlyCredits: number; nextResetDate: string } | null;
+  creditsLoading?: boolean;
+  creditsUnavailable?: boolean;
 };
 
 const Page = styled.main`
@@ -423,6 +426,16 @@ const ResponseContainer = styled.div`
   flex-direction: column;
   gap: 16px;
 `;
+
+const FreeTextAnswer = styled.div`
+  display: flex; gap: 8px; margin-top: 10px;
+  input { flex: 1; min-width: 0; border: 1px solid #d9d9d7; border-radius: 9px; padding: 9px 10px; font: inherit; }
+  button { border: 0; border-radius: 9px; padding: 0 12px; background: #202124; color: white; font: inherit; cursor: pointer; &:disabled { opacity: .45; cursor: default; } }
+`;
+const SkipButton = styled.button`
+  margin-top: 8px; border: 0; background: transparent; color: #777; padding: 4px 0; cursor: pointer; font: inherit; font-size: 12px;
+`;
+const GroundingBox = styled.div`display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: #666; font-size: 12px; a { color: inherit; text-decoration: underline; } small { width: 100%; color: #888; }`;
 
 const PlacesScroll = styled.div`
   display: flex;
@@ -810,6 +823,7 @@ const ComposerInner = styled.div`
   gap: 10px;
   min-width: 0;
 `;
+const CreditNotice = styled.p<{ $exhausted: boolean }>`margin: 0 0 8px; color: ${({ $exhausted }) => ($exhausted ? '#b42318' : '#777')}; font-size: 12px;`;
 
 const QuickChipsRow = styled.div`
   display: flex;
@@ -822,6 +836,19 @@ const QuickChipsRow = styled.div`
   &::-webkit-scrollbar {
     display: none;
   }
+`;
+
+const NeedStateBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+`;
+
+const NeedStateLabel = styled.span`
+  color: #777;
+  font-size: 12px;
 `;
 
 const QuickChipButton = styled.button`
@@ -1227,6 +1254,29 @@ function buildRegionTitles(resourceLists: Array<ReadonlyArray<unknown> | undefin
   return titles;
 }
 
+const safeNeedLabels: Readonly<Record<string, string>> = {
+  'concept:temple': '사찰',
+  'concept:quiet': '조용한 분위기',
+  'concept:hanok': '한옥',
+  'concept:walk': '산책',
+};
+
+function resolveNeedStateLabels(
+  needState: ExplorationTurn['response']['needState'],
+  regionTitles: ReadonlyMap<string, string>,
+): string[] {
+  if (!needState) return [];
+  const whereLabels = needState.where.flatMap((code) => {
+    const title = regionTitles.get(code);
+    return title ? [`지역: ${title}`] : [];
+  });
+  const whatLabels = needState.what.flatMap((code) => {
+    const label = safeNeedLabels[code];
+    return label ? [label] : [];
+  });
+  return [...whereLabels, ...whatLabels];
+}
+
 const ResultPlaceReason = styled.p`
   margin: 6px 0 0;
   font-size: 13px;
@@ -1248,7 +1298,7 @@ const ResultPlaceAddress = styled.p`
   }
 `;
 
-function ResultPlaceCardItem({ place, regionTitle, reason }: { place: PlaceResource; regionTitle?: string | null; reason?: string | null }) {
+function ResultPlaceCardItem({ place, regionTitle, reason, sources }: { place: PlaceResource; regionTitle?: string | null; reason?: string | null; sources?: string[] }) {
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
 
@@ -1318,6 +1368,7 @@ function ResultPlaceCardItem({ place, regionTitle, reason }: { place: PlaceResou
         </ResultMetaRow>
         {place.address && <ResultPlaceAddress>{place.address}</ResultPlaceAddress>}
         {reason && <ResultPlaceReason>{reason}</ResultPlaceReason>}
+        {sources?.length ? <ResultPlaceReason>출처: {sources.join(', ')}</ResultPlaceReason> : null}
         {place.summary && <ResultPlaceSummary>{place.summary}</ResultPlaceSummary>}
       </ResultCardBody>
     </ResultPlaceCard>
@@ -1331,23 +1382,38 @@ function ClarificationBlock({
   clarification: JourneyClarification | null;
   onAnswer?: (label: string, answer: ClarificationAnswer) => void;
 }) {
+  const [freeText, setFreeText] = useState('');
   if (!clarification) return <Bubble>{getClarificationCopy()}</Bubble>;
+  const submitText = () => {
+    const text = freeText.trim();
+    if (!text) return;
+    onAnswer?.(text, { clarificationId: clarification.id, slot: clarification.slot, choiceId: null, text });
+    setFreeText('');
+  };
   return (
     <ResponseContainer>
+      {clarification.preface && <Bubble>{clarification.preface}</Bubble>}
       <Bubble>{clarification.question}</Bubble>
-      {clarification.choices.length > 0 && (
+      {(clarification.options?.length || clarification.choices.length) ? (
         <QuickChipsRow aria-label="선택지">
-          {clarification.choices.map((choice) => (
+          {(clarification.options ?? clarification.choices).map((choice) => (
             <QuickChipButton
               key={choice.id}
               type="button"
-              onClick={() => onAnswer?.(choice.label, { clarificationId: clarification.id, choiceId: choice.id, text: null })}
+              onClick={() => onAnswer?.(choice.label, { clarificationId: clarification.id, slot: clarification.slot, optionId: choice.id, choiceId: choice.id, text: null })}
             >
               {choice.label}
             </QuickChipButton>
           ))}
         </QuickChipsRow>
+      ) : null}
+      {clarification.allowFreeText && (
+        <FreeTextAnswer>
+          <input value={freeText} onChange={(event) => setFreeText(event.target.value)} placeholder="직접 입력하기" aria-label="명확화 답변 직접 입력" onKeyDown={(event) => { if (event.key === 'Enter') submitText(); }} />
+          <button type="button" disabled={!freeText.trim()} onClick={submitText}>답변</button>
+        </FreeTextAnswer>
       )}
+      {clarification.allowSkip !== false && <SkipButton type="button" onClick={() => onAnswer?.('이대로 찾아줘', { clarificationId: clarification.id, slot: clarification.slot, choiceId: null, text: null, skip: true })}>이대로 찾아줘</SkipButton>}
     </ResponseContainer>
   );
 }
@@ -1355,9 +1421,11 @@ function ClarificationBlock({
 function AssistantResponse({
   turn,
   onAnswerClarification,
+  onEditNeedState,
 }: {
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
+  onEditNeedState?: (label: string) => void;
 }) {
   const { response } = turn;
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
@@ -1378,7 +1446,10 @@ function AssistantResponse({
 
   const places = extractPlaces(turn);
   const regionTitles = buildRegionTitles([response.board?.resources, response.proposal?.board?.resources]);
+  const needStateLabels = resolveNeedStateLabels(response.needState, regionTitles);
   const reasonByPlace = buildReasonMap([response.board?.candidates, response.proposal?.board?.candidates]);
+  const resultBoard = response.board ?? response.proposal?.board;
+  const evidenceById = new Map((resultBoard?.evidence ?? []).map((e) => [e.id, e.sourceName]));
   const textSummary =
     response.summary ||
     response.board?.querySummary ||
@@ -1407,7 +1478,7 @@ function AssistantResponse({
       {places.length > 0 && (
         <PlacesScroll aria-label="추천 장소">
           {places.map((place, idx) => (
-            <ResultPlaceCardItem key={place.ref.id || idx} place={place} regionTitle={regionTitles.get(place.regionRef?.id ?? '') ?? null} reason={reasonByPlace.get(place.ref.id) ?? null} />
+            <ResultPlaceCardItem key={place.ref.id || idx} place={place} regionTitle={regionTitles.get(place.regionRef?.id ?? '') ?? null} reason={reasonByPlace.get(place.ref.id) ?? null} sources={resultBoard?.candidates.find((c) => c.placeRef.id === place.ref.id)?.evidenceRefs.map((id) => evidenceById.get(id)).filter((s): s is string => Boolean(s))} />
           ))}
         </PlacesScroll>
       )}
@@ -1415,6 +1486,24 @@ function AssistantResponse({
       {/* 4번째 결과 텍스트: 자연어 설명 + 좋아요/아쉬워요/복사 액션 */}
       <NarrativeBubble>
         <NarrativeText>{textSummary}</NarrativeText>
+        {needStateLabels.length > 0 && (
+          <NeedStateBlock aria-label="이해한 조건">
+            <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
+            <QuickChipsRow>
+              {needStateLabels.map((label) => (
+                <QuickChipButton key={label} type="button" aria-label={`${label} 조건 수정`} onClick={() => onEditNeedState?.(label)}>
+                  {label}
+                </QuickChipButton>
+              ))}
+            </QuickChipsRow>
+          </NeedStateBlock>
+        )}
+        {response.unverifiedConditionsStatus === 'REPORTED' && response.unverifiedConditions?.length ? (
+          <GroundingBox>
+            <span>확인되지 않은 조건</span>
+            {response.unverifiedConditions.map((item) => <small key={item}>{item}</small>)}
+          </GroundingBox>
+        ) : null}
         {places.some((place) => place.image?.sourceName) && (
           <Source>사진 출처: {places.map((place) => place.image?.sourceName).filter(Boolean).join(', ')}</Source>
         )}
@@ -1468,6 +1557,9 @@ export default function JourneyChatInterface({
   onLoadOlder,
   onSend,
   onCancel,
+  credits,
+  creditsLoading = false,
+  creditsUnavailable = false,
 }: Props) {
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -1483,7 +1575,7 @@ export default function JourneyChatInterface({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const query = draft.trim();
-    if (!query || isRunning) return;
+    if (!query || isRunning || credits?.remainingMonthlyCredits === 0) return;
     setDraft('');
     await onSend(query);
   };
@@ -1532,7 +1624,7 @@ export default function JourneyChatInterface({
             {turns.map((turn) => (
               <div key={turn.turnId}>
                 <MessageGroup $user><Bubble $user>{turn.query}</Bubble></MessageGroup>
-                <MessageGroup data-message-role="assistant"><AssistantResponse turn={turn} onAnswerClarification={(label, answer) => void onSend(label, answer)} /></MessageGroup>
+                <MessageGroup data-message-role="assistant"><AssistantResponse turn={turn} onAnswerClarification={(label, answer) => void onSend(label, answer)} onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }} /></MessageGroup>
               </div>
             ))}
             {progress?.finished && (
@@ -1570,7 +1662,9 @@ export default function JourneyChatInterface({
           </Transcript>
 
           <ComposerArea>
-            <ComposerInner>
+              <ComposerInner>
+              {!creditsLoading && credits && <CreditNotice $exhausted={credits.remainingMonthlyCredits === 0}>{credits.remainingMonthlyCredits === 0 ? '이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.' : `이번 달 남은 추천 ${credits.remainingMonthlyCredits}회 · ${credits.nextResetDate} 초기화`}</CreditNotice>}
+              {!creditsLoading && creditsUnavailable && <CreditNotice $exhausted={false}>추천 횟수를 확인할 수 없어요.</CreditNotice>}
               <QuickChipsRow aria-label="추천 질문 키워드">
                 {DEFAULT_SUGGESTED_KEYWORDS.map((keyword) => (
                   <QuickChipButton
@@ -1601,7 +1695,7 @@ export default function JourneyChatInterface({
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="여행 조건을 이어서 물어보세요"
                     aria-label="여행 질문"
-                    disabled={isRunning}
+                    disabled={isRunning || credits?.remainingMonthlyCredits === 0}
                   />
                   {cancelable ? (
                     <SendButton type="button" onClick={() => void onCancel()}>취소</SendButton>
