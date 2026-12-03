@@ -834,19 +834,29 @@ export default function HeatCanvas({ spots }: Props) {
       if (activeTooltipId !== spot.id) {
         activeTooltipId = spot.id;
         const title = escapeHtml((spot.name || spot.district || '온기 지역').replace(/\s*일대$/, ''));
-        const statusLabel = CONGESTION_LABEL[spot.congestionLevel] ?? '보통';
-        const dotColor = CONGESTION_DOT[spot.congestionLevel] ?? '#FF8A1E';
-        const visitors = formatCompactVisitors(spot.visitorCount);
         const subColor = isDark ? '#a1a1aa' : '#52525b';
 
-        tooltip.innerHTML = `
-          <div style="font-size:13px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;">${title}</div>
-          <div style="margin-top:3px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:${subColor};">
+        // 온기 이야기(리뷰) 열원은 혼잡도·외지인이 아니라 쌓인 이야기 수를 보여준다.
+        // 지역(시군구) 열원은 기존 혼잡도 + 외지인 표시를 그대로 유지한다.
+        const isReview = spot.id.startsWith('review-heat-');
+        const subRow = isReview
+          ? `<span>온기 이야기 ${Math.max(0, Math.round(spot.visitorCount))}개</span>`
+          : (() => {
+              const statusLabel = CONGESTION_LABEL[spot.congestionLevel] ?? '보통';
+              const dotColor = CONGESTION_DOT[spot.congestionLevel] ?? '#FF8A1E';
+              const visitors = formatCompactVisitors(spot.visitorCount);
+              return `
             <span style="display:inline-flex;align-items:center;gap:4px;">
               <span style="width:7px;height:7px;border-radius:9999px;background:${dotColor};display:inline-block;"></span>
               ${statusLabel}
             </span>
-            ${visitors ? `<span>· 외지인 ${visitors}</span>` : ''}
+            ${visitors ? `<span>· 외지인 ${visitors}</span>` : ''}`;
+            })();
+
+        tooltip.innerHTML = `
+          <div style="font-size:13px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;">${title}</div>
+          <div style="margin-top:3px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:${subColor};">
+            ${subRow}
           </div>
         `;
       }

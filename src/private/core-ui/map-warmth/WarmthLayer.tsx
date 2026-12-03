@@ -805,11 +805,24 @@ export default function WarmthLayer() {
   const reviewHeatSpots = useMemo<HeatSpot[]>(() => {
     if (warmthViewType !== 'heatmap' || warmths.length === 0) return [];
 
+    // 혼잡도 필터칩은 피드(WarmthFeed.filteredReviews)와 동일한 기준으로 블롭 열원에도 반영한다.
+    // (heatDayIndex는 리뷰 피드에서 쓰지 않으므로 블롭에서도 쓰지 않아 피드와 일치한다.)
+    const ONE_DAY = 86_400_000;
+    const now = Date.now();
+    const source = warmths.filter((w) => {
+      if (warmthCongestionFilter === 'busy') return w.mood === '북적';
+      if (warmthCongestionFilter === 'quiet') return w.mood === '한적';
+      if (warmthCongestionFilter === 'today') return now - Date.parse(w.createdAt) < ONE_DAY;
+      if (warmthCongestionFilter === 'mine') return w.mine === true;
+      return true;
+    });
+    if (source.length === 0) return [];
+
     const groups = new Map<
       string,
       { lat: number; lng: number; name: string; count: number; busy: number; placeId: string }
     >();
-    for (const w of warmths) {
+    for (const w of source) {
       if (!Number.isFinite(w.lat) || !Number.isFinite(w.lng)) continue;
       const key = w.placeId || `${w.lat.toFixed(4)}_${w.lng.toFixed(4)}`;
       const g = groups.get(key);
@@ -846,7 +859,7 @@ export default function WarmthLayer() {
         intensity,
       } satisfies HeatSpot;
     });
-  }, [warmths, warmthViewType]);
+  }, [warmths, warmthViewType, warmthCongestionFilter]);
 
   // 히트맵(블롭) 뷰는 온기 남기기(리뷰)만으로 생성 — 시군구 중심점 데이터는 쓰지 않는다.
   // (district 뷰는 그대로 구 폴리곤/구 데이터 유지.)
