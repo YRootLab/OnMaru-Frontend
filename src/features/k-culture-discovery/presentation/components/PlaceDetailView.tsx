@@ -20,6 +20,7 @@ import { useDiscoveryPlaceDetail } from '../hooks/useDiscoveryPlaceDetail';
 import { useKContentRelations } from '../hooks/useKContentRelations';
 import { usePlaceSave } from '../hooks/usePlaceSave';
 import { useTourApiImage } from '../hooks/useTourApiImage';
+import { useRecentPlacesStore } from '@/features/map/hooks/useRecentPlacesStore';
 import { getLocalizedRegionName } from '../utils/regionLabel';
 import type { TopicCode } from '../../domain/types';
 
@@ -413,6 +414,13 @@ export default function PlaceDetailView({ placeId, backHref = '/discover' }: Pla
     initialSavedByMe: place?.savedByMe ?? null,
   });
   const primaryImage = useTourApiImage(placeId, place?.images[0] ?? null);
+
+  const recordRecentPlace = useRecentPlacesStore((s) => s.record);
+  React.useEffect(() => {
+    if (place) {
+      recordRecentPlace({ id: placeId, name: place.name, image: primaryImage ?? undefined, addr: place.address ?? undefined });
+    }
+  }, [place, placeId, primaryImage, recordRecentPlace]);
 
   if (isLoading) {
     return (
