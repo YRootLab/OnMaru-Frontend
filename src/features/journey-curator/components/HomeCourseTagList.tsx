@@ -1,12 +1,13 @@
 import styled from '@emotion/styled';
 
 import { fontSize, meok, palette, surface } from '@/design-system/tokens';
-import { buildHomeCourseTags, type HomeCourseTag } from '../presentation/homeCourseTags';
+import { buildHomeCourseTags, type CourseCategoryLabels, type HomeCourseTag } from '../presentation/homeCourseTags';
 
 type HomeCourseTagListProps = {
   category?: string | null;
   tags?: string[] | null;
   savedByMe?: boolean;
+  labels?: CourseCategoryLabels;
 };
 
 const TagList = styled.div`

@@ -7,6 +7,12 @@ import { HomeCourseTagList } from './HomeCourseTagList';
 
 afterEach(cleanup);
 
+const LABELS = {
+  HANOK_EXPERIENCE: '한옥 체험',
+  HANOK_STAY: '한옥 숙박',
+  GARDEN_ECOLOGY: '정원 생태',
+};
+
 describe('HomeCourseTagList', () => {
   it('renders localized semantic chips within the saved-course budget', () => {
     render(
@@ -14,6 +20,7 @@ describe('HomeCourseTagList', () => {
         category="HANOK_EXPERIENCE"
         tags={['#한옥 체험', '#공예', '#전통', '#가족']}
         savedByMe
+        labels={LABELS}
       />,
     );
 
@@ -26,8 +33,16 @@ describe('HomeCourseTagList', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
+  it('collapses a content tag that differs from the category label only by spacing', () => {
+    render(<HomeCourseTagList category="HANOK_STAY" tags={['한옥숙박']} labels={LABELS} />);
+
+    expect(screen.getByText('한옥 숙박')).toBeTruthy();
+    expect(screen.queryByText('한옥숙박')).toBeNull();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  });
+
   it('labels the chip collection for assistive technology', () => {
-    render(<HomeCourseTagList category="GARDEN_ECOLOGY" tags={['정원']} />);
+    render(<HomeCourseTagList category="GARDEN_ECOLOGY" tags={['정원']} labels={LABELS} />);
 
     expect(screen.getByRole('list', { name: '코스 태그' })).toBeTruthy();
     expect(screen.getByText('정원 생태')).toBeTruthy();

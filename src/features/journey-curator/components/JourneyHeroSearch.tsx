@@ -1084,7 +1084,7 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
               aria-hidden="true"
             >
               <OniBubble $visible={Boolean(currentQuery)}>
-                {currentQuery ? '온이가 길을 비추고 있어요 ??' : '온이가 길을 밝히고 있어요'}
+                {currentQuery ? '온이가 길을 비추고 있어요' : '온이가 길을 밝히고 있어요'}
               </OniBubble>
               <OniVideoBox $isTyping={Boolean(currentQuery)} $direction={facingDirection}>
                 {isApple || oniVideoError ? (
@@ -1170,8 +1170,15 @@ export default function JourneyHeroSearch({ searchFormRef, moodChipsRef }: Journ
                 $active={isActive}
                 onClick={() => {
                   if (guardAuth()) {
-                    const query = mood.query || mood.label;
-                    router.push(`/journey?query=${encodeURIComponent(query)}`);
+                    const moodQuery = mood.query || mood.label;
+                    const typed = currentQuery.trim();
+                    const isPreviousMoodQuery = moods.some((item) => (item.query || item.label) === typed);
+                    const combinedQuery =
+                      typed && !isPreviousMoodQuery && !moodQuery.includes(typed)
+                        ? `${typed} ${moodQuery}`
+                        : moodQuery;
+                    selectMood(mood.id);
+                    router.push(`/journey?query=${encodeURIComponent(combinedQuery)}`);
                   }
                 }}
               >

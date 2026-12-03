@@ -11,6 +11,12 @@ export type HomeCursorPage<T> = {
   hasMore: boolean;
 };
 
+export type CourseCategory = {
+  code: string;
+  label: string;
+  filterable: boolean;
+};
+
 export type CuratedCourse = {
   placeId: string;
   name: string;
@@ -85,6 +91,7 @@ export type PopularRegionsResponse = {
 
 export type HomeRepository = {
   listCuratedCourses(category?: string): Promise<HomeCursorPage<CuratedCourse>>;
+  listCourseCategories(): Promise<{ items: CourseCategory[] }>;
   listTrendingSounds(): Promise<HomeCursorPage<TrendingSound>>;
   listPopularSounds(input?: { limit?: number; window?: 'week' | 'all'; language?: string }): Promise<PopularSoundsResponse>;
   listPopularRegions(): Promise<PopularRegionsResponse>;
@@ -97,6 +104,12 @@ export function createHomeRepository(request: RequestFn = apiRequest): HomeRepos
       return request<HomeCursorPage<CuratedCourse>>('/home/curated-courses', {
         method: 'GET',
         params: { limit: 40, ...(category ? { category } : {}) },
+        cache: 'no-store',
+      });
+    },
+    listCourseCategories() {
+      return request<{ schemaVersion: JourneySchemaVersion; items: CourseCategory[] }>('/home/course-categories', {
+        method: 'GET',
         cache: 'no-store',
       });
     },

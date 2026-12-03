@@ -6,6 +6,7 @@ import { swrFetch, tabCache } from '@/lib/cache/tabMemoryCache';
 import { CK, TTL_MS } from '@/lib/cache/cacheKeys';
 import {
   homeRepository,
+  type CourseCategory,
   type CuratedCourse,
   type HomeReview,
   type PopularRegion,
@@ -79,6 +80,14 @@ function useHomeList<T>(
       setRequestNumber((current) => current + 1);
     }, [key]),
   };
+}
+
+export function useCourseCategories() {
+  return useHomeList<CourseCategory>(
+    CK.homeCourseCategories(),
+    () => homeRepository.listCourseCategories(),
+    TTL_MS.HOME_CURATED,
+  );
 }
 
 export function useCuratedCourses(category?: string) {

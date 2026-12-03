@@ -539,7 +539,10 @@ export default function WarmthNotesLayer() {
         const overlay = new window.kakao.maps.CustomOverlay({
           position: new window.kakao.maps.LatLng(cluster.lat, cluster.lng),
           content: el,
-          yAnchor: 1.1,
+          // 앵커를 0,0으로 두고 위치는 CSS transform(translate(-50%,-50%))만 잡게 한다.
+          // (카카오 기본 xAnchor 0.5 + CSS translate(-50%)가 겹쳐 핀이 절반만큼 어긋나던 버그 수정)
+          xAnchor: 0,
+          yAnchor: 0,
           zIndex: 24,
         });
         (el as any).__kakaoOverlay = overlay;
@@ -706,7 +709,9 @@ export default function WarmthNotesLayer() {
       const overlay = new window.kakao.maps.CustomOverlay({
         position: new window.kakao.maps.LatLng(cluster.lat, cluster.lng),
         content: el,
-        yAnchor: 1.25,
+        // 앵커 0,0 + CSS translate(-50%,-100%)로 말풍선 꼬리가 지오 좌표(=히트 중심)에 정확히 붙는다.
+        xAnchor: 0,
+        yAnchor: 0,
         zIndex: 25,
       });
       (el as any).__kakaoOverlay = overlay;
