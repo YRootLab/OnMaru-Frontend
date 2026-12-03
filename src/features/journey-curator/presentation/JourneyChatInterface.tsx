@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useRef, useState } from 'react';
+import { FormEvent, useId, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -432,6 +432,17 @@ const FreeTextAnswer = styled.div`
   input { flex: 1; min-width: 0; border: 1px solid #d9d9d7; border-radius: 9px; padding: 9px 10px; font: inherit; }
   button { border: 0; border-radius: 9px; padding: 0 12px; background: #202124; color: white; font: inherit; cursor: pointer; &:disabled { opacity: .45; cursor: default; } }
 `;
+const VisuallyHiddenLabel = styled.label`
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+`;
 const SkipButton = styled.button`
   margin-top: 8px; border: 0; background: transparent; color: #777; padding: 4px 0; cursor: pointer; font: inherit; font-size: 12px;
 `;
@@ -789,12 +800,12 @@ const Suggestion = styled.button`
 `;
 
 const DEFAULT_SUGGESTED_KEYWORDS = [
-  '주변 맛집도 함께 알려줘',
-  '대중교통으로 가기 편해?',
-  '주차 가능한 곳이야?',
-  '비 오는 날 가도 괜찮아?',
-  '아이와 함께 가기 좋은 코스는?',
-  '사진 찍기 좋은 스팟은?',
+  '근처 전통시장도 함께 넣어줘',
+  '도보로 걷기 편한 동선으로 바꿔줘',
+  '조용한 한옥 카페도 추가해줘',
+  '비 오는 날 어울리는 고택 코스는?',
+  '아이와 함께 가기 좋은 곳으로 추천해줘',
+  '역사 해설이 있는 명소 위주로 볼래',
 ];
 
 const ComposerArea = styled.div`
@@ -1259,6 +1270,26 @@ const safeNeedLabels: Readonly<Record<string, string>> = {
   'concept:quiet': '조용한 분위기',
   'concept:hanok': '한옥',
   'concept:walk': '산책',
+  HANOK: '한옥',
+  TRADITIONAL_MARKET: '전통시장',
+  HISTORY: '역사',
+  HISTORICAL_SIGNIFICANCE: '역사적 의미',
+  ARCHITECTURE: '전통 건축',
+  CULTURAL_PRACTICE: '문화 체험',
+  VISIT_POINT: '관람 포인트',
+  FAMILY_SUITABILITY: '가족 동반',
+  QUIETNESS: '고즈넉함',
+  ACCESSIBILITY: '이동 편의',
+  INDEPENDENCE_MOVEMENT: '독립운동 유적',
+  JOSEON_PERIOD: '조선시대 유산',
+  K_CONTENT: 'K-콘텐츠 촬영지',
+  SOLO: '혼자 여행',
+  COUPLE: '둘이서',
+  FAMILY: '가족 여행',
+  FRIENDS: '친구와 함께',
+  QUIET: '조용한 분위기',
+  LIVELY: '활기찬 분위기',
+  WALKABLE: '걷기 좋은 길',
 };
 
 function resolveNeedStateLabels(
@@ -1375,32 +1406,78 @@ function ResultPlaceCardItem({ place, regionTitle, reason, sources }: { place: P
   );
 }
 
+const FALLBACK_REGION_SUGGESTIONS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'region-seoul', label: '서울' },
+  { id: 'region-jeonju', label: '전주' },
+  { id: 'region-gyeongju', label: '경주' },
+  { id: 'region-andong', label: '안동' },
+  { id: 'region-busan', label: '부산' },
+  { id: 'region-gangneung', label: '강릉' },
+  { id: 'region-jeju', label: '제주' },
+];
+
 function ClarificationBlock({
   clarification,
   onAnswer,
+  onQuickSend,
 }: {
   clarification: JourneyClarification | null;
   onAnswer?: (label: string, answer: ClarificationAnswer) => void;
+  onQuickSend?: (query: string) => void;
 }) {
   const [freeText, setFreeText] = useState('');
-  if (!clarification) return <Bubble>{getClarificationCopy()}</Bubble>;
+  const freeTextId = useId();
+  if (!clarification) {
+    return (
+      <ResponseContainer>
+        <Bubble>{getClarificationCopy()}</Bubble>
+        <QuickChipsRow aria-label="추천 지역 선택">
+          {FALLBACK_REGION_SUGGESTIONS.map((region) => (
+            <QuickChipButton
+              key={region.id}
+              type="button"
+              onClick={() => onQuickSend?.(region.label)}
+            >
+              {region.label}
+            </QuickChipButton>
+          ))}
+        </QuickChipsRow>
+      </ResponseContainer>
+    );
+  }
   const submitText = () => {
     const text = freeText.trim();
     if (!text) return;
-    onAnswer?.(text, { clarificationId: clarification.id, slot: clarification.slot, choiceId: null, text });
+    onAnswer?.(text, { clarificationId: clarification.id, slot: clarification.slot ?? null, optionId: null, choiceId: null, text });
     setFreeText('');
   };
+  const serverChoices = clarification.options?.length ? clarification.options : clarification.choices;
+  const displayedChoices =
+    serverChoices.length > 0
+      ? serverChoices
+      : clarification.reason === 'REGION_MISSING'
+        ? FALLBACK_REGION_SUGGESTIONS
+        : [];
+
   return (
     <ResponseContainer>
       {clarification.preface && <Bubble>{clarification.preface}</Bubble>}
       <Bubble>{clarification.question}</Bubble>
-      {(clarification.options?.length || clarification.choices.length) ? (
+      {displayedChoices.length > 0 ? (
         <QuickChipsRow aria-label="선택지">
-          {(clarification.options ?? clarification.choices).map((choice) => (
+          {displayedChoices.map((choice) => (
             <QuickChipButton
               key={choice.id}
               type="button"
-              onClick={() => onAnswer?.(choice.label, { clarificationId: clarification.id, slot: clarification.slot, optionId: choice.id, choiceId: choice.id, text: null })}
+              onClick={() =>
+                onAnswer?.(choice.label, {
+                  clarificationId: clarification.id,
+                  slot: clarification.slot ?? null,
+                  optionId: serverChoices.length > 0 ? choice.id : null,
+                  choiceId: null,
+                  text: choice.label,
+                })
+              }
             >
               {choice.label}
             </QuickChipButton>
@@ -1409,11 +1486,41 @@ function ClarificationBlock({
       ) : null}
       {clarification.allowFreeText && (
         <FreeTextAnswer>
-          <input value={freeText} onChange={(event) => setFreeText(event.target.value)} placeholder="직접 입력하기" aria-label="명확화 답변 직접 입력" onKeyDown={(event) => { if (event.key === 'Enter') submitText(); }} />
+          <VisuallyHiddenLabel htmlFor={freeTextId}>명확화 답변 직접 입력</VisuallyHiddenLabel>
+          <input
+            id={freeTextId}
+            name="clarificationText"
+            value={freeText}
+            onChange={(event) => setFreeText(event.target.value)}
+            placeholder="지역이나 원하는 한옥·전통 공간 조건 입력"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                submitText();
+              }
+            }}
+          />
           <button type="button" disabled={!freeText.trim()} onClick={submitText}>답변</button>
         </FreeTextAnswer>
       )}
-      {clarification.allowSkip !== false && <SkipButton type="button" onClick={() => onAnswer?.('이대로 찾아줘', { clarificationId: clarification.id, slot: clarification.slot, choiceId: null, text: null, skip: true })}>이대로 찾아줘</SkipButton>}
+      {clarification.allowSkip !== false && (
+        <SkipButton
+          type="button"
+          onClick={() =>
+            onAnswer?.('이대로 찾아줘', {
+              clarificationId: clarification.id,
+              slot: clarification.slot ?? null,
+              optionId: null,
+              choiceId: null,
+              text: '이대로 찾아줘',
+              skip: true,
+            })
+          }
+        >
+          이대로 찾아줘
+        </SkipButton>
+      )}
     </ResponseContainer>
   );
 }
@@ -1421,10 +1528,12 @@ function ClarificationBlock({
 function AssistantResponse({
   turn,
   onAnswerClarification,
+  onQuickSend,
   onEditNeedState,
 }: {
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
+  onQuickSend?: (query: string) => void;
   onEditNeedState?: (label: string) => void;
 }) {
   const { response } = turn;
@@ -1441,7 +1550,7 @@ function AssistantResponse({
     return <Bubble>{getNoResultsCopy(isNoResultsReason(response.degradedReason) ? response.degradedReason : null)}</Bubble>;
   }
   if (response.outcome === 'CLARIFICATION_REQUIRED') {
-    return <ClarificationBlock clarification={response.clarification} onAnswer={onAnswerClarification} />;
+    return <ClarificationBlock clarification={response.clarification} onAnswer={onAnswerClarification} onQuickSend={onQuickSend} />;
   }
 
   const places = extractPlaces(turn);
@@ -1614,7 +1723,7 @@ export default function JourneyChatInterface({
                 <h2>어떤 여행을 함께 만들어 볼까요?</h2>
                 <p>장소, 분위기, 이동 시간처럼 원하는 조건을 편하게 말해 주세요.</p>
                 <SuggestionRow>
-                  {['비 오는 날 조용한 서울 산책', '아이와 함께 가기 좋은 한옥 여행', '전주에서 하루 동안 걷는 여행'].map((suggestion) => (
+                  {['비 오는 날 조용한 서울 한옥 산책', '아이와 함께 가기 좋은 경주 한옥 여행', '전주에서 하루 동안 걷는 한옥·전통시장 여행'].map((suggestion) => (
                     <Suggestion key={suggestion} type="button" onClick={() => void onSend(suggestion)}>{suggestion}</Suggestion>
                   ))}
                 </SuggestionRow>
@@ -1624,10 +1733,17 @@ export default function JourneyChatInterface({
             {turns.map((turn) => (
               <div key={turn.turnId}>
                 <MessageGroup $user><Bubble $user>{turn.query}</Bubble></MessageGroup>
-                <MessageGroup data-message-role="assistant"><AssistantResponse turn={turn} onAnswerClarification={(label, answer) => void onSend(label, answer)} onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }} /></MessageGroup>
+                <MessageGroup data-message-role="assistant">
+                  <AssistantResponse
+                    turn={turn}
+                    onAnswerClarification={(label, answer) => void onSend(label, answer)}
+                    onQuickSend={(query) => void onSend(query)}
+                    onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }}
+                  />
+                </MessageGroup>
               </div>
             ))}
-            {progress?.finished && (
+            {progress?.finished && (progress.steps.length > 0 || turns.length === 0) && (
               <MessageGroup data-message-role="assistant">
                 <JourneyProgressTimeline progress={progress} onToggle={onToggleProgress} />
               </MessageGroup>

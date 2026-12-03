@@ -6,6 +6,7 @@ import {
   getCancelledCopy,
   getClarificationCopy,
   getErrorCopy,
+  getIntakeErrorCopy,
   getNoResultsCopy,
   getPreparingCopy,
   getStepCopy,
@@ -93,6 +94,14 @@ describe('no-results reason copy (AI resultReason)', () => {
   it('keeps the generic no-results copy when no reason is given', () => {
     expect(getNoResultsCopy(null)).toBe('조건에 맞는 장소를 찾지 못했어요. 조건을 넓히거나 바꿔 보세요.');
     expect(getNoResultsCopy()).toBe('조건에 맞는 장소를 찾지 못했어요. 조건을 넓히거나 바꿔 보세요.');
+  });
+
+  it('maps synchronous backend intake rejection codes to clear user guidance', () => {
+    expect(getIntakeErrorCopy('JOURNEY_SCOPE_UNSUPPORTED', '기본 오류')).toContain('한옥·고택·전통시장');
+    expect(getIntakeErrorCopy('PRIVACY_REDACT_REQUIRED', '기본 오류')).toContain('개인정보');
+    expect(getIntakeErrorCopy('SAFETY_BLOCKED', '기본 오류')).toContain('입력할 수 없는 표현');
+    expect(getIntakeErrorCopy('RATE_LIMITED', '기본 오류', 8)).toBe('8초 뒤에 다시 시도할 수 있어요.');
+    expect(getIntakeErrorCopy('UNKNOWN_CODE', '기본 오류')).toBe('기본 오류');
   });
 });
 });

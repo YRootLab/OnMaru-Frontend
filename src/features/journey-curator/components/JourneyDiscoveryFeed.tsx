@@ -7,7 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, HeartIcon, RotateCcwIcon, SparklesIcon, VolumeHighIcon } from '@hugeicons/core-free-icons';
 
 import { useJourneyStore } from '../store/useJourneyStore';
-import { useCuratedCourses, useFestivals, useLatestReviews, usePopularRegions, usePopularSounds } from '../hooks/useHomeData';
+import { useCourseCategories, useCuratedCourses, useFestivals, useLatestReviews, usePopularRegions, usePopularSounds } from '../hooks/useHomeData';
 import { selectHomeFeaturedCourses } from '../services/homeCourseSelection';
 import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
 import { OniAvatar } from '@/features/profile/OniAvatar';
@@ -16,7 +16,6 @@ import { saveOdiiStory, unsaveOdiiStory } from '@/features/sorimaru-audio/api/od
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { palette, surface, ringShadow, fontSize } from '@/design-system/tokens';
-import { COURSE_CATEGORY_LABELS } from '../presentation/homeCourseTags';
 import { HomeCourseTagList } from './HomeCourseTagList';
 import {
   POPULAR_SOUND_CARD_MIN_WIDTH,
@@ -1115,8 +1114,6 @@ const FestivalSkeletonThumb = styled(SkeletonPulse)`
   }
 `;
 
-const COURSE_CATEGORY_LIST = ['HANOK_STAY', 'CULTURE_ART', 'TRADITIONAL_FOOD', 'HANOK_EXPERIENCE', 'LOCAL_SCENE'] as const;
-
 const CategoryFilterRow = styled.div`
   display: flex;
   gap: 8px;
@@ -1153,6 +1150,9 @@ export default function JourneyDiscoveryFeed() {
   const setQuery = useJourneyStore((s) => s.setQuery);
   const submitSearch = useJourneyStore((s) => s.submitSearch);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
+  const { data: courseCategories } = useCourseCategories();
+  const categoryLabels = Object.fromEntries(courseCategories.map((c) => [c.code, c.label]));
+  const categoryFilters = courseCategories.filter((c) => c.filterable);
   const { data: courses, loading: coursesLoading, failed: coursesFailed, unavailable: coursesUnavailable, retry: retryCourses } = useCuratedCourses(selectedCategory);
   const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
   const { data: popularRegions, loading: regionsLoading, failed: regionsFailed, unavailable: regionsUnavailable, retry: retryRegions, totalReviewCount } = usePopularRegions();
@@ -1260,7 +1260,7 @@ export default function JourneyDiscoveryFeed() {
     <CourseCard
       key={key}
       data-course-card
-      onClick={() => handleSelectCourse(`${course.regionName} ${course.name}`)}
+      onClick={() => handleSelectCourse(course.name)}
     >
       <CourseImageWrap>
         <CourseImageLayer name={course.name} thumbnailUrl={course.thumbnailUrl} />
@@ -1273,6 +1273,7 @@ export default function JourneyDiscoveryFeed() {
             category={course.category}
             tags={course.tags}
             savedByMe={course.savedByMe}
+            labels={categoryLabels}
           />
           <ExploreText>
             <span>일정 보기</span>
@@ -1300,15 +1301,15 @@ export default function JourneyDiscoveryFeed() {
           >
             전체
           </CategoryChip>
-          {COURSE_CATEGORY_LIST.map((cat) => (
+          {categoryFilters.map((cat) => (
             <CategoryChip
-              key={cat}
+              key={cat.code}
               type="button"
-              $active={selectedCategory === cat}
-              aria-pressed={selectedCategory === cat}
-              onClick={() => { setSelectedCategory(selectedCategory === cat ? undefined : cat); setActiveCourseIndex(0); }}
+              $active={selectedCategory === cat.code}
+              aria-pressed={selectedCategory === cat.code}
+              onClick={() => { setSelectedCategory(selectedCategory === cat.code ? undefined : cat.code); setActiveCourseIndex(0); }}
             >
-              {COURSE_CATEGORY_LABELS[cat]}
+              {cat.label}
             </CategoryChip>
           ))}
         </CategoryFilterRow>
