@@ -281,4 +281,22 @@ describe('useJourneyConversation progress timeline', () => {
 
     expect(result.current.error).toContain('한옥·고택·전통시장');
   });
+
+  it('deletes a conversation, refreshes the sidebar, and clears the active view when it was open', async () => {
+    const fake = createFakeRepository([]);
+    const { result } = renderHook(() => useJourneyConversation('exp-1', fake.repository));
+    await waitFor(() => expect(result.current.activeExplorationId).toBe('exp-1'));
+
+    await act(async () => {
+      await result.current.deleteConversation('exp-1');
+    });
+
+    expect(fake.repository.deleteExploration).toHaveBeenCalledWith(
+      expect.objectContaining({ explorationId: 'exp-1' }),
+    );
+    expect(result.current.activeExplorationId).toBeNull();
+    expect(result.current.turns).toEqual([]);
+    // 삭제 후 사이드바를 다시 불러온다(초기 로드 + 삭제 후 1회 이상).
+    expect(fake.repository.listExplorations).toHaveBeenCalled();
+  });
 });

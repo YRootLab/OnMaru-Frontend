@@ -56,6 +56,18 @@ export default function JourneyChatPage() {
     setSelectedExplorationId(conversation.activeExplorationId);
   }, [conversation.activeExplorationId, selectedExplorationId]);
 
+  const deleteConversation = useCallback(async (explorationId: string) => {
+    const wasActive = selectedExplorationId === explorationId;
+    await conversation.deleteConversation(explorationId);
+    if (wasActive) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('exploration');
+      url.searchParams.delete('query');
+      window.history.pushState({}, '', `${url.pathname}${url.search}`);
+      setSelectedExplorationId(null);
+    }
+  }, [conversation, selectedExplorationId]);
+
   useEffect(() => {
     if (initialQueryHandledRef.current) return;
     const initialQuery = readInitialQuery();
@@ -78,6 +90,7 @@ export default function JourneyChatPage() {
       hasOlderTurns={conversation.hasOlderTurns}
       error={conversation.error}
       onSelectConversation={selectConversation}
+      onDeleteConversation={deleteConversation}
       onLoadOlder={() => void conversation.loadOlderTurns()}
       onSend={async (query, clarificationAnswer) => {
         if (conversation.activeExplorationId) await conversation.sendTurn(query, clarificationAnswer);
