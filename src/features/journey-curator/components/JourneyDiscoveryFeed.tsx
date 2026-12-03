@@ -6,6 +6,7 @@ import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, HeartIcon, RotateCcwIcon, SparklesIcon, VolumeHighIcon } from '@hugeicons/core-free-icons';
 
+import { useRouter } from '@/i18n/navigation';
 import { useJourneyStore } from '../store/useJourneyStore';
 import { useCourseCategories, useCuratedCourses, useFestivals, useLatestReviews, usePopularRegions, usePopularSounds } from '../hooks/useHomeData';
 import { selectHomeFeaturedCourses } from '../services/homeCourseSelection';
@@ -1147,6 +1148,7 @@ const CategoryChip = styled.button<{ $active: boolean }>`
 `;
 
 export default function JourneyDiscoveryFeed() {
+  const router = useRouter();
   const setQuery = useJourneyStore((s) => s.setQuery);
   const submitSearch = useJourneyStore((s) => s.submitSearch);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
@@ -1260,7 +1262,7 @@ export default function JourneyDiscoveryFeed() {
     <CourseCard
       key={key}
       data-course-card
-      onClick={() => handleSelectCourse(course.name)}
+      onClick={() => router.push(`/discover/places/${encodeURIComponent(course.placeId)}`)}
     >
       <CourseImageWrap>
         <CourseImageLayer name={course.name} thumbnailUrl={course.thumbnailUrl} />
@@ -1276,7 +1278,7 @@ export default function JourneyDiscoveryFeed() {
             labels={categoryLabels}
           />
           <ExploreText>
-            <span>일정 보기</span>
+            <span>자세히 보기</span>
             <HugeiconsIcon icon={ArrowRight01Icon} size={12} />
           </ExploreText>
         </CourseFooter>
@@ -1451,6 +1453,54 @@ export default function JourneyDiscoveryFeed() {
         );
       })()}
 
+      {(festivalsLoading || festivalsFailed || festivals.length > 0) && (
+        <section>
+          <SectionHeader
+            title="진행 중인 축제·기획전"
+            subtitle="전통과 문화가 어우러진 특별한 행사를 만나보세요."
+          />
+
+          {festivalsFailed ? (
+            <HomeFeedFailure compact unavailable={festivalsUnavailable} onRetry={retryFestivals} />
+          ) : (
+            <FestivalScroller>
+              {festivalsLoading
+                ? Array.from({ length: 5 }).map((_, i) => (
+                    <FestivalSkeletonCard key={i} aria-hidden="true">
+                      <FestivalSkeletonThumb />
+                      <FestivalBody>
+                        <SkeletonLine $w="72%" $h="22px" />
+                        <SkeletonLine $w="50%" $h="18px" />
+                      </FestivalBody>
+                    </FestivalSkeletonCard>
+                  ))
+                : festivals.slice(0, 12).map((item) => (
+                    <FestivalCard key={item.id} href={`/map?lat=${item.lat}&lng=${item.lng}&level=5&cat=festival`}>
+                      <FestivalThumb>
+                        {item.image && (
+                          <FestivalImg
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                        )}
+                        <FestivalBadge>
+                          <HugeiconsIcon icon={SparklesIcon} size={10} />
+                          축제·기획전
+                        </FestivalBadge>
+                      </FestivalThumb>
+                      <FestivalBody>
+                        <FestivalTitle title={item.name}>{item.name}</FestivalTitle>
+                        <FestivalAddr>{item.addr || '전통 한옥 명소'}</FestivalAddr>
+                      </FestivalBody>
+                    </FestivalCard>
+                  ))}
+            </FestivalScroller>
+          )}
+        </section>
+      )}
+
       {}
       <section>
         <SectionHeader
@@ -1531,54 +1581,6 @@ export default function JourneyDiscoveryFeed() {
           ))}
         </RegionGrid>
       </section>
-      )}
-
-      {(festivalsLoading || festivalsFailed || festivals.length > 0) && (
-        <section>
-          <SectionHeader
-            title="진행 중인 축제·기획전"
-            subtitle="전통과 문화가 어우러진 특별한 행사를 만나보세요."
-          />
-
-          {festivalsFailed ? (
-            <HomeFeedFailure compact unavailable={festivalsUnavailable} onRetry={retryFestivals} />
-          ) : (
-            <FestivalScroller>
-              {festivalsLoading
-                ? Array.from({ length: 5 }).map((_, i) => (
-                    <FestivalSkeletonCard key={i} aria-hidden="true">
-                      <FestivalSkeletonThumb />
-                      <FestivalBody>
-                        <SkeletonLine $w="72%" $h="22px" />
-                        <SkeletonLine $w="50%" $h="18px" />
-                      </FestivalBody>
-                    </FestivalSkeletonCard>
-                  ))
-                : festivals.slice(0, 12).map((item) => (
-                    <FestivalCard key={item.id} href={`/map?lat=${item.lat}&lng=${item.lng}&level=5&cat=festival`}>
-                      <FestivalThumb>
-                        {item.image && (
-                          <FestivalImg
-                            src={item.image}
-                            alt={item.name}
-                            loading="lazy"
-                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                          />
-                        )}
-                        <FestivalBadge>
-                          <HugeiconsIcon icon={SparklesIcon} size={10} />
-                          축제·기획전
-                        </FestivalBadge>
-                      </FestivalThumb>
-                      <FestivalBody>
-                        <FestivalTitle title={item.name}>{item.name}</FestivalTitle>
-                        <FestivalAddr>{item.addr || '전통 한옥 명소'}</FestivalAddr>
-                      </FestivalBody>
-                    </FestivalCard>
-                  ))}
-            </FestivalScroller>
-          )}
-        </section>
       )}
 
       {totalReviewCount > 0 && (
