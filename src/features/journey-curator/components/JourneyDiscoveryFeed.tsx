@@ -19,6 +19,7 @@ import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { palette, surface, ringShadow, fontSize } from '@/design-system/tokens';
 import { HomeCourseTagList } from './HomeCourseTagList';
 import HomePersonalizedBlocks from './HomePersonalizedBlocks';
+import HomeLivePresence from './HomeLivePresence';
 import {
   POPULAR_SOUND_CARD_MIN_WIDTH,
   POPULAR_SOUND_DESKTOP_COLUMNS,
@@ -1290,6 +1291,7 @@ export default function JourneyDiscoveryFeed() {
   return (
     <FeedContainer>
       <HomePersonalizedBlocks />
+      <HomeLivePresence />
       {}
       <section>
         <SectionHeader
