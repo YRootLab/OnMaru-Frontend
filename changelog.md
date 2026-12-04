@@ -483,3 +483,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 - 관리자 사용자·후기·신고·검수 큐·큐레이션 목록 API의 `totalCount`를 FE 커서 응답에 반영했다. (#297)
 - 관리자 목록 하단에서 필터 기준 전체 결과 수, 현재 표시 범위, 현재/전체 페이지를 확인할 수 있도록 커서 페이지네이션을 개선했다. (#297)
+
+## 2026-12-04 로그인 복귀 수정
+
+- 언어 접두사가 있는 인증 화면에서 카카오 로그인 시 홈으로 복귀하도록 수정. BE Issue YRootLab/OnMaru-backend#934.
+- 인증 복귀 테스트 13개, 프로덕션 빌드 통과.

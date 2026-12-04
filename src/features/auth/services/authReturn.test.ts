@@ -47,6 +47,12 @@ describe('resolveKakaoLoginReturnTo (가이드 §1-1 로그인 시작)', () => {
     ).toBe('/');
   });
 
+  it.each(['ko', 'en', 'ja', 'zh'])('returns home from localized %s auth pages', (locale) => {
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/login`, search: '?next=/map', hasPendingSave: false })).toBe('/');
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/onboarding`, search: '', hasPendingSave: false })).toBe('/');
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/map`, search: '?mode=warmth', hasPendingSave: false })).toBe(`/${locale}/map?mode=warmth`);
+  });
+
   it('routes to home so the pending journey save can finish after login', () => {
     expect(
       resolveKakaoLoginReturnTo({ pathname: '/map', search: '?place=p-1', hasPendingSave: true })
