@@ -18,7 +18,7 @@ import {
 import { defaultMemberRepository } from '@/features/auth/api/memberApi';
 import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 
-const ONBOARDING_KEY = 'onmaru_onboarding_v1';
+import { isOnboardingComplete, rememberLegacyOnboarding } from '@/features/auth/services/onboarding';
 
 // open redirect 방지: 같은 오리진 상대 경로만 허용
 function safeNext(raw: string | null): string {
@@ -31,12 +31,6 @@ function safeNext(raw: string | null): string {
     if (!out.startsWith('/') || out.startsWith('//') || out.startsWith('/\\')) return '/';
     return out;
   } catch { return '/'; }
-}
-
-function markOnboardingDone(userId: string) {
-  try {
-    localStorage.setItem(`${ONBOARDING_KEY}_${userId}`, '1');
-  } catch { /* 무시 */ }
 }
 
 const PageWrapper = styled.div`
@@ -207,9 +201,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!user || initialized.current) return;
     initialized.current = true;
-    const done = (() => {
-      try { return localStorage.getItem(`${ONBOARDING_KEY}_${user.id}`) === '1'; } catch { return false; }
-    })();
+    const done = isOnboardingComplete(user, { getItem: (key) => localStorage.getItem(key) });
     if (done) {
       router.replace(nextUrl);
       return;
@@ -231,7 +223,11 @@ export default function OnboardingPage() {
         backgroundId: bgId,
       });
       applyProfile(updated);
-      markOnboardingDone(user.id);
+      if (updated.onboardingCompleted === false) {
+        toast.error('프로필 완료 상태를 확인하지 못했어요. 다시 시도해주세요.');
+        return;
+      }
+      rememberLegacyOnboarding(updated, { setItem: (key, value) => localStorage.setItem(key, value) });
       toast.success('프로필이 설정됐어요! 온마루를 즐겨보세요 ✨');
       router.replace(nextUrl);
     } catch {
