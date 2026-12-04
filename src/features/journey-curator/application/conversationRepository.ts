@@ -5,6 +5,7 @@ import type {
   ExplorationPage,
   ExplorationTurnPage,
 } from '../domain/conversation';
+import type { JourneyReactionType } from '../domain/journeyReaction';
 
 export interface ConversationRepository {
   listExplorations(input?: { limit?: number; cursor?: string }): Promise<ExplorationPage>;
@@ -27,4 +28,6 @@ export interface ConversationRepository {
   ): () => void;
   cancelRun(input: { explorationId: string; runId: string; idempotencyKey: string }): Promise<JourneyRunSnapshot>;
   deleteExploration(input: { explorationId: string; idempotencyKey: string }): Promise<void>;
+  /** 턴에 대한 내용 없는 사용자 반응을 기록한다. eventId는 멱등 키로도 쓰인다. */
+  recordTurnReaction(input: { explorationId: string; turnId: string; eventId: string; type: JourneyReactionType }): Promise<void>;
 }

@@ -9,6 +9,7 @@ import type {
 } from '../domain/conversation';
 import type { RunAccepted } from '../api/journeyApi';
 import type { JourneyRunSnapshot, JourneySseFrame } from '../api/journeyContract';
+import type { JourneyReactionType } from '../domain/journeyReaction';
 import { parseJourneySseFrame } from '../reducers/journeySseParser';
 import { resolveJourneyEventsUrl } from '../api/journeyApi';
 import type { JourneyBoard } from '../types/exploration.types';
@@ -20,6 +21,9 @@ import {
 } from '../data/seochonExplorationFixtures';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
+
+/** BE `JourneyReactionAccepted`(docs/contracts/openapi/journey.openapi.yaml). */
+type JourneyReactionAccepted = { schemaVersion: '1.3'; eventId: string; accepted: true };
 
 export function createConversationHttpRepository(request: RequestFn = apiRequest): ConversationRepository {
   return {
@@ -112,6 +116,18 @@ export function createConversationHttpRepository(request: RequestFn = apiRequest
         csrf: true,
         idempotencyKey: input.idempotencyKey,
       });
+    },
+    async recordTurnReaction(input) {
+      await request<JourneyReactionAccepted>(
+        `/explorations/${encodeURIComponent(input.explorationId)}/turns/${encodeURIComponent(input.turnId)}/reactions`,
+        {
+          method: 'POST',
+          body: { eventId: input.eventId, type: input.type },
+          csrf: true,
+          // 동일 eventId 재전송은 BE가 멱등하게 받아준다.
+          idempotencyKey: input.eventId,
+        },
+      );
     },
   };
 }
@@ -346,6 +362,9 @@ export const fixtureConversationRepository: ConversationRepository = {
     return () => clearTimeout(timer);
   },
   async cancelRun() { return { ...fixtureRun, status: 'CANCELLED', outcome: null }; },
+  async recordTurnReaction() {
+    // 픽스처 모드에서는 반응을 저장하지 않는다.
+  },
   async deleteExploration(input) {
     const idx = mockExplorations.findIndex((e) => e.explorationId === input.explorationId);
     if (idx !== -1) mockExplorations.splice(idx, 1);

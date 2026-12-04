@@ -21,6 +21,33 @@ describe('conversation HTTP repository', () => {
     expect(turns.items.map((turn) => turn.query)).toEqual(['두 번째 질문', '첫 번째 질문']);
   });
 
+  it('posts a content-free reaction with the eventId as the idempotency key', async () => {
+    const calls: Array<{ path: string; options: unknown }> = [];
+    const repository = createConversationHttpRepository((async (path: string, options: unknown) => {
+      calls.push({ path, options });
+      return { schemaVersion: '1.3', eventId: 'ev-1', accepted: true };
+    }) as never);
+
+    await repository.recordTurnReaction({
+      explorationId: 'exp-1',
+      turnId: 'turn-1',
+      eventId: '44444444-4444-4444-8444-444444444444',
+      type: 'CARD_CLICK',
+    });
+
+    expect(calls).toEqual([
+      {
+        path: '/explorations/exp-1/turns/turn-1/reactions',
+        options: {
+          method: 'POST',
+          body: { eventId: '44444444-4444-4444-8444-444444444444', type: 'CARD_CLICK' },
+          csrf: true,
+          idempotencyKey: '44444444-4444-4444-8444-444444444444',
+        },
+      },
+    ]);
+  });
+
   it('reads conversation lists and transcript pages from the public exploration resources', async () => {
     const calls: Array<{ path: string; options: unknown }> = [];
     const repository = createConversationHttpRepository((async (path: string, options: unknown) => {
