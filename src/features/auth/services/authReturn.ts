@@ -19,7 +19,7 @@ export function parseAuthReturnParam(search: string): AuthReturnResult {
 /**
  * 로그인 시작 시 돌아갈 내부 경로를 정한다 (open redirect 방지를 위해 경로만 넘긴다).
  * - 여정 저장 intent가 대기 중이면 `/`로 돌아와 저장을 마저 끝낸다.
- * - 로그인 화면(`auth/*`)에서 시작했으면 기본 복귀 지점 `/mypage`를 쓴다.
+ * - 로그인 화면(`auth/*`)에서 시작했으면 기본 복귀 지점 `/`를 쓴다.
  * - 그 외엔 로그인을 시작한 페이지·쿼리를 그대로 유지한다.
  */
 export function resolveKakaoLoginReturnTo(options: {
@@ -28,7 +28,8 @@ export function resolveKakaoLoginReturnTo(options: {
   hasPendingSave: boolean;
 }): string {
   if (options.hasPendingSave) return '/';
-  if (!options.pathname.startsWith('/auth/')) {
+  const pathnameWithoutLocale = options.pathname.replace(/^\/(ko|en|ja|zh)(?=\/|$)/, '');
+  if (pathnameWithoutLocale !== '/auth' && !pathnameWithoutLocale.startsWith('/auth/')) {
     return `${options.pathname}${options.search}`;
   }
   return '/';
