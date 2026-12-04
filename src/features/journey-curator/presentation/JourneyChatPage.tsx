@@ -1,9 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JourneyChatInterface from './JourneyChatInterface';
 import { useJourneyConversation } from './hooks/useJourneyConversation';
 import { useJourneyCredits } from './hooks/useJourneyCredits';
+import { createJourneyReactionReporter } from '../application/journeyReactionReporter';
+import type { JourneyReactionType } from '../domain/journeyReaction';
+import { conversationHttpRepository } from '../infrastructure/conversationHttpRepository';
 
 function readExplorationId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -24,6 +27,30 @@ export default function JourneyChatPage() {
     if (lastTurn && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(lastTurn.response.status)) void credits.refresh();
   }, [lastTurn?.turnId, lastTurn?.response.status, credits.refresh]);
   const initialQueryHandledRef = useRef(false);
+
+  // 사용자 반응(issue #475)은 UI를 막지 않고 묶어서 보내며, 실패해도 무시한다.
+  const reactionReporter = useMemo(
+    () => createJourneyReactionReporter({ repository: conversationHttpRepository }),
+    [],
+  );
+  useEffect(() => {
+    const flushWhenHidden = () => {
+      if (document.visibilityState === 'hidden') void reactionReporter.flush();
+    };
+    document.addEventListener('visibilitychange', flushWhenHidden);
+    return () => {
+      document.removeEventListener('visibilitychange', flushWhenHidden);
+      reactionReporter.dispose();
+    };
+  }, [reactionReporter]);
+  const reportReaction = useCallback(
+    (turnId: string, type: JourneyReactionType) => {
+      const explorationId = conversation.activeExplorationId;
+      if (!explorationId) return;
+      reactionReporter.report({ explorationId, turnId, type });
+    },
+    [conversation.activeExplorationId, reactionReporter],
+  );
 
   useEffect(() => {
     const syncFromUrl = () => setSelectedExplorationId(readExplorationId());
@@ -100,6 +127,7 @@ export default function JourneyChatPage() {
         else await conversation.startConversation(query);
       }}
       onCancel={() => conversation.cancelRun()}
+      onReaction={reportReaction}
       credits={credits.credits}
       creditsLoading={credits.loading}
       creditsUnavailable={credits.unavailable}

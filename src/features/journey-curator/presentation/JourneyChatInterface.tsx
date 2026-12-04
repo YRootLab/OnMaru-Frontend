@@ -16,6 +16,7 @@ import type { ExplorationSummary, ExplorationTurn } from '../domain/conversation
 import type { JourneyBoard, PlaceResource } from '../types/exploration.types';
 import type { JourneyClarification } from '../api/journeyContract';
 import { canCancel, isActive, type JourneyProgress } from '../domain/journeyProgress';
+import type { JourneyReactionType } from '../domain/journeyReaction';
 import {
   getAnswerFallbackCopy,
   isNoResultsReason,
@@ -45,6 +46,8 @@ type Props = {
   onLoadOlder: () => void;
   onSend: (query: string, clarificationAnswer?: ClarificationAnswer) => Promise<void>;
   onCancel: () => Promise<void>;
+  /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
+  onReaction?: (turnId: string, type: JourneyReactionType) => void;
   credits?: { remainingMonthlyCredits: number; nextResetDate: string } | null;
   creditsLoading?: boolean;
   creditsUnavailable?: boolean;
@@ -1403,11 +1406,12 @@ const ResultPlaceAddress = styled.p`
   }
 `;
 
-function ResultPlaceCardItem({ place, regionTitle, reason, sources }: { place: PlaceResource; regionTitle?: string | null; reason?: string | null; sources?: string[] }) {
+function ResultPlaceCardItem({ place, regionTitle, reason, sources, onOpenMap }: { place: PlaceResource; regionTitle?: string | null; reason?: string | null; sources?: string[]; onOpenMap?: () => void }) {
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
 
   const handleOpenMap = () => {
+    onOpenMap?.();
     const params = new URLSearchParams();
     if (place.ref.id) params.set('id', place.ref.id);
     if (place.title) params.set('title', place.title);
@@ -1494,10 +1498,12 @@ function ClarificationBlock({
   clarification,
   onAnswer,
   onQuickSend,
+  onReaction,
 }: {
   clarification: JourneyClarification | null;
   onAnswer?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
+  onReaction?: (type: JourneyReactionType) => void;
 }) {
   const [freeText, setFreeText] = useState('');
   const freeTextId = useId();
@@ -1522,6 +1528,7 @@ function ClarificationBlock({
   const submitText = () => {
     const text = freeText.trim();
     if (!text) return;
+    onReaction?.('CLARIFICATION_FREE_INPUT');
     onAnswer?.(text, { clarificationId: clarification.id, slot: clarification.slot ?? null, optionId: null, choiceId: null, text });
     setFreeText('');
   };
@@ -1543,15 +1550,16 @@ function ClarificationBlock({
             <QuickChipButton
               key={choice.id}
               type="button"
-              onClick={() =>
+              onClick={() => {
+                onReaction?.('CLARIFICATION_CHOICE');
                 onAnswer?.(choice.label, {
                   clarificationId: clarification.id,
                   slot: clarification.slot ?? null,
                   optionId: serverChoices.length > 0 ? choice.id : null,
                   choiceId: null,
                   text: choice.label,
-                })
-              }
+                });
+              }}
             >
               {choice.label}
             </QuickChipButton>
@@ -1581,7 +1589,8 @@ function ClarificationBlock({
       {clarification.allowSkip !== false && (
         <SkipButton
           type="button"
-          onClick={() =>
+          onClick={() => {
+            onReaction?.('CLARIFICATION_SKIP');
             onAnswer?.('이대로 찾아줘', {
               clarificationId: clarification.id,
               slot: clarification.slot ?? null,
@@ -1589,8 +1598,8 @@ function ClarificationBlock({
               choiceId: null,
               text: '이대로 찾아줘',
               skip: true,
-            })
-          }
+            });
+          }}
         >
           이대로 찾아줘
         </SkipButton>
@@ -1604,15 +1613,18 @@ function AssistantResponse({
   onAnswerClarification,
   onQuickSend,
   onEditNeedState,
+  onReaction,
 }: {
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
   onEditNeedState?: (label: string) => void;
+  onReaction?: (turnId: string, type: JourneyReactionType) => void;
 }) {
   const { response } = turn;
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const react = (type: JourneyReactionType) => onReaction?.(turn.turnId, type);
 
   if (response.status === 'PENDING') return null;
   if (response.status === 'CANCELLED') return <Bubble>{getCancelledCopy()}</Bubble>;
@@ -1624,7 +1636,7 @@ function AssistantResponse({
     return <Bubble>{getNoResultsCopy(isNoResultsReason(response.degradedReason) ? response.degradedReason : null)}</Bubble>;
   }
   if (response.outcome === 'CLARIFICATION_REQUIRED') {
-    return <ClarificationBlock clarification={response.clarification} onAnswer={onAnswerClarification} onQuickSend={onQuickSend} />;
+    return <ClarificationBlock clarification={response.clarification} onAnswer={onAnswerClarification} onQuickSend={onQuickSend} onReaction={react} />;
   }
 
   const places = extractPlaces(turn);
@@ -1661,7 +1673,7 @@ function AssistantResponse({
       {places.length > 0 && (
         <PlacesScroll aria-label="추천 장소">
           {places.map((place, idx) => (
-            <ResultPlaceCardItem key={place.ref.id || idx} place={place} regionTitle={regionTitles.get(place.regionRef?.id ?? '') ?? null} reason={reasonByPlace.get(place.ref.id) ?? null} sources={resultBoard?.candidates.find((c) => c.placeRef.id === place.ref.id)?.evidenceRefs.map((id) => evidenceById.get(id)).filter((s): s is string => Boolean(s))} />
+            <ResultPlaceCardItem key={place.ref.id || idx} place={place} regionTitle={regionTitles.get(place.regionRef?.id ?? '') ?? null} reason={reasonByPlace.get(place.ref.id) ?? null} sources={resultBoard?.candidates.find((c) => c.placeRef.id === place.ref.id)?.evidenceRefs.map((id) => evidenceById.get(id)).filter((s): s is string => Boolean(s))} onOpenMap={() => react('CARD_CLICK')} />
           ))}
         </PlacesScroll>
       )}
@@ -1674,7 +1686,7 @@ function AssistantResponse({
             <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
             <QuickChipsRow>
               {needStateLabels.map((label) => (
-                <QuickChipButton key={label} type="button" aria-label={`${label} 조건 수정`} onClick={() => onEditNeedState?.(label)}>
+                <QuickChipButton key={label} type="button" aria-label={`${label} 조건 수정`} onClick={() => { react('CHIP_EDIT'); onEditNeedState?.(label); }}>
                   {label}
                 </QuickChipButton>
               ))}
@@ -1696,7 +1708,11 @@ function AssistantResponse({
             aria-label="도움이 되었어요"
             title="좋아요"
             $active={feedback === 'up'}
-            onClick={() => setFeedback((prev) => (prev === 'up' ? null : 'up'))}
+            onClick={() => {
+              const next = feedback === 'up' ? null : 'up';
+              setFeedback(next);
+              if (next) react('LIKE');
+            }}
           >
             <HugeiconsIcon icon={ThumbsUpIcon} size={16} />
           </ActionIconButton>
@@ -1705,7 +1721,11 @@ function AssistantResponse({
             aria-label="아쉬워요"
             title="아쉬워요"
             $active={feedback === 'down'}
-            onClick={() => setFeedback((prev) => (prev === 'down' ? null : 'down'))}
+            onClick={() => {
+              const next = feedback === 'down' ? null : 'down';
+              setFeedback(next);
+              if (next) react('DISLIKE');
+            }}
           >
             <HugeiconsIcon icon={ThumbsDownIcon} size={16} />
           </ActionIconButton>
@@ -1741,6 +1761,7 @@ export default function JourneyChatInterface({
   onLoadOlder,
   onSend,
   onCancel,
+  onReaction,
   credits,
   creditsLoading = false,
   creditsUnavailable = false,
@@ -1833,6 +1854,7 @@ export default function JourneyChatInterface({
                     onAnswerClarification={(label, answer) => void onSend(label, answer)}
                     onQuickSend={(query) => void onSend(query)}
                     onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }}
+                    onReaction={onReaction}
                   />
                 </MessageGroup>
               </div>
