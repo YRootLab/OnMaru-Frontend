@@ -11,10 +11,11 @@ function isMockSession(): boolean {
 }
 
 function buildMockProfile(
-  current?: { id?: string; displayName?: string; characterId?: string; backgroundId?: string } | null,
+  current?: { id?: string; displayName?: string; characterId?: string; backgroundId?: string; onboardingCompleted?: boolean } | null,
   input?: UpdateProfileInput,
 ): MemberProfile {
   return {
+    onboardingCompleted: input ? true : current?.onboardingCompleted ?? false,
     id: current?.id ?? 'mock_guest',
     displayName: input?.displayName ?? current?.displayName ?? '도담',
     characterId: input?.characterId ?? current?.characterId ?? 'CHARACTER_01',
@@ -33,6 +34,8 @@ type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
 */
 export interface MemberProfile {
   schemaVersion?: string;
+  /** 구 BE가 필드를 생략할 때만 localStorage 완료 기록으로 한시 호환한다. */
+  onboardingCompleted?: boolean;
   id: string;
   displayName: string;
   /** @deprecated BE #552 이후 characterId/backgroundId로 대체. 과도기 호환용. */
@@ -64,19 +67,26 @@ export interface MemberRepository {
   checkNicknameAvailability(nickname: string): Promise<NicknameAvailability>;
 }
 
+function parseMemberProfile(profile: MemberProfile): MemberProfile {
+  if (profile && 'onboardingCompleted' in profile && typeof profile.onboardingCompleted !== 'boolean') {
+    throw new Error('Invalid member onboardingCompleted response');
+  }
+  return profile;
+}
+
 export function createMemberRepository(request: RequestFn = apiRequest): MemberRepository {
   return {
     async getMyProfile() {
       if (USE_MOCK || isMockSession()) {
         return buildMockProfile(useAuthSessionStore.getState().user);
       }
-      return request<MemberProfile>('/members/me', { method: 'GET', cache: 'no-store' });
+      return parseMemberProfile(await request<MemberProfile>('/members/me', { method: 'GET', cache: 'no-store' }));
     },
     async updateMyProfile(input) {
       if (USE_MOCK || isMockSession()) {
         return buildMockProfile(useAuthSessionStore.getState().user, input);
       }
-      return request<MemberProfile>('/members/me', { method: 'PATCH', body: input, csrf: true });
+      return parseMemberProfile(await request<MemberProfile>('/members/me', { method: 'PATCH', body: input, csrf: true }));
     },
     deleteMyAccount() {
       return request<DeleteAccountResponse>('/members/me', { method: 'DELETE', csrf: true });

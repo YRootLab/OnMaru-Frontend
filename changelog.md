@@ -4,6 +4,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- FE #844 (미병합·미배포): 온보딩 완료를 서버 `onboardingCompleted`로 판정한다. 다른 브라우저의 완료 회원은 재설정을 건너뛰고, 서버 미완료 회원은 과거 localStorage 기록이나 pending save로 우회하지 않는다. 구 BE가 필드를 생략할 때만 기존 기록으로 한시 호환하며 저장 실패/명시 false 응답을 완료로 꾸미지 않는다.
+
 - 홈 "이번 주 추천 코스" 수정 및 카테고리 하드코딩 제거:
   - 코스 카드 "일정 보기" 클릭 시 `regionName`(실제로는 전체 도로명 주소)을 검색어에 섞어 여정 AI가 되묻기만 반복하던 문제를 장소명만 전달하도록 수정.
   - 카테고리 라벨(`한옥 숙박`)과 백엔드 태그(`한옥숙박`)가 띄어쓰기만 달라 칩이 이중 노출되던 문제를 공백 무시 비교로 수정.
