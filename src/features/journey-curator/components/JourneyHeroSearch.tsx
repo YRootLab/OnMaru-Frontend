@@ -1038,18 +1038,9 @@ export default function JourneyHeroSearch({
   };
 
   const navigateToJourney = (url: string) => {
-    const viewTransition = (
-      document as Document & {
-        startViewTransition?: (update: () => void) => unknown;
-      }
-    ).startViewTransition;
-    if (
-      viewTransition &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      viewTransition(() => router.push(url));
-      return;
-    }
+    // Next navigation must not be placed inside View Transitions' synchronous
+    // callback: some Chromium builds keep the document in a pending state.
+    // The destination screen owns the actual loading/progress experience.
     router.push(url);
   };
 
