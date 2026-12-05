@@ -842,14 +842,6 @@ function PlaceChapter({
             <Why>{curated?.whyForYou || reason}</Why>
           </motion.div>
         )}
-        {(curated?.editorialLead || curated?.storyParagraphs?.length) && (
-          <EditorialBlock variants={reduce ? undefined : lineVariants}>
-            {curated.editorialLead && <EditorialText $lead>{curated.editorialLead}</EditorialText>}
-            {curated.storyParagraphs?.map((paragraph, paragraphIndex) => (
-              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`}>{paragraph}</EditorialText>
-            ))}
-          </EditorialBlock>
-        )}
         {(curated?.highlight || curated?.bestFor) && (
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 8 }}
@@ -874,10 +866,18 @@ function PlaceChapter({
             </Note>
           </motion.div>
         )}
+        {(curated?.editorialLead || curated?.storyParagraphs?.length) && (
+          <EditorialBlock initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+            {curated.editorialLead && <EditorialText $lead>{curated.editorialLead}</EditorialText>}
+            {curated.storyParagraphs?.map((paragraph, paragraphIndex) => (
+              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`}>{paragraph}</EditorialText>
+            ))}
+          </EditorialBlock>
+        )}
         {(curated?.narrative || curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length) && (
-          <EditorialBlock variants={reduce ? undefined : lineVariants}>
+          <EditorialBlock initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
             {curated.narrative && <><EditorialLabel>이 장소에서 경험하는 것</EditorialLabel><EditorialText>{curated.narrative}</EditorialText></>}
-            {curated.experienceMoments?.length ? <><EditorialLabel>걸으며 발견할 장면</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
+            {curated.experienceMoments?.length ? <><EditorialLabel>이곳에서 즐겨볼 만한 경험</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
             {curated.practicalTips?.length ? <><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
             {curated.nearbySuggestions?.length ? <><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><EditorialText>{curated.nearbySuggestions.join(' · ')}</EditorialText></> : null}
           </EditorialBlock>
