@@ -51,7 +51,7 @@ export function fetchJourneyCuration(explorationId: string, runId: string, query
   }
   const promise = apiRequest<JourneyCuration>(
     `/explorations/${encodeURIComponent(explorationId)}/runs/${encodeURIComponent(runId)}/curation${params}`,
-    { method: 'GET', cache: 'no-store', retry: false, timeoutMs: 30_000 },
+    { method: 'GET', cache: 'no-store', retry: false, timeoutMs: 42_000 },
   )
     .then((value) => (value && Array.isArray(value.places) ? value : null))
     .catch(() => null);
