@@ -194,9 +194,11 @@ const Story = styled.div`
   width: 100%;
 `;
 
-const Chapter = styled(motion.article)<{ $flip: boolean }>`
+const Chapter = styled(motion.article, {
+  shouldForwardProp: (prop) => prop !== "$flip" && prop !== "$hasImage",
+})<{ $flip: boolean; $hasImage: boolean }>`
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: ${({ $hasImage }) => ($hasImage ? "minmax(0, 1.05fr) minmax(0, 1fr)" : "1fr")};
   gap: 26px;
   align-items: center;
   padding: 18px;
@@ -204,7 +206,7 @@ const Chapter = styled(motion.article)<{ $flip: boolean }>`
   border: 1px solid rgba(31, 29, 26, 0.09);
   border-radius: 22px;
 
-  ${({ $flip }) => ($flip ? "& > figure { order: 2; }" : "")}
+  ${({ $flip, $hasImage }) => ($flip && $hasImage ? "& > figure { order: 2; }" : "")}
 
   [data-theme='dark'] & {
     background: rgba(255, 255, 255, 0.04);
@@ -274,6 +276,95 @@ const MissingPhoto = styled.div`
   font-size: 14px;
   line-height: 1.65;
   font-weight: 600;
+`;
+
+const TextOnlyStory = styled(motion.div)`
+  display: grid;
+  gap: 8px;
+  padding: 8px 2px 2px;
+  color: #55555a;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: left;
+
+  strong {
+    color: #8a5b3d;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  p { margin: 0; }
+`;
+
+const RelatedPhotoPanel = styled.div`
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid rgba(120, 88, 54, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.56);
+  text-align: left;
+`;
+
+const RelatedPhotoButton = styled.button`
+  width: fit-content;
+  border: 1px solid rgba(120, 88, 54, 0.24);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #6f4d35;
+  cursor: pointer;
+`;
+
+const RelatedPhotoGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+  @media (max-width: 600px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+`;
+
+const RelatedPhotoNotice = styled.small`
+  color: #8a8178;
+  font-size: 11px;
+  line-height: 1.5;
+`;
+
+const EditorialBlock = styled(motion.div)`
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+`;
+
+const EditorialLabel = styled.strong`
+  color: #8a5b3d;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+`;
+
+const EditorialText = styled.p`
+  margin: 0;
+  color: #353331;
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: keep-all;
+`;
+
+const ExperienceList = styled.ul`
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    position: relative;
+    padding-left: 16px;
+    color: #55555a;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: #c4572a; }
 `;
 
 const Body = styled(motion.div)`
@@ -702,6 +793,8 @@ function PlaceChapter({
 }) {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [related, setRelated] = useState<Array<{ title: string; thumbnailUrl: string; sourceUrl: string; sourceName: string }> | null>(null);
+  const [relatedLoading, setRelatedLoading] = useState(false);
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
   const hasImage = Boolean(place.image?.url);
@@ -715,31 +808,48 @@ function PlaceChapter({
   return (
     <Chapter
       $flip={index % 2 === 1}
+      $hasImage={hasImage}
       custom={index}
       variants={reduce ? undefined : chapterVariants}
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0.25 }}
       aria-label={`${index + 1}번째 추천 ${place.title}`}
-    >
-      <Figure
-        $fallback={!hasImage}
-        variants={reduce ? undefined : figureVariants}
       >
-        {hasImage ? (
+      {hasImage ? (
+        <Figure variants={reduce ? undefined : figureVariants} $fallback={false}>
           <img
             src={place.image!.url}
             alt={place.image?.alt || place.title}
             loading="lazy"
           />
-        ) : (
-          <MissingPhoto>
-            아직 확인된 장소 사진은 없어요.
-            <br />
-            장소 정보와 방문 포인트부터 살펴보세요.
-          </MissingPhoto>
-        )}
-      </Figure>
+        </Figure>
+      ) : (
+        <TextOnlyStory variants={reduce ? undefined : figureVariants}>
+          <strong>사진 없이 먼저 읽어보는 장소 이야기</strong>
+          <p>아직 확인된 장소 사진은 없어요. 대신 장소 정보와 방문 포인트를 먼저 살펴볼 수 있어요.</p>
+          <RelatedPhotoPanel>
+            <strong>관련 사진을 더 찾아볼까요?</strong>
+            <small>네이버 검색 결과를 별도 탐색으로 보여드려요.</small>
+            <RelatedPhotoButton type="button" disabled={relatedLoading} onClick={async () => {
+              setRelatedLoading(true);
+              try {
+                const response = await fetch(`/api/related-images?query=${encodeURIComponent(`${place.title} ${shortLocation(place.address)}`)}`);
+                const payload = await response.json();
+                setRelated(payload.items ?? []);
+              } finally { setRelatedLoading(false); }
+            }}>
+              {relatedLoading ? "사진을 찾는 중…" : related ? "다시 찾기" : "관련 사진 보기"}
+            </RelatedPhotoButton>
+            {related?.length ? <>
+              <RelatedPhotoGrid aria-label="네이버 관련 사진 검색 결과">
+                {related.map((item) => <a key={item.sourceUrl} href={item.sourceUrl} target="_blank" rel="noopener noreferrer" title={`${item.title} · ${item.sourceName}`}><img src={item.thumbnailUrl} alt={item.title} loading="lazy" /></a>)}
+              </RelatedPhotoGrid>
+              <RelatedPhotoNotice>사진은 네이버 이미지 검색 결과이며, 대표 사진으로 저장하거나 재사용하지 않습니다. 원문에서 이용 조건을 확인해 주세요.</RelatedPhotoNotice>
+            </> : related ? <small>검색 결과가 없거나 아직 네이버 연동이 준비되지 않았어요.</small> : null}
+          </RelatedPhotoPanel>
+        </TextOnlyStory>
+      )}
       <Body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
           <PlaceName>{place.title}</PlaceName>
@@ -802,6 +912,14 @@ function PlaceChapter({
               )}
             </Note>
           </motion.div>
+        )}
+        {(curated?.narrative || curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length) && (
+          <EditorialBlock variants={reduce ? undefined : lineVariants}>
+            {curated.narrative && <><EditorialLabel>이 장소에서 경험하는 것</EditorialLabel><EditorialText>{curated.narrative}</EditorialText></>}
+            {curated.experienceMoments?.length ? <><EditorialLabel>걸으며 발견할 장면</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
+            {curated.practicalTips?.length ? <><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
+            {curated.nearbySuggestions?.length ? <><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><EditorialText>{curated.nearbySuggestions.join(' · ')}</EditorialText></> : null}
+          </EditorialBlock>
         )}
         {extra && (!curated?.whyForYou || open) && (
           <motion.div variants={reduce ? undefined : lineVariants}>
