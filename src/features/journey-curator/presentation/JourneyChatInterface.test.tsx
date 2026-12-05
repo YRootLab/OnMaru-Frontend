@@ -101,7 +101,8 @@ describe("JourneyChatInterface", () => {
       />,
     );
 
-    expect(markup).toContain("사진 없이 먼저 읽어보는 장소 이야기");
+    expect(markup).toContain("경복궁");
+    expect(markup).not.toContain("사진 없이 먼저 읽어보는 장소 이야기");
     expect(markup).not.toContain('src="/images/hanok/hanok-main.png"');
   });
 
