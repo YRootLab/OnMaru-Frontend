@@ -389,6 +389,37 @@ const NearbyRow = styled.div`
   }
 `;
 
+const SourceDisclosure = styled.div`
+  border-top: 1px solid rgba(31, 29, 26, 0.08);
+  padding-top: 14px;
+  button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #55555a;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chev {
+    color: #8a5b3d;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  p {
+    margin: 10px 0 0;
+    color: #55555a;
+    font-size: 15px;
+    line-height: 1.75;
+    word-break: keep-all;
+  }
+`;
+
 const ActionsRow = styled.div`
   grid-column: 1 / -1;
 `;
@@ -997,8 +1028,17 @@ function PlaceChapter({
                 <EditorialText>{curated.narrative}</EditorialText>
               </motion.div>
             )}
-            {extra && (!curated?.whyForYou || open) && (
-              <More $open={open || Boolean(curated?.whyForYou)}>{extra}</More>
+            {extra && curated?.whyForYou && (
+              <SourceDisclosure>
+                <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+                  <span>한국관광공사 원문 소개</span>
+                  <span className="chev" aria-hidden="true">{open ? "접기" : "펼치기"}</span>
+                </button>
+                {open && <p>{extra}</p>}
+              </SourceDisclosure>
+            )}
+            {extra && !curated?.whyForYou && (
+              <More $open={open}>{extra}</More>
             )}
           </DeepMain>
           <DeepAside initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.7 }}>
@@ -1097,18 +1137,14 @@ function PlaceChapter({
               />
               {isBookmarked ? "저장됨" : "저장"}
             </button>
-            {extra && (curated?.whyForYou || extra.length > 90) && (
+            {extra && !curated?.whyForYou && extra.length > 90 && (
               <button
                 type="button"
                 className="linklike"
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
               >
-                {open
-                  ? "접기"
-                  : curated?.whyForYou
-                    ? "원문 소개 보기"
-                    : "더 읽기"}
+                {open ? "접기" : "더 읽기"}
               </button>
             )}
           </Actions>

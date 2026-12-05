@@ -384,10 +384,37 @@ const ConversationButton = styled.button<{ $active: boolean }>`
   }
 `;
 
+/** 부제가 제목과 같은 질문을 되풀이하지 않도록, 겹치면 상태와 시간을 보여 준다. */
+function conversationSubtitle(conversation: ExplorationSummary): string {
+  const normalize = (value: string) => value.replace(/[\s?!.~…]/g, "");
+  const preview = conversation.lastUserQueryPreview?.trim() ?? "";
+  const title = normalize(conversation.title ?? "");
+  const repeats = !preview || (title.length > 0 && normalize(preview).startsWith(title.slice(0, Math.max(1, title.length - 1))));
+  if (!repeats) return `최근 질문 · ${preview}`;
+  const status =
+    conversation.latestRunStatus === "COMPLETED" ? "추천 완료"
+      : conversation.latestRunStatus === "FAILED" ? "추천 실패"
+        : conversation.latestRunStatus ? "추천 중" : "여정 대화";
+  return `${status} · ${relativeTime(conversation.updatedAt)}`;
+}
+
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(diff)) return "";
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 1) return "방금 전";
+  if (minutes < 60) return `${minutes}분 전`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}시간 전`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}일 전`;
+  return new Date(iso).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+}
+
 const ConversationTitle = styled.span`
   display: block;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -397,8 +424,8 @@ const ConversationMeta = styled.span`
   display: block;
   margin-top: 4px;
   overflow: hidden;
-  color: #777;
-  font-size: 12px;
+  color: #6b6b70;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 
@@ -1155,13 +1182,12 @@ const ComposerInner = styled.div`
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 `;
-const CreditNotice = styled.p<{ $exhausted: boolean }>`
-  margin: 0 0 8px;
-  color: ${({ $exhausted }) => ($exhausted ? "#b42318" : "#777")};
-  font-size: 12px;
+const CreditNotice = styled.span<{ $exhausted: boolean }>`
+  color: ${({ $exhausted }) => ($exhausted ? "#b42318" : "inherit")};
+  font-weight: ${({ $exhausted }) => ($exhausted ? 600 : 500)};
 `;
 
 const QuickChipsRow = styled.div`
@@ -1182,6 +1208,8 @@ const QuickChipsRow = styled.div`
 const ComposerChipsRow = styled(QuickChipsRow)`
   flex-wrap: wrap;
   overflow: visible;
+  gap: 8px;
+  padding: 0;
 `;
 
 const NeedStateBlock = styled.div`
@@ -1412,11 +1440,20 @@ const Composer = styled.form`
 `;
 
 const ComposerNotice = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
   margin: 0;
-  text-align: center;
-  font-size: 11px;
-  color: #999;
-  padding: 2px 0 0;
+  font-size: 13px;
+  color: #6b6b70;
+  padding: 0;
+
+  & > span + span::before {
+    content: "·";
+    margin-right: 14px;
+    color: #b5b5ba;
+  }
 
   [data-theme="dark"] & {
     color: rgba(216, 229, 255, 0.45);
@@ -2321,7 +2358,7 @@ export default function JourneyChatInterface({
                   >
                     <ConversationTitle>{conversation.title}</ConversationTitle>
                     <ConversationMeta>
-                      {conversation.lastUserQueryPreview ?? "여정 대화"}
+                      {conversationSubtitle(conversation)}
                     </ConversationMeta>
                   </ConversationButton>
                   {onDeleteConversation && (
@@ -2482,20 +2519,6 @@ export default function JourneyChatInterface({
 
           <ComposerArea>
             <ComposerInner>
-              {!creditsLoading && credits && (
-                <CreditNotice
-                  $exhausted={credits.remainingMonthlyCredits === 0}
-                >
-                  {credits.remainingMonthlyCredits === 0
-                    ? "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요."
-                    : `이번 달 ${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회 중 ${credits.remainingMonthlyCredits}회 남음 · ${credits.nextResetDate} 초기화`}
-                </CreditNotice>
-              )}
-              {!creditsLoading && creditsUnavailable && (
-                <CreditNotice $exhausted={false}>
-                  추천 횟수를 확인할 수 없어요.
-                </CreditNotice>
-              )}
               <ComposerChipsRow aria-label="추천 질문 키워드">
                 {DEFAULT_SUGGESTED_KEYWORDS.map((keyword) => (
                   <QuickChipButton
@@ -2551,7 +2574,21 @@ export default function JourneyChatInterface({
                 </Composer>
               </ComposerWrapper>
               <ComposerNotice>
-                AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있습니다.
+                {!creditsLoading && credits && (
+                  <CreditNotice
+                    $exhausted={credits.remainingMonthlyCredits === 0}
+                  >
+                    {credits.remainingMonthlyCredits === 0
+                      ? "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요."
+                      : `이번 달 ${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회 중 ${credits.remainingMonthlyCredits}회 남음 · ${credits.nextResetDate} 초기화`}
+                  </CreditNotice>
+                )}
+                {!creditsLoading && creditsUnavailable && (
+                  <CreditNotice $exhausted={false}>
+                    추천 횟수를 확인할 수 없어요.
+                  </CreditNotice>
+                )}
+                <span>AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.</span>
               </ComposerNotice>
             </ComposerInner>
           </ComposerArea>
