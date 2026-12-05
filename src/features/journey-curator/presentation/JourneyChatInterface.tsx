@@ -1695,7 +1695,9 @@ function AssistantResponse({
   onEditNeedState,
   onReaction,
   fresh = false,
+  explorationId = null,
 }: {
+  explorationId?: string | null;
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
@@ -1767,6 +1769,9 @@ function AssistantResponse({
           reasonByPlace={reasonByPlace}
           onOpenPlace={() => react('CARD_CLICK')}
           animate={fresh}
+          explorationId={explorationId}
+          runId={turn.runId}
+          query={turn.query}
         />
       ) : (
         <NarrativeText>{textSummary}</NarrativeText>
@@ -1965,6 +1970,7 @@ export default function JourneyChatInterface({
                     onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }}
                     onReaction={onReaction}
                     fresh={freshTurnId === turn.turnId}
+                    explorationId={activeExplorationId}
                   />
                 </MessageGroup>
               </div>
