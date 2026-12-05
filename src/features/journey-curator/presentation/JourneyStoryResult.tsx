@@ -523,9 +523,9 @@ function PlaceChapter({
             </Note>
           </motion.div>
         )}
-        {extra && (
+        {extra && (!curated?.whyForYou || open) && (
           <motion.div variants={reduce ? undefined : lineVariants}>
-            <More $open={open}>{extra}</More>
+            <More $open={open || Boolean(curated?.whyForYou)}>{extra}</More>
           </motion.div>
         )}
         {reviews && reviews.length > 0 && (
@@ -560,9 +560,9 @@ function PlaceChapter({
               <HugeiconsIcon icon={Bookmark01Icon} size={15} fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
               {isBookmarked ? '저장됨' : '저장'}
             </button>
-            {extra && extra.length > 90 && (
-              <button type="button" className="linklike" onClick={() => setOpen((v) => !v)}>
-                {open ? '접기' : '더 읽기'}
+            {extra && (curated?.whyForYou || extra.length > 90) && (
+              <button type="button" className="linklike" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+                {open ? '접기' : curated?.whyForYou ? '원문 소개 보기' : '더 읽기'}
               </button>
             )}
           </Actions>
