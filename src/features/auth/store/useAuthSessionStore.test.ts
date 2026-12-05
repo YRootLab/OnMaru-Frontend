@@ -61,3 +61,9 @@ describe('useAuthSessionStore', () => {
     expect(useAuthSessionStore.getState().user).toBeNull();
   });
 });
+describe('onboarding server profile (#844)', () => {
+  it.each([true, false, undefined])('preserves completion %s when applying successful PATCH response', (onboardingCompleted) => {
+    useAuthSessionStore.getState().applyProfile({ id: 'm-1', displayName: '여행자', onboardingCompleted });
+    expect(useAuthSessionStore.getState().user?.onboardingCompleted).toBe(onboardingCompleted);
+  });
+});

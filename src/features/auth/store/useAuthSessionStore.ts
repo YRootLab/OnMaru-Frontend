@@ -12,6 +12,7 @@ import { defaultMemberRepository, type MemberProfile } from '../api/memberApi';
 */
 
 export interface AuthUser {
+  onboardingCompleted?: boolean;
   id: string;
   displayName: string;
   /** @deprecated BE #552 이후 characterId/backgroundId로 대체. */
@@ -33,6 +34,7 @@ interface AuthSessionState {
 
 export function toAuthUser(profile: MemberProfile): AuthUser {
   return {
+    onboardingCompleted: profile.onboardingCompleted,
     id: profile.id,
     displayName: profile.displayName,
     profileImageUrl: profile.profileImageUrl,

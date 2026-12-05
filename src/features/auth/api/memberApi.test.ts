@@ -1,4 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// 이 파일은 HTTP repository 계약을 검증하며 로컬 mock-mode 환경과 독립적이다.
+vi.mock('@/lib/api/client', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/lib/api/client')>(),
+  USE_MOCK: false,
+}));
 import { createMemberRepository } from './memberApi';
 
 describe('member repository (FE #97)', () => {
@@ -50,5 +56,19 @@ describe('member repository (FE #97)', () => {
       },
     ]);
     expect(result).toEqual({ available: true });
+  });
+});
+
+describe('onboarding response contract (#844)', () => {
+  it.each([true, false, undefined])('preserves server completion %s on GET and PATCH', async (onboardingCompleted) => {
+    const response = { id: 'm-1', displayName: '여행자', ...(onboardingCompleted === undefined ? {} : { onboardingCompleted }) };
+    const repository = createMemberRepository((async () => response) as never);
+    expect(await repository.getMyProfile()).toEqual(response);
+    expect(await repository.updateMyProfile({ displayName: '새닉네임' })).toEqual(response);
+  });
+  it.each(['true', null, 1])('rejects malformed completion %s rather than using a legacy fallback', async (onboardingCompleted) => {
+    const repository = createMemberRepository((async () => ({ id: 'm-1', displayName: '여행자', onboardingCompleted })) as never);
+    await expect(repository.getMyProfile()).rejects.toThrow();
+    await expect(repository.updateMyProfile({ displayName: '새닉네임' })).rejects.toThrow();
   });
 });
