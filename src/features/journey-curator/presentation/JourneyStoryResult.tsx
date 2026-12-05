@@ -193,6 +193,51 @@ const Story = styled.div`
   width: 100%;
 `;
 
+const PlaceSteps = styled.div`
+  display: grid;
+  gap: 0;
+`;
+
+const PlaceStep = styled.div`
+  position: relative;
+  min-width: 0;
+  padding-left: 54px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    bottom: -17px;
+    left: 17px;
+    width: 1px;
+    background: #d9d3cc;
+  }
+
+  &:last-child::before { bottom: 0; }
+
+  @media (max-width: 640px) { padding-left: 44px; }
+`;
+
+const StepNumber = styled(motion.span)`
+  position: absolute;
+  top: 28px;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #c4572a;
+  border-radius: 50%;
+  background: #fff;
+  color: #8d3d1d;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  [data-theme='dark'] & { background: #262321; color: #ffb489; }
+`;
+
 const Chapter = styled(motion.article, {
   shouldForwardProp: (prop) => prop !== "$flip" && prop !== "$hasImage",
 })<{ $flip: boolean; $hasImage: boolean }>`
@@ -476,20 +521,6 @@ const Actions = styled.div`
   }
 `;
 
-const RankChip = styled.span`
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #1f1d1a;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  [data-theme="dark"] & {
-    background: #f5f1ea;
-    color: #1f1d1a;
-  }
-`;
-
 const TasteTitle = styled.p`
   margin: 0;
   font-size: 17px;
@@ -770,9 +801,10 @@ function PlaceChapter({
   const location = shortLocation(place.address);
   const category = categoryLabel(place.category);
   const extra = dedupeSummary(
-    curated?.whyForYou ? null : reason,
+    curated?.whyForYou || reason,
     place.summary,
   );
+  const hasEditorialStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length);
 
   return (
     <Chapter
@@ -809,7 +841,6 @@ function PlaceChapter({
         </motion.div>
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Meta>
-            <RankChip>{index + 1}위</RankChip>
             {category && <span className="chip">{category}</span>}
             {location && <span>{location}</span>}
           </Meta>
@@ -882,9 +913,9 @@ function PlaceChapter({
             {curated.nearbySuggestions?.length ? <><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><EditorialText>{curated.nearbySuggestions.join(' · ')}</EditorialText></> : null}
           </EditorialBlock>
         )}
-        {extra && (!curated?.whyForYou || open) && (
+        {extra && (!hasEditorialStory || open) && (
           <motion.div variants={reduce ? undefined : lineVariants}>
-            <More $open={open || Boolean(curated?.whyForYou)}>{extra}</More>
+            <More $open={open}>{extra}</More>
           </motion.div>
         )}
         {reviews && reviews.length > 0 && (
@@ -950,7 +981,7 @@ function PlaceChapter({
               />
               {isBookmarked ? "저장됨" : "저장"}
             </button>
-            {extra && (curated?.whyForYou || extra.length > 90) && (
+            {extra && (hasEditorialStory || extra.length > 90) && (
               <button
                 type="button"
                 className="linklike"
@@ -959,7 +990,7 @@ function PlaceChapter({
               >
                 {open
                   ? "접기"
-                  : curated?.whyForYou
+                  : hasEditorialStory
                     ? "원문 소개 보기"
                     : "더 읽기"}
               </button>
@@ -1075,19 +1106,30 @@ export default function JourneyStoryResult({
           {curation.intro}
         </Intro>
       )}
-      {leadDone &&
-        rows.slice(0, visibleCount).map(({ place, index, curated }) => (
-          <PlaceChapter
-            key={place.ref.id || index}
-            place={place}
-            index={index}
-            reason={reasonByPlace.get(place.ref.id) ?? null}
-            onOpen={onOpenPlace}
-            curated={curated}
-            reviews={curation?.reviews?.[place.ref.id]}
-            curating={curating}
-          />
-        ))}
+      {leadDone && (
+        <PlaceSteps aria-label="추천 장소 순서">
+          {rows.slice(0, visibleCount).map(({ place, index, curated }) => (
+            <PlaceStep key={place.ref.id || index}>
+              <StepNumber
+                aria-hidden="true"
+                initial={reduce ? false : { opacity: 0, scale: 0.75 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+              >{String(index + 1).padStart(2, "0")}</StepNumber>
+              <PlaceChapter
+                place={place}
+                index={index}
+                reason={reasonByPlace.get(place.ref.id) ?? null}
+                onOpen={onOpenPlace}
+                curated={curated}
+                reviews={curation?.reviews?.[place.ref.id]}
+                curating={curating}
+              />
+            </PlaceStep>
+          ))}
+        </PlaceSteps>
+      )}
       {leadDone && visibleCount >= rows.length && showCompare && (
         <Compare
           aria-label="추천 장소 한눈에 비교"
