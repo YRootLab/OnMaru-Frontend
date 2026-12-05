@@ -27,6 +27,7 @@ import {
   getPreparingCopy,
 } from '../domain/journeyStepCopy';
 import JourneyProgressTimeline from './JourneyProgressTimeline';
+import JourneyStoryResult, { shortLocation } from './JourneyStoryResult';
 
 export type ClarificationAnswer = { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean };
 
@@ -74,8 +75,9 @@ const Layout = styled.div`
   min-height: calc(100dvh - 92px);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  overflow: hidden;
+  grid-template-columns: 68px minmax(0, 1fr);
+  overflow: visible;
+  position: relative;
   border: 1px solid #e5e5e3;
   border-radius: 24px;
   background: #fff;
@@ -96,12 +98,49 @@ const Layout = styled.div`
   }
 `;
 
+/** 데스크톱: 얇은 레일 + 호버/클릭 시 미끄러져 나오는 대화 목록 패널. 모바일: 가로 목록. */
 const Sidebar = styled.aside`
+  position: relative;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   min-width: 0;
   border-right: 1px solid #e5e5e3;
+  border-radius: 24px 0 0 24px;
   background: #ffffff;
+
+  @media (min-width: 721px) {
+    & > [data-drawer] {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 100%;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid #e5e5e3;
+      border-left: 0;
+      border-radius: 0 20px 20px 0;
+      box-shadow: 18px 0 40px rgba(25, 25, 25, 0.08);
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &[data-open='true'] > [data-drawer],
+    &:hover > [data-drawer],
+    &:focus-within > [data-drawer] {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    [data-theme='dark'] & > [data-drawer] { background: ${surface.dark.surface}; border-color: rgba(255,255,255,0.08); }
+  }
+
+  @media (min-width: 721px) and (prefers-reduced-motion: reduce) {
+    & > [data-drawer] { transition: none; transform: none; }
+  }
 
   [data-theme='dark'] & {
     background: ${surface.dark.surface};
@@ -121,6 +160,43 @@ const Sidebar = styled.aside`
       border-color: rgba(255, 255, 255, 0.08);
     }
   }
+`;
+
+const Rail = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+
+  button {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5e5e3;
+    border-radius: 12px;
+    background: #fff;
+    color: #3a3833;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  button:hover { background: #fff1e8; border-color: rgba(255, 85, 0, 0.35); }
+  button[data-primary] { background: #ff5500; border-color: #ff5500; color: #fff; }
+  button[data-primary]:hover { background: #e64c00; }
+  .count { font-size: 13px; color: #55555a; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 720px) { display: none; }
+`;
+
+const DrawerHeading = styled.p`
+  margin: 16px 16px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f1d1a;
+  @media (max-width: 720px) { display: none; }
+  [data-theme='dark'] & { color: #f5f1ea; }
 `;
 
 const NewChatButton = styled.button`
@@ -264,10 +340,14 @@ const Chat = styled.section`
   min-width: 0;
   min-height: 0;
   background: #fff;
+  border-radius: 0 24px 24px 0;
+  overflow: clip;
 
   [data-theme='dark'] & {
     background: ${surface.dark.app};
   }
+
+  @media (max-width: 720px) { border-radius: 0; }
 `;
 
 const ChatHeader = styled.header`
@@ -1614,12 +1694,14 @@ function AssistantResponse({
   onQuickSend,
   onEditNeedState,
   onReaction,
+  fresh = false,
 }: {
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
   onEditNeedState?: (label: string) => void;
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
+  fresh?: boolean;
 }) {
   const { response } = turn;
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
@@ -1652,6 +1734,14 @@ function AssistantResponse({
     (response.board as any)?.title ||
     getAnswerFallbackCopy(response.outcome);
 
+  const genericSummary = !textSummary || textSummary.trim().length < 14 || textSummary === getAnswerFallbackCopy(response.outcome)
+    || /^추천 장소$/.test(textSummary.trim()) || textSummary.includes('여행 코스') && textSummary.length < 24;
+  const leadRegion = places.map((p) => shortLocation(p.address)?.split(' · ')[0]).find(Boolean);
+  const storyLead = genericSummary
+    ? `${leadRegion ? `${leadRegion}에서 ` : ''}말씀하신 분위기에 맞는 곳 ${places.length}곳을 골라 봤어요. 왜 골랐는지와 함께 차례로 소개할게요.`
+    : textSummary;
+  void evidenceById; void regionTitles;
+
   const handleCopy = async () => {
     setCopyStatus('idle');
     try {
@@ -1669,18 +1759,20 @@ function AssistantResponse({
 
   return (
     <ResponseContainer>
-      {/* 3번째 결과 카드: 사진, 퀵 액션, 장소명, 카테고리/지역, 요약 */}
-      {places.length > 0 && (
-        <PlacesScroll aria-label="추천 장소">
-          {places.map((place, idx) => (
-            <ResultPlaceCardItem key={place.ref.id || idx} place={place} regionTitle={regionTitles.get(place.regionRef?.id ?? '') ?? null} reason={reasonByPlace.get(place.ref.id) ?? null} sources={resultBoard?.candidates.find((c) => c.placeRef.id === place.ref.id)?.evidenceRefs.map((id) => evidenceById.get(id)).filter((s): s is string => Boolean(s))} onOpenMap={() => react('CARD_CLICK')} />
-          ))}
-        </PlacesScroll>
+      {/* 사진과 글 형식의 추천 이야기: 리드 문장이 흘러나온 뒤 장소 챕터가 차례로 드러난다. */}
+      {places.length > 0 ? (
+        <JourneyStoryResult
+          lead={storyLead}
+          places={places}
+          reasonByPlace={reasonByPlace}
+          onOpenPlace={() => react('CARD_CLICK')}
+          animate={fresh}
+        />
+      ) : (
+        <NarrativeText>{textSummary}</NarrativeText>
       )}
 
-      {/* 4번째 결과 텍스트: 자연어 설명 + 좋아요/아쉬워요/복사 액션 */}
       <NarrativeBubble>
-        <NarrativeText>{textSummary}</NarrativeText>
         {needStateLabels.length > 0 && (
           <NeedStateBlock aria-label="이해한 조건">
             <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
@@ -1767,10 +1859,15 @@ export default function JourneyChatInterface({
   creditsUnavailable = false,
 }: Props) {
   const [draft, setDraft] = useState('');
+  const [drawerPinned, setDrawerPinned] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
   const cancelable = progress !== null && canCancel(progress);
+  // 이번 화면에서 방금 끝난 실행의 답만 흘려 보낸다.
+  const lastTurnForFresh = turns[turns.length - 1];
+  const freshTurnId = progress?.finished && lastTurnForFresh?.runId && progress.runId === lastTurnForFresh.runId
+    ? lastTurnForFresh.turnId : null;
 
   const handleChipClick = (keyword: string) => {
     setDraft(keyword);
@@ -1788,15 +1885,26 @@ export default function JourneyChatInterface({
   return (
     <Page data-chat-surface="conversation">
       <Layout>
-        <Sidebar aria-label="여정 대화 목록">
-          <NewChatButton type="button" onClick={() => onSelectConversation(null)}>새 대화</NewChatButton>
+        <Sidebar aria-label="여정 대화 목록" data-open={drawerPinned}>
+          <Rail>
+            <button type="button" data-primary aria-label="새 대화" title="새 대화" onClick={() => onSelectConversation(null)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+            <button type="button" aria-label="대화 목록 열기" aria-expanded={drawerPinned} title="대화 목록" onClick={() => setDrawerPinned((v) => !v)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
+            {explorations.length > 0 && <span className="count" aria-hidden="true">{explorations.length}</span>}
+          </Rail>
+          <div data-drawer>
+          <DrawerHeading>지난 여정 대화</DrawerHeading>
+          <NewChatButton type="button" onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}>새 대화</NewChatButton>
           <ConversationList>
             {explorations.map((conversation) => (
               <ConversationRow key={conversation.explorationId}>
                 <ConversationButton
                   type="button"
                   $active={conversation.explorationId === activeExplorationId}
-                  onClick={() => onSelectConversation(conversation.explorationId)}
+                  onClick={() => { setDrawerPinned(false); onSelectConversation(conversation.explorationId); }}
                 >
                   <ConversationTitle>{conversation.title}</ConversationTitle>
                   <ConversationMeta>{conversation.lastUserQueryPreview ?? '여정 대화'}</ConversationMeta>
@@ -1822,6 +1930,7 @@ export default function JourneyChatInterface({
               </ConversationRow>
             ))}
           </ConversationList>
+          </div>
         </Sidebar>
 
         <Chat>
@@ -1855,6 +1964,7 @@ export default function JourneyChatInterface({
                     onQuickSend={(query) => void onSend(query)}
                     onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }}
                     onReaction={onReaction}
+                    fresh={freshTurnId === turn.turnId}
                   />
                 </MessageGroup>
               </div>
