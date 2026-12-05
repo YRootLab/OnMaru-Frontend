@@ -21,6 +21,7 @@ import {
 } from '@/shared/navigation/mapEntranceTiming';
 import { useMapEntranceStore } from '@/shared/navigation/mapEntranceState';
 import { useMapStore } from './hooks/useMapStore';
+import { focusMapTarget } from './utils/focusTarget';
 import { snapshotFromMap } from './hooks/useKakaoMap';
 import { useMapData } from './hooks/useMapData';
 import { useInfoMapData } from './hooks/useInfoMapData';
@@ -401,6 +402,13 @@ export default function MapPage() {
 
   const parsedLat = parseFloat(queryLat || '');
   const parsedLng = parseFloat(queryLng || '');
+  const focusTargetAfterLayout = (lat: number, lng: number) => {
+    // 상세·리스트 패널이 열리는 렌더 뒤에 측정해야 가려진 폭을 정확히 잡는다.
+    requestAnimationFrame(() => {
+      const map = useMapStore.getState().map;
+      if (map && window.kakao?.maps) focusMapTarget(map, { lat, lng });
+    });
+  };
   const hasTargetLocation =
     !isNaN(parsedLat) &&
     !isNaN(parsedLng) &&
@@ -432,7 +440,7 @@ export default function MapPage() {
     const currentMap = useMapStore.getState().map;
     if (currentMap && window.kakao?.maps) {
       currentMap.setLevel(4, { animate: false });
-      currentMap.setCenter(new window.kakao.maps.LatLng(parsedLat, parsedLng));
+      focusTargetAfterLayout(parsedLat, parsedLng);
     }
 
 
@@ -606,6 +614,7 @@ export default function MapPage() {
 }
       <FloatingPanelsContainer
         ref={floatingPanelsRef}
+        data-map-occluder=""
         initial={isRouteEntrance ? { opacity: 0, x: -32 } : false}
         animate={{ opacity: 1, x: 0 }}
         transition={

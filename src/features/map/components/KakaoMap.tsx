@@ -13,6 +13,7 @@ import { useOnmaruTheme } from '@/design-system/ThemeProvider';
 import { KAKAO_SDK_SRC, snapshotFromMap, useKakaoMap } from '@/features/map/hooks/useKakaoMap';
 import { useKakaoSdkLoad } from '@/features/map/hooks/useKakaoSdkLoad';
 import { DEFAULT_CENTER, useMapStore } from '@/features/map/hooks/useMapStore';
+import { focusMapTarget } from '@/features/map/utils/focusTarget';
 import type { LatLng } from '@/features/map/types';
 import { isAppleOrSafari } from '@/shared/hooks/useIsAppleDevice';
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
@@ -642,7 +643,8 @@ export default function KakaoMap() {
     if (!map || !hasQueryCoords || !window.kakao?.maps) return;
     hasAutoLocatedRef.current = true;
     map.setLevel(4, { animate: false });
-    map.setCenter(new window.kakao.maps.LatLng(parsedQueryLat, parsedQueryLng));
+    // 패널 렌더 뒤에 측정해 가려진 영역을 피해 목표 장소를 맞춘다.
+    requestAnimationFrame(() => focusMapTarget(map, { lat: parsedQueryLat, lng: parsedQueryLng }));
   }, [map, hasQueryCoords, parsedQueryLat, parsedQueryLng]);
 
 
