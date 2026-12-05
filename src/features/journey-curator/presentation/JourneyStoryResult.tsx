@@ -343,10 +343,11 @@ const EditorialLabel = styled.strong`
   letter-spacing: -0.01em;
 `;
 
-const EditorialText = styled.p`
+const EditorialText = styled.p<{ $lead?: boolean }>`
   margin: 0;
-  color: #353331;
-  font-size: 15px;
+  color: ${({ $lead }) => ($lead ? '#262321' : '#4a4642')};
+  font-size: ${({ $lead }) => ($lead ? '16px' : '15px')};
+  font-weight: ${({ $lead }) => ($lead ? 600 : 400)};
   line-height: 1.75;
   word-break: keep-all;
 `;
@@ -888,6 +889,14 @@ function PlaceChapter({
             <WhyLabel>온이가 고른 이유</WhyLabel>
             <Why>{curated?.whyForYou || reason}</Why>
           </motion.div>
+        )}
+        {(curated?.editorialLead || curated?.storyParagraphs?.length) && (
+          <EditorialBlock variants={reduce ? undefined : lineVariants}>
+            {curated.editorialLead && <EditorialText $lead>{curated.editorialLead}</EditorialText>}
+            {curated.storyParagraphs?.map((paragraph, paragraphIndex) => (
+              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`}>{paragraph}</EditorialText>
+            ))}
+          </EditorialBlock>
         )}
         {(curated?.highlight || curated?.bestFor) && (
           <motion.div
