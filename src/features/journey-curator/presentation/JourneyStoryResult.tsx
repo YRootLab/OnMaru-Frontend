@@ -198,9 +198,14 @@ const Chapter = styled(motion.article, {
 })<{ $flip: boolean; $hasImage: boolean }>`
   display: grid;
   grid-template-columns: ${({ $hasImage }) => ($hasImage ? "minmax(0, 1.05fr) minmax(0, 1fr)" : "1fr")};
-  gap: 26px;
+  column-gap: 40px;
+  row-gap: 28px;
   align-items: start;
-  padding: 28px 0 34px;
+  padding: 40px 0 44px;
+
+  & > [data-span-all] {
+    grid-column: 1 / -1;
+  }
   background: #fff;
   border-top: 1px solid rgba(31, 29, 26, 0.12);
 
@@ -213,8 +218,8 @@ const Chapter = styled(motion.article, {
 
   @media (max-width: 760px) {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 22px 0 28px;
+    row-gap: 20px;
+    padding: 28px 0 32px;
     & > [data-gallery] {
       order: 0;
     }
@@ -298,53 +303,144 @@ const MissingPhoto = styled.div`
   font-weight: 600;
 `;
 
-const EditorialBlock = styled(motion.div)`
-  display: grid;
-  gap: 8px;
-  padding-top: 4px;
-`;
-
 const EditorialLabel = styled.strong`
+  display: block;
+  margin-bottom: 10px;
   color: #8a5b3d;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 `;
 
-const EditorialText = styled.p<{ $lead?: boolean }>`
+const EditorialLead = styled(motion.p)`
   margin: 0;
-  color: ${({ $lead }) => ($lead ? '#262321' : '#4a4642')};
-  font-size: ${({ $lead }) => ($lead ? '16px' : '15px')};
-  font-weight: ${({ $lead }) => ($lead ? 600 : 400)};
-  line-height: 1.75;
+  color: #1f1d1a;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
   word-break: keep-all;
+  [data-theme="dark"] & { color: #f5f1ea; }
+  @media (max-width: 760px) { font-size: 18px; }
+`;
+
+const EditorialText = styled(motion.p)`
+  margin: 0;
+  color: #2b2925;
+  font-size: 17px;
+  line-height: 1.85;
+  word-break: keep-all;
+  [data-theme="dark"] & { color: rgba(240, 236, 228, 0.86); }
+  @media (max-width: 760px) { font-size: 16px; }
+`;
+
+const Deep = styled.section<{ $split: boolean }>`
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: ${({ $split }) => ($split ? "minmax(0, 1.55fr) minmax(280px, 1fr)" : "minmax(0, 1fr)")};
+  gap: 40px;
+  align-items: start;
+  padding-top: 28px;
+  border-top: 1px solid rgba(31, 29, 26, 0.08);
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+`;
+
+const DeepMain = styled.div`
+  display: grid;
+  gap: 18px;
+  max-width: 68ch;
+  min-width: 0;
+`;
+
+const DeepAside = styled(motion.aside)`
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  position: sticky;
+  top: 96px;
+  @media (max-width: 960px) { position: static; }
+`;
+
+const AsideCard = styled.div`
+  padding: 18px 20px;
+  border: 1px solid rgba(31, 29, 26, 0.1);
+  border-radius: 16px;
+  background: #fcfaf7;
+  [data-theme="dark"] & {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+`;
+
+const NearbyRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  span {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(31, 29, 26, 0.12);
+    background: #fff;
+    color: #2b2925;
+    font-size: 14px;
+  }
+`;
+
+const ActionsRow = styled.div`
+  grid-column: 1 / -1;
+`;
+
+const WhyBlock = styled.div`
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+`;
+
+const NameRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+`;
+
+const RankNum = styled.span`
+  color: #b8a99a;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 `;
 
 const ExperienceList = styled.ul`
   display: grid;
-  gap: 6px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
   li {
     position: relative;
     padding-left: 16px;
-    color: #55555a;
-    font-size: 14px;
-    line-height: 1.6;
+    color: #2b2925;
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
   }
   li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: #c4572a; }
 `;
 
 const Body = styled(motion.div)`
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
+  align-content: start;
 `;
 
 const PlaceName = styled.h3`
   margin: 0;
-  font-size: 24px;
-  line-height: 1.3;
+  font-size: 28px;
+  line-height: 1.25;
   color: #1f1d1a;
   letter-spacing: -0.02em;
   word-break: keep-all;
@@ -388,8 +484,8 @@ const Address = styled.p`
 `;
 
 const WhyLabel = styled.p`
-  margin: 4px 0 0;
-  color: #1f1d1a;
+  margin: 0;
+  color: #55555a;
   font-size: 14px;
   font-weight: 700;
 
@@ -400,9 +496,9 @@ const WhyLabel = styled.p`
 
 const Why = styled.p`
   margin: 0;
-  color: #2b2925;
-  font-size: 16px;
-  line-height: 1.7;
+  color: #1f1d1a;
+  font-size: 17px;
+  line-height: 1.8;
   word-break: keep-all;
 
   [data-theme="dark"] & {
@@ -476,26 +572,13 @@ const Actions = styled.div`
   }
 `;
 
-const RankChip = styled.span`
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #1f1d1a;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  [data-theme="dark"] & {
-    background: #f5f1ea;
-    color: #1f1d1a;
-  }
-`;
-
 const TasteTitle = styled.p`
   margin: 0;
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: 20px;
+  line-height: 1.45;
   color: #9a3f19;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   word-break: keep-all;
   [data-theme="dark"] & {
     color: #ffb489;
@@ -506,8 +589,9 @@ const VibeRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: 10px;
   span {
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
     background: #fbf3ea;
     color: #6b4a2b;
@@ -521,16 +605,19 @@ const VibeRow = styled.div`
 
 const Note = styled.div`
   display: grid;
-  gap: 4px;
-  padding: 14px 0 4px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 16px 0 0;
   border-top: 1px solid #e9e2da;
   strong {
+    display: block;
+    margin-bottom: 4px;
     font-size: 14px;
-    color: #1f1d1a;
+    color: #55555a;
   }
   p {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.6;
     color: #2b2925;
     word-break: keep-all;
@@ -741,6 +828,34 @@ const lineVariants: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 };
 
+/** 큐레이션 문장이 도착하면 글자가 써지듯 드러난다. 스크린 리더와 모션 감소 사용자는 전체 문장을 바로 받는다. */
+function TypeText({ text, play }: { text: string; play: boolean }) {
+  const [count, setCount] = useState(play ? 0 : text.length);
+  useEffect(() => {
+    if (!play) { setCount(text.length); return; }
+    setCount(0);
+    let frame = 0;
+    let last = 0;
+    const step = (time: number) => {
+      if (time - last > 16) {
+        last = time;
+        setCount((value) => Math.min(text.length, value + 2));
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [text, play]);
+  const done = count >= text.length;
+  return (
+    <span aria-label={text}>
+      <span aria-hidden="true">{text.slice(0, count)}</span>
+      {!done && <Caret aria-hidden="true" />}
+    </span>
+  );
+}
+
+
 function PlaceChapter({
   place,
   index,
@@ -773,6 +888,8 @@ function PlaceChapter({
     curated?.whyForYou ? null : reason,
     place.summary,
   );
+  const hasDeepStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.narrative);
+  const hasDeepAside = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length);
 
   return (
     <Chapter
@@ -805,25 +922,21 @@ function PlaceChapter({
       ) : null}
       <Body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
-          <PlaceName>{place.title}</PlaceName>
-        </motion.div>
-        <motion.div variants={reduce ? undefined : lineVariants}>
+          <NameRow>
+            <RankNum aria-label={`${index + 1}위`}>{String(index + 1).padStart(2, "0")}</RankNum>
+            <PlaceName>{place.title}</PlaceName>
+          </NameRow>
           <Meta>
-            <RankChip>{index + 1}위</RankChip>
             {category && <span className="chip">{category}</span>}
             {location && <span>{location}</span>}
           </Meta>
           {place.address && <Address>{place.address}</Address>}
         </motion.div>
         {curated?.tasteTitle ? (
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_OUT }}
-          >
+          <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
             <TasteTitle>{curated.tasteTitle}</TasteTitle>
             {curated.vibeTags.length > 0 && (
-              <VibeRow style={{ marginTop: 8 }}>
+              <VibeRow>
                 {curated.vibeTags.map((t) => (
                   <span key={t}>{t}</span>
                 ))}
@@ -837,56 +950,67 @@ function PlaceChapter({
           </div>
         ) : null}
         {(curated?.whyForYou || reason) && (
-          <motion.div variants={reduce ? undefined : lineVariants}>
+          <WhyBlock>
             <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
-            <Why>{curated?.whyForYou || reason}</Why>
-          </motion.div>
+            <Why>{curated?.whyForYou ? <TypeText text={curated.whyForYou} play={!reduce} /> : reason}</Why>
+          </WhyBlock>
         )}
         {(curated?.highlight || curated?.bestFor) && (
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.08 }}
-          >
+          <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.4 }}>
             <Note>
               {curated?.highlight && (
-                <>
+                <div>
                   <strong>여기만의 포인트</strong>
                   <p>{curated.highlight}</p>
-                </>
+                </div>
               )}
               {curated?.bestFor && (
-                <>
-                  <strong style={{ marginTop: curated?.highlight ? 6 : 0 }}>
-                    이런 분께 추천해요
-                  </strong>
+                <div>
+                  <strong>이런 분께 추천해요</strong>
                   <p>{curated.bestFor}</p>
-                </>
+                </div>
               )}
             </Note>
           </motion.div>
         )}
-        {(curated?.editorialLead || curated?.storyParagraphs?.length) && (
-          <EditorialBlock initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
-            {curated.editorialLead && <EditorialText $lead>{curated.editorialLead}</EditorialText>}
-            {curated.storyParagraphs?.map((paragraph, paragraphIndex) => (
-              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`}>{paragraph}</EditorialText>
+        {curating && !curated && (
+          <div style={{ display: "grid", gap: 8, marginTop: 6 }} aria-hidden="true">
+            <Shimmer style={{ width: "100%" }} />
+            <Shimmer style={{ width: "92%" }} />
+            <Shimmer style={{ width: "70%" }} />
+          </div>
+        )}
+      </Body>
+      {(hasDeepStory || hasDeepAside || reviews?.length || extra) && (
+        <Deep $split={hasDeepAside || Boolean(reviews?.length) || Boolean(curated?.sources?.length)}>
+          <DeepMain>
+            {curated?.editorialLead && (
+              <EditorialLead initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.6 }}>{curated.editorialLead}</EditorialLead>
+            )}
+            {curated?.storyParagraphs?.map((paragraph, paragraphIndex) => (
+              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + paragraphIndex * 0.35 }}>{paragraph}</EditorialText>
             ))}
-          </EditorialBlock>
-        )}
-        {(curated?.narrative || curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length) && (
-          <EditorialBlock initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
-            {curated.narrative && <><EditorialLabel>이 장소에서 경험하는 것</EditorialLabel><EditorialText>{curated.narrative}</EditorialText></>}
-            {curated.experienceMoments?.length ? <><EditorialLabel>이곳에서 즐겨볼 만한 경험</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
-            {curated.practicalTips?.length ? <><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
-            {curated.nearbySuggestions?.length ? <><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><EditorialText>{curated.nearbySuggestions.join(' · ')}</EditorialText></> : null}
-          </EditorialBlock>
-        )}
-        {extra && (!curated?.whyForYou || open) && (
-          <motion.div variants={reduce ? undefined : lineVariants}>
-            <More $open={open || Boolean(curated?.whyForYou)}>{extra}</More>
-          </motion.div>
-        )}
+            {curated?.narrative && (
+              <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + (curated.storyParagraphs?.length ?? 0) * 0.35 }}>
+                <EditorialLabel>이 장소에서 보내는 시간</EditorialLabel>
+                <EditorialText>{curated.narrative}</EditorialText>
+              </motion.div>
+            )}
+            {extra && (!curated?.whyForYou || open) && (
+              <More $open={open || Boolean(curated?.whyForYou)}>{extra}</More>
+            )}
+          </DeepMain>
+          <DeepAside initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.7 }}>
+            {curated?.experienceMoments?.length ? (
+              <AsideCard><EditorialLabel>이곳에서 즐겨볼 만한 경험</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></AsideCard>
+            ) : null}
+            {curated?.practicalTips?.length ? (
+              <AsideCard><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></AsideCard>
+            ) : null}
+            {curated?.nearbySuggestions?.length ? (
+              <AsideCard><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><NearbyRow>{curated.nearbySuggestions.map((item) => <span key={item}>{item}</span>)}</NearbyRow></AsideCard>
+            ) : null}
         {reviews && reviews.length > 0 && (
           <Reviews>
             <strong>다녀온 분들의 블로그 후기</strong>
@@ -932,6 +1056,10 @@ function PlaceChapter({
             )}
           </Reviews>
         )}
+          </DeepAside>
+        </Deep>
+      )}
+      <ActionsRow>
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Actions>
             <a
@@ -985,7 +1113,7 @@ function PlaceChapter({
             )}
           </Actions>
         </motion.div>
-      </Body>
+      </ActionsRow>
     </Chapter>
   );
 }
