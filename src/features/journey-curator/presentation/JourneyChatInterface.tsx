@@ -1,29 +1,22 @@
-"use client";
+'use client';
 
-import { FormEvent, useId, useRef, useState } from "react";
-import styled from "@emotion/styled";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { FormEvent, useId, useRef, useState } from 'react';
+import styled from '@emotion/styled';
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Bookmark01Icon,
   Copy01Icon,
   Search01Icon,
   ThumbsDownIcon,
   ThumbsUpIcon,
-} from "@hugeicons/core-free-icons";
-import { surface } from "@/design-system/tokens";
-import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
-import type {
-  ExplorationSummary,
-  ExplorationTurn,
-} from "../domain/conversation";
-import type { JourneyBoard, PlaceResource } from "../types/exploration.types";
-import type { JourneyClarification } from "../api/journeyContract";
-import {
-  canCancel,
-  isActive,
-  type JourneyProgress,
-} from "../domain/journeyProgress";
-import type { JourneyReactionType } from "../domain/journeyReaction";
+} from '@hugeicons/core-free-icons';
+import { surface } from '@/design-system/tokens';
+import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
+import type { ExplorationSummary, ExplorationTurn } from '../domain/conversation';
+import type { JourneyBoard, PlaceResource } from '../types/exploration.types';
+import type { JourneyClarification } from '../api/journeyContract';
+import { canCancel, isActive, type JourneyProgress } from '../domain/journeyProgress';
+import type { JourneyReactionType } from '../domain/journeyReaction';
 import {
   getAnswerFallbackCopy,
   isNoResultsReason,
@@ -32,17 +25,11 @@ import {
   getErrorCopy,
   getNoResultsCopy,
   getPreparingCopy,
-} from "../domain/journeyStepCopy";
-import JourneyProgressTimeline from "./JourneyProgressTimeline";
+} from '../domain/journeyStepCopy';
+import JourneyProgressTimeline from './JourneyProgressTimeline';
+import JourneyStoryResult, { shortLocation } from './JourneyStoryResult';
 
-export type ClarificationAnswer = {
-  clarificationId: string;
-  slot?: string | null;
-  optionId?: string | null;
-  choiceId: string | null;
-  text: string | null;
-  skip?: boolean;
-};
+export type ClarificationAnswer = { clarificationId: string; slot?: string | null; optionId?: string | null; choiceId: string | null; text: string | null; skip?: boolean };
 
 type Props = {
   explorations: ExplorationSummary[];
@@ -58,10 +45,7 @@ type Props = {
   onSelectConversation: (explorationId: string | null) => void;
   onDeleteConversation?: (explorationId: string) => void;
   onLoadOlder: () => void;
-  onSend: (
-    query: string,
-    clarificationAnswer?: ClarificationAnswer,
-  ) => Promise<void>;
+  onSend: (query: string, clarificationAnswer?: ClarificationAnswer) => Promise<void>;
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
@@ -76,7 +60,7 @@ const Page = styled.main`
   background: #f8f8f7;
   color: #202124;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.app};
     color: #f5f5f5;
   }
@@ -91,14 +75,15 @@ const Layout = styled.div`
   min-height: calc(100dvh - 92px);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  overflow: hidden;
+  grid-template-columns: 68px minmax(0, 1fr);
+  overflow: visible;
+  position: relative;
   border: 1px solid #e5e5e3;
   border-radius: 24px;
   background: #fff;
   box-shadow: 0 18px 56px rgba(25, 25, 25, 0.08);
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.card};
     border-color: rgba(255, 255, 255, 0.08);
     box-shadow: 0 18px 56px rgba(0, 0, 0, 0.4);
@@ -113,14 +98,51 @@ const Layout = styled.div`
   }
 `;
 
+/** 데스크톱: 얇은 레일 + 호버/클릭 시 미끄러져 나오는 대화 목록 패널. 모바일: 가로 목록. */
 const Sidebar = styled.aside`
+  position: relative;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   min-width: 0;
   border-right: 1px solid #e5e5e3;
+  border-radius: 24px 0 0 24px;
   background: #ffffff;
 
-  [data-theme="dark"] & {
+  @media (min-width: 721px) {
+    & > [data-drawer] {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 100%;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid #e5e5e3;
+      border-left: 0;
+      border-radius: 0 20px 20px 0;
+      box-shadow: 18px 0 40px rgba(25, 25, 25, 0.08);
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &[data-open='true'] > [data-drawer],
+    &:hover > [data-drawer],
+    &:focus-within > [data-drawer] {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    [data-theme='dark'] & > [data-drawer] { background: ${surface.dark.surface}; border-color: rgba(255,255,255,0.08); }
+  }
+
+  @media (min-width: 721px) and (prefers-reduced-motion: reduce) {
+    & > [data-drawer] { transition: none; transform: none; }
+  }
+
+  [data-theme='dark'] & {
     background: ${surface.dark.surface};
     border-color: rgba(255, 255, 255, 0.08);
   }
@@ -134,10 +156,47 @@ const Sidebar = styled.aside`
     gap: 8px;
     scrollbar-width: none;
 
-    [data-theme="dark"] & {
+    [data-theme='dark'] & {
       border-color: rgba(255, 255, 255, 0.08);
     }
   }
+`;
+
+const Rail = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+
+  button {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5e5e3;
+    border-radius: 12px;
+    background: #fff;
+    color: #3a3833;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  button:hover { background: #fff1e8; border-color: rgba(255, 85, 0, 0.35); }
+  button[data-primary] { background: #ff5500; border-color: #ff5500; color: #fff; }
+  button[data-primary]:hover { background: #e64c00; }
+  .count { font-size: 13px; color: #55555a; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 720px) { display: none; }
+`;
+
+const DrawerHeading = styled.p`
+  margin: 16px 16px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f1d1a;
+  @media (max-width: 720px) { display: none; }
+  [data-theme='dark'] & { color: #f5f1ea; }
 `;
 
 const NewChatButton = styled.button`
@@ -150,28 +209,20 @@ const NewChatButton = styled.button`
   gap: 6px;
   border: 0;
   border-radius: 10px;
-  background: #ff5500;
+  background: #FF5500;
   color: #fff;
   font: inherit;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.1s ease;
+  transition: background 0.15s ease, transform 0.1s ease;
 
-  &:hover {
-    background: #e64c00;
-  }
-  &:active {
-    transform: scale(0.98);
-  }
+  &:hover { background: #E64C00; }
+  &:active { transform: scale(0.98); }
 
-  [data-theme="dark"] & {
-    background: #ff6a10;
-    &:hover {
-      background: #ff8840;
-    }
+  [data-theme='dark'] & {
+    background: #FF6A10;
+    &:hover { background: #FF8840; }
   }
 
   @media (max-width: 720px) {
@@ -223,31 +274,16 @@ const ConversationDeleteButton = styled.button`
   color: #9a9a97;
   cursor: pointer;
   opacity: 0;
-  transition:
-    opacity 0.12s ease,
-    background 0.12s ease,
-    color 0.12s ease;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
 
-  &:hover {
-    background: rgba(220, 38, 38, 0.1);
-    color: #dc2626;
-  }
-  &:focus-visible {
-    opacity: 1;
-    outline: 2px solid #dc2626;
-    outline-offset: 1px;
-  }
+  &:hover { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+  &:focus-visible { opacity: 1; outline: 2px solid #dc2626; outline-offset: 1px; }
 
-  @media (max-width: 720px) {
-    opacity: 1;
-  }
+  @media (max-width: 720px) { opacity: 1; }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.5);
-    &:hover {
-      background: rgba(248, 113, 113, 0.16);
-      color: #f87171;
-    }
+    &:hover { background: rgba(248, 113, 113, 0.16); color: #f87171; }
   }
 `;
 
@@ -256,21 +292,17 @@ const ConversationButton = styled.button<{ $active: boolean }>`
   padding: 11px 34px 11px 12px;
   border: 0;
   border-radius: 12px;
-  background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
+  background: ${({ $active }) => ($active ? '#FFF1E8' : 'transparent')};
   color: inherit;
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;
 
-  &:hover {
-    background: ${({ $active }) => ($active ? "#FFF1E8" : "#e5e5e3")};
-  }
+  &:hover { background: ${({ $active }) => ($active ? '#FFF1E8' : '#e5e5e3')}; }
 
-  [data-theme="dark"] & {
-    background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "transparent")};
-    &:hover {
-      background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "rgba(255, 255, 255, 0.06)")};
-    }
+  [data-theme='dark'] & {
+    background: ${({ $active }) => ($active ? 'rgba(255, 106, 16, 0.16)' : 'transparent')};
+    &:hover { background: ${({ $active }) => ($active ? 'rgba(255, 106, 16, 0.16)' : 'rgba(255, 255, 255, 0.06)')}; }
   }
 
   @media (max-width: 720px) {
@@ -297,7 +329,7 @@ const ConversationMeta = styled.span`
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.6);
   }
 `;
@@ -308,28 +340,24 @@ const Chat = styled.section`
   min-width: 0;
   min-height: 0;
   background: #fff;
+  border-radius: 0 24px 24px 0;
+  overflow: clip;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.app};
   }
+
+  @media (max-width: 720px) { border-radius: 0; }
 `;
 
 const ChatHeader = styled.header`
   padding: 16px 24px 14px;
   border-bottom: 1px solid #ededeb;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 85, 0, 0.03) 0%,
-    transparent 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 85, 0, 0.03) 0%, transparent 100%);
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     border-color: rgba(255, 255, 255, 0.08);
-    background: linear-gradient(
-      180deg,
-      rgba(255, 106, 16, 0.06) 0%,
-      transparent 100%
-    );
+    background: linear-gradient(180deg, rgba(255, 106, 16, 0.06) 0%, transparent 100%);
   }
 
   @media (max-width: 720px) {
@@ -345,7 +373,7 @@ const Title = styled.h1`
   line-height: 1.3;
   color: #1a1a1a;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: #f5f5f5;
   }
 `;
@@ -356,7 +384,7 @@ const Subtitle = styled.p`
   font-size: 12.5px;
   line-height: 1.45;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.65);
   }
 `;
@@ -383,7 +411,7 @@ const LoadOlderButton = styled.button`
   font-size: 13px;
   cursor: pointer;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.card};
     border-color: rgba(255, 255, 255, 0.12);
     color: #f5f5f5;
@@ -397,7 +425,7 @@ const LoadOlderButton = styled.button`
 const MessageGroup = styled.article<{ $user?: boolean }>`
   display: flex;
   flex-direction: column;
-  align-items: ${({ $user }) => ($user ? "flex-end" : "flex-start")};
+  align-items: ${({ $user }) => ($user ? 'flex-end' : 'flex-start')};
   gap: 8px;
   margin: 0 0 20px;
   width: 100%;
@@ -406,55 +434,31 @@ const MessageGroup = styled.article<{ $user?: boolean }>`
 const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
   padding: 10px 15px;
-  border-radius: ${({ $user }) => ($user ? "18px 18px 4px 18px" : "18px 18px 18px 4px")};
-  background: ${({ $user }) => ($user ? "#FF5500" : "#f1f1ef")};
-  color: ${({ $user }) => ($user ? "#fff" : "#242424")};
+  border-radius: ${({ $user }) => ($user ? '18px 18px 4px 18px' : '18px 18px 18px 4px')};
+  background: ${({ $user }) => ($user ? '#FF5500' : '#f1f1ef')};
+  color: ${({ $user }) => ($user ? '#fff' : '#242424')};
   font-size: 15px;
   line-height: 1.65;
   white-space: pre-wrap;
 
-  [data-theme="dark"] & {
-    background: ${({ $user }) => ($user ? "#CC4300" : surface.dark.card)};
-    color: ${({ $user }) => ($user ? "#fff" : "#f5f5f5")};
+  [data-theme='dark'] & {
+    background: ${({ $user }) => ($user ? '#CC4300' : surface.dark.card)};
+    color: ${({ $user }) => ($user ? '#fff' : '#f5f5f5')};
   }
 `;
 
 const SEARCH_PREVIEWS = [
-  {
-    url: "https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=400&q=80",
-    alt: "한옥 서촌",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=400&q=80",
-    alt: "전주 한옥마을",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80",
-    alt: "경복궁 근정전",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=400&q=80",
-    alt: "인왕산 소나무길",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=400&q=80",
-    alt: "창덕궁 후원",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?auto=format&fit=crop&w=400&q=80",
-    alt: "북촌 한옥 골목",
-  },
+  { url: 'https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=400&q=80', alt: '한옥 서촌' },
+  { url: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=400&q=80', alt: '전주 한옥마을' },
+  { url: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80', alt: '경복궁 근정전' },
+  { url: 'https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=400&q=80', alt: '인왕산 소나무길' },
+  { url: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=400&q=80', alt: '창덕궁 후원' },
+  { url: 'https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?auto=format&fit=crop&w=400&q=80', alt: '북촌 한옥 골목' },
 ];
 
 function SparkleClusterIcon() {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
       <circle cx="9" cy="2.5" r="2.2" fill="#1562FF" />
       <circle cx="9" cy="15.5" r="2.2" fill="#1562FF" />
       <circle cx="2.5" cy="9" r="2.2" fill="#1562FF" />
@@ -474,7 +478,7 @@ const SearchingCard = styled.div`
   border: 1px solid #ededeb;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.surface};
     border-color: rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
@@ -501,20 +505,13 @@ const SearchingTile = styled.div<{ $delay: number }>`
     object-fit: cover;
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.card};
   }
 
   @keyframes pulseShimmer {
-    0%,
-    100% {
-      opacity: 0.85;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.02);
-    }
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.02); }
   }
 `;
 
@@ -531,7 +528,7 @@ const SearchingStatusRow = styled.div`
   font-weight: 500;
   padding: 2px 4px;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.8);
   }
 `;
@@ -559,32 +556,17 @@ const OniThinking = styled.span`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    img,
-    .spark {
-      animation: none;
-    }
+    img, .spark { animation: none; }
   }
 
   @keyframes oniBob {
-    0%,
-    100% {
-      transform: translateY(0) rotate(-2deg);
-    }
-    50% {
-      transform: translateY(-4px) rotate(2deg);
-    }
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
   }
 
   @keyframes sparkPulse {
-    0%,
-    100% {
-      transform: scale(0.65);
-      opacity: 0.45;
-    }
-    50% {
-      transform: scale(1);
-      opacity: 1;
-    }
+    0%, 100% { transform: scale(0.65); opacity: 0.45; }
+    50% { transform: scale(1); opacity: 1; }
   }
 `;
 
@@ -596,29 +578,9 @@ const ResponseContainer = styled.div`
 `;
 
 const FreeTextAnswer = styled.div`
-  display: flex;
-  gap: 8px;
-  input {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid #d9d9d7;
-    border-radius: 9px;
-    padding: 9px 10px;
-    font: inherit;
-  }
-  button {
-    border: 0;
-    border-radius: 9px;
-    padding: 0 12px;
-    background: #202124;
-    color: white;
-    font: inherit;
-    cursor: pointer;
-    &:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
-  }
+  display: flex; gap: 8px;
+  input { flex: 1; min-width: 0; border: 1px solid #d9d9d7; border-radius: 9px; padding: 9px 10px; font: inherit; }
+  button { border: 0; border-radius: 9px; padding: 0 12px; background: #202124; color: white; font: inherit; cursor: pointer; &:disabled { opacity: .45; cursor: default; } }
 `;
 const VisuallyHiddenLabel = styled.label`
   position: absolute;
@@ -632,42 +594,27 @@ const VisuallyHiddenLabel = styled.label`
   white-space: nowrap;
 `;
 const SkipButton = styled.button`
-  min-height: 24px;
-  border: 0;
-  background: transparent;
-  color: #777;
-  padding: 2px 0;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
+  min-height: 24px; border: 0; background: transparent; color: #777; padding: 2px 0; cursor: pointer; font: inherit; font-size: 12px;
 `;
-const GroundingBox = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  margin-top: 10px;
-  color: #666;
-  font-size: 12px;
-  a {
-    color: inherit;
-    text-decoration: underline;
-  }
-  small {
-    width: 100%;
-    color: #888;
-  }
-`;
+const GroundingBox = styled.div`display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; color: #666; font-size: 12px; a { color: inherit; text-decoration: underline; } small { width: 100%; color: #888; }`;
 
 const PlacesScroll = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
   gap: 14px;
+  overflow-x: auto;
   padding: 4px 0 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
   width: 100%;
+
+  & > article {
+    scroll-snap-align: start;
+  }
 `;
 
 const ResultPlaceCard = styled.article`
-  width: 100%;
+  width: min(320px, 85vw);
+  flex: 0 0 min(320px, 85vw);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -675,16 +622,14 @@ const ResultPlaceCard = styled.article`
   border: 1px solid #e5e5e3;
   background: #fff;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.09);
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.surface};
     border-color: rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
@@ -696,9 +641,7 @@ const ResultPlaceCard = styled.article`
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-    &:hover {
-      transform: none;
-    }
+    &:hover { transform: none; }
   }
 `;
 
@@ -719,24 +662,9 @@ const ResultImageArea = styled.div`
     transform: scale(1.04);
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.card};
   }
-`;
-
-const MissingImagePanel = styled.div`
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  box-sizing: border-box;
-  background: linear-gradient(145deg, #f7f2e9, #eee4d4);
-  color: #55555a;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.6;
-  font-weight: 600;
 `;
 
 const ResultImageRail = styled.div`
@@ -754,11 +682,9 @@ const ResultImageRail = styled.div`
     border: 1px solid #e5e5e3;
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.surface};
-    img {
-      border-color: rgba(255, 255, 255, 0.12);
-    }
+    img { border-color: rgba(255, 255, 255, 0.12); }
   }
 `;
 
@@ -789,26 +715,26 @@ const QuickCircleButton = styled.button`
   &:hover {
     transform: scale(1.08);
     background: #fff;
-    color: #ff5500;
+    color: #FF5500;
   }
 
   &.saved {
-    background: #ff5500;
+    background: #FF5500;
     color: #fff;
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     border-color: rgba(255, 255, 255, 0.15);
     background: rgba(23, 30, 43, 0.85);
     color: #f5f5f5;
 
     &:hover {
       background: ${surface.dark.elevated};
-      color: #ff6a10;
+      color: #FF6A10;
     }
 
     &.saved {
-      background: #ff6a10;
+      background: #FF6A10;
       color: #fff;
     }
   }
@@ -828,16 +754,9 @@ const ResultPlaceTitle = styled.h3`
   line-height: 1.35;
   color: #1a1a1a;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: #f5f5f5;
   }
-`;
-
-const ResultChapterLabel = styled.div`
-  color: #777;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
 `;
 
 const ResultMetaRow = styled.div`
@@ -847,7 +766,7 @@ const ResultMetaRow = styled.div`
   font-size: 13px;
   color: #666;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.65);
   }
 `;
@@ -862,7 +781,7 @@ const ResultPlaceSummary = styled.p`
   -webkit-box-orient: vertical;
   overflow: hidden;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.7);
   }
 `;
@@ -881,9 +800,7 @@ const ReferenceLinks = styled.nav`
     text-underline-offset: 2px;
   }
 
-  [data-theme="dark"] & a {
-    color: rgba(216, 229, 255, 0.72);
-  }
+  [data-theme='dark'] & a { color: rgba(216, 229, 255, 0.72); }
 `;
 
 const NarrativeBubble = styled.div`
@@ -897,7 +814,7 @@ const NarrativeBubble = styled.div`
   font-size: 15px;
   line-height: 1.7;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.surface};
     border-color: rgba(255, 255, 255, 0.08);
     color: #f5f5f5;
@@ -916,7 +833,7 @@ const ActionRow = styled.div`
   padding-top: 12px;
   border-top: 1px solid #f0f0ee;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     border-top-color: rgba(255, 255, 255, 0.08);
   }
 `;
@@ -928,25 +845,25 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid ${({ $active }) => ($active ? "#FF5500" : "transparent")};
-  background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
-  color: ${({ $active }) => ($active ? "#FF5500" : "#737373")};
+  border: 1px solid ${({ $active }) => ($active ? '#FF5500' : 'transparent')};
+  background: ${({ $active }) => ($active ? '#FFF1E8' : 'transparent')};
+  color: ${({ $active }) => ($active ? '#FF5500' : '#737373')};
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
 
   &:hover {
-    background: ${({ $active }) => ($active ? "#FFF1E8" : "#f0f0ee")};
+    background: ${({ $active }) => ($active ? '#FFF1E8' : '#f0f0ee')};
     color: #1a1a1a;
   }
 
-  [data-theme="dark"] & {
-    border-color: ${({ $active }) => ($active ? "#FF6A10" : "transparent")};
-    background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "transparent")};
-    color: ${({ $active }) => ($active ? "#FF6A10" : "rgba(216, 229, 255, 0.6)")};
+  [data-theme='dark'] & {
+    border-color: ${({ $active }) => ($active ? '#FF6A10' : 'transparent')};
+    background: ${({ $active }) => ($active ? 'rgba(255, 106, 16, 0.16)' : 'transparent')};
+    color: ${({ $active }) => ($active ? '#FF6A10' : 'rgba(216, 229, 255, 0.6)')};
 
     &:hover {
-      background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "rgba(255, 255, 255, 0.08)")};
+      background: ${({ $active }) => ($active ? 'rgba(255, 106, 16, 0.16)' : 'rgba(255, 255, 255, 0.08)')};
       color: #f5f5f5;
     }
   }
@@ -959,14 +876,14 @@ const CopiedBadge = styled.span<{ $error?: boolean }>`
   transform: translateX(-50%);
   padding: 2px 6px;
   border-radius: 4px;
-  background: ${({ $error }) => ($error ? "#D32F2F" : "#1a1a1a")};
+  background: ${({ $error }) => ($error ? '#D32F2F' : '#1a1a1a')};
   color: #fff;
   font-size: 11px;
   white-space: nowrap;
 
-  [data-theme="dark"] & {
-    background: ${({ $error }) => ($error ? "#F44336" : "#fff")};
-    color: ${({ $error }) => ($error ? "#fff" : "#1a1a1a")};
+  [data-theme='dark'] & {
+    background: ${({ $error }) => ($error ? '#F44336' : '#fff')};
+    color: ${({ $error }) => ($error ? '#fff' : '#1a1a1a')};
   }
 `;
 
@@ -976,7 +893,7 @@ const Source = styled.p`
   color: #777;
   font-size: 11px;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.5);
   }
 `;
@@ -999,9 +916,7 @@ const Empty = styled.div`
     font-weight: 700;
     letter-spacing: -0.02em;
 
-    [data-theme="dark"] & {
-      color: #f5f5f5;
-    }
+    [data-theme='dark'] & { color: #f5f5f5; }
   }
 
   p {
@@ -1011,9 +926,7 @@ const Empty = styled.div`
     line-height: 1.5;
   }
 
-  [data-theme="dark"] & {
-    color: rgba(216, 229, 255, 0.65);
-  }
+  [data-theme='dark'] & { color: rgba(216, 229, 255, 0.65); }
 `;
 
 const EmptyIcon = styled.div`
@@ -1021,18 +934,14 @@ const EmptyIcon = styled.div`
   height: 52px;
   margin-bottom: 14px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fff1e8 0%, #ffd9c0 100%);
+  background: linear-gradient(135deg, #FFF1E8 0%, #FFD9C0 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24px;
 
-  [data-theme="dark"] & {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 106, 16, 0.2) 0%,
-      rgba(255, 136, 64, 0.1) 100%
-    );
+  [data-theme='dark'] & {
+    background: linear-gradient(135deg, rgba(255, 106, 16, 0.2) 0%, rgba(255, 136, 64, 0.1) 100%);
   }
 `;
 
@@ -1046,10 +955,10 @@ const SuggestionRow = styled.div`
 
 const Suggestion = styled.button`
   padding: 7px 13px;
-  border: 1px solid #ffd9c0;
+  border: 1px solid #FFD9C0;
   border-radius: 999px;
-  background: #fff9f6;
-  color: #cc4300;
+  background: #FFF9F6;
+  color: #CC4300;
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
@@ -1057,15 +966,15 @@ const Suggestion = styled.button`
   transition: all 0.15s ease;
 
   &:hover {
-    background: #fff1e8;
-    border-color: #ffb380;
+    background: #FFF1E8;
+    border-color: #FFB380;
     transform: translateY(-1px);
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: rgba(255, 106, 16, 0.1);
     border-color: rgba(255, 106, 16, 0.25);
-    color: #ffb380;
+    color: #FFB380;
 
     &:hover {
       background: rgba(255, 106, 16, 0.18);
@@ -1074,19 +983,17 @@ const Suggestion = styled.button`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &:hover {
-      transform: none;
-    }
+    &:hover { transform: none; }
   }
 `;
 
 const DEFAULT_SUGGESTED_KEYWORDS = [
-  "근처 전통시장도 함께 넣어줘",
-  "도보로 걷기 편한 동선으로 바꿔줘",
-  "조용한 한옥 카페도 추가해줘",
-  "비 오는 날 어울리는 고택 코스는?",
-  "아이와 함께 가기 좋은 곳으로 추천해줘",
-  "역사 해설이 있는 명소 위주로 볼래",
+  '근처 전통시장도 함께 넣어줘',
+  '도보로 걷기 편한 동선으로 바꿔줘',
+  '조용한 한옥 카페도 추가해줘',
+  '비 오는 날 어울리는 고택 코스는?',
+  '아이와 함께 가기 좋은 곳으로 추천해줘',
+  '역사 해설이 있는 명소 위주로 볼래',
 ];
 
 const ComposerArea = styled.div`
@@ -1097,7 +1004,7 @@ const ComposerArea = styled.div`
   padding: 12px 20px 14px;
   min-width: 0;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     border-color: rgba(255, 255, 255, 0.08);
     background: ${surface.dark.app};
   }
@@ -1115,11 +1022,7 @@ const ComposerInner = styled.div`
   gap: 10px;
   min-width: 0;
 `;
-const CreditNotice = styled.p<{ $exhausted: boolean }>`
-  margin: 0 0 8px;
-  color: ${({ $exhausted }) => ($exhausted ? "#b42318" : "#777")};
-  font-size: 12px;
-`;
+const CreditNotice = styled.p<{ $exhausted: boolean }>`margin: 0 0 8px; color: ${({ $exhausted }) => ($exhausted ? '#b42318' : '#777')}; font-size: 12px;`;
 
 const QuickChipsRow = styled.div`
   display: flex;
@@ -1177,7 +1080,7 @@ const QuickChipButton = styled.button`
     transform: translateY(-1px);
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: ${surface.dark.card};
     border-color: rgba(255, 255, 255, 0.12);
     color: #f5f5f5;
@@ -1189,9 +1092,7 @@ const QuickChipButton = styled.button`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &:hover {
-      transform: none;
-    }
+    &:hover { transform: none; }
   }
 `;
 
@@ -1222,7 +1123,7 @@ const ComposerWrapper = styled.div`
   }
 
   &::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: -6px;
     border-radius: 9999px;
@@ -1238,14 +1139,12 @@ const ComposerWrapper = styled.div`
     opacity: 0.8;
     pointer-events: none;
     animation: chatAmbientGlow 7s ease-in-out infinite;
-    transition:
-      opacity 0.3s ease,
-      filter 0.3s ease;
+    transition: opacity 0.3s ease, filter 0.3s ease;
     z-index: 0;
   }
 
   &::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: -3px;
     border-radius: 9999px;
@@ -1268,7 +1167,7 @@ const ComposerWrapper = styled.div`
     filter: blur(16px);
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     &::before {
       background: linear-gradient(
         120deg,
@@ -1330,14 +1229,14 @@ const Composer = styled.form`
 
   &:focus-within {
     transform: translateY(-2px);
-    border-color: #ff5500;
+    border-color: #FF5500;
     box-shadow:
       0 0 0 2px rgba(255, 85, 0, 0.3),
       0 0 16px rgba(255, 85, 0, 0.1),
       0 8px 24px rgba(255, 136, 64, 0.08);
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     background: rgba(22, 28, 40, 0.88);
     border: 1.5px solid rgba(255, 106, 16, 0.45);
     box-shadow:
@@ -1354,7 +1253,7 @@ const Composer = styled.form`
     }
 
     &:focus-within {
-      border-color: #ff6a10;
+      border-color: #FF6A10;
       box-shadow:
         0 0 0 2px rgba(255, 106, 16, 0.4),
         0 0 16px rgba(255, 106, 16, 0.12),
@@ -1375,7 +1274,7 @@ const ComposerNotice = styled.p`
   color: #999;
   padding: 2px 0 0;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.45);
   }
 `;
@@ -1386,7 +1285,7 @@ const Input = styled.input`
   border: none;
   background: transparent;
   outline: none;
-  caret-color: #ff5500;
+  caret-color: #FF5500;
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -1398,9 +1297,9 @@ const Input = styled.input`
     color: #8c8c88;
   }
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: #f5f5f5;
-    caret-color: #ff6a10;
+    caret-color: #FF6A10;
 
     &::placeholder {
       color: rgba(255, 255, 255, 0.4);
@@ -1419,7 +1318,7 @@ const SendButton = styled.button`
   padding: 0 18px;
   border: 0;
   border-radius: 9999px;
-  background: #ff5500;
+  background: #FF5500;
   color: #fff;
   font: inherit;
   font-size: 13px;
@@ -1431,7 +1330,7 @@ const SendButton = styled.button`
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover:not(:disabled) {
-    background: #e64c00;
+    background: #E64C00;
     transform: scale(1.04);
     box-shadow: 0 6px 18px 0 rgba(255, 85, 0, 0.48);
   }
@@ -1446,11 +1345,11 @@ const SendButton = styled.button`
     box-shadow: none;
   }
 
-  [data-theme="dark"] & {
-    background: #ff6a10;
+  [data-theme='dark'] & {
+    background: #FF6A10;
 
     &:hover:not(:disabled) {
-      background: #e65a00;
+      background: #E65A00;
     }
   }
 
@@ -1461,17 +1360,12 @@ const SendButton = styled.button`
   }
 `;
 
-export function findPlaces(
-  board: JourneyBoard | null,
-  fallbackPlanId?: string,
-): PlaceResource[] {
+export function findPlaces(board: JourneyBoard | null, fallbackPlanId?: string): PlaceResource[] {
   if (!board) return [];
 
   // 1) Direct PlaceResource from board.resources
   if (Array.isArray(board.resources) && board.resources.length > 0) {
-    const places = board.resources.filter(
-      (resource): resource is PlaceResource => resource?.ref?.type === "PLACE",
-    );
+    const places = board.resources.filter((resource): resource is PlaceResource => resource?.ref?.type === 'PLACE');
     if (places.length > 0) return places;
   }
 
@@ -1482,8 +1376,7 @@ export function findPlaces(
         if ((c as any).place) return (c as any).place as PlaceResource;
         if (Array.isArray(board.resources)) {
           return board.resources.find(
-            (r): r is PlaceResource =>
-              r?.ref?.type === "PLACE" && r?.ref?.id === c.placeRef?.id,
+            (r): r is PlaceResource => r?.ref?.type === 'PLACE' && r?.ref?.id === c.placeRef?.id,
           );
         }
         return undefined;
@@ -1494,29 +1387,19 @@ export function findPlaces(
 
   // 3) Fallback: BentoJourneyPlan structure (hanokCard + routeCard)
   const bento = board as any;
-  const planKey =
-    typeof bento.id === "string" && bento.id.trim()
-      ? bento.id.trim()
-      : (fallbackPlanId?.trim() ?? "");
+  const planKey = typeof bento.id === 'string' && bento.id.trim()
+    ? bento.id.trim()
+    : fallbackPlanId?.trim() ?? '';
   const fallbackPlaces: PlaceResource[] = [];
   if (!planKey) return fallbackPlaces;
   if (bento.hanokCard) {
     fallbackPlaces.push({
-      ref: { type: "PLACE", id: `place-${planKey}-hanok` },
-      title: bento.hanokCard.title || "추천 한옥",
-      category: "전통 한옥",
-      regionRef: { type: "REGION", id: "region-default" },
-      summary:
-        bento.hanokCard.architecturalPoint ||
-        bento.hanokCard.location ||
-        "고즈넉한 정취의 전통 한옥",
-      image: bento.hanokCard.imageUrl
-        ? {
-            url: bento.hanokCard.imageUrl,
-            alt: bento.hanokCard.title || "추천 한옥",
-            sourceName: "온마루 아카이브",
-          }
-        : null,
+      ref: { type: 'PLACE', id: `place-${planKey}-hanok` },
+      title: bento.hanokCard.title || '추천 한옥',
+      category: '전통 한옥',
+      regionRef: { type: 'REGION', id: 'region-default' },
+      summary: bento.hanokCard.architecturalPoint || bento.hanokCard.location || '고즈넉한 정취의 전통 한옥',
+      image: bento.hanokCard.imageUrl ? { url: bento.hanokCard.imageUrl, alt: bento.hanokCard.title || '추천 한옥', sourceName: '온마루 아카이브' } : null,
       location: null,
       sourceRefs: [],
       unavailableFields: [],
@@ -1525,11 +1408,11 @@ export function findPlaces(
   if (Array.isArray(bento.routeCard?.stops)) {
     bento.routeCard.stops.forEach((stop: any, idx: number) => {
       fallbackPlaces.push({
-        ref: { type: "PLACE", id: `place-${planKey}-stop-${idx + 1}` },
+        ref: { type: 'PLACE', id: `place-${planKey}-stop-${idx + 1}` },
         title: stop.name,
-        category: stop.category || "명소",
-        regionRef: { type: "REGION", id: "region-default" },
-        summary: stop.description || `${stop.time || ""} 방문 코스`.trim(),
+        category: stop.category || '명소',
+        regionRef: { type: 'REGION', id: 'region-default' },
+        summary: stop.description || `${stop.time || ''} 방문 코스`.trim(),
         image: null,
         location: null,
         sourceRefs: [],
@@ -1540,6 +1423,8 @@ export function findPlaces(
 
   return fallbackPlaces;
 }
+
+const PLACE_PLACEHOLDER_IMAGE = '/images/hanok/hanok-main.png';
 
 /**
  * 턴 응답에서 추천 장소를 추출한다.
@@ -1552,12 +1437,7 @@ export function extractPlaces(turn: ExplorationTurn): PlaceResource[] {
 }
 
 /** 추천 이유는 candidates[].reason이 있는 경우에만 장소 ID별로 모은다. */
-function buildReasonMap(
-  candidateLists: Array<
-    | ReadonlyArray<{ placeRef?: { id?: string }; reason?: string | null }>
-    | undefined
-  >,
-): Map<string, string> {
+function buildReasonMap(candidateLists: Array<ReadonlyArray<{ placeRef?: { id?: string }; reason?: string | null }> | undefined>): Map<string, string> {
   const reasons = new Map<string, string>();
   for (const list of candidateLists) {
     for (const candidate of list ?? []) {
@@ -1569,52 +1449,46 @@ function buildReasonMap(
 }
 
 /** 지역명은 응답의 RegionResource.title만 쓴다. 없으면 null(지역 항목 숨김). */
-function buildRegionTitles(
-  resourceLists: Array<ReadonlyArray<unknown> | undefined>,
-): Map<string, string> {
+function buildRegionTitles(resourceLists: Array<ReadonlyArray<unknown> | undefined>): Map<string, string> {
   const titles = new Map<string, string>();
   for (const list of resourceLists) {
     for (const resource of list ?? []) {
-      const region = resource as {
-        ref?: { type?: string; id?: string };
-        title?: string;
-      };
-      if (region?.ref?.type === "REGION" && region.ref.id && region.title)
-        titles.set(region.ref.id, region.title);
+      const region = resource as { ref?: { type?: string; id?: string }; title?: string };
+      if (region?.ref?.type === 'REGION' && region.ref.id && region.title) titles.set(region.ref.id, region.title);
     }
   }
   return titles;
 }
 
 const safeNeedLabels: Readonly<Record<string, string>> = {
-  "concept:temple": "사찰",
-  "concept:quiet": "조용한 분위기",
-  "concept:hanok": "한옥",
-  "concept:walk": "산책",
-  HANOK: "한옥",
-  TRADITIONAL_MARKET: "전통시장",
-  HISTORY: "역사",
-  HISTORICAL_SIGNIFICANCE: "역사적 의미",
-  ARCHITECTURE: "전통 건축",
-  CULTURAL_PRACTICE: "문화 체험",
-  VISIT_POINT: "관람 포인트",
-  FAMILY_SUITABILITY: "가족 동반",
-  QUIETNESS: "고즈넉함",
-  ACCESSIBILITY: "이동 편의",
-  INDEPENDENCE_MOVEMENT: "독립운동 유적",
-  JOSEON_PERIOD: "조선시대 유산",
-  K_CONTENT: "K-콘텐츠 촬영지",
-  SOLO: "혼자 여행",
-  COUPLE: "둘이서",
-  FAMILY: "가족 여행",
-  FRIENDS: "친구와 함께",
-  QUIET: "조용한 분위기",
-  LIVELY: "활기찬 분위기",
-  WALKABLE: "걷기 좋은 길",
+  'concept:temple': '사찰',
+  'concept:quiet': '조용한 분위기',
+  'concept:hanok': '한옥',
+  'concept:walk': '산책',
+  HANOK: '한옥',
+  TRADITIONAL_MARKET: '전통시장',
+  HISTORY: '역사',
+  HISTORICAL_SIGNIFICANCE: '역사적 의미',
+  ARCHITECTURE: '전통 건축',
+  CULTURAL_PRACTICE: '문화 체험',
+  VISIT_POINT: '관람 포인트',
+  FAMILY_SUITABILITY: '가족 동반',
+  QUIETNESS: '고즈넉함',
+  ACCESSIBILITY: '이동 편의',
+  INDEPENDENCE_MOVEMENT: '독립운동 유적',
+  JOSEON_PERIOD: '조선시대 유산',
+  K_CONTENT: 'K-콘텐츠 촬영지',
+  SOLO: '혼자 여행',
+  COUPLE: '둘이서',
+  FAMILY: '가족 여행',
+  FRIENDS: '친구와 함께',
+  QUIET: '조용한 분위기',
+  LIVELY: '활기찬 분위기',
+  WALKABLE: '걷기 좋은 길',
 };
 
 function resolveNeedStateLabels(
-  needState: ExplorationTurn["response"]["needState"],
+  needState: ExplorationTurn['response']['needState'],
   regionTitles: ReadonlyMap<string, string>,
 ): string[] {
   if (!needState) return [];
@@ -1635,7 +1509,7 @@ const ResultPlaceReason = styled.p`
   line-height: 1.5;
   color: #444;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.8);
   }
 `;
@@ -1645,41 +1519,25 @@ const ResultPlaceAddress = styled.p`
   font-size: 12px;
   color: #888;
 
-  [data-theme="dark"] & {
+  [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.5);
   }
 `;
 
-function ResultPlaceCardItem({
-  place,
-  rank,
-  regionTitle,
-  reason,
-  sources,
-  onOpenMap,
-}: {
-  place: PlaceResource;
-  rank: number;
-  regionTitle?: string | null;
-  reason?: string | null;
-  sources?: string[];
-  onOpenMap?: () => void;
-}) {
+function ResultPlaceCardItem({ place, regionTitle, reason, sources, onOpenMap }: { place: PlaceResource; regionTitle?: string | null; reason?: string | null; sources?: string[]; onOpenMap?: () => void }) {
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
 
   const handleOpenMap = () => {
     onOpenMap?.();
     const params = new URLSearchParams();
-    if (place.ref.id) params.set("id", place.ref.id);
-    if (place.title) params.set("title", place.title);
-    if (place.location?.latitude != null)
-      params.set("lat", String(place.location.latitude));
-    if (place.location?.longitude != null)
-      params.set("lng", String(place.location.longitude));
-    if (place.category) params.set("category", place.category);
-    if (place.image?.url) params.set("image", place.image.url);
-    window.open(`/map?${params.toString()}`, "_blank");
+    if (place.ref.id) params.set('id', place.ref.id);
+    if (place.title) params.set('title', place.title);
+    if (place.location?.latitude != null) params.set('lat', String(place.location.latitude));
+    if (place.location?.longitude != null) params.set('lng', String(place.location.longitude));
+    if (place.category) params.set('category', place.category);
+    if (place.image?.url) params.set('image', place.image.url);
+    window.open(`/map?${params.toString()}`, '_blank');
   };
 
   const handleToggleBookmark = (e: React.MouseEvent) => {
@@ -1695,9 +1553,7 @@ function ResultPlaceCardItem({
   };
 
   const imageAlt = place.image?.alt || place.title;
-  const gallery = (
-    place.images?.length ? place.images : place.image ? [place.image] : []
-  ).slice(0, 5);
+  const gallery = (place.images?.length ? place.images : place.image ? [place.image] : []).slice(0, 5);
 
   return (
     <ResultPlaceCard tabIndex={0}>
@@ -1705,13 +1561,7 @@ function ResultPlaceCardItem({
         {place.image?.url ? (
           <img src={place.image.url} alt={imageAlt} />
         ) : (
-          <MissingImagePanel>
-            <span>
-              아직 확인된 장소 사진은 없어요.
-              <br />
-              장소 정보와 방문 포인트부터 살펴보세요.
-            </span>
-          </MissingImagePanel>
+          <img src={PLACE_PLACEHOLDER_IMAGE} alt={`${place.title} 기본 이미지`} />
         )}
         <QuickActionOverlay>
           <QuickCircleButton
@@ -1724,35 +1574,23 @@ function ResultPlaceCardItem({
           </QuickCircleButton>
           <QuickCircleButton
             type="button"
-            aria-label={`${place.title} ${isBookmarked ? "저장 해제" : "저장하기"}`}
-            title={isBookmarked ? "저장됨" : "저장하기"}
-            className={isBookmarked ? "saved" : ""}
+            aria-label={`${place.title} ${isBookmarked ? '저장 해제' : '저장하기'}`}
+            title={isBookmarked ? '저장됨' : '저장하기'}
+            className={isBookmarked ? 'saved' : ''}
             onClick={handleToggleBookmark}
           >
-            <HugeiconsIcon
-              icon={Bookmark01Icon}
-              size={16}
-              fill={isBookmarked ? "currentColor" : "none"}
-            />
+            <HugeiconsIcon icon={Bookmark01Icon} size={16} fill={isBookmarked ? 'currentColor' : 'none'} />
           </QuickCircleButton>
         </QuickActionOverlay>
       </ResultImageArea>
       {gallery.length > 1 && (
         <ResultImageRail aria-label={`${place.title} 사진 더 보기`}>
           {gallery.map((item, index) => (
-            <img
-              key={`${item.url}-${index}`}
-              src={item.url}
-              alt={`${place.title} 사진 ${index + 1}`}
-              loading="lazy"
-            />
+            <img key={`${item.url}-${index}`} src={item.url} alt={`${place.title} 사진 ${index + 1}`} loading="lazy" />
           ))}
         </ResultImageRail>
       )}
       <ResultCardBody>
-        <ResultChapterLabel>
-          {String(rank).padStart(2, "0")} · 추천 장소
-        </ResultChapterLabel>
         <ResultPlaceTitle>{place.title}</ResultPlaceTitle>
         <ResultMetaRow>
           <span>{place.category}</span>
@@ -1763,25 +1601,14 @@ function ResultPlaceCardItem({
             </>
           )}
         </ResultMetaRow>
-        {place.address && (
-          <ResultPlaceAddress>{place.address}</ResultPlaceAddress>
-        )}
+        {place.address && <ResultPlaceAddress>{place.address}</ResultPlaceAddress>}
         {reason && <ResultPlaceReason>{reason}</ResultPlaceReason>}
-        {sources?.length ? (
-          <ResultPlaceReason>출처: {sources.join(", ")}</ResultPlaceReason>
-        ) : null}
-        {place.summary && (
-          <ResultPlaceSummary>{place.summary}</ResultPlaceSummary>
-        )}
+        {sources?.length ? <ResultPlaceReason>출처: {sources.join(', ')}</ResultPlaceReason> : null}
+        {place.summary && <ResultPlaceSummary>{place.summary}</ResultPlaceSummary>}
         {place.referenceLinks?.length ? (
           <ReferenceLinks aria-label={`${place.title} 참고 자료`}>
             {place.referenceLinks.slice(0, 3).map((link) => (
-              <a
-                key={`${link.sourceName}-${link.url}`}
-                href={link.url}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a key={`${link.sourceName}-${link.url}`} href={link.url} target="_blank" rel="noreferrer">
                 {link.label} · {link.sourceName}
               </a>
             ))}
@@ -1792,17 +1619,14 @@ function ResultPlaceCardItem({
   );
 }
 
-const FALLBACK_REGION_SUGGESTIONS: ReadonlyArray<{
-  id: string;
-  label: string;
-}> = [
-  { id: "region-seoul", label: "서울" },
-  { id: "region-jeonju", label: "전주" },
-  { id: "region-gyeongju", label: "경주" },
-  { id: "region-andong", label: "안동" },
-  { id: "region-busan", label: "부산" },
-  { id: "region-gangneung", label: "강릉" },
-  { id: "region-jeju", label: "제주" },
+const FALLBACK_REGION_SUGGESTIONS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'region-seoul', label: '서울' },
+  { id: 'region-jeonju', label: '전주' },
+  { id: 'region-gyeongju', label: '경주' },
+  { id: 'region-andong', label: '안동' },
+  { id: 'region-busan', label: '부산' },
+  { id: 'region-gangneung', label: '강릉' },
+  { id: 'region-jeju', label: '제주' },
 ];
 
 function ClarificationBlock({
@@ -1816,7 +1640,7 @@ function ClarificationBlock({
   onQuickSend?: (query: string) => void;
   onReaction?: (type: JourneyReactionType) => void;
 }) {
-  const [freeText, setFreeText] = useState("");
+  const [freeText, setFreeText] = useState('');
   const freeTextId = useId();
   if (!clarification) {
     return (
@@ -1839,23 +1663,15 @@ function ClarificationBlock({
   const submitText = () => {
     const text = freeText.trim();
     if (!text) return;
-    onReaction?.("CLARIFICATION_FREE_INPUT");
-    onAnswer?.(text, {
-      clarificationId: clarification.id,
-      slot: clarification.slot ?? null,
-      optionId: null,
-      choiceId: null,
-      text,
-    });
-    setFreeText("");
+    onReaction?.('CLARIFICATION_FREE_INPUT');
+    onAnswer?.(text, { clarificationId: clarification.id, slot: clarification.slot ?? null, optionId: null, choiceId: null, text });
+    setFreeText('');
   };
-  const serverChoices = clarification.options?.length
-    ? clarification.options
-    : clarification.choices;
+  const serverChoices = clarification.options?.length ? clarification.options : clarification.choices;
   const displayedChoices =
     serverChoices.length > 0
       ? serverChoices
-      : clarification.reason === "REGION_MISSING"
+      : clarification.reason === 'REGION_MISSING'
         ? FALLBACK_REGION_SUGGESTIONS
         : [];
 
@@ -1870,7 +1686,7 @@ function ClarificationBlock({
               key={choice.id}
               type="button"
               onClick={() => {
-                onReaction?.("CLARIFICATION_CHOICE");
+                onReaction?.('CLARIFICATION_CHOICE');
                 onAnswer?.(choice.label, {
                   clarificationId: clarification.id,
                   slot: clarification.slot ?? null,
@@ -1887,9 +1703,7 @@ function ClarificationBlock({
       ) : null}
       {clarification.allowFreeText && (
         <FreeTextAnswer>
-          <VisuallyHiddenLabel htmlFor={freeTextId}>
-            명확화 답변 직접 입력
-          </VisuallyHiddenLabel>
+          <VisuallyHiddenLabel htmlFor={freeTextId}>명확화 답변 직접 입력</VisuallyHiddenLabel>
           <input
             id={freeTextId}
             name="clarificationText"
@@ -1897,34 +1711,27 @@ function ClarificationBlock({
             onChange={(event) => setFreeText(event.target.value)}
             placeholder="지역이나 원하는 한옥·전통 공간 조건 입력"
             onKeyDown={(event) => {
-              if (event.key === "Enter") {
+              if (event.key === 'Enter') {
                 event.preventDefault();
-                if (event.nativeEvent.isComposing || event.keyCode === 229)
-                  return;
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 submitText();
               }
             }}
           />
-          <button
-            type="button"
-            disabled={!freeText.trim()}
-            onClick={submitText}
-          >
-            답변
-          </button>
+          <button type="button" disabled={!freeText.trim()} onClick={submitText}>답변</button>
         </FreeTextAnswer>
       )}
       {clarification.allowSkip !== false && (
         <SkipButton
           type="button"
           onClick={() => {
-            onReaction?.("CLARIFICATION_SKIP");
-            onAnswer?.("이대로 찾아줘", {
+            onReaction?.('CLARIFICATION_SKIP');
+            onAnswer?.('이대로 찾아줘', {
               clarificationId: clarification.id,
               slot: clarification.slot ?? null,
               optionId: null,
               choiceId: null,
-              text: "이대로 찾아줘",
+              text: '이대로 찾아줘',
               skip: true,
             });
           }}
@@ -1942,71 +1749,41 @@ function AssistantResponse({
   onQuickSend,
   onEditNeedState,
   onReaction,
+  fresh = false,
+  explorationId = null,
 }: {
+  explorationId?: string | null;
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
   onEditNeedState?: (label: string) => void;
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
+  fresh?: boolean;
 }) {
   const { response } = turn;
-  const [feedback, setFeedback] = useState<"up" | "down" | null>(null);
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
-    "idle",
-  );
+  const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const react = (type: JourneyReactionType) => onReaction?.(turn.turnId, type);
 
-  if (response.status === "PENDING") return null;
-  if (response.status === "CANCELLED")
-    return <Bubble>{getCancelledCopy()}</Bubble>;
-  if (response.status === "FAILED") {
+  if (response.status === 'PENDING') return null;
+  if (response.status === 'CANCELLED') return <Bubble>{getCancelledCopy()}</Bubble>;
+  if (response.status === 'FAILED') {
     const requestId = response.error?.requestId;
-    return (
-      <Bubble>
-        {getErrorCopy(response.error?.code)}
-        {requestId ? ` 요청 번호: ${requestId}` : ""}
-      </Bubble>
-    );
+    return <Bubble>{getErrorCopy(response.error?.code)}{requestId ? ` 요청 번호: ${requestId}` : ''}</Bubble>;
   }
-  if (response.outcome === "NO_RESULTS") {
-    return (
-      <Bubble>
-        {getNoResultsCopy(
-          isNoResultsReason(response.degradedReason)
-            ? response.degradedReason
-            : null,
-        )}
-      </Bubble>
-    );
+  if (response.outcome === 'NO_RESULTS') {
+    return <Bubble>{getNoResultsCopy(isNoResultsReason(response.degradedReason) ? response.degradedReason : null)}</Bubble>;
   }
-  if (response.outcome === "CLARIFICATION_REQUIRED") {
-    return (
-      <ClarificationBlock
-        clarification={response.clarification}
-        onAnswer={onAnswerClarification}
-        onQuickSend={onQuickSend}
-        onReaction={react}
-      />
-    );
+  if (response.outcome === 'CLARIFICATION_REQUIRED') {
+    return <ClarificationBlock clarification={response.clarification} onAnswer={onAnswerClarification} onQuickSend={onQuickSend} onReaction={react} />;
   }
 
   const places = extractPlaces(turn);
-  const regionTitles = buildRegionTitles([
-    response.board?.resources,
-    response.proposal?.board?.resources,
-  ]);
-  const needStateLabels = resolveNeedStateLabels(
-    response.needState,
-    regionTitles,
-  );
-  const reasonByPlace = buildReasonMap([
-    response.board?.candidates,
-    response.proposal?.board?.candidates,
-  ]);
+  const regionTitles = buildRegionTitles([response.board?.resources, response.proposal?.board?.resources]);
+  const needStateLabels = resolveNeedStateLabels(response.needState, regionTitles);
+  const reasonByPlace = buildReasonMap([response.board?.candidates, response.proposal?.board?.candidates]);
   const resultBoard = response.board ?? response.proposal?.board;
-  const evidenceById = new Map(
-    (resultBoard?.evidence ?? []).map((e) => [e.id, e.sourceName]),
-  );
+  const evidenceById = new Map((resultBoard?.evidence ?? []).map((e) => [e.id, e.sourceName]));
   const textSummary =
     response.summary ||
     response.board?.querySummary ||
@@ -2014,94 +1791,79 @@ function AssistantResponse({
     (response.board as any)?.title ||
     getAnswerFallbackCopy(response.outcome);
 
+  const genericSummary = !textSummary || textSummary.trim().length < 14 || textSummary === getAnswerFallbackCopy(response.outcome)
+    || /^추천 장소$/.test(textSummary.trim()) || textSummary.includes('여행 코스') && textSummary.length < 24;
+  const leadRegion = places.map((p) => shortLocation(p.address)?.split(' · ')[0]).find(Boolean);
+  const storyLead = genericSummary
+    ? `${leadRegion ? `${leadRegion}에서 ` : ''}말씀하신 분위기에 맞는 곳 ${places.length}곳을 골라 봤어요. 왜 골랐는지와 함께 차례로 소개할게요.`
+    : textSummary;
+  void evidenceById; void regionTitles;
+
   const handleCopy = async () => {
-    setCopyStatus("idle");
+    setCopyStatus('idle');
     try {
       if (!navigator?.clipboard?.writeText) {
-        throw new Error("Clipboard API unavailable");
+        throw new Error('Clipboard API unavailable');
       }
       await navigator.clipboard.writeText(textSummary);
-      setCopyStatus("copied");
-      setTimeout(() => setCopyStatus("idle"), 1500);
+      setCopyStatus('copied');
+      setTimeout(() => setCopyStatus('idle'), 1500);
     } catch {
-      setCopyStatus("error");
-      setTimeout(() => setCopyStatus("idle"), 2500);
+      setCopyStatus('error');
+      setTimeout(() => setCopyStatus('idle'), 2500);
     }
   };
 
   return (
     <ResponseContainer>
-      {/* 3번째 결과 카드: 사진, 퀵 액션, 장소명, 카테고리/지역, 요약 */}
-      {places.length > 0 && (
-        <PlacesScroll aria-label="추천 장소">
-          {places.map((place, idx) => (
-            <ResultPlaceCardItem
-              key={place.ref.id || idx}
-              place={place}
-              rank={idx + 1}
-              regionTitle={regionTitles.get(place.regionRef?.id ?? "") ?? null}
-              reason={reasonByPlace.get(place.ref.id) ?? null}
-              sources={resultBoard?.candidates
-                .find((c) => c.placeRef.id === place.ref.id)
-                ?.evidenceRefs.map((id) => evidenceById.get(id))
-                .filter((s): s is string => Boolean(s))}
-              onOpenMap={() => react("CARD_CLICK")}
-            />
-          ))}
-        </PlacesScroll>
+      {/* 사진과 글 형식의 추천 이야기: 리드 문장이 흘러나온 뒤 장소 챕터가 차례로 드러난다. */}
+      {places.length > 0 ? (
+        <JourneyStoryResult
+          lead={storyLead}
+          places={places}
+          reasonByPlace={reasonByPlace}
+          onOpenPlace={() => react('CARD_CLICK')}
+          animate={fresh}
+          explorationId={explorationId}
+          runId={turn.runId}
+          query={turn.query}
+        />
+      ) : (
+        <NarrativeText>{textSummary}</NarrativeText>
       )}
 
-      {/* 4번째 결과 텍스트: 자연어 설명 + 좋아요/아쉬워요/복사 액션 */}
       <NarrativeBubble>
-        <NarrativeText>{textSummary}</NarrativeText>
         {needStateLabels.length > 0 && (
           <NeedStateBlock aria-label="이해한 조건">
             <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
             <QuickChipsRow>
               {needStateLabels.map((label) => (
-                <QuickChipButton
-                  key={label}
-                  type="button"
-                  aria-label={`${label} 조건 수정`}
-                  onClick={() => {
-                    react("CHIP_EDIT");
-                    onEditNeedState?.(label);
-                  }}
-                >
+                <QuickChipButton key={label} type="button" aria-label={`${label} 조건 수정`} onClick={() => { react('CHIP_EDIT'); onEditNeedState?.(label); }}>
                   {label}
                 </QuickChipButton>
               ))}
             </QuickChipsRow>
           </NeedStateBlock>
         )}
-        {response.unverifiedConditionsStatus === "REPORTED" &&
-        response.unverifiedConditions?.length ? (
+        {response.unverifiedConditionsStatus === 'REPORTED' && response.unverifiedConditions?.length ? (
           <GroundingBox>
             <span>확인되지 않은 조건</span>
-            {response.unverifiedConditions.map((item) => (
-              <small key={item}>{item}</small>
-            ))}
+            {response.unverifiedConditions.map((item) => <small key={item}>{item}</small>)}
           </GroundingBox>
         ) : null}
         {places.some((place) => place.image?.sourceName) && (
-          <Source>
-            사진 출처:{" "}
-            {places
-              .map((place) => place.image?.sourceName)
-              .filter(Boolean)
-              .join(", ")}
-          </Source>
+          <Source>사진 출처: {places.map((place) => place.image?.sourceName).filter(Boolean).join(', ')}</Source>
         )}
         <ActionRow>
           <ActionIconButton
             type="button"
             aria-label="도움이 되었어요"
             title="좋아요"
-            $active={feedback === "up"}
+            $active={feedback === 'up'}
             onClick={() => {
-              const next = feedback === "up" ? null : "up";
+              const next = feedback === 'up' ? null : 'up';
               setFeedback(next);
-              if (next) react("LIKE");
+              if (next) react('LIKE');
             }}
           >
             <HugeiconsIcon icon={ThumbsUpIcon} size={16} />
@@ -2110,30 +1872,24 @@ function AssistantResponse({
             type="button"
             aria-label="아쉬워요"
             title="아쉬워요"
-            $active={feedback === "down"}
+            $active={feedback === 'down'}
             onClick={() => {
-              const next = feedback === "down" ? null : "down";
+              const next = feedback === 'down' ? null : 'down';
               setFeedback(next);
-              if (next) react("DISLIKE");
+              if (next) react('DISLIKE');
             }}
           >
             <HugeiconsIcon icon={ThumbsDownIcon} size={16} />
           </ActionIconButton>
           <ActionIconButton
             type="button"
-            aria-label={copyStatus === "error" ? "복사 실패" : "답변 복사하기"}
+            aria-label={copyStatus === 'error' ? '복사 실패' : '답변 복사하기'}
             title="복사"
             onClick={handleCopy}
           >
             <HugeiconsIcon icon={Copy01Icon} size={16} />
-            {copyStatus === "copied" && (
-              <CopiedBadge role="status">복사됨</CopiedBadge>
-            )}
-            {copyStatus === "error" && (
-              <CopiedBadge $error role="alert">
-                복사 실패
-              </CopiedBadge>
-            )}
+            {copyStatus === 'copied' && <CopiedBadge role="status">복사됨</CopiedBadge>}
+            {copyStatus === 'error' && <CopiedBadge $error role="alert">복사 실패</CopiedBadge>}
           </ActionIconButton>
         </ActionRow>
       </NarrativeBubble>
@@ -2162,11 +1918,16 @@ export default function JourneyChatInterface({
   creditsLoading = false,
   creditsUnavailable = false,
 }: Props) {
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState('');
+  const [drawerPinned, setDrawerPinned] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
   const cancelable = progress !== null && canCancel(progress);
+  // 이번 화면에서 방금 끝난 실행의 답만 흘려 보낸다.
+  const lastTurnForFresh = turns[turns.length - 1];
+  const freshTurnId = progress?.finished && lastTurnForFresh?.runId && progress.runId === lastTurnForFresh.runId
+    ? lastTurnForFresh.turnId : null;
 
   const handleChipClick = (keyword: string) => {
     setDraft(keyword);
@@ -2177,34 +1938,36 @@ export default function JourneyChatInterface({
     event.preventDefault();
     const query = draft.trim();
     if (!query || isRunning || credits?.remainingMonthlyCredits === 0) return;
-    setDraft("");
+    setDraft('');
     await onSend(query);
   };
 
   return (
     <Page data-chat-surface="conversation">
       <Layout>
-        <Sidebar aria-label="여정 대화 목록">
-          <NewChatButton
-            type="button"
-            onClick={() => onSelectConversation(null)}
-          >
-            새 대화
-          </NewChatButton>
+        <Sidebar aria-label="여정 대화 목록" data-open={drawerPinned}>
+          <Rail>
+            <button type="button" data-primary aria-label="새 대화" title="새 대화" onClick={() => onSelectConversation(null)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+            <button type="button" aria-label="대화 목록 열기" aria-expanded={drawerPinned} title="대화 목록" onClick={() => setDrawerPinned((v) => !v)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
+            {explorations.length > 0 && <span className="count" aria-hidden="true">{explorations.length}</span>}
+          </Rail>
+          <div data-drawer>
+          <DrawerHeading>지난 여정 대화</DrawerHeading>
+          <NewChatButton type="button" onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}>새 대화</NewChatButton>
           <ConversationList>
             {explorations.map((conversation) => (
               <ConversationRow key={conversation.explorationId}>
                 <ConversationButton
                   type="button"
                   $active={conversation.explorationId === activeExplorationId}
-                  onClick={() =>
-                    onSelectConversation(conversation.explorationId)
-                  }
+                  onClick={() => { setDrawerPinned(false); onSelectConversation(conversation.explorationId); }}
                 >
                   <ConversationTitle>{conversation.title}</ConversationTitle>
-                  <ConversationMeta>
-                    {conversation.lastUserQueryPreview ?? "여정 대화"}
-                  </ConversationMeta>
+                  <ConversationMeta>{conversation.lastUserQueryPreview ?? '여정 대화'}</ConversationMeta>
                 </ConversationButton>
                 {onDeleteConversation && (
                   <ConversationDeleteButton
@@ -2213,117 +1976,66 @@ export default function JourneyChatInterface({
                     aria-label={`${conversation.title} 대화 삭제`}
                     onClick={(event) => {
                       event.stopPropagation();
-                      if (
-                        window.confirm(
-                          "이 대화를 삭제할까요? 되돌릴 수 없어요.",
-                        )
-                      ) {
+                      if (window.confirm('이 대화를 삭제할까요? 되돌릴 수 없어요.')) {
                         onDeleteConversation(conversation.explorationId);
                       }
                     }}
                   >
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+                        stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </ConversationDeleteButton>
                 )}
               </ConversationRow>
             ))}
           </ConversationList>
+          </div>
         </Sidebar>
 
         <Chat>
           <ChatHeader>
             <Title>여행을 같이 짜볼까요?</Title>
-            <Subtitle>
-              조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
-            </Subtitle>
+            <Subtitle>조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.</Subtitle>
           </ChatHeader>
 
           <Transcript aria-live="polite">
-            {hasOlderTurns && (
-              <LoadOlderButton
-                type="button"
-                disabled={loadingOlder}
-                onClick={onLoadOlder}
-              >
-                {loadingOlder ? "불러오는 중…" : "이전 대화 더 보기"}
-              </LoadOlderButton>
-            )}
+            {hasOlderTurns && <LoadOlderButton type="button" disabled={loadingOlder} onClick={onLoadOlder}>{loadingOlder ? '불러오는 중…' : '이전 대화 더 보기'}</LoadOlderButton>}
             {!activeExplorationId && !pendingQuery && (
               <Empty data-message-role="assistant">
                 <EmptyIcon aria-hidden>🏛️</EmptyIcon>
                 <h2>어떤 여행을 함께 만들어 볼까요?</h2>
-                <p>
-                  장소, 분위기, 이동 시간처럼 원하는 조건을 편하게 말해 주세요.
-                </p>
+                <p>장소, 분위기, 이동 시간처럼 원하는 조건을 편하게 말해 주세요.</p>
                 <SuggestionRow>
-                  {[
-                    "비 오는 날 조용한 서울 한옥 산책",
-                    "아이와 함께 가기 좋은 경주 한옥 여행",
-                    "전주에서 하루 동안 걷는 한옥·전통시장 여행",
-                  ].map((suggestion) => (
-                    <Suggestion
-                      key={suggestion}
-                      type="button"
-                      onClick={() => void onSend(suggestion)}
-                    >
-                      {suggestion}
-                    </Suggestion>
+                  {['비 오는 날 조용한 서울 한옥 산책', '아이와 함께 가기 좋은 경주 한옥 여행', '전주에서 하루 동안 걷는 한옥·전통시장 여행'].map((suggestion) => (
+                    <Suggestion key={suggestion} type="button" onClick={() => void onSend(suggestion)}>{suggestion}</Suggestion>
                   ))}
                 </SuggestionRow>
               </Empty>
             )}
-            {loading && activeExplorationId && (
-              <Empty>대화를 불러오는 중이에요.</Empty>
-            )}
+            {loading && activeExplorationId && <Empty>대화를 불러오는 중이에요.</Empty>}
             {turns.map((turn) => (
               <div key={turn.turnId}>
-                <MessageGroup $user>
-                  <Bubble $user>{turn.query}</Bubble>
-                </MessageGroup>
+                <MessageGroup $user><Bubble $user>{turn.query}</Bubble></MessageGroup>
                 <MessageGroup data-message-role="assistant">
                   <AssistantResponse
                     turn={turn}
-                    onAnswerClarification={(label, answer) =>
-                      void onSend(label, answer)
-                    }
+                    onAnswerClarification={(label, answer) => void onSend(label, answer)}
                     onQuickSend={(query) => void onSend(query)}
-                    onEditNeedState={(label) => {
-                      setDraft(`${label.replace(/^지역: /, "")} 말고 `);
-                      inputRef.current?.focus();
-                    }}
+                    onEditNeedState={(label) => { setDraft(`${label.replace(/^지역: /, '')} 말고 `); inputRef.current?.focus(); }}
                     onReaction={onReaction}
+                    fresh={freshTurnId === turn.turnId}
+                    explorationId={activeExplorationId}
                   />
                 </MessageGroup>
               </div>
             ))}
-            {progress?.finished &&
-              (progress.steps.length > 0 || turns.length === 0) && (
-                <MessageGroup data-message-role="assistant">
-                  <JourneyProgressTimeline
-                    progress={progress}
-                    onToggle={onToggleProgress}
-                  />
-                </MessageGroup>
-              )}
-            {pendingQuery && (
-              <MessageGroup $user>
-                <Bubble $user>{pendingQuery}</Bubble>
+            {progress?.finished && (progress.steps.length > 0 || turns.length === 0) && (
+              <MessageGroup data-message-role="assistant">
+                <JourneyProgressTimeline progress={progress} onToggle={onToggleProgress} />
               </MessageGroup>
             )}
+            {pendingQuery && <MessageGroup $user><Bubble $user>{pendingQuery}</Bubble></MessageGroup>}
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
@@ -2341,14 +2053,8 @@ export default function JourneyChatInterface({
                   ) : (
                     <SearchingStatusRow>
                       <OniThinking>
-                        <img
-                          src="/images/character/Oni_search.png"
-                          alt=""
-                          aria-hidden="true"
-                        />
-                        <span className="spark">
-                          <SparkleClusterIcon />
-                        </span>
+                        <img src="/images/character/Oni_search.png" alt="" aria-hidden="true" />
+                        <span className="spark"><SparkleClusterIcon /></span>
                       </OniThinking>
                       <span>{getPreparingCopy()}</span>
                     </SearchingStatusRow>
@@ -2356,29 +2062,13 @@ export default function JourneyChatInterface({
                 </SearchingCard>
               </MessageGroup>
             )}
-            {error && (
-              <MessageGroup>
-                <Bubble>{error}</Bubble>
-              </MessageGroup>
-            )}
+            {error && <MessageGroup><Bubble>{error}</Bubble></MessageGroup>}
           </Transcript>
 
           <ComposerArea>
-            <ComposerInner>
-              {!creditsLoading && credits && (
-                <CreditNotice
-                  $exhausted={credits.remainingMonthlyCredits === 0}
-                >
-                  {credits.remainingMonthlyCredits === 0
-                    ? "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요."
-                    : `이번 달 남은 추천 ${credits.remainingMonthlyCredits}회 · ${credits.nextResetDate} 초기화`}
-                </CreditNotice>
-              )}
-              {!creditsLoading && creditsUnavailable && (
-                <CreditNotice $exhausted={false}>
-                  추천 횟수를 확인할 수 없어요.
-                </CreditNotice>
-              )}
+              <ComposerInner>
+              {!creditsLoading && credits && <CreditNotice $exhausted={credits.remainingMonthlyCredits === 0}>{credits.remainingMonthlyCredits === 0 ? '이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.' : `이번 달 남은 추천 ${credits.remainingMonthlyCredits}회 · ${credits.nextResetDate} 초기화`}</CreditNotice>}
+              {!creditsLoading && creditsUnavailable && <CreditNotice $exhausted={false}>추천 횟수를 확인할 수 없어요.</CreditNotice>}
               <ComposerChipsRow aria-label="추천 질문 키워드">
                 {DEFAULT_SUGGESTED_KEYWORDS.map((keyword) => (
                   <QuickChipButton
@@ -2394,18 +2084,12 @@ export default function JourneyChatInterface({
               <ComposerWrapper
                 onMouseMove={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
-                  e.currentTarget.style.setProperty(
-                    "--mouse-x",
-                    `${e.clientX - rect.left}px`,
-                  );
-                  e.currentTarget.style.setProperty(
-                    "--mouse-y",
-                    `${e.clientY - rect.top}px`,
-                  );
-                  e.currentTarget.style.setProperty("--mouse-active", "1");
+                  e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                  e.currentTarget.style.setProperty('--mouse-active', '1');
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.setProperty("--mouse-active", "0");
+                  e.currentTarget.style.setProperty('--mouse-active', '0');
                 }}
               >
                 <Composer onSubmit={submit}>
@@ -2415,27 +2099,16 @@ export default function JourneyChatInterface({
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="여행 조건을 이어서 물어보세요"
                     aria-label="여행 질문"
-                    disabled={
-                      isRunning || credits?.remainingMonthlyCredits === 0
-                    }
+                    disabled={isRunning || credits?.remainingMonthlyCredits === 0}
                   />
                   {cancelable ? (
-                    <SendButton type="button" onClick={() => void onCancel()}>
-                      취소
-                    </SendButton>
+                    <SendButton type="button" onClick={() => void onCancel()}>취소</SendButton>
                   ) : (
-                    <SendButton
-                      type="submit"
-                      disabled={!draft.trim() || isRunning}
-                    >
-                      보내기
-                    </SendButton>
+                    <SendButton type="submit" disabled={!draft.trim() || isRunning}>보내기</SendButton>
                   )}
                 </Composer>
               </ComposerWrapper>
-              <ComposerNotice>
-                AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있습니다.
-              </ComposerNotice>
+              <ComposerNotice>AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있습니다.</ComposerNotice>
             </ComposerInner>
           </ComposerArea>
         </Chat>
