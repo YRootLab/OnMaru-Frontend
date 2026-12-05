@@ -733,6 +733,35 @@ const SubmitButton = styled.button<{ $disabled?: boolean; $compact?: boolean }>`
   }
 `;
 
+const SearchTransitionStatus = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 600;
+  animation: journey-status-in 180ms ease-out both;
+
+  @keyframes journey-status-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  [data-theme="dark"] & {
+    color: #d4d4d8;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
 const MoodChipsContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -906,6 +935,7 @@ export default function JourneyHeroSearch({
   const { moods } = useMoodOptions();
   const isApple = useIsAppleDevice();
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
   const [oniVideoError, setOniVideoError] = useState(false);
   const { isLoggedIn, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
@@ -1008,10 +1038,15 @@ export default function JourneyHeroSearch({
   };
 
   const navigateToJourney = (url: string) => {
-    const viewTransition = (document as Document & {
-      startViewTransition?: (update: () => void) => unknown;
-    }).startViewTransition;
-    if (viewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const viewTransition = (
+      document as Document & {
+        startViewTransition?: (update: () => void) => unknown;
+      }
+    ).startViewTransition;
+    if (
+      viewTransition &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       viewTransition(() => router.push(url));
       return;
     }
@@ -1023,6 +1058,7 @@ export default function JourneyHeroSearch({
     if (!guardAuth()) return;
     const query = currentQuery.trim();
     if (!query) return;
+    setIsNavigating(true);
     navigateToJourney(`/journey?query=${encodeURIComponent(query)}`);
   };
 
@@ -1160,12 +1196,26 @@ export default function JourneyHeroSearch({
             <SubmitButton
               type="submit"
               $compact={hasSearched}
+              disabled={isNavigating}
               aria-label="맞춤 코스 찾기"
             >
-              <HugeiconsIcon icon={Search01Icon} size={16} />
+              <HugeiconsIcon
+                icon={isNavigating ? LoaderCircleIcon : Search01Icon}
+                size={16}
+                style={
+                  isNavigating
+                    ? { animation: "spin 1s linear infinite" }
+                    : undefined
+                }
+              />
             </SubmitButton>
           )}
         </SearchForm>
+        {isNavigating && (
+          <SearchTransitionStatus role="status" aria-live="polite">
+            <span>온이가 여정을 준비하고 있어요</span>
+          </SearchTransitionStatus>
+        )}
       </SearchFormWrapper>
 
       {hasSearched && (
