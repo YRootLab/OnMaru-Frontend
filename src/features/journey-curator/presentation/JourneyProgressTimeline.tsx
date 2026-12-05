@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
+import { surface } from '@/design-system/tokens';
 import { isStale, type JourneyProgress, type JourneyProgressStep } from '../domain/journeyProgress';
-import { getPreparingCopy, getStepCopy, getStepDoneCopy, getTerminalNotices, type TerminalNoticeInput } from '../domain/journeyStepCopy';
+import { getConversationProgressCopy, getPreparingCopy, getStepCopy, getStepDoneCopy, getTerminalNotices, type TerminalNoticeInput } from '../domain/journeyStepCopy';
 
 /** 지연 여부를 다시 계산하는 주기. 20초 기준을 최대 5초 늦게 반영한다. */
 const STALE_CHECK_INTERVAL_MS = 5_000;
@@ -43,9 +44,14 @@ export default function JourneyProgressTimeline({ progress, onToggle }: Props) {
   const stale = progress.reconnecting || isStale(progress, now);
   const activeStep = progress.steps.find((step) => step.state === 'active');
   const activeLabel = activeStep ? getStepCopy(activeStep.stage)?.active : getPreparingCopy();
+  const conversationCopy = getConversationProgressCopy(activeStep?.stage ?? null, activeStep?.count);
 
   return (
     <Wrap>
+      <ProgressBubble>
+        <BubbleDot aria-hidden>✦</BubbleDot>
+        <span>{stale ? RECONNECT_COPY : conversationCopy}</span>
+      </ProgressBubble>
       <StepList aria-label="진행 단계">
         {progress.steps.map((step) => (
           <StepItem key={step.stage} step={step} />
@@ -112,6 +118,33 @@ const Wrap = styled.div`
   [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.7);
   }
+`;
+
+const ProgressBubble = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #ededeb;
+  border-radius: 16px 16px 16px 4px;
+  background: #fff;
+  color: #242424;
+  font-size: 15px;
+  line-height: 1.55;
+
+  [data-theme='dark'] & {
+    background: ${surface.dark.surface};
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f5f5f5;
+  }
+`;
+
+const BubbleDot = styled.span`
+  flex: 0 0 auto;
+  color: #ff5500;
+  font-size: 14px;
 `;
 
 const StepList = styled.ol`

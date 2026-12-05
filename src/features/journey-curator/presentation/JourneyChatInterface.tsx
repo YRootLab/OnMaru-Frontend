@@ -587,6 +587,27 @@ const ResultImageArea = styled.div`
   }
 `;
 
+const ResultImageRail = styled.div`
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 0;
+  background: #fff;
+
+  img {
+    width: 48px;
+    height: 36px;
+    flex: 0 0 48px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 1px solid #e5e5e3;
+  }
+
+  [data-theme='dark'] & {
+    background: ${surface.dark.surface};
+    img { border-color: rgba(255, 255, 255, 0.12); }
+  }
+`;
+
 const QuickActionOverlay = styled.div`
   position: absolute;
   bottom: 10px;
@@ -683,6 +704,23 @@ const ResultPlaceSummary = styled.p`
   [data-theme='dark'] & {
     color: rgba(216, 229, 255, 0.7);
   }
+`;
+
+const ReferenceLinks = styled.nav`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 6px;
+
+  a {
+    color: #666;
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  [data-theme='dark'] & a { color: rgba(216, 229, 255, 0.72); }
 `;
 
 const NarrativeBubble = styled.div`
@@ -1435,6 +1473,7 @@ function ResultPlaceCardItem({ place, regionTitle, reason, sources, onOpenMap }:
   };
 
   const imageAlt = place.image?.alt || place.title;
+  const gallery = (place.images?.length ? place.images : place.image ? [place.image] : []).slice(0, 5);
 
   return (
     <ResultPlaceCard tabIndex={0}>
@@ -1464,6 +1503,13 @@ function ResultPlaceCardItem({ place, regionTitle, reason, sources, onOpenMap }:
           </QuickCircleButton>
         </QuickActionOverlay>
       </ResultImageArea>
+      {gallery.length > 1 && (
+        <ResultImageRail aria-label={`${place.title} 사진 더 보기`}>
+          {gallery.map((item, index) => (
+            <img key={`${item.url}-${index}`} src={item.url} alt={`${place.title} 사진 ${index + 1}`} loading="lazy" />
+          ))}
+        </ResultImageRail>
+      )}
       <ResultCardBody>
         <ResultPlaceTitle>{place.title}</ResultPlaceTitle>
         <ResultMetaRow>
@@ -1479,6 +1525,15 @@ function ResultPlaceCardItem({ place, regionTitle, reason, sources, onOpenMap }:
         {reason && <ResultPlaceReason>{reason}</ResultPlaceReason>}
         {sources?.length ? <ResultPlaceReason>출처: {sources.join(', ')}</ResultPlaceReason> : null}
         {place.summary && <ResultPlaceSummary>{place.summary}</ResultPlaceSummary>}
+        {place.referenceLinks?.length ? (
+          <ReferenceLinks aria-label={`${place.title} 참고 자료`}>
+            {place.referenceLinks.slice(0, 3).map((link) => (
+              <a key={`${link.sourceName}-${link.url}`} href={link.url} target="_blank" rel="noreferrer">
+                {link.label} · {link.sourceName}
+              </a>
+            ))}
+          </ReferenceLinks>
+        ) : null}
       </ResultCardBody>
     </ResultPlaceCard>
   );

@@ -1007,12 +1007,23 @@ export default function JourneyHeroSearch({
     return true;
   };
 
+  const navigateToJourney = (url: string) => {
+    const viewTransition = (document as Document & {
+      startViewTransition?: (update: () => void) => unknown;
+    }).startViewTransition;
+    if (viewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      viewTransition(() => router.push(url));
+      return;
+    }
+    router.push(url);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!guardAuth()) return;
     const query = currentQuery.trim();
     if (!query) return;
-    router.push(`/journey?query=${encodeURIComponent(query)}`);
+    navigateToJourney(`/journey?query=${encodeURIComponent(query)}`);
   };
 
   const handleRefineClick = (text: string) => {
@@ -1197,7 +1208,7 @@ export default function JourneyHeroSearch({
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
                     selectMood(mood.id);
-                    router.push(
+                    navigateToJourney(
                       `/journey?query=${encodeURIComponent(combinedQuery)}`,
                     );
                   }
