@@ -34,7 +34,7 @@ export function fetchJourneyCuration(explorationId: string, runId: string, query
   const existing = cache.get(key);
   if (existing) return existing;
   const params = query ? `?query=${encodeURIComponent(query.slice(0, 400))}` : '';
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV !== 'production' && explorationId.startsWith('exp-')) {
     const promise = Promise.resolve<JourneyCuration>({
       generated: true,
       intro: '장소의 이름만 나열하지 않고, 왜 이 여정에 어울리는지와 현장에서 무엇을 느낄 수 있는지를 함께 엮었어요.',
