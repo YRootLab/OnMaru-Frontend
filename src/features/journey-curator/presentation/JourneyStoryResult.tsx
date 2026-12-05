@@ -1,13 +1,18 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import styled from '@emotion/styled';
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowUpRight01Icon, Bookmark01Icon } from '@hugeicons/core-free-icons';
-import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
-import type { PlaceResource } from '../types/exploration.types';
-import { fetchJourneyCuration, type CurationPlace, type CurationReview, type JourneyCuration } from '../api/journeyCurationApi';
+import { useEffect, useMemo, useState } from "react";
+import styled from "@emotion/styled";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowUpRight01Icon, Bookmark01Icon } from "@hugeicons/core-free-icons";
+import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
+import type { PlaceResource } from "../types/exploration.types";
+import {
+  fetchJourneyCuration,
+  type CurationPlace,
+  type CurationReview,
+  type JourneyCuration,
+} from "../api/journeyCurationApi";
 
 /**
  * 추천 결과를 "사진과 글" 에디토리얼 이야기로 보여 준다(한옥의 사계 SeasonScrollGuide 형식).
@@ -20,42 +25,53 @@ const ENTER_MS = 0.6;
 const STAGGER_S = 0.14;
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = {
-  HANOK: '한옥',
-  HANOK_STAY: '한옥스테이',
-  HANOK_CAFE: '한옥 카페',
-  HANOK_EXPERIENCE: '한옥 체험',
-  HISTORIC_SITE: '역사 유적',
-  CULTURE_ART: '문화·예술',
-  TRADITIONAL_MARKET: '전통시장',
-  TRADITIONAL_FOOD: '전통 음식',
-  NATURE_SITE: '자연 명소',
-  GARDEN_ECOLOGY: '정원·생태',
-  LEISURE_ACTIVITY: '레저·체험',
-  LOCAL_SCENE: '동네 풍경',
+  HANOK: "한옥",
+  HANOK_STAY: "한옥스테이",
+  HANOK_CAFE: "한옥 카페",
+  HANOK_EXPERIENCE: "한옥 체험",
+  HISTORIC_SITE: "역사 유적",
+  CULTURE_ART: "문화·예술",
+  TRADITIONAL_MARKET: "전통시장",
+  TRADITIONAL_FOOD: "전통 음식",
+  NATURE_SITE: "자연 명소",
+  GARDEN_ECOLOGY: "정원·생태",
+  LEISURE_ACTIVITY: "레저·체험",
+  LOCAL_SCENE: "동네 풍경",
 };
 
 const SHORT_REGIONS: Readonly<Record<string, string>> = {
-  서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천', 광주광역시: '광주',
-  대전광역시: '대전', 울산광역시: '울산', 세종특별자치시: '세종', 경기도: '경기', 강원도: '강원',
-  강원특별자치도: '강원', 충청북도: '충북', 충청남도: '충남', 전라북도: '전북', 전북특별자치도: '전북',
-  전라남도: '전남', 경상북도: '경북', 경상남도: '경남', 제주특별자치도: '제주',
+  서울특별시: "서울",
+  부산광역시: "부산",
+  대구광역시: "대구",
+  인천광역시: "인천",
+  광주광역시: "광주",
+  대전광역시: "대전",
+  울산광역시: "울산",
+  세종특별자치시: "세종",
+  경기도: "경기",
+  강원도: "강원",
+  강원특별자치도: "강원",
+  충청북도: "충북",
+  충청남도: "충남",
+  전라북도: "전북",
+  전북특별자치도: "전북",
+  전라남도: "전남",
+  경상북도: "경북",
+  경상남도: "경남",
+  제주특별자치도: "제주",
 };
-
-/** 이미지가 없는 장소에 같은 기본 사진을 반복하지 않도록, 장소마다 다른 온이 일러스트를 쓴다. */
-const FALLBACK_ART = [
-  '/images/character/Oni_total.png',
-  '/images/character/Oni_tea.png',
-  '/images/character/Oni_sogo.png',
-  '/images/character/Oni_today.png',
-  '/images/character/Oni_search.png',
-];
 
 export function categoryLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return CATEGORY_LABELS[code.toUpperCase()] ?? (/^[A-Z_]+$/.test(code) ? null : code);
+  return (
+    CATEGORY_LABELS[code.toUpperCase()] ??
+    (/^[A-Z_]+$/.test(code) ? null : code)
+  );
 }
 
-export function shortLocation(address: string | null | undefined): string | null {
+export function shortLocation(
+  address: string | null | undefined,
+): string | null {
   if (!address) return null;
   const parts = address.trim().split(/\s+/);
   if (parts.length === 0) return null;
@@ -65,7 +81,10 @@ export function shortLocation(address: string | null | undefined): string | null
 }
 
 /** 이유와 소개가 같은 문장으로 시작하면 소개에서 겹치는 앞부분을 덜어 낸다. */
-function dedupeSummary(reason: string | null, summary: string | null | undefined): string | null {
+function dedupeSummary(
+  reason: string | null,
+  summary: string | null | undefined,
+): string | null {
   if (!summary) return null;
   const clean = summary.trim();
   if (!reason) return clean;
@@ -77,13 +96,15 @@ function dedupeSummary(reason: string | null, summary: string | null | undefined
 
 function mapHref(place: PlaceResource): string {
   const params = new URLSearchParams();
-  if (place.ref.id) params.set('id', place.ref.id);
-  if (place.title) params.set('title', place.title);
-  if (place.location?.latitude != null) params.set('lat', String(place.location.latitude));
-  if (place.location?.longitude != null) params.set('lng', String(place.location.longitude));
-  if (place.address) params.set('addr', place.address);
-  if (place.image?.url) params.set('image', place.image.url);
-  params.set('mode', 'info');
+  if (place.ref.id) params.set("id", place.ref.id);
+  if (place.title) params.set("title", place.title);
+  if (place.location?.latitude != null)
+    params.set("lat", String(place.location.latitude));
+  if (place.location?.longitude != null)
+    params.set("lng", String(place.location.longitude));
+  if (place.address) params.set("addr", place.address);
+  if (place.image?.url) params.set("image", place.image.url);
+  params.set("mode", "info");
   return `/map?${params.toString()}`;
 }
 
@@ -97,7 +118,9 @@ const LeadText = styled.p`
   letter-spacing: -0.01em;
   word-break: keep-all;
 
-  [data-theme='dark'] & { color: rgba(240, 236, 228, 0.94); }
+  [data-theme="dark"] & {
+    color: rgba(240, 236, 228, 0.94);
+  }
 `;
 
 const Caret = styled(motion.span)`
@@ -111,19 +134,37 @@ const Caret = styled(motion.span)`
 `;
 
 /** 문장을 단어 단위로 흘려 보내 SSE로 답이 써지는 듯한 느낌을 준다. */
-export function StreamingLead({ text, onDone, animate = true }: { text: string; onDone?: () => void; animate?: boolean }) {
+export function StreamingLead({
+  text,
+  onDone,
+  animate = true,
+}: {
+  text: string;
+  onDone?: () => void;
+  animate?: boolean;
+}) {
   const reduce = useReducedMotion() || !animate;
-  const words = useMemo(() => text.split(/(\s+)/).filter((w) => w.length > 0), [text]);
+  const words = useMemo(
+    () => text.split(/(\s+)/).filter((w) => w.length > 0),
+    [text],
+  );
   const [shown, setShown] = useState(reduce ? words.length : 0);
 
   useEffect(() => {
-    if (reduce) { setShown(words.length); onDone?.(); return; }
+    if (reduce) {
+      setShown(words.length);
+      onDone?.();
+      return;
+    }
     setShown(0);
     let i = 0;
     const timer = setInterval(() => {
       i += 1;
       setShown(i);
-      if (i >= words.length) { clearInterval(timer); onDone?.(); }
+      if (i >= words.length) {
+        clearInterval(timer);
+        onDone?.();
+      }
     }, 38);
     return () => clearInterval(timer);
     // onDone은 최초 완료 신호만 필요하다.
@@ -133,8 +174,14 @@ export function StreamingLead({ text, onDone, animate = true }: { text: string; 
   const done = shown >= words.length;
   return (
     <LeadText aria-label={text}>
-      <span aria-hidden="true">{words.slice(0, shown).join('')}</span>
-      {!done && <Caret aria-hidden="true" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />}
+      <span aria-hidden="true">{words.slice(0, shown).join("")}</span>
+      {!done && (
+        <Caret
+          aria-hidden="true"
+          animate={{ opacity: [1, 0.2, 1] }}
+          transition={{ duration: 0.9, repeat: Infinity }}
+        />
+      )}
     </LeadText>
   );
 }
@@ -157,7 +204,7 @@ const Chapter = styled(motion.article)<{ $flip: boolean }>`
   border: 1px solid rgba(31, 29, 26, 0.09);
   border-radius: 22px;
 
-  ${({ $flip }) => ($flip ? '& > figure { order: 2; }' : '')}
+  ${({ $flip }) => ($flip ? "& > figure { order: 2; }" : "")}
 
   [data-theme='dark'] & {
     background: rgba(255, 255, 255, 0.04);
@@ -168,7 +215,9 @@ const Chapter = styled(motion.article)<{ $flip: boolean }>`
     grid-template-columns: 1fr;
     gap: 16px;
     padding: 14px;
-    & > figure { order: 0; }
+    & > figure {
+      order: 0;
+    }
   }
 `;
 
@@ -178,17 +227,19 @@ const Figure = styled(motion.figure)<{ $fallback: boolean }>`
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 16px;
-  background: ${({ $fallback }) => ($fallback ? 'linear-gradient(160deg, #f6efe4 0%, #efe3d2 55%, #e7d6c0 100%)' : '#eee')};
+  background: ${({ $fallback }) => ($fallback ? "linear-gradient(160deg, #f6efe4 0%, #efe3d2 55%, #e7d6c0 100%)" : "#eee")};
 
   img {
     width: 100%;
     height: 100%;
-    object-fit: ${({ $fallback }) => ($fallback ? 'contain' : 'cover')};
-    padding: ${({ $fallback }) => ($fallback ? '14%' : '0')};
+    object-fit: ${({ $fallback }) => ($fallback ? "contain" : "cover")};
+    padding: ${({ $fallback }) => ($fallback ? "14%" : "0")};
     transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  &:hover img { transform: scale(1.035); }
+  &:hover img {
+    transform: scale(1.035);
+  }
 
   figcaption {
     position: absolute;
@@ -202,9 +253,27 @@ const Figure = styled(motion.figure)<{ $fallback: boolean }>`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    img { transition: none; }
-    &:hover img { transform: none; }
+    img {
+      transition: none;
+    }
+    &:hover img {
+      transform: none;
+    }
   }
+`;
+
+const MissingPhoto = styled.div`
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #55555a;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 600;
 `;
 
 const Body = styled(motion.div)`
@@ -221,7 +290,9 @@ const PlaceName = styled.h3`
   letter-spacing: -0.02em;
   word-break: keep-all;
 
-  [data-theme='dark'] & { color: #f5f1ea; }
+  [data-theme="dark"] & {
+    color: #f5f1ea;
+  }
 `;
 
 const Meta = styled.p`
@@ -240,7 +311,21 @@ const Meta = styled.p`
     color: #3a3833;
   }
 
-  [data-theme='dark'] & { color: rgba(240, 236, 228, 0.7); .chip { color: inherit; border-color: rgba(255,255,255,0.18); } }
+  [data-theme="dark"] & {
+    color: rgba(240, 236, 228, 0.7);
+    .chip {
+      color: inherit;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+  }
+`;
+
+const Address = styled.p`
+  margin: -2px 0 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
 `;
 
 const WhyLabel = styled.p`
@@ -249,7 +334,9 @@ const WhyLabel = styled.p`
   font-size: 14px;
   font-weight: 700;
 
-  [data-theme='dark'] & { color: #f5f1ea; }
+  [data-theme="dark"] & {
+    color: #f5f1ea;
+  }
 `;
 
 const Why = styled.p`
@@ -259,7 +346,9 @@ const Why = styled.p`
   line-height: 1.7;
   word-break: keep-all;
 
-  [data-theme='dark'] & { color: rgba(240, 236, 228, 0.88); }
+  [data-theme="dark"] & {
+    color: rgba(240, 236, 228, 0.88);
+  }
 `;
 
 const More = styled.p<{ $open: boolean }>`
@@ -268,9 +357,11 @@ const More = styled.p<{ $open: boolean }>`
   font-size: 15px;
   line-height: 1.7;
   word-break: keep-all;
-  ${({ $open }) => ($open ? '' : 'display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;')}
+  ${({ $open }) => ($open ? "" : "display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;")}
 
-  [data-theme='dark'] & { color: rgba(240, 236, 228, 0.66); }
+  [data-theme='dark'] & {
+    color: rgba(240, 236, 228, 0.66);
+  }
 `;
 
 const Actions = styled.div`
@@ -279,7 +370,8 @@ const Actions = styled.div`
   gap: 8px;
   margin-top: 6px;
 
-  a, button {
+  a,
+  button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -291,14 +383,38 @@ const Actions = styled.div`
     font-size: 14px;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 160ms ease, border-color 160ms ease;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
   }
-  a:hover, button:hover { background: rgba(196, 87, 42, 0.07); border-color: rgba(196, 87, 42, 0.35); }
-  button[aria-pressed='true'] { background: rgba(196, 87, 42, 0.12); border-color: rgba(196, 87, 42, 0.5); color: #9a3f19; }
-  .linklike { padding: 0; border: 0; color: #55555a; font-size: 14px; text-decoration: underline; }
-  .linklike:hover { background: none; }
+  a:hover,
+  button:hover {
+    background: rgba(196, 87, 42, 0.07);
+    border-color: rgba(196, 87, 42, 0.35);
+  }
+  button[aria-pressed="true"] {
+    background: rgba(196, 87, 42, 0.12);
+    border-color: rgba(196, 87, 42, 0.5);
+    color: #9a3f19;
+  }
+  .linklike {
+    padding: 0;
+    border: 0;
+    color: #55555a;
+    font-size: 14px;
+    text-decoration: underline;
+  }
+  .linklike:hover {
+    background: none;
+  }
 
-  [data-theme='dark'] & { a, button { color: #f5f1ea; border-color: rgba(255,255,255,0.18); } }
+  [data-theme="dark"] & {
+    a,
+    button {
+      color: #f5f1ea;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+  }
 `;
 
 const RankChip = styled.span`
@@ -309,7 +425,10 @@ const RankChip = styled.span`
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  [data-theme='dark'] & { background: #f5f1ea; color: #1f1d1a; }
+  [data-theme="dark"] & {
+    background: #f5f1ea;
+    color: #1f1d1a;
+  }
 `;
 
 const TasteTitle = styled.p`
@@ -319,7 +438,9 @@ const TasteTitle = styled.p`
   color: #9a3f19;
   font-weight: 600;
   word-break: keep-all;
-  [data-theme='dark'] & { color: #ffb489; }
+  [data-theme="dark"] & {
+    color: #ffb489;
+  }
 `;
 
 const VibeRow = styled.div`
@@ -333,7 +454,10 @@ const VibeRow = styled.div`
     color: #6b4a2b;
     font-size: 13px;
   }
-  [data-theme='dark'] & span { background: rgba(255,255,255,0.07); color: rgba(240,236,228,0.85); }
+  [data-theme="dark"] & span {
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(240, 236, 228, 0.85);
+  }
 `;
 
 const Note = styled.div`
@@ -342,15 +466,33 @@ const Note = styled.div`
   padding: 12px 14px;
   border-radius: 14px;
   background: #faf7f2;
-  strong { font-size: 14px; color: #1f1d1a; }
-  p { margin: 0; font-size: 15px; line-height: 1.6; color: #2b2925; word-break: keep-all; }
-  [data-theme='dark'] & { background: rgba(255,255,255,0.05); strong, p { color: rgba(240,236,228,0.9); } }
+  strong {
+    font-size: 14px;
+    color: #1f1d1a;
+  }
+  p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #2b2925;
+    word-break: keep-all;
+  }
+  [data-theme="dark"] & {
+    background: rgba(255, 255, 255, 0.05);
+    strong,
+    p {
+      color: rgba(240, 236, 228, 0.9);
+    }
+  }
 `;
 
 const Reviews = styled.div`
   display: grid;
   gap: 8px;
-  strong { font-size: 14px; color: #1f1d1a; }
+  strong {
+    font-size: 14px;
+    color: #1f1d1a;
+  }
   a {
     display: grid;
     gap: 2px;
@@ -361,11 +503,36 @@ const Reviews = styled.div`
     text-decoration: none;
     transition: background-color 160ms ease;
   }
-  a:hover { background: #faf7f2; }
-  .t { font-size: 14px; font-weight: 600; color: #1f1d1a; }
-  .s { font-size: 14px; color: #55555a; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .m { font-size: 13px; color: #6b6b70; }
-  [data-theme='dark'] & { strong, .t { color: #f5f1ea; } a { border-color: rgba(255,255,255,0.12); } }
+  a:hover {
+    background: #faf7f2;
+  }
+  .t {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f1d1a;
+  }
+  .s {
+    font-size: 14px;
+    color: #55555a;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .m {
+    font-size: 13px;
+    color: #6b6b70;
+  }
+  [data-theme="dark"] & {
+    strong,
+    .t {
+      color: #f5f1ea;
+    }
+    a {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+  }
 `;
 
 const Shimmer = styled.span`
@@ -375,8 +542,17 @@ const Shimmer = styled.span`
   background: linear-gradient(90deg, #f1ebe2 0%, #f8f4ee 50%, #f1ebe2 100%);
   background-size: 200% 100%;
   animation: curShimmer 1.4s ease-in-out infinite;
-  @keyframes curShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-  @media (prefers-reduced-motion: reduce) { animation: none; }
+  @keyframes curShimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const CuratingLine = styled.p`
@@ -386,7 +562,11 @@ const CuratingLine = styled.p`
   margin: 0;
   color: #55555a;
   font-size: 15px;
-  img { width: 28px; height: 28px; object-fit: contain; }
+  img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
 `;
 
 const Intro = styled(motion.p)`
@@ -395,7 +575,9 @@ const Intro = styled(motion.p)`
   line-height: 1.75;
   color: #2b2925;
   word-break: keep-all;
-  [data-theme='dark'] & { color: rgba(240,236,228,0.88); }
+  [data-theme="dark"] & {
+    color: rgba(240, 236, 228, 0.88);
+  }
 `;
 
 const Compare = styled(motion.section)`
@@ -405,9 +587,25 @@ const Compare = styled(motion.section)`
   border: 1px solid rgba(31, 29, 26, 0.09);
   border-radius: 22px;
   background: #fff;
-  h3 { margin: 0; font-size: 20px; color: #1f1d1a; }
-  > p { margin: 0; font-size: 15px; line-height: 1.7; color: #55555a; word-break: keep-all; }
-  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  h3 {
+    margin: 0;
+    font-size: 20px;
+    color: #1f1d1a;
+  }
+  > p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #55555a;
+    word-break: keep-all;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
   li {
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.4fr);
@@ -417,12 +615,48 @@ const Compare = styled(motion.section)`
     border-radius: 12px;
     background: #faf7f2;
   }
-  li b { font-size: 14px; color: #c4572a; font-variant-numeric: tabular-nums; }
-  li .n { font-size: 15px; font-weight: 700; color: #1f1d1a; }
-  li .t { font-size: 15px; color: #3a3833; word-break: keep-all; }
-  .closing { color: #2b2925; font-size: 16px; }
-  @media (max-width: 640px) { li { grid-template-columns: 40px 1fr; } li .t { grid-column: 2; } }
-  [data-theme='dark'] & { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); h3, li .n { color: #f5f1ea; } li { background: rgba(255,255,255,0.05); } li .t, .closing { color: rgba(240,236,228,0.85); } }
+  li b {
+    font-size: 14px;
+    color: #c4572a;
+    font-variant-numeric: tabular-nums;
+  }
+  li .n {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f1d1a;
+  }
+  li .t {
+    font-size: 15px;
+    color: #3a3833;
+    word-break: keep-all;
+  }
+  .closing {
+    color: #2b2925;
+    font-size: 16px;
+  }
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: 40px 1fr;
+    }
+    li .t {
+      grid-column: 2;
+    }
+  }
+  [data-theme="dark"] & {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+    h3,
+    li .n {
+      color: #f5f1ea;
+    }
+    li {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    li .t,
+    .closing {
+      color: rgba(240, 236, 228, 0.85);
+    }
+  }
 `;
 
 const chapterVariants: Variants = {
@@ -471,24 +705,40 @@ function PlaceChapter({
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
   const hasImage = Boolean(place.image?.url);
-  const art = hasImage ? place.image!.url : FALLBACK_ART[index % FALLBACK_ART.length];
   const location = shortLocation(place.address);
   const category = categoryLabel(place.category);
-  const extra = dedupeSummary(curated?.whyForYou ? null : reason, place.summary);
+  const extra = dedupeSummary(
+    curated?.whyForYou ? null : reason,
+    place.summary,
+  );
 
   return (
     <Chapter
       $flip={index % 2 === 1}
       custom={index}
       variants={reduce ? undefined : chapterVariants}
-      initial={reduce ? false : 'hidden'}
+      initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0.25 }}
       aria-label={`${index + 1}번째 추천 ${place.title}`}
     >
-      <Figure $fallback={!hasImage} variants={reduce ? undefined : figureVariants}>
-        <img src={art} alt={hasImage ? place.image?.alt || place.title : ''} loading="lazy" />
-        {!hasImage && <figcaption>사진 준비 중</figcaption>}
+      <Figure
+        $fallback={!hasImage}
+        variants={reduce ? undefined : figureVariants}
+      >
+        {hasImage ? (
+          <img
+            src={place.image!.url}
+            alt={place.image?.alt || place.title}
+            loading="lazy"
+          />
+        ) : (
+          <MissingPhoto>
+            아직 확인된 장소 사진은 없어요.
+            <br />
+            장소 정보와 방문 포인트부터 살펴보세요.
+          </MissingPhoto>
+        )}
       </Figure>
       <Body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
@@ -500,14 +750,28 @@ function PlaceChapter({
             {category && <span className="chip">{category}</span>}
             {location && <span>{location}</span>}
           </Meta>
+          {place.address && <Address>{place.address}</Address>}
         </motion.div>
         {curated?.tasteTitle ? (
-          <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE_OUT }}
+          >
             <TasteTitle>{curated.tasteTitle}</TasteTitle>
-            {curated.vibeTags.length > 0 && <VibeRow style={{ marginTop: 8 }}>{curated.vibeTags.map((t) => <span key={t}>{t}</span>)}</VibeRow>}
+            {curated.vibeTags.length > 0 && (
+              <VibeRow style={{ marginTop: 8 }}>
+                {curated.vibeTags.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </VibeRow>
+            )}
           </motion.div>
         ) : curating ? (
-          <div style={{ display: 'grid', gap: 8 }} aria-hidden="true"><Shimmer style={{ width: '62%' }} /><Shimmer style={{ width: '40%' }} /></div>
+          <div style={{ display: "grid", gap: 8 }} aria-hidden="true">
+            <Shimmer style={{ width: "62%" }} />
+            <Shimmer style={{ width: "40%" }} />
+          </div>
         ) : null}
         {(curated?.whyForYou || reason) && (
           <motion.div variants={reduce ? undefined : lineVariants}>
@@ -516,10 +780,26 @@ function PlaceChapter({
           </motion.div>
         )}
         {(curated?.highlight || curated?.bestFor) && (
-          <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.08 }}>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.08 }}
+          >
             <Note>
-              {curated?.highlight && <><strong>여기만의 포인트</strong><p>{curated.highlight}</p></>}
-              {curated?.bestFor && <><strong style={{ marginTop: curated?.highlight ? 6 : 0 }}>이런 분께 추천해요</strong><p>{curated.bestFor}</p></>}
+              {curated?.highlight && (
+                <>
+                  <strong>여기만의 포인트</strong>
+                  <p>{curated.highlight}</p>
+                </>
+              )}
+              {curated?.bestFor && (
+                <>
+                  <strong style={{ marginTop: curated?.highlight ? 6 : 0 }}>
+                    이런 분께 추천해요
+                  </strong>
+                  <p>{curated.bestFor}</p>
+                </>
+              )}
             </Note>
           </motion.div>
         )}
@@ -532,37 +812,77 @@ function PlaceChapter({
           <Reviews>
             <strong>다녀온 분들의 블로그 후기</strong>
             {reviews.slice(0, 2).map((r) => (
-              <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer">
+              <a
+                key={r.url}
+                href={r.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <span className="t">{r.title}</span>
                 {r.snippet && <span className="s">{r.snippet}</span>}
-                <span className="m">{[r.author, r.date && `${r.date.slice(0, 4)}.${r.date.slice(4, 6)}.${r.date.slice(6, 8)}`].filter(Boolean).join(' · ')} · 네이버 블로그 ↗</span>
+                <span className="m">
+                  {[
+                    r.author,
+                    r.date &&
+                      `${r.date.slice(0, 4)}.${r.date.slice(4, 6)}.${r.date.slice(6, 8)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}{" "}
+                  · 네이버 블로그 ↗
+                </span>
               </a>
             ))}
           </Reviews>
         )}
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Actions>
-            <a href={mapHref(place)} target="_blank" rel="noopener noreferrer" onClick={() => onOpen?.()}>
-              지도에서 보기 <HugeiconsIcon icon={ArrowUpRight01Icon} size={15} aria-hidden="true" />
+            <a
+              href={mapHref(place)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onOpen?.()}
+            >
+              지도에서 보기{" "}
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={15}
+                aria-hidden="true"
+              />
             </a>
             <button
               type="button"
               aria-pressed={isBookmarked}
-              onClick={() => toggleBookmark({
-                id: place.ref.id,
-                name: place.title,
-                category: place.category,
-                image: place.image?.url,
-                lat: place.location?.latitude,
-                lng: place.location?.longitude,
-              })}
+              onClick={() =>
+                toggleBookmark({
+                  id: place.ref.id,
+                  name: place.title,
+                  category: place.category,
+                  image: place.image?.url,
+                  lat: place.location?.latitude,
+                  lng: place.location?.longitude,
+                })
+              }
             >
-              <HugeiconsIcon icon={Bookmark01Icon} size={15} fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
-              {isBookmarked ? '저장됨' : '저장'}
+              <HugeiconsIcon
+                icon={Bookmark01Icon}
+                size={15}
+                fill={isBookmarked ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+              {isBookmarked ? "저장됨" : "저장"}
             </button>
             {extra && (curated?.whyForYou || extra.length > 90) && (
-              <button type="button" className="linklike" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-                {open ? '접기' : curated?.whyForYou ? '원문 소개 보기' : '더 읽기'}
+              <button
+                type="button"
+                className="linklike"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+              >
+                {open
+                  ? "접기"
+                  : curated?.whyForYou
+                    ? "원문 소개 보기"
+                    : "더 읽기"}
               </button>
             )}
           </Actions>
@@ -598,47 +918,78 @@ export default function JourneyStoryResult({
   const [curating, setCurating] = useState(Boolean(explorationId && runId));
 
   useEffect(() => {
-    if (!explorationId || !runId) { setCurating(false); return; }
+    if (!explorationId || !runId) {
+      setCurating(false);
+      return;
+    }
     let alive = true;
     setCurating(true);
-    void fetchJourneyCuration(explorationId, runId, query ?? null).then((value) => {
-      if (!alive) return;
-      setCuration(value);
-      setCurating(false);
-    });
-    return () => { alive = false; };
+    void fetchJourneyCuration(explorationId, runId, query ?? null).then(
+      (value) => {
+        if (!alive) return;
+        setCuration(value);
+        setCurating(false);
+      },
+    );
+    return () => {
+      alive = false;
+    };
   }, [explorationId, runId, query]);
 
-  const byPlace = useMemo(() => new Map((curation?.places ?? []).map((p) => [p.placeId, p])), [curation]);
-  const rows = places.map((place, index) => ({ place, index, curated: byPlace.get(place.ref.id) }));
-  const showCompare = Boolean(curation?.generated && rows.some((r) => r.curated?.tasteTitle));
+  const byPlace = useMemo(
+    () => new Map((curation?.places ?? []).map((p) => [p.placeId, p])),
+    [curation],
+  );
+  const rows = places.map((place, index) => ({
+    place,
+    index,
+    curated: byPlace.get(place.ref.id),
+  }));
+  const showCompare = Boolean(
+    curation?.generated && rows.some((r) => r.curated?.tasteTitle),
+  );
 
   return (
-    <Story>
-      {lead && <StreamingLead text={lead} animate={!reduce} onDone={() => setLeadDone(true)} />}
+    <Story aria-label="추천 장소">
+      {lead && (
+        <StreamingLead
+          text={lead}
+          animate={!reduce}
+          onDone={() => setLeadDone(true)}
+        />
+      )}
       {leadDone && curating && (
         <CuratingLine role="status">
-          <img src="/images/character/Oni_search.png" alt="" aria-hidden="true" />
+          <img
+            src="/images/character/Oni_search.png"
+            alt=""
+            aria-hidden="true"
+          />
           온이가 장소마다 어울리는 취향과 분위기를 정리하고 있어요
         </CuratingLine>
       )}
       {leadDone && curation?.intro && (
-        <Intro initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: ENTER_MS, ease: EASE_OUT }}>
+        <Intro
+          initial={reduce ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: ENTER_MS, ease: EASE_OUT }}
+        >
           {curation.intro}
         </Intro>
       )}
-      {leadDone && rows.map(({ place, index, curated }) => (
-        <PlaceChapter
-          key={place.ref.id || index}
-          place={place}
-          index={index}
-          reason={reasonByPlace.get(place.ref.id) ?? null}
-          onOpen={onOpenPlace}
-          curated={curated}
-          reviews={curation?.reviews?.[place.ref.id]}
-          curating={curating}
-        />
-      ))}
+      {leadDone &&
+        rows.map(({ place, index, curated }) => (
+          <PlaceChapter
+            key={place.ref.id || index}
+            place={place}
+            index={index}
+            reason={reasonByPlace.get(place.ref.id) ?? null}
+            onOpen={onOpenPlace}
+            curated={curated}
+            reviews={curation?.reviews?.[place.ref.id]}
+            curating={curating}
+          />
+        ))}
       {leadDone && showCompare && (
         <Compare
           aria-label="추천 장소 한눈에 비교"
@@ -654,7 +1005,9 @@ export default function JourneyStoryResult({
               <li key={place.ref.id || index}>
                 <b>{index + 1}위</b>
                 <span className="n">{place.title}</span>
-                <span className="t">{curated?.tasteTitle || categoryLabel(place.category) || ''}</span>
+                <span className="t">
+                  {curated?.tasteTitle || categoryLabel(place.category) || ""}
+                </span>
               </li>
             ))}
           </ol>
