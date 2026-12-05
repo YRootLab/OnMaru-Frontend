@@ -53,7 +53,7 @@ describe("JourneyChatInterface", () => {
     ]);
   });
 
-  it("explains the missing photo without presenting a temporary character as the place photo", () => {
+    it("keeps a photo-less place editorial and without presenting a temporary character as the place photo", () => {
     const place = {
       ref: { type: "PLACE", id: "place-gyeongbokgung" },
       title: "경복궁",
@@ -101,7 +101,7 @@ describe("JourneyChatInterface", () => {
       />,
     );
 
-    expect(markup).toContain("아직 확인된 장소 사진은 없어요.");
+    expect(markup).toContain("사진 없이 먼저 읽어보는 장소 이야기");
     expect(markup).not.toContain('src="/images/hanok/hanok-main.png"');
   });
 

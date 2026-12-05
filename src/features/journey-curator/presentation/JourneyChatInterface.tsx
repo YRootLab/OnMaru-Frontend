@@ -66,7 +66,7 @@ type Props = {
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
-  credits?: { remainingMonthlyCredits: number; nextResetDate: string } | null;
+  credits?: { remainingMonthlyCredits: number; monthlyLimit?: number; usedMonthlyCredits?: number; nextResetDate: string } | null;
   creditsLoading?: boolean;
   creditsUnavailable?: boolean;
 };
@@ -2545,7 +2545,7 @@ export default function JourneyChatInterface({
                 >
                   {credits.remainingMonthlyCredits === 0
                     ? "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요."
-                    : `이번 달 남은 추천 ${credits.remainingMonthlyCredits}회 · ${credits.nextResetDate} 초기화`}
+                    : `이번 달 ${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회 중 ${credits.remainingMonthlyCredits}회 남음 · ${credits.nextResetDate} 초기화`}
                 </CreditNotice>
               )}
               {!creditsLoading && creditsUnavailable && (

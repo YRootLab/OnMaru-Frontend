@@ -372,4 +372,9 @@ export const fixtureConversationRepository: ConversationRepository = {
     mockSnapshots.delete(input.explorationId);
   },
 };
-export const conversationHttpRepository = USE_MOCK ? fixtureConversationRepository : createConversationHttpRepository();
+// 로컬 UI 개발에서는 운영 API가 없어도 검색 → 결과 → 이미지 탐색 플로우를 확인한다.
+// production에서는 반드시 실제 백엔드 repository만 사용한다.
+const USE_LOCAL_FIXTURE = process.env.NODE_ENV !== 'production';
+export const conversationHttpRepository = USE_MOCK || USE_LOCAL_FIXTURE
+  ? fixtureConversationRepository
+  : createConversationHttpRepository();
