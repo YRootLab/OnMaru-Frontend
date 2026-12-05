@@ -16,6 +16,9 @@ export type CurationPlace = {
   experienceMoments?: string[];
   practicalTips?: string[];
   nearbySuggestions?: string[];
+  /** Google Search grounding 출처(설정 시). 약관상 searchEntryPoint와 함께 표시한다. */
+  sources?: { title: string; url: string }[];
+  searchEntryPoint?: string;
 };
 
 export type JourneyCuration = {
