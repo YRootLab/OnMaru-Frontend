@@ -530,33 +530,6 @@ const Bubble = styled.div<{ $user?: boolean }>`
   }
 `;
 
-const SEARCH_PREVIEWS = [
-  {
-    url: "https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=400&q=80",
-    alt: "한옥 서촌",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=400&q=80",
-    alt: "전주 한옥마을",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80",
-    alt: "경복궁 근정전",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=400&q=80",
-    alt: "인왕산 소나무길",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=400&q=80",
-    alt: "창덕궁 후원",
-  },
-  {
-    url: "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?auto=format&fit=crop&w=400&q=80",
-    alt: "북촌 한옥 골목",
-  },
-];
-
 function SparkleClusterIcon() {
   return (
     <svg
@@ -579,54 +552,28 @@ const SearchingCard = styled.div`
   flex-direction: column;
   gap: 12px;
   max-width: min(420px, 100%);
-  padding: 12px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #ededeb;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  padding: 0;
+  background: transparent;
 
   [data-theme="dark"] & {
-    background: ${surface.dark.surface};
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    background: transparent;
   }
 `;
 
-const SearchingGrid = styled.div`
+const JourneyScene = styled.div`
+  position: relative;
+  height: 154px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-`;
-
-const SearchingTile = styled.div<{ $delay: number }>`
-  aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  place-items: center;
   overflow: hidden;
-  background: #dededc;
-  animation: pulseShimmer 1.8s ease-in-out infinite;
-  animation-delay: ${({ $delay }) => $delay}s;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  [data-theme="dark"] & {
-    background: ${surface.dark.card};
-  }
-
-  @keyframes pulseShimmer {
-    0%,
-    100% {
-      opacity: 0.85;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.02);
-    }
-  }
+  background: #f5f5f4;
+  border-radius: 14px;
+  .ground { width: 154px; height: 84px; transform: rotate(-30deg) skew(20deg); background: #e5e5e3; border-radius: 12px; box-shadow: 14px 12px 0 #cdcdca; }
+  .house { position: absolute; top: 34px; left: calc(50% - 29px); width: 58px; height: 58px; background: #fff8ee; border: 2px solid #b88c68; transform: skewY(-18deg); box-shadow: 12px 8px 0 #d6b59a; }
+  .roof { position: absolute; top: 22px; left: calc(50% - 37px); width: 74px; height: 30px; background: #544a44; transform: skewY(-18deg); border-radius: 6px 6px 2px 2px; }
+  .path { position: absolute; top: 110px; left: calc(50% + 12px); width: 38px; height: 13px; border-radius: 50%; background: #fa6a30; animation: travel 2.8s ease-in-out infinite; }
+  @keyframes travel { 0%, 100% { transform: translate(-42px, 14px); opacity: .45; } 50% { transform: translate(32px, -15px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .path { animation: none; opacity: 1; } }
 `;
 
 const SearchingTimelineArea = styled.div`
@@ -2501,13 +2448,9 @@ export default function JourneyChatInterface({
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
-                  <SearchingGrid>
-                    {SEARCH_PREVIEWS.map((item, idx) => (
-                      <SearchingTile key={idx} $delay={idx * 0.15}>
-                        <img src={item.url} alt={item.alt} />
-                      </SearchingTile>
-                    ))}
-                  </SearchingGrid>
+                  <JourneyScene role="img" aria-label="한옥과 산책길을 따라 여정을 준비하는 모습">
+                    <span className="ground" /><span className="house" /><span className="roof" /><span className="path" />
+                  </JourneyScene>
                   {activeProgress ? (
                     <SearchingTimelineArea>
                       <JourneyProgressTimeline progress={activeProgress} />
