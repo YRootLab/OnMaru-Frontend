@@ -90,6 +90,16 @@ export function getPreparingCopy(): string {
   return '여정을 준비하고 있어요.';
 }
 
+/** 진행 중인 실행을 체크리스트가 아닌 대화 말풍선으로 안내할 때 쓰는 문구. */
+export function getConversationProgressCopy(stage: VisibleStage | null, count?: number | null): string {
+  if (stage === 'RETRIEVING') return count != null ? `${count}곳의 후보를 살펴보고 있어요.` : '조건에 맞는 장소를 찾아보고 있어요.';
+  if (stage === 'SELECTING_EVIDENCE') return count != null ? `${count}곳을 후보로 골랐어요. 더 잘 맞는 곳을 비교하고 있어요.` : '후보 장소를 비교해 보고 있어요.';
+  if (stage === 'GENERATING') return '각 장소를 왜 추천하는지 이야기로 정리하고 있어요.';
+  if (stage === 'VALIDATING') return '추천 내용을 다시 확인하고 있어요.';
+  if (stage === 'INTERPRETING') return '말씀하신 여행 조건을 살펴보고 있어요.';
+  return '여행 조건을 살펴보고 있어요.';
+}
+
 export function getCancelledCopy(): string {
   return RESULT_COPY.CANCELLED;
 }

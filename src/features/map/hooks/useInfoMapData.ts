@@ -10,6 +10,8 @@ import type { KakaoMap, ViewportItem, ViewportItemBounds } from '@/features/map/
 
 // ponytail: removed second debounce layer; idle settle in useKakaoMap (~150ms) is the single gate
 const VIEWPORT_DEBOUNCE_MS = 0;
+const LIST_AUTO_RETRY_LIMIT = 2;
+const LIST_AUTO_RETRY_BASE_MS = 1_000;
 const BBOX_EXPAND_RATIO = 0.25;
 const BBOX_EDGE_THRESHOLD = 0.20;
 
@@ -85,6 +87,8 @@ export function useInfoMapData(enabled = true) {
   // (from rapid zoom sequences that abort mid-flight) are blocked even if
   // AbortController races or signal check happens after .then() starts.
   const requestGenRef = useRef(0);
+  // 딥링크 진입 직후 목록 서비스가 일시적으로 503을 내면 사용자가 새로고침하지 않아도 다시 시도한다.
+  const listAutoRetryRef = useRef(0);
 
   // ── Places list ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -107,6 +111,7 @@ export function useInfoMapData(enabled = true) {
         if (ctrl.signal.aborted) return;
         initialListRequestRef.current = false;
         listSnapshotRecoveryScopeRef.current = '';
+        listAutoRetryRef.current = 0;
         const regionName = page.items[0]?.region?.name;
         if (infoRegionCode && regionName && !useMapStore.getState().infoRegionName) {
           store.setInfoRegionCode(infoRegionCode, regionName);
@@ -131,6 +136,13 @@ export function useInfoMapData(enabled = true) {
           return;
         }
         if (isOnmaruApiError(err) && err.status === 503) {
+          if (listAutoRetryRef.current < LIST_AUTO_RETRY_LIMIT) {
+            listAutoRetryRef.current += 1;
+            const attempt = listAutoRetryRef.current;
+            // 로딩 상태를 유지한 채 잠시 뒤 자동 재요청한다(retryInfoList는 목록 effect를 다시 실행).
+            setTimeout(() => useMapStore.getState().retryInfoList(), LIST_AUTO_RETRY_BASE_MS * attempt);
+            return;
+          }
           store.setListError('목록 서비스 연결이 원활하지 않아요. 다시 시도해 주세요');
           return;
         }

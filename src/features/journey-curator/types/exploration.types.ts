@@ -68,6 +68,17 @@ export interface ImageAsset {
   sourceName: string;
 }
 
+export interface PlaceImageReference extends ImageAsset {
+  sourceUrl?: string | null;
+  role?: 'HERO' | 'DETAIL' | 'ATMOSPHERE';
+}
+
+export interface PlaceReferenceLink {
+  label: string;
+  sourceName: string;
+  url: string;
+}
+
 export interface PlaceResource {
   ref: ResourceRef & { type: 'PLACE' };
   title: string;
@@ -75,6 +86,8 @@ export interface PlaceResource {
   regionRef: ResourceRef & { type: 'REGION' };
   summary: string | null;
   image: ImageAsset | null;
+  images?: PlaceImageReference[];
+  referenceLinks?: PlaceReferenceLink[];
   location: GeoPoint | null;
   address?: string | null;
   sourceRefs: string[];
