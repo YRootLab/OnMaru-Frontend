@@ -913,6 +913,25 @@ function PlaceChapter({
             ))}
           </Reviews>
         )}
+        {curated?.sources && curated.sources.length > 0 && (
+          <Reviews aria-label="이 설명에 참고한 검색 출처">
+            <strong>이 설명에 참고한 출처</strong>
+            {curated.sources.slice(0, 6).map((source) => (
+              <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">
+                <span className="t">{source.title || source.url}</span>
+                <span className="m">Google 검색 출처 ↗</span>
+              </a>
+            ))}
+            {curated.searchEntryPoint && (
+              <iframe
+                title="Google 검색 추천"
+                srcDoc={curated.searchEntryPoint}
+                sandbox="allow-popups allow-popups-to-escape-sandbox"
+                style={{ width: "100%", height: 72, border: 0, marginTop: 8 }}
+              />
+            )}
+          </Reviews>
+        )}
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Actions>
             <a
