@@ -49,7 +49,10 @@ function extractErrorMeta(err: unknown): { code: string | null; retryAfterSecond
           ? 'RATE_LIMITED'
           : null;
   const rawRetryAfter = record.headers?.['retry-after'];
-  const parsedRetry = typeof rawRetryAfter === 'string' || typeof rawRetryAfter === 'number' ? Number(rawRetryAfter) : NaN;
+  const detailsMs = (record as { details?: { retryAfterMs?: unknown } }).details?.retryAfterMs;
+  const parsedRetry = typeof rawRetryAfter === 'string' || typeof rawRetryAfter === 'number'
+    ? Number(rawRetryAfter)
+    : typeof detailsMs === 'number' ? detailsMs / 1000 : NaN;
   return {
     code,
     retryAfterSeconds: Number.isFinite(parsedRetry) && parsedRetry > 0 ? parsedRetry : null,

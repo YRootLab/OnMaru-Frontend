@@ -138,7 +138,10 @@ export function getIntakeErrorCopy(
 ): string {
   if (errorCode === 'RATE_LIMITED' || errorCode === 'QUOTA_EXCEEDED') {
     if (retryAfterSeconds && retryAfterSeconds > 0) {
-      return `${Math.max(1, Math.ceil(retryAfterSeconds))}초 뒤에 다시 시도할 수 있어요.`;
+      const s = Math.ceil(retryAfterSeconds);
+      if (s >= 3600) return `오늘 사용할 수 있는 AI 추천 횟수를 모두 사용했어요. 약 ${Math.ceil(s / 3600)}시간 뒤에 다시 이용할 수 있어요.`;
+      if (s >= 60) return `${Math.ceil(s / 60)}분 뒤에 다시 시도할 수 있어요.`;
+      return `${Math.max(1, s)}초 뒤에 다시 시도할 수 있어요.`;
     }
     return RESULT_COPY.RATE_LIMITED_RETRY;
   }
