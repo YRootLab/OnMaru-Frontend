@@ -6,8 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { SparklesIcon, Cancel01Icon, CheckmarkCircle01Icon } from '@hugeicons/core-free-icons'
 import { useJourneyStore } from '../store/useJourneyStore';
-import MiniOmokGame from './MiniOmokGame';
-import TraditionalWordSearch from './TraditionalWordSearch';
 import { surface, ringShadow } from '@/design-system/tokens';
 
 const Overlay = styled(motion.div)`
@@ -123,9 +121,38 @@ const Subtitle = styled.p`
   }
 `;
 
+const ProgressTrack = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  margin: 18px 0 8px;
+`;
+
+const ProgressStep = styled.div<{ $done: boolean }>`
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: ${({ $done }) => ($done ? '#fff1e8' : '#ececea')};
+  color: ${({ $done }) => ($done ? '#a84e27' : '#77736e')};
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 180ms ease, color 180ms ease;
+`;
+
+const ViewButton = styled.button`
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: #ff5500;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+`;
+
 export default function JourneyAssemblyLoader() {
   const isGenerating = useJourneyStore((s) => s.isGenerating);
-  const [gameMode, setGameMode] = useState<'omok' | 'wordsearch'>('omok');
   const [userDismissed, setUserDismissed] = useState(false);
   const [hasCompleted, setHasCompleted] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -136,7 +163,6 @@ export default function JourneyAssemblyLoader() {
       setHasStarted(true);
       setHasCompleted(false);
       setUserDismissed(false);
-      setGameMode('omok');
     } else if (hasStarted) {
       setHasCompleted(true);
     }
@@ -199,28 +225,18 @@ export default function JourneyAssemblyLoader() {
               </span>
             </StepBadge>
 
-            <Title>
-              {gameMode === 'omok' ? '툇마루 오목 한 판' : '전통 낱말 찾기'}
-            </Title>
+            <Title>{hasCompleted ? '여정이 준비됐어요' : '온이가 여정을 엮고 있어요'}</Title>
             <Subtitle>
-              {gameMode === 'omok'
-                ? '일정을 준비하는 동안 가볍게 오목 한 판 즐겨보세요.'
-                : '일정을 준비하는 동안 숨겨진 낱말을 찾아보세요.'}
+              {hasCompleted
+                ? '장소를 고른 이유와 함께 차례로 보여드릴게요.'
+                : '지역의 분위기와 장소 정보를 맞춰보고 있어요.'}
             </Subtitle>
-
-            {gameMode === 'omok' ? (
-              <MiniOmokGame
-                isGenerationComplete={hasCompleted}
-                onViewJourney={handleClose}
-                onGoToWordSearch={() => setGameMode('wordsearch')}
-              />
-            ) : (
-              <TraditionalWordSearch
-                isGenerationComplete={hasCompleted}
-                onViewJourney={handleClose}
-                onBackToOmok={() => setGameMode('omok')}
-              />
-            )}
+            <ProgressTrack aria-label="여정 준비 진행 상태">
+              <ProgressStep $done={hasCompleted || hasStarted}>요청 이해</ProgressStep>
+              <ProgressStep $done={hasCompleted}>장소 확인</ProgressStep>
+              <ProgressStep $done={hasCompleted}>이야기 정리</ProgressStep>
+            </ProgressTrack>
+            {hasCompleted && <ViewButton type="button" onClick={handleClose}>여정 결과 보기</ViewButton>}
           </LoaderCard>
         </Overlay>
       )}
