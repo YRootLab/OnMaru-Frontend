@@ -103,6 +103,10 @@ export default function JourneyChatPage() {
     const initialQuery = readInitialQuery();
     if (initialQuery && !conversation.loading) {
       initialQueryHandledRef.current = true;
+      // 새로고침·뒤로가기로 같은 ?query가 다시 실행돼 대화가 중복 생성되지 않도록 즉시 지운다.
+      const url = new URL(window.location.href);
+      url.searchParams.delete('query');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}`);
       void conversation.startConversation(initialQuery);
     }
   }, [conversation.loading, conversation.startConversation]);
