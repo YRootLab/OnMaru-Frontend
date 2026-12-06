@@ -35,6 +35,7 @@ import {
 } from "../domain/journeyStepCopy";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
 import HanokMarketScene from "./HanokMarketScene";
+import HomeBrandAurora from "../components/HomeBrandAurora";
 import JourneyStoryResult, { shortLocation } from "./JourneyStoryResult";
 
 export type ClarificationAnswer = {
@@ -73,10 +74,23 @@ type Props = {
 };
 
 const Page = styled.main`
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   padding: 68px 20px 24px;
-  background: #f8f8f7;
+  background: #fbfaf8;
   color: #202124;
+
+  /* 홈 히어로와 같은 오로라를 이어 깔아, 검색 → 여정으로 같은 공간이 이어지는 느낌을 준다. */
+  & > [data-aurora] {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    animation: journeyAuroraIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  & > :not([data-aurora]) { position: relative; z-index: 1; }
+  @keyframes journeyAuroraIn { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { & > [data-aurora] { animation: none; } }
 
   [data-theme="dark"] & {
     background: ${surface.dark.app};
@@ -96,10 +110,12 @@ const Layout = styled.div`
   grid-template-columns: minmax(0, 1fr);
   overflow: visible;
   position: relative;
-  border: 1px solid #e5e5e3;
+  border: 1px solid rgba(229, 229, 227, 0.8);
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 18px 56px rgba(25, 25, 25, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0px, rgba(255, 255, 255, 0.94) 220px, #fff 520px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 18px 56px rgba(25, 25, 25, 0.06);
 
   [data-theme="dark"] & {
     background: ${surface.dark.card};
@@ -2415,6 +2431,7 @@ export default function JourneyChatInterface({
 
   return (
     <Page data-chat-surface="conversation">
+      <div data-aurora aria-hidden="true"><HomeBrandAurora /></div>
       <Layout>
 
         <Chat>
