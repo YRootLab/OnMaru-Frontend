@@ -20,12 +20,25 @@ export default function HanokMarketScene({ label = "한옥과 전통시장 골�
           </linearGradient>
         </defs>
         <rect width="360" height="210" rx="18" fill="url(#hms-sky)" />
+        <circle className="sun" cx="300" cy="44" r="18" fill="#ffd9b0" />
+        <path d="M0 118 Q40 84 82 100 Q120 70 168 94 Q214 66 258 92 Q300 76 360 98 L360 140 L0 140 Z" fill="#f3dfcc" />
+        <path d="M0 128 Q52 106 104 120 Q150 100 200 118 Q252 102 300 116 Q332 108 360 116 L360 150 L0 150 Z" fill="#ead2bc" />
 
         {/* 지면: 마당과 골목 */}
         <path d="M180 92 L330 150 L180 208 L30 150 Z" fill="#efe1cd" />
         <path d="M180 92 L330 150 L180 208 L30 150 Z" fill="none" stroke="#e2cfb4" strokeWidth="1" />
         <path className="lane" d="M70 158 L180 116 L300 162" fill="none" stroke="#dcc6a6" strokeWidth="10" strokeLinecap="round" />
 
+        <ellipse cx="150" cy="158" rx="66" ry="10" fill="#d8c2a3" opacity="0.6" />
+        {/* 소나무 */}
+        <g className="pine">
+          <rect x="44" y="128" width="3" height="16" fill="#7a5a3c" />
+          <path d="M45.5 102 L58 124 L33 124 Z M45.5 112 L61 134 L30 134 Z" fill="#5f8f6a" />
+        </g>
+        <g className="pine">
+          <rect x="318" y="140" width="3" height="14" fill="#7a5a3c" />
+          <path d="M319.5 118 L330 136 L309 136 Z M319.5 126 L333 146 L306 146 Z" fill="#6f9c78" />
+        </g>
         {/* 한옥: 기단, 벽, 기와지붕 */}
         <g className="hanok-wrap" transform="translate(-48 -36) scale(1.3)">
         <g className="hanok">
@@ -99,10 +112,9 @@ export default function HanokMarketScene({ label = "한옥과 전통시장 골�
 }
 
 const Scene = styled.div`
-  width: min(360px, 100%);
-  border-radius: 18px;
+  width: 100%;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 1px 0 rgba(31, 29, 26, 0.04);
 
   svg { display: block; width: 100%; height: auto; }
 
@@ -115,10 +127,14 @@ const Scene = styled.div`
   .pins circle { transform-box: fill-box; transform-origin: center; opacity: 0; animation: hms-pin 3.6s ease-out infinite; }
   .pins circle:nth-of-type(2) { animation-delay: 1.2s; }
   .pins circle:nth-of-type(3) { animation-delay: 2.4s; }
+  .sun { animation: hms-sun 6s ease-in-out infinite; }
+  .pine { transform-box: fill-box; transform-origin: 50% 100%; animation: hms-pine 5s ease-in-out infinite; }
   .stall-a, .stall-b, .hanok { animation: hms-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .stall-a { animation-delay: 0.15s; }
   .stall-b { animation-delay: 0.3s; }
 
+  @keyframes hms-sun { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; transform: translateY(-2px); } }
+  @keyframes hms-pine { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
   @keyframes hms-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
   @keyframes hms-glow { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.32; } }
   @keyframes hms-flicker { 0%, 100% { opacity: 0.7; } 45% { opacity: 1; } 60% { opacity: 0.55; } }
@@ -128,7 +144,7 @@ const Scene = styled.div`
   @keyframes hms-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .lantern, .lantern .glow, .window-light, .walker, .stall-a, .stall-b, .hanok { animation: none; }
+    .lantern, .lantern .glow, .window-light, .walker, .stall-a, .stall-b, .hanok, .sun, .pine { animation: none; }
     .steam, .pins circle { animation: none; opacity: 0.8; }
     .walker { offset-distance: 45%; }
   }

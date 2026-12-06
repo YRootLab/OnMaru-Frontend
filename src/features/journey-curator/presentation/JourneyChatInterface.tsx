@@ -653,16 +653,54 @@ function SparkleClusterIcon() {
 }
 
 const SearchingCard = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: min(420px, 100%);
-  padding: 0;
-  background: transparent;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  width: min(720px, 100%);
+  padding: 16px 24px 16px 16px;
+  border: 1px solid rgba(196, 87, 42, 0.14);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fffaf5 0%, #ffffff 60%);
+  box-shadow: 0 10px 30px -18px rgba(196, 87, 42, 0.35);
+
+  .status { display: grid; gap: 14px; min-width: 0; }
 
   [data-theme="dark"] & {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
   }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 12px;
+  }
+`;
+
+const SearchingHint = styled.p`
+  margin: 0;
+  color: #6b6b70;
+  font-size: 15px;
+  line-height: 1.55;
+`;
+
+const SearchingTitle = styled.p`
+  margin: 0;
+  color: #1f1d1a;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+  .dots { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+  .dots i {
+    width: 5px; height: 5px; border-radius: 50%; background: #c4572a;
+    animation: searchDot 1.2s ease-in-out infinite;
+  }
+  .dots i:nth-of-type(2) { animation-delay: 0.15s; }
+  .dots i:nth-of-type(3) { animation-delay: 0.3s; }
+  @keyframes searchDot { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: 0.7; } }
 `;
 
 const SearchingTimelineArea = styled.div`
@@ -2532,26 +2570,20 @@ export default function JourneyChatInterface({
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
-                  <HanokMarketScene />
+                  <div className="scene"><HanokMarketScene /></div>
+                  <div className="status">
+                  <SearchingTitle>
+                    한옥과 골목을 둘러보며 여정을 고르고 있어요
+                    <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+                  </SearchingTitle>
                   {activeProgress ? (
                     <SearchingTimelineArea>
                       <JourneyProgressTimeline progress={activeProgress} />
                     </SearchingTimelineArea>
                   ) : (
-                    <SearchingStatusRow>
-                      <OniThinking>
-                        <img
-                          src="/images/character/Oni_search.png"
-                          alt=""
-                          aria-hidden="true"
-                        />
-                        <span className="spark">
-                          <SparkleClusterIcon />
-                        </span>
-                      </OniThinking>
-                      <span>{getPreparingCopy()}</span>
-                    </SearchingStatusRow>
+                    <SearchingHint>{getPreparingCopy()}</SearchingHint>
                   )}
+                  </div>
                 </SearchingCard>
               </MessageGroup>
             )}
