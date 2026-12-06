@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useId, useRef, useState } from "react";
+import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -93,7 +93,7 @@ const Layout = styled.div`
   min-height: calc(100dvh - 92px);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: visible;
   position: relative;
   border: 1px solid #e5e5e3;
@@ -431,12 +431,14 @@ function relativeTime(iso: string): string {
 }
 
 const ConversationTitle = styled.span`
-  display: block;
+  display: -webkit-box;
   overflow: hidden;
   font-size: 14px;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: keep-all;
 `;
 
 const ConversationMeta = styled.span`
@@ -469,6 +471,63 @@ const Chat = styled.section`
   @media (max-width: 720px) {
     border-radius: 0;
   }
+`;
+
+const HeaderRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+`;
+
+const HeaderActions = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+`;
+
+const HeaderButton = styled.button<{ $active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid ${({ $active }) => ($active ? "rgba(196, 87, 42, 0.5)" : "#e5e5e3")};
+  border-radius: 999px;
+  background: ${({ $active }) => ($active ? "#fff5f0" : "#fff")};
+  color: #2b2925;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  &:hover { border-color: rgba(196, 87, 42, 0.45); }
+  &:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; }
+  span { color: #8a5b3d; font-size: 12px; }
+`;
+
+const HistoryPanel = styled.div`
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #e5e5e3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(25, 25, 25, 0.14);
+`;
+
+const HistoryEmpty = styled.p`
+  margin: 0;
+  padding: 16px;
+  color: #6b6b70;
+  font-size: 14px;
 `;
 
 const ChatHeader = styled.header`
@@ -2268,6 +2327,20 @@ export default function JourneyChatInterface({
 }: Props) {
   const [draft, setDraft] = useState("");
   const [drawerPinned, setDrawerPinned] = useState(false);
+  const historyRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!drawerPinned) return;
+    const onPointer = (event: MouseEvent) => {
+      if (historyRef.current && !historyRef.current.contains(event.target as Node)) setDrawerPinned(false);
+    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setDrawerPinned(false); };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [drawerPinned]);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
@@ -2297,130 +2370,92 @@ export default function JourneyChatInterface({
   return (
     <Page data-chat-surface="conversation">
       <Layout>
-        <Sidebar aria-label="여정 대화 목록" data-open={drawerPinned}>
-          <Rail>
-            <button
-              type="button"
-              data-primary
-              aria-label="새 대화"
-              title="새 대화"
-              onClick={() => onSelectConversation(null)}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 5v14M5 12h14"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              aria-label="대화 목록 열기"
-              aria-expanded={drawerPinned}
-              title="대화 목록"
-              onClick={() => setDrawerPinned((v) => !v)}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 6h16M4 12h16M4 18h10"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-            {explorations.length > 0 && (
-              <span className="count" aria-hidden="true">
-                {explorations.length}
-              </span>
-            )}
-          </Rail>
-          <div data-drawer>
-            <DrawerHeading>지난 여정 대화</DrawerHeading>
-            <NewChatButton
-              type="button"
-              onClick={() => {
-                setDrawerPinned(false);
-                onSelectConversation(null);
-              }}
-            >
-              새 대화
-            </NewChatButton>
-            <ConversationList>
-              {explorations.map((conversation) => (
-                <ConversationRow key={conversation.explorationId}>
-                  <ConversationButton
-                    type="button"
-                    $active={conversation.explorationId === activeExplorationId}
-                    onClick={() => {
-                      setDrawerPinned(false);
-                      onSelectConversation(conversation.explorationId);
-                    }}
-                  >
-                    <ConversationTitle>{conversation.title}</ConversationTitle>
-                    <ConversationMeta>
-                      {conversationSubtitle(conversation)}
-                    </ConversationMeta>
-                  </ConversationButton>
-                  {onDeleteConversation && (
-                    <ConversationDeleteButton
-                      type="button"
-                      className="conv-delete"
-                      aria-label={`${conversation.title} 대화 삭제`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        if (
-                          window.confirm(
-                            "이 대화를 삭제할까요? 되돌릴 수 없어요.",
-                          )
-                        ) {
-                          onDeleteConversation(conversation.explorationId);
-                        }
-                      }}
-                    >
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </ConversationDeleteButton>
-                  )}
-                </ConversationRow>
-              ))}
-            </ConversationList>
-          </div>
-        </Sidebar>
 
         <Chat>
           <ChatHeader>
-            <Title>여행을 같이 짜볼까요?</Title>
-            <Subtitle>
-              조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
-            </Subtitle>
+            <HeaderRow>
+              <div>
+                <Title>여행을 같이 짜볼까요?</Title>
+                <Subtitle>
+                  조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
+                </Subtitle>
+              </div>
+              <HeaderActions ref={historyRef}>
+                <HeaderButton type="button" onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}>
+                  새 대화
+                </HeaderButton>
+                <HeaderButton
+                  type="button"
+                  $active={drawerPinned}
+                  aria-expanded={drawerPinned}
+                  aria-controls="journey-history-panel"
+                  onClick={() => setDrawerPinned((v) => !v)}
+                >
+                  지난 대화{explorations.length > 0 ? ` ${explorations.length}` : ""}
+                  <span aria-hidden="true">{drawerPinned ? "▴" : "▾"}</span>
+                </HeaderButton>
+                {drawerPinned && (
+                  <HistoryPanel id="journey-history-panel" role="dialog" aria-label="지난 여정 대화">
+                    {explorations.length === 0 ? (
+                      <HistoryEmpty>아직 지난 대화가 없어요.</HistoryEmpty>
+                    ) : (
+            <ConversationList>
+                      {explorations.map((conversation) => (
+                        <ConversationRow key={conversation.explorationId}>
+                          <ConversationButton
+                            type="button"
+                            $active={conversation.explorationId === activeExplorationId}
+                            onClick={() => {
+                              setDrawerPinned(false);
+                              onSelectConversation(conversation.explorationId);
+                            }}
+                          >
+                            <ConversationTitle>{conversation.title}</ConversationTitle>
+                            <ConversationMeta>
+                              {conversationSubtitle(conversation)}
+                            </ConversationMeta>
+                          </ConversationButton>
+                          {onDeleteConversation && (
+                            <ConversationDeleteButton
+                              type="button"
+                              className="conv-delete"
+                              aria-label={`${conversation.title} 대화 삭제`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (
+                                  window.confirm(
+                                    "이 대화를 삭제할까요? 되돌릴 수 없어요.",
+                                  )
+                                ) {
+                                  onDeleteConversation(conversation.explorationId);
+                                }
+                              }}
+                            >
+                              <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+                                  stroke="currentColor"
+                                  strokeWidth="1.7"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </ConversationDeleteButton>
+                          )}
+                        </ConversationRow>
+                      ))}
+                    </ConversationList>
+                    )}
+                  </HistoryPanel>
+                )}
+              </HeaderActions>
+            </HeaderRow>
           </ChatHeader>
 
           <Transcript aria-live="polite">
