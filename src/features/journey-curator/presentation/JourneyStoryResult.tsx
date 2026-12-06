@@ -801,80 +801,60 @@ const Intro = styled(motion.p)`
 
 const Compare = styled(motion.section)`
   display: grid;
-  gap: 14px;
-  padding: 22px;
-  border: 1px solid rgba(31, 29, 26, 0.09);
-  border-radius: 22px;
-  background: #fff;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 2px solid #1f1d1a;
   h3 {
-    margin: 0;
-    font-size: 20px;
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: #1f1d1a;
-  }
-  > p {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.7;
-    color: #55555a;
-    word-break: keep-all;
   }
   ol {
     margin: 0;
     padding: 0;
     list-style: none;
-    display: grid;
-    gap: 8px;
   }
-  li {
+  li + li { border-top: 1px solid rgba(31, 29, 26, 0.1); }
+  a {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: 12px;
+    grid-template-columns: 56px minmax(0, 1fr) auto 20px;
     align-items: center;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: #faf7f2;
+    gap: 16px;
+    padding: 16px 4px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 160ms ease;
   }
-  li b {
-    font-size: 14px;
-    color: #c4572a;
+  a:hover { background: #faf7f2; }
+  a:hover .go { color: #c4572a; transform: translateX(2px); }
+  a:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; border-radius: 8px; }
+  .num {
+    color: #1f1d1a;
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
-  li .n {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1f1d1a;
-  }
-  li .t {
-    font-size: 15px;
-    color: #3a3833;
+  .body { display: grid; gap: 4px; min-width: 0; }
+  .n { font-size: 17px; font-weight: 700; color: #1f1d1a; word-break: keep-all; }
+  .t { font-size: 15px; color: #55555a; line-height: 1.5; word-break: keep-all; }
+  .tags { display: flex; gap: 10px; color: #8a5b3d; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .go { color: #b5b5ba; font-size: 18px; transition: color 160ms ease, transform 160ms ease; }
+  .closing {
+    margin: 20px 0 0;
+    max-width: 72ch;
+    color: #2b2925;
+    font-size: 17px;
+    line-height: 1.85;
     word-break: keep-all;
   }
-  .closing {
-    color: #2b2925;
-    font-size: 16px;
-  }
   @media (max-width: 640px) {
-    li {
-      grid-template-columns: 40px 1fr;
-    }
-    li .t {
-      grid-column: 2;
-    }
-  }
-  [data-theme="dark"] & {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
-    h3,
-    li .n {
-      color: #f5f1ea;
-    }
-    li {
-      background: rgba(255, 255, 255, 0.05);
-    }
-    li .t,
-    .closing {
-      color: rgba(240, 236, 228, 0.85);
-    }
+    a { grid-template-columns: 40px minmax(0, 1fr) 16px; gap: 12px; }
+    .num { font-size: 24px; }
+    .tags { display: none; }
   }
 `;
 
@@ -1009,6 +989,7 @@ function PlaceChapter({
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0, margin: "0px 0px 240px 0px" }}
+      id={`journey-place-${index + 1}`}
       aria-label={`${index + 1}번째 추천 ${place.title}`}
       >
       <div data-chapter-rule>
@@ -1382,15 +1363,28 @@ export default function JourneyStoryResult({
           transition={{ duration: ENTER_MS, ease: EASE_OUT }}
         >
           <h3>한눈에 비교</h3>
-          <p>순위마다 어떤 취향에 잘 맞는지 나란히 정리했어요.</p>
           <ol>
             {rows.map(({ place, index, curated }) => (
               <li key={place.ref.id || index}>
-                <b>{index + 1}위</b>
-                <span className="n">{place.title}</span>
-                <span className="t">
-                  {curated?.tasteTitle || categoryLabel(place.category) || ""}
-                </span>
+                <a
+                  href={`#journey-place-${index + 1}`}
+                  onClick={(event) => {
+                    const target = document.getElementById(`journey-place-${index + 1}`);
+                    if (!target) return;
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+                  }}
+                >
+                  <span className="num">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="body">
+                    <span className="n">{place.title}</span>
+                    <span className="t">{curated?.tasteTitle || categoryLabel(place.category) || ""}</span>
+                  </span>
+                  <span className="tags">
+                    {(curated?.vibeTags ?? []).slice(0, 2).map((tag) => <span key={tag}>#{tag}</span>)}
+                  </span>
+                  <span className="go" aria-hidden="true">→</span>
+                </a>
               </li>
             ))}
           </ol>
