@@ -8,7 +8,7 @@ import { ArrowUpRight01Icon, Bookmark01Icon } from "@hugeicons/core-free-icons";
 import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
 import type { PlaceResource } from "../types/exploration.types";
 import {
-  fetchJourneyCuration,
+  streamJourneyCuration,
   type CurationPlace,
   type CurationReview,
   type JourneyCuration,
@@ -201,13 +201,13 @@ const Chapter = styled(motion.article, {
   column-gap: 40px;
   row-gap: 28px;
   align-items: start;
-  padding: 40px 0 44px;
-
-  & > [data-span-all] {
-    grid-column: 1 / -1;
-  }
+  margin: 0 0 28px;
+  padding: 32px 36px 36px;
   background: #fff;
-  border-top: 1px solid rgba(31, 29, 26, 0.12);
+  border: 1px solid rgba(31, 29, 26, 0.1);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(31, 29, 26, 0.04), 0 12px 32px -18px rgba(31, 29, 26, 0.16);
+  scroll-margin-top: 96px;
 
   ${({ $flip, $hasImage }) => ($flip && $hasImage ? "& > [data-gallery] { order: 2; }" : "")}
 
@@ -219,7 +219,9 @@ const Chapter = styled(motion.article, {
   @media (max-width: 760px) {
     grid-template-columns: 1fr;
     row-gap: 20px;
-    padding: 28px 0 32px;
+    margin-bottom: 20px;
+    padding: 20px 16px 24px;
+    border-radius: 18px;
     & > [data-gallery] {
       order: 0;
     }
@@ -484,11 +486,12 @@ const PlaceName = styled.h3`
 const Meta = styled.p`
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 10px;
   align-items: center;
-  margin: 0;
-  color: #55555a;
-  font-size: 14px;
+  margin: 6px 0 0;
+  color: #8a5b3d;
+  font-size: 15px;
+  font-weight: 600;
 
   .chip {
     padding: 2px 9px;
@@ -507,8 +510,8 @@ const Meta = styled.p`
 `;
 
 const Address = styled.p`
-  margin: -2px 0 0;
-  color: #666;
+  margin: 4px 0 0;
+  color: #6b6b70;
   font-size: 14px;
   line-height: 1.5;
   word-break: keep-all;
@@ -958,8 +961,11 @@ function PlaceChapter({
             <PlaceName>{place.title}</PlaceName>
           </NameRow>
           <Meta>
-            {category && <span className="chip">{category}</span>}
-            {location && <span>{location}</span>}
+            {[category, ...(location ? location.split(" · ") : [])]
+              .filter((tag): tag is string => Boolean(tag))
+              .map((tag) => (
+                <span key={tag}>#{tag.replace(/\s+/g, "")}</span>
+              ))}
           </Meta>
           {place.address && <Address>{place.address}</Address>}
         </motion.div>
@@ -1203,18 +1209,11 @@ export default function JourneyStoryResult({
       setCurating(false);
       return;
     }
-    let alive = true;
     setCurating(true);
-    void fetchJourneyCuration(explorationId, runId, query ?? null).then(
-      (value) => {
-        if (!alive) return;
-        setCuration(value);
-        setCurating(false);
-      },
-    );
-    return () => {
-      alive = false;
-    };
+    return streamJourneyCuration(explorationId, runId, query ?? null, ({ curation: next, done }) => {
+      setCuration(next.places.length || next.intro ? next : done ? null : next);
+      if (done) setCurating(false);
+    });
   }, [explorationId, runId, query]);
 
   const byPlace = useMemo(
