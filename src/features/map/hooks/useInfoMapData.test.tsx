@@ -80,7 +80,7 @@ describe('useInfoMapData', () => {
     await act(async () => Promise.resolve());
     expect(listInfoPlaces).toHaveBeenCalledTimes(1);
     expect(listInfoPlaces).toHaveBeenCalledWith(expect.objectContaining({ category: 'hanok' }));
-    expect(listInfoPlaces).toHaveBeenCalledWith(expect.objectContaining({ timeoutMs: 15_000 }));
+    expect(listInfoPlaces.mock.calls[0][0]).not.toHaveProperty('timeoutMs');
 
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(loadMapViewport).toHaveBeenCalledTimes(1);

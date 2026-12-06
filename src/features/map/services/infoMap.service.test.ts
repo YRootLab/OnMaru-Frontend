@@ -52,6 +52,7 @@ describe('infoMap.service category contract', () => {
 
     expect(apiRequest).toHaveBeenCalledWith('/map/info/viewport', expect.objectContaining({
       params: expect.objectContaining({ category: 'HANOK', limit: '60' }),
+      retry: true,
     }));
   });
 
