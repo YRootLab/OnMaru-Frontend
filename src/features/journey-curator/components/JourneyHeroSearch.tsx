@@ -768,11 +768,11 @@ const MoodChipsContainer = styled.div`
   align-items: center;
   justify-content: center;
   gap: 17px;
-  margin-top: 10px;
+  margin-top: 20px;
 
   @media (max-width: 640px) {
     gap: 14px;
-    margin-top: 8px;
+    margin-top: 16px;
   }
 `;
 

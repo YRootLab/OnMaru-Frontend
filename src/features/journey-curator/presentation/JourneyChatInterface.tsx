@@ -477,7 +477,7 @@ const Chat = styled.section`
   min-width: 0;
   min-height: 0;
   background: #fff;
-  border-radius: 0 24px 24px 0;
+  border-radius: 24px;
   overflow: clip;
 
   [data-theme="dark"] & {
