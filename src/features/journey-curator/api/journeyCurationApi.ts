@@ -18,6 +18,8 @@ export type CurationPlace = {
   practicalTips?: string[];
   nearbySuggestions?: string[];
   /** Google Search grounding 출처(설정 시). 약관상 searchEntryPoint와 함께 표시한다. */
+  /** LLM이 고른 핵심 구절(본문에 글자 그대로 있음). 형광 밑줄로 표시한다. */
+  keyPhrases?: string[];
   sources?: { title: string; url: string }[];
   searchEntryPoint?: string;
 };

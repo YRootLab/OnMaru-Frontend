@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConversationRepository } from '../../application/conversationRepository';
 import type { RunAccepted } from '../../api/journeyApi';
 import type { JourneyRunSnapshot, JourneySseFrame } from '../../api/journeyContract';
-import { useJourneyConversation } from './useJourneyConversation';
+import { resetConversationCache, useJourneyConversation } from './useJourneyConversation';
 
 const ACCEPTED: RunAccepted = {
   schemaVersion: '1.3',
@@ -85,6 +85,7 @@ function createFakeRepository(runs: JourneyRunSnapshot[]) {
 }
 
 describe('useJourneyConversation progress timeline', () => {
+  beforeEach(() => resetConversationCache());
   afterEach(() => {
     vi.useRealTimers();
   });
