@@ -831,3 +831,15 @@ describe("JourneyChatInterface", () => {
     expect(markup).toContain("걷기 좋은 길");
   });
 });
+
+describe("creditNoticeText", () => {
+  it("shows daily and monthly remaining together", async () => {
+    const { creditNoticeText } = await import("./JourneyChatInterface");
+    expect(creditNoticeText({ remainingMonthlyCredits: 11, monthlyLimit: 20, nextResetDate: "2027-01-01", dailyLimit: 5, remainingDailyCredits: 2 }))
+      .toBe("오늘 2/5회 · 이번 달 11/20회 남음");
+    expect(creditNoticeText({ remainingMonthlyCredits: 11, monthlyLimit: 20, nextResetDate: "2027-01-01", dailyLimit: 5, remainingDailyCredits: 0, dailyResetAt: null }))
+      .toBe("오늘 추천 5회를 모두 썼어요 · 내일부터 다시 이용할 수 있어요");
+    expect(creditNoticeText({ remainingMonthlyCredits: 11, monthlyLimit: 20, nextResetDate: "2027-01-01" }))
+      .toBe("이번 달 11/20회 남음 · 2027-01-01 초기화");
+  });
+});
