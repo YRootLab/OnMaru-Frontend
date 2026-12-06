@@ -209,6 +209,7 @@ const Chapter = styled(motion.article, {
     grid-column: 1 / -1;
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: 4px;
     padding-top: 16px;
     border-top: 2px solid #1f1d1a;
@@ -222,10 +223,12 @@ const Chapter = styled(motion.article, {
     letter-spacing: -0.04em;
   }
   & > [data-chapter-rule] .of {
+    margin-right: 14px;
     color: #8a8a8f;
     font-size: 15px;
     font-weight: 700;
   }
+  & > [data-chapter-rule] h3 { align-self: baseline; }
   @media (max-width: 760px) {
     & > [data-chapter-rule] .num { font-size: 34px; }
   }
@@ -1011,6 +1014,17 @@ function PlaceChapter({
       <div data-chapter-rule>
         <span className="num" aria-label={`추천 ${index + 1}번째, 전체 ${total}곳`}>{String(index + 1).padStart(2, "0")}</span>
         <span className="of" aria-hidden="true">/{String(total).padStart(2, "0")}</span>
+        <PlaceName>
+              <a
+                href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`네이버에서 ${place.title} 검색`}
+              >
+                {place.title}
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
+              </a>
+            </PlaceName>
       </div>
       {hasImage ? (
         <Gallery data-gallery>
@@ -1032,19 +1046,6 @@ function PlaceChapter({
       ) : null}
       <Body data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
-          <NameRow>
-            <PlaceName>
-              <a
-                href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`네이버에서 ${place.title} 검색`}
-              >
-                {place.title}
-                <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
-              </a>
-            </PlaceName>
-          </NameRow>
           <Meta>
             {[category, ...(location ? location.split(" · ") : [])]
               .filter((tag): tag is string => Boolean(tag))
@@ -1094,13 +1095,6 @@ function PlaceChapter({
               )}
             </Note>
           </motion.div>
-        )}
-        {curating && !curated && (
-          <div style={{ display: "grid", gap: 8, marginTop: 6 }} aria-hidden="true">
-            <Shimmer style={{ width: "100%" }} />
-            <Shimmer style={{ width: "92%" }} />
-            <Shimmer style={{ width: "70%" }} />
-          </div>
         )}
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Actions>
@@ -1152,7 +1146,31 @@ function PlaceChapter({
           </Actions>
         </motion.div>
       </Body>
-      {(hasDeepStory || hasDeepAside || reviews?.length || extra) && (
+      {curating && !curated && (
+        <Deep $split aria-hidden="true" data-skeleton>
+          <DeepMain>
+            <Shimmer style={{ width: "88%", height: 20 }} />
+            <Shimmer style={{ width: "64%", height: 20 }} />
+            <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
+              {["100%", "96%", "92%", "98%", "60%"].map((w, i) => <Shimmer key={i} style={{ width: w }} />)}
+            </div>
+            <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
+              {["97%", "94%", "72%"].map((w, i) => <Shimmer key={i} style={{ width: w }} />)}
+            </div>
+          </DeepMain>
+          <DeepAside>
+            {[3, 2].map((rows, i) => (
+              <AsideCard key={i}>
+                <Shimmer style={{ width: "46%", marginBottom: 14 }} />
+                <div style={{ display: "grid", gap: 10 }}>
+                  {Array.from({ length: rows }, (_, r) => <Shimmer key={r} style={{ width: r % 2 ? "78%" : "92%" }} />)}
+                </div>
+              </AsideCard>
+            ))}
+          </DeepAside>
+        </Deep>
+      )}
+      {!(curating && !curated) && (hasDeepStory || hasDeepAside || reviews?.length || extra) && (
         <Deep $split={hasDeepAside || Boolean(reviews?.length) || Boolean(curated?.sources?.length)}>
           <DeepMain>
             {curated?.editorialLead && (
