@@ -9,6 +9,7 @@ import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
 import type { PlaceResource } from "../types/exploration.types";
 import {
   streamJourneyCuration,
+  markCurationBusy,
   type CurationPlace,
   type CurationReview,
   type JourneyCuration,
@@ -1289,10 +1290,18 @@ export default function JourneyStoryResult({
       return;
     }
     setCurating(true);
-    return streamJourneyCuration(explorationId, runId, query ?? null, ({ curation: next, done }) => {
+    const release = markCurationBusy();
+    const stop = streamJourneyCuration(explorationId, runId, query ?? null, ({ curation: next, done }) => {
       setCuration(next.places.length || next.intro ? next : done ? null : next);
-      if (done) setCurating(false);
+      if (done) {
+        setCurating(false);
+        release();
+      }
     });
+    return () => {
+      stop();
+      release();
+    };
   }, [explorationId, runId, query]);
 
   const byPlace = useMemo(
