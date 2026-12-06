@@ -22,7 +22,6 @@ import {
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const ENTER_MS = 0.6;
-const STAGGER_S = 0.14;
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = {
   HANOK: "한옥",
@@ -201,29 +200,49 @@ const Chapter = styled(motion.article, {
   column-gap: 40px;
   row-gap: 28px;
   align-items: start;
-  margin: 0 0 28px;
-  padding: 32px 36px 36px;
-  background: #fff;
-  border: 1px solid rgba(31, 29, 26, 0.1);
-  border-radius: 24px;
-  box-shadow: 0 1px 2px rgba(31, 29, 26, 0.04), 0 12px 32px -18px rgba(31, 29, 26, 0.16);
+  margin: 0;
+  padding: 0 0 64px;
   scroll-margin-top: 96px;
 
-  ${({ $flip, $hasImage }) => ($flip && $hasImage ? "& > [data-gallery] { order: 2; }" : "")}
+  /* 장소 경계: 상자 대신 굵은 상단 선과 순번 표식으로 구분해 좌우 여백을 늘리지 않는다. */
+  & > [data-chapter-rule] {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 2px solid #1f1d1a;
+    color: #55555a;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  & > [data-chapter-rule] b { color: #1f1d1a; }
 
-  [data-theme='dark'] & {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
+  /* 사진은 첫 행에 고정한다. order를 쓰면 아래 행(본문·버튼)보다 뒤로 밀린다. */
+  & > [data-gallery] {
+    grid-row: 2;
+    grid-column: ${({ $flip }) => ($flip ? 2 : 1)};
+  }
+  & > [data-chapter-body] {
+    grid-row: 2;
+    grid-column: ${({ $flip, $hasImage }) => (!$hasImage ? "1 / -1" : $flip ? 1 : 2)};
+  }
+
+  [data-theme='dark'] & > [data-chapter-rule] {
+    border-color: rgba(255, 255, 255, 0.7);
+    color: rgba(240, 236, 228, 0.7);
   }
 
   @media (max-width: 760px) {
     grid-template-columns: 1fr;
-    row-gap: 20px;
-    margin-bottom: 20px;
-    padding: 20px 16px 24px;
-    border-radius: 18px;
-    & > [data-gallery] {
-      order: 0;
+    row-gap: 18px;
+    padding-bottom: 48px;
+    & > [data-gallery],
+    & > [data-chapter-body] {
+      grid-row: auto;
+      grid-column: 1;
     }
   }
 `;
@@ -477,6 +496,20 @@ const PlaceName = styled.h3`
   color: #1f1d1a;
   letter-spacing: -0.02em;
   word-break: keep-all;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+  a svg { color: #b8a99a; flex-shrink: 0; }
+  a:hover { color: #9a3f19; border-bottom-color: rgba(154, 63, 25, 0.35); }
+  a:hover svg { color: #9a3f19; }
+  a:focus-visible { outline: 2px solid #c4572a; outline-offset: 3px; border-radius: 4px; }
 
   [data-theme="dark"] & {
     color: #f5f1ea;
@@ -839,11 +872,12 @@ const Compare = styled(motion.section)`
 `;
 
 const chapterVariants: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  show: (i: number) => ({
+  hidden: { opacity: 0, y: 14 },
+  // 순번만큼 늦추면 스크롤해 내려와도 아래 장소가 한참 비어 보인다. 화면 진입 즉시 짧게 나타난다.
+  show: () => ({
     opacity: 1,
     y: 0,
-    transition: { duration: ENTER_MS, ease: EASE_OUT, delay: i * STAGGER_S },
+    transition: { duration: Math.min(ENTER_MS, 0.45), ease: EASE_OUT },
   }),
 };
 
@@ -893,6 +927,7 @@ function TypeText({ text, play }: { text: string; play: boolean }) {
 function PlaceChapter({
   place,
   index,
+  total,
   reason,
   onOpen,
   curated,
@@ -901,6 +936,7 @@ function PlaceChapter({
 }: {
   place: PlaceResource;
   index: number;
+  total: number;
   reason: string | null;
   onOpen?: () => void;
   curated?: CurationPlace;
@@ -933,9 +969,12 @@ function PlaceChapter({
       variants={reduce ? undefined : chapterVariants}
       initial={reduce ? false : "hidden"}
       whileInView="show"
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: 0, margin: "0px 0px 240px 0px" }}
       aria-label={`${index + 1}번째 추천 ${place.title}`}
       >
+      <div data-chapter-rule>
+        <span>추천 <b>{String(index + 1).padStart(2, "0")}</b> / {String(total).padStart(2, "0")}</span>
+      </div>
       {hasImage ? (
         <Gallery data-gallery>
           <Figure variants={reduce ? undefined : figureVariants} $fallback={false}>
@@ -954,11 +993,21 @@ function PlaceChapter({
           )}
         </Gallery>
       ) : null}
-      <Body variants={reduce ? undefined : bodyVariants}>
+      <Body data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
           <NameRow>
             <RankNum aria-label={`${index + 1}위`}>{String(index + 1).padStart(2, "0")}</RankNum>
-            <PlaceName>{place.title}</PlaceName>
+            <PlaceName>
+              <a
+                href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`네이버에서 ${place.title} 검색`}
+              >
+                {place.title}
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
+              </a>
+            </PlaceName>
           </NameRow>
           <Meta>
             {[category, ...(location ? location.split(" · ") : [])]
@@ -1263,6 +1312,7 @@ export default function JourneyStoryResult({
             key={place.ref.id || index}
             place={place}
             index={index}
+            total={rows.length}
             reason={reasonByPlace.get(place.ref.id) ?? null}
             onOpen={onOpenPlace}
             curated={curated}
