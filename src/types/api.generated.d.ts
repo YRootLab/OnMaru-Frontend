@@ -228,8 +228,14 @@ export interface components {
              */
             period: string;
             remainingMonthlyCredits: number;
+            monthlyLimit: number;
+            usedMonthlyCredits: number;
             /** Format: date */
             nextResetDate: string;
+            dailyLimit?: number | null;
+            remainingDailyCredits?: number | null;
+            /** Format: date-time */
+            dailyResetAt?: string | null;
         };
         JourneyReactionRequest: {
             /** Format: uuid */
