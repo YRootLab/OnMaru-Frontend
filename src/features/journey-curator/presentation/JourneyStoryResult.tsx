@@ -208,17 +208,27 @@ const Chapter = styled(motion.article, {
   & > [data-chapter-rule] {
     grid-column: 1 / -1;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-top: 14px;
+    align-items: baseline;
+    gap: 4px;
+    padding-top: 16px;
     border-top: 2px solid #1f1d1a;
-    color: #55555a;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
   }
-  & > [data-chapter-rule] b { color: #1f1d1a; }
+  & > [data-chapter-rule] .num {
+    color: #1f1d1a;
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  & > [data-chapter-rule] .of {
+    color: #8a8a8f;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  @media (max-width: 760px) {
+    & > [data-chapter-rule] .num { font-size: 34px; }
+  }
 
   /* 사진은 첫 행에 고정한다. order를 쓰면 아래 행(본문·버튼)보다 뒤로 밀린다. */
   & > [data-gallery] {
@@ -891,6 +901,38 @@ const lineVariants: Variants = {
 };
 
 /** 큐레이션 문장이 도착하면 글자가 써지듯 드러난다. 스크린 리더와 모션 감소 사용자는 전체 문장을 바로 받는다. */
+/** 본문 속 핵심 구절을 형광 밑줄로 감싼다. 겹치거나 없는 구절은 무시한다. */
+function withHighlights(text: string, phrases: string[] | undefined): React.ReactNode {
+  if (!phrases?.length || !text) return text;
+  const ranges: Array<[number, number]> = [];
+  for (const phrase of phrases) {
+    const at = text.indexOf(phrase);
+    if (at < 0) continue;
+    const end = at + phrase.length;
+    if (ranges.some(([a, b]) => at < b && end > a)) continue;
+    ranges.push([at, end]);
+  }
+  if (!ranges.length) return text;
+  ranges.sort((x, y) => x[0] - y[0]);
+  const out: React.ReactNode[] = [];
+  let cursor = 0;
+  ranges.forEach(([a, b], i) => {
+    if (a > cursor) out.push(text.slice(cursor, a));
+    out.push(<Mark key={i}>{text.slice(a, b)}</Mark>);
+    cursor = b;
+  });
+  if (cursor < text.length) out.push(text.slice(cursor));
+  return out;
+}
+
+const Mark = styled.mark`
+  padding: 0 2px;
+  color: inherit;
+  font-weight: 650;
+  background: linear-gradient(transparent 58%, rgba(244, 143, 177, 0.42) 58%);
+  border-radius: 2px;
+`;
+
 function TypeText({ text, play }: { text: string; play: boolean }) {
   const [count, setCount] = useState(play ? 0 : text.length);
   useEffect(() => {
@@ -967,7 +1009,8 @@ function PlaceChapter({
       aria-label={`${index + 1}번째 추천 ${place.title}`}
       >
       <div data-chapter-rule>
-        <span>추천 <b>{String(index + 1).padStart(2, "0")}</b> / {String(total).padStart(2, "0")}</span>
+        <span className="num" aria-label={`추천 ${index + 1}번째, 전체 ${total}곳`}>{String(index + 1).padStart(2, "0")}</span>
+        <span className="of" aria-hidden="true">/{String(total).padStart(2, "0")}</span>
       </div>
       {hasImage ? (
         <Gallery data-gallery>
@@ -1113,16 +1156,16 @@ function PlaceChapter({
         <Deep $split={hasDeepAside || Boolean(reviews?.length) || Boolean(curated?.sources?.length)}>
           <DeepMain>
             {curated?.editorialLead && (
-              <EditorialLead initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.6 }}>{curated.editorialLead}</EditorialLead>
+              <EditorialLead initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.6 }}>{withHighlights(curated.editorialLead, curated.keyPhrases)}</EditorialLead>
             )}
             {curated?.storyParagraphs?.map((paragraph, paragraphIndex) => (
               <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + paragraphIndex * 0.35 }}>{paragraph}</EditorialText>
+                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + paragraphIndex * 0.35 }}>{withHighlights(paragraph, curated.keyPhrases)}</EditorialText>
             ))}
             {curated?.narrative && (
               <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + (curated.storyParagraphs?.length ?? 0) * 0.35 }}>
                 <EditorialLabel>이 장소에서 보내는 시간</EditorialLabel>
-                <EditorialText>{curated.narrative}</EditorialText>
+                <EditorialText>{withHighlights(curated.narrative, curated.keyPhrases)}</EditorialText>
               </motion.div>
             )}
             {extra && curated?.whyForYou && (

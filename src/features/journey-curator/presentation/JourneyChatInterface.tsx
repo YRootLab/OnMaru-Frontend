@@ -2411,9 +2411,6 @@ export default function JourneyChatInterface({
                             }}
                           >
                             <ConversationTitle>{conversation.title}</ConversationTitle>
-                            <ConversationMeta>
-                              {conversationSubtitle(conversation)}
-                            </ConversationMeta>
                           </ConversationButton>
                           {onDeleteConversation && (
                             <ConversationDeleteButton
