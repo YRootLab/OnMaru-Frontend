@@ -668,40 +668,27 @@ function SparkleClusterIcon() {
   );
 }
 
-/** GitHub Actions·Copilot 진행 화면처럼: 얇은 테두리 카드, 상태 한 줄 + 경과 시간, 체크리스트. */
-function ElapsedTime() {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const started = Date.now();
-    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <span className="elapsed">{seconds < 60 ? `${seconds}초` : `${Math.floor(seconds / 60)}분 ${seconds % 60}초`}</span>;
-}
-
 const SearchingCard = styled.div`
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
   align-items: center;
-  gap: 20px;
-  width: min(560px, 100%);
-  padding: 12px 20px 12px 12px;
-  border: 1px solid #e8e5e1;
-  border-radius: 16px;
-  background: #fff;
+  gap: 24px;
+  width: min(660px, 100%);
+  padding: 4px 12px 4px 0;
 
-  .scene { border-radius: 10px; overflow: hidden; }
-  .status { display: grid; gap: 12px; min-width: 0; }
+  .scene { min-width: 0; border: 1px solid #e4e9e6; border-radius: 15px; overflow: hidden; }
+  .status { display: grid; gap: 16px; min-width: 0; }
 
   [data-theme="dark"] & {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
+    .scene { border-color: rgba(255, 255, 255, 0.12); }
   }
 
   @media (max-width: 560px) {
     grid-template-columns: 1fr;
-    gap: 12px;
-    .scene { max-width: 240px; }
+    gap: 14px;
+    width: min(370px, 100%);
+    padding: 0;
+    .status { padding: 0 4px; }
   }
 `;
 
@@ -718,14 +705,14 @@ const SearchingTitle = styled.p`
   gap: 8px;
   margin: 0;
   color: #1f1d1a;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  line-height: 1.4;
   .live {
     width: 8px; height: 8px; border-radius: 50%; background: #c4572a;
     box-shadow: 0 0 0 0 rgba(196, 87, 42, 0.4);
     animation: livePulse 1.6s ease-out infinite;
   }
-  .elapsed { margin-left: auto; color: #8a8a8f; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
   @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(196, 87, 42, 0.45); } 100% { box-shadow: 0 0 0 8px rgba(196, 87, 42, 0); } }
   @media (prefers-reduced-motion: reduce) { .live { animation: none; } }
 `;
@@ -2404,8 +2391,10 @@ export default function JourneyChatInterface({
     };
   }, [drawerPinned]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sendingRef = useRef(false);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
+  const isSending = isRunning || Boolean(pendingQuery);
   const cancelable = progress !== null && canCancel(progress);
   // 이번 화면에서 방금 끝난 실행의 답만 흘려 보낸다.
   const lastTurnForFresh = turns[turns.length - 1];
@@ -2424,9 +2413,14 @@ export default function JourneyChatInterface({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const query = draft.trim();
-    if (!query || isRunning || credits?.remainingMonthlyCredits === 0) return;
+    if (!query || isSending || sendingRef.current || credits?.remainingMonthlyCredits === 0) return;
+    sendingRef.current = true;
     setDraft("");
-    await onSend(query);
+    try {
+      await onSend(query);
+    } finally {
+      sendingRef.current = false;
+    }
   };
 
   return (
@@ -2599,8 +2593,7 @@ export default function JourneyChatInterface({
                   <div className="status">
                   <SearchingTitle>
                     <span className="live" aria-hidden="true" />
-                    <span>여정을 고르고 있어요</span>
-                    <ElapsedTime />
+                    <span>온이가 어울리는 여정을 살펴보고 있어요</span>
                   </SearchingTitle>
                   {activeProgress ? (
                     <SearchingTimelineArea>
@@ -2656,9 +2649,7 @@ export default function JourneyChatInterface({
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="여행 조건을 이어서 물어보세요"
                     aria-label="여행 질문"
-                    disabled={
-                      isRunning || credits?.remainingMonthlyCredits === 0
-                    }
+                    disabled={isSending || credits?.remainingMonthlyCredits === 0}
                   />
                   {cancelable ? (
                     <SendButton type="button" onClick={() => void onCancel()}>
@@ -2667,7 +2658,7 @@ export default function JourneyChatInterface({
                   ) : (
                     <SendButton
                       type="submit"
-                      disabled={!draft.trim() || isRunning}
+                      disabled={!draft.trim() || isSending}
                     >
                       보내기
                     </SendButton>
