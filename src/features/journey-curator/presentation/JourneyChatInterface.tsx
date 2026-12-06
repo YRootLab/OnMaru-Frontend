@@ -652,55 +652,66 @@ function SparkleClusterIcon() {
   );
 }
 
+/** GitHub Actions·Copilot 진행 화면처럼: 얇은 테두리 카드, 상태 한 줄 + 경과 시간, 체크리스트. */
+function ElapsedTime() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <span className="elapsed">{seconds < 60 ? `${seconds}초` : `${Math.floor(seconds / 60)}분 ${seconds % 60}초`}</span>;
+}
+
 const SearchingCard = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-columns: 168px minmax(0, 1fr);
   align-items: center;
-  gap: 24px;
-  width: min(720px, 100%);
-  padding: 16px 24px 16px 16px;
-  border: 1px solid rgba(196, 87, 42, 0.14);
-  border-radius: 22px;
-  background: linear-gradient(135deg, #fffaf5 0%, #ffffff 60%);
-  box-shadow: 0 10px 30px -18px rgba(196, 87, 42, 0.35);
+  gap: 20px;
+  width: min(560px, 100%);
+  padding: 12px 20px 12px 12px;
+  border: 1px solid #e8e5e1;
+  border-radius: 16px;
+  background: #fff;
 
-  .status { display: grid; gap: 14px; min-width: 0; }
+  .scene { border-radius: 10px; overflow: hidden; }
+  .status { display: grid; gap: 12px; min-width: 0; }
 
   [data-theme="dark"] & {
     background: rgba(255, 255, 255, 0.04);
     border-color: rgba(255, 255, 255, 0.1);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 560px) {
     grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 12px;
+    gap: 12px;
+    .scene { max-width: 240px; }
   }
 `;
 
 const SearchingHint = styled.p`
   margin: 0;
   color: #6b6b70;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
 `;
 
 const SearchingTitle = styled.p`
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   color: #1f1d1a;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.45;
-  word-break: keep-all;
-  .dots { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
-  .dots i {
-    width: 5px; height: 5px; border-radius: 50%; background: #c4572a;
-    animation: searchDot 1.2s ease-in-out infinite;
+  .live {
+    width: 8px; height: 8px; border-radius: 50%; background: #c4572a;
+    box-shadow: 0 0 0 0 rgba(196, 87, 42, 0.4);
+    animation: livePulse 1.6s ease-out infinite;
   }
-  .dots i:nth-of-type(2) { animation-delay: 0.15s; }
-  .dots i:nth-of-type(3) { animation-delay: 0.3s; }
-  @keyframes searchDot { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
-  @media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: 0.7; } }
+  .elapsed { margin-left: auto; color: #8a8a8f; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(196, 87, 42, 0.45); } 100% { box-shadow: 0 0 0 8px rgba(196, 87, 42, 0); } }
+  @media (prefers-reduced-motion: reduce) { .live { animation: none; } }
 `;
 
 const SearchingTimelineArea = styled.div`
@@ -1340,24 +1351,25 @@ const NeedStateLabel = styled.span`
 const QuickChipButton = styled.button`
   display: inline-flex;
   align-items: center;
-  padding: 7px 14px;
-  border: 1px solid #e5e5e3;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: #242424;
+  background: #f5f3f0;
+  color: #4a4642;
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: all 0.15s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &::before { content: "↳"; color: #b0a89e; }
 
   &:hover {
-    background: #f8f8f7;
-    border-color: #dcdcd9;
-    transform: translateY(-1px);
+    background: #efe9e2;
+    color: #1f1d1a;
   }
 
   [data-theme="dark"] & {
@@ -1388,19 +1400,19 @@ const ComposerWrapper = styled.div`
       background-position: 0% 50%;
       filter: blur(14px);
       transform: scale(0.995);
-      opacity: 0.75;
+      opacity: 0.35;
     }
     50% {
       background-position: 100% 50%;
       filter: blur(18px);
       transform: scale(1.008);
-      opacity: 0.95;
+      opacity: 0.5;
     }
     100% {
       background-position: 0% 50%;
       filter: blur(14px);
       transform: scale(0.995);
-      opacity: 0.75;
+      opacity: 0.35;
     }
   }
 
@@ -1495,20 +1507,20 @@ const Composer = styled.form`
   -webkit-backdrop-filter: blur(20px);
   border-radius: 9999px;
   padding: 6px 8px 6px 22px;
-  border: 1.5px solid rgba(255, 85, 0, 0.35);
+  border: 1.5px solid rgba(255, 85, 0, 0.28);
   box-shadow:
-    0 0 0 1px rgba(255, 85, 0, 0.12),
-    0 4px 20px -2px rgba(255, 85, 0, 0.14),
-    0 12px 36px -4px rgba(255, 136, 64, 0.18);
+    0 0 0 1px rgba(255, 85, 0, 0.06),
+    0 4px 16px -4px rgba(255, 85, 0, 0.08),
+    0 10px 28px -8px rgba(255, 136, 64, 0.08);
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 
   &:hover {
     border-color: rgba(255, 85, 0, 0.55);
     box-shadow:
-      0 0 0 1.5px rgba(255, 85, 0, 0.2),
-      0 6px 24px -2px rgba(255, 85, 0, 0.2),
-      0 14px 40px -4px rgba(255, 136, 64, 0.22);
+      0 0 0 1.5px rgba(255, 85, 0, 0.12),
+      0 6px 20px -4px rgba(255, 85, 0, 0.12),
+      0 12px 32px -8px rgba(255, 136, 64, 0.12);
   }
 
   &:focus-within {
@@ -2254,7 +2266,7 @@ function AssistantResponse({
       <NarrativeBubble>
         {needStateLabels.length > 0 && (
           <NeedStateBlock aria-label="이해한 조건">
-            <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
+            <NeedStateLabel>이 조건으로 찾았어요 · 눌러서 바꿀 수 있어요</NeedStateLabel>
             <QuickChipsRow>
               {needStateLabels.map((label) => (
                 <QuickChipButton
@@ -2284,10 +2296,7 @@ function AssistantResponse({
         {places.some((place) => place.image?.sourceName) && (
           <Source>
             사진 출처:{" "}
-            {places
-              .map((place) => place.image?.sourceName)
-              .filter(Boolean)
-              .join(", ")}
+            {[...new Set(places.map((place) => place.image?.sourceName).filter(Boolean))].join(", ")}
           </Source>
         )}
         {evidenceSources.length > 0 && (
@@ -2573,12 +2582,13 @@ export default function JourneyChatInterface({
                   <div className="scene"><HanokMarketScene /></div>
                   <div className="status">
                   <SearchingTitle>
-                    한옥과 골목을 둘러보며 여정을 고르고 있어요
-                    <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+                    <span className="live" aria-hidden="true" />
+                    <span>여정을 고르고 있어요</span>
+                    <ElapsedTime />
                   </SearchingTitle>
                   {activeProgress ? (
                     <SearchingTimelineArea>
-                      <JourneyProgressTimeline progress={activeProgress} />
+                      <JourneyProgressTimeline progress={activeProgress} hideBubble />
                     </SearchingTimelineArea>
                   ) : (
                     <SearchingHint>{getPreparingCopy()}</SearchingHint>
