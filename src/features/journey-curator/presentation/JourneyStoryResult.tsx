@@ -805,7 +805,7 @@ const Compare = styled(motion.section)`
   padding-top: 16px;
   border-top: 2px solid #1f1d1a;
   h3 {
-    margin: 0 0 8px;
+    margin: 0 0 4px;
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -822,12 +822,10 @@ const Compare = styled(motion.section)`
     grid-template-columns: 56px minmax(0, 1fr) auto 20px;
     align-items: center;
     gap: 16px;
-    padding: 16px 4px;
+    padding: 12px 0;
     color: inherit;
     text-decoration: none;
-    transition: background-color 160ms ease;
   }
-  a:hover { background: #faf7f2; }
   a:hover .go { color: #c4572a; transform: translateX(2px); }
   a:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; border-radius: 8px; }
   .num {
@@ -844,8 +842,7 @@ const Compare = styled(motion.section)`
   .tags { display: flex; gap: 10px; color: #8a5b3d; font-size: 14px; font-weight: 600; white-space: nowrap; }
   .go { color: #b5b5ba; font-size: 18px; transition: color 160ms ease, transform 160ms ease; }
   .closing {
-    margin: 20px 0 0;
-    max-width: 72ch;
+    margin: 14px 0 0;
     color: #2b2925;
     font-size: 17px;
     line-height: 1.85;
