@@ -651,7 +651,7 @@ const Input = styled.input`
   outline: none;
   caret-color: ${palette.juhong[500]};
   font-family: inherit;
-  font-size: ${fontSize.base};
+  font-size: calc(${fontSize.base} - 1px);
   font-weight: 500;
   color: #111827;
   padding: 8px 0;
@@ -671,7 +671,7 @@ const Input = styled.input`
   }
 
   @media (max-width: 640px) {
-    font-size: 15px;
+    font-size: 14px;
     padding: 6px 0;
   }
 `;
@@ -767,12 +767,12 @@ const MoodChipsContainer = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 
   @media (max-width: 640px) {
-    gap: 8px;
-    margin-top: 8px;
+    gap: 7px;
+    margin-top: 7px;
   }
 `;
 
@@ -1046,6 +1046,7 @@ export default function JourneyHeroSearch({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isGenerating) return;
     if (!guardAuth()) return;
     const query = currentQuery.trim();
     if (!query) return;

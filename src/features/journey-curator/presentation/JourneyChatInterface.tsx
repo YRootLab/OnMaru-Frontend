@@ -576,104 +576,51 @@ const Bubble = styled.div<{ $user?: boolean }>`
   }
 `;
 
-function SparkleClusterIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="2.5" r="2.2" fill="#1562FF" />
-      <circle cx="9" cy="15.5" r="2.2" fill="#1562FF" />
-      <circle cx="2.5" cy="9" r="2.2" fill="#1562FF" />
-      <circle cx="15.5" cy="9" r="2.2" fill="#1562FF" />
-    </svg>
-  );
-}
-
 const SearchingCard = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: min(420px, 100%);
-  padding: 0;
-  background: transparent;
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  width: min(660px, 100%);
+  padding: 4px 12px 4px 0;
+
+  .scene { min-width: 0; border: 1px solid #e4e9e6; border-radius: 15px; overflow: hidden; }
+  .status { display: grid; gap: 16px; min-width: 0; }
 
   [data-theme="dark"] & {
-    background: transparent;
+    .scene { border-color: rgba(255, 255, 255, 0.12); }
   }
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    width: min(370px, 100%);
+    padding: 0;
+    .status { padding: 0 4px; }
+  }
+`;
+
+const SearchingHint = styled.p`
+  margin: 0;
+  color: #6b6b70;
+  font-size: 14px;
+  line-height: 1.55;
+`;
+
+const SearchingTitle = styled.p`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #1f1d1a;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  .live { width: 8px; height: 8px; border-radius: 50%; background: #c4572a; }
 `;
 
 const SearchingTimelineArea = styled.div`
   padding: 4px 6px 0;
-`;
-
-const SearchingStatusRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #555;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 2px 4px;
-
-  [data-theme="dark"] & {
-    color: rgba(216, 229, 255, 0.8);
-  }
-`;
-
-// 로딩 중 오니 마스코트가 AI와 함께 고민하는 연출: 둥실거리고 생각 스파클이 점멸한다.
-const OniThinking = styled.span`
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-
-  img {
-    width: 42px;
-    height: 42px;
-    object-fit: contain;
-    animation: oniBob 2.4s ease-in-out infinite;
-  }
-
-  .spark {
-    position: absolute;
-    top: -3px;
-    right: -5px;
-    display: inline-flex;
-    transform-origin: center;
-    animation: sparkPulse 1.6s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    img,
-    .spark {
-      animation: none;
-    }
-  }
-
-  @keyframes oniBob {
-    0%,
-    100% {
-      transform: translateY(0) rotate(-2deg);
-    }
-    50% {
-      transform: translateY(-4px) rotate(2deg);
-    }
-  }
-
-  @keyframes sparkPulse {
-    0%,
-    100% {
-      transform: scale(0.65);
-      opacity: 0.45;
-    }
-    50% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
 `;
 
 const ResponseContainer = styled.div`
@@ -2269,8 +2216,10 @@ export default function JourneyChatInterface({
   const [draft, setDraft] = useState("");
   const [drawerPinned, setDrawerPinned] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sendingRef = useRef(false);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
+  const isSending = isRunning || Boolean(pendingQuery);
   const cancelable = progress !== null && canCancel(progress);
   // 이번 화면에서 방금 끝난 실행의 답만 흘려 보낸다.
   const lastTurnForFresh = turns[turns.length - 1];
@@ -2289,9 +2238,14 @@ export default function JourneyChatInterface({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const query = draft.trim();
-    if (!query || isRunning || credits?.remainingMonthlyCredits === 0) return;
+    if (!query || isSending || sendingRef.current || credits?.remainingMonthlyCredits === 0) return;
+    sendingRef.current = true;
     setDraft("");
-    await onSend(query);
+    try {
+      await onSend(query);
+    } finally {
+      sendingRef.current = false;
+    }
   };
 
   return (
@@ -2500,26 +2454,20 @@ export default function JourneyChatInterface({
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
-                  <HanokMarketScene />
+                  <div className="scene"><HanokMarketScene /></div>
+                  <div className="status">
+                  <SearchingTitle>
+                    <span className="live" aria-hidden="true" />
+                    <span>온이가 어울리는 여정을 살펴보고 있어요</span>
+                  </SearchingTitle>
                   {activeProgress ? (
                     <SearchingTimelineArea>
                       <JourneyProgressTimeline progress={activeProgress} />
                     </SearchingTimelineArea>
                   ) : (
-                    <SearchingStatusRow>
-                      <OniThinking>
-                        <img
-                          src="/images/character/Oni_search.png"
-                          alt=""
-                          aria-hidden="true"
-                        />
-                        <span className="spark">
-                          <SparkleClusterIcon />
-                        </span>
-                      </OniThinking>
-                      <span>{getPreparingCopy()}</span>
-                    </SearchingStatusRow>
+                    <SearchingHint>{getPreparingCopy()}</SearchingHint>
                   )}
+                  </div>
                 </SearchingCard>
               </MessageGroup>
             )}
@@ -2567,7 +2515,7 @@ export default function JourneyChatInterface({
                     placeholder="여행 조건을 이어서 물어보세요"
                     aria-label="여행 질문"
                     disabled={
-                      isRunning || credits?.remainingMonthlyCredits === 0
+                      isSending || credits?.remainingMonthlyCredits === 0
                     }
                   />
                   {cancelable ? (
@@ -2577,7 +2525,7 @@ export default function JourneyChatInterface({
                   ) : (
                     <SendButton
                       type="submit"
-                      disabled={!draft.trim() || isRunning}
+                      disabled={!draft.trim() || isSending}
                     >
                       보내기
                     </SendButton>
