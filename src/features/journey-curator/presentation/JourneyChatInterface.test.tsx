@@ -748,10 +748,10 @@ describe("JourneyChatInterface", () => {
   });
 
   it("keeps suggested quick chips aligned with backend AI supported scope without blocked keywords", () => {
-    const markup = renderToStaticMarkup(
+    const render = (activeExplorationId: string | null) => renderToStaticMarkup(
       <JourneyChatInterface
         explorations={[]}
-        activeExplorationId={null}
+        activeExplorationId={activeExplorationId}
         turns={[]}
         pendingQuery={null}
         progress={null}
@@ -766,8 +766,12 @@ describe("JourneyChatInterface", () => {
       />,
     );
 
+    // 빈 시작 화면에는 예시 질문만 두고 입력창 칩은 숨긴다.
+    expect(render(null)).not.toContain("근처 전통시장도 함께 넣어줘");
+    const markup = render("exp-1");
     expect(markup).toContain("근처 전통시장도 함께 넣어줘");
     expect(markup).toContain("도보로 걷기 편한 동선으로 바꿔줘");
+    expect(markup).not.toContain("역사 해설이 있는 명소 위주로 볼래");
     expect(markup).not.toContain("주변 맛집도 함께 알려줘");
     expect(markup).not.toContain("대중교통으로 가기 편해?");
   });

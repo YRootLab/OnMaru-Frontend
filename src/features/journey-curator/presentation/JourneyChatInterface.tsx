@@ -34,6 +34,7 @@ import {
   getPreparingCopy,
 } from "../domain/journeyStepCopy";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
+import HanokMarketScene from "./HanokMarketScene";
 import JourneyStoryResult, { shortLocation } from "./JourneyStoryResult";
 
 export type ClarificationAnswer = {
@@ -585,22 +586,6 @@ const SearchingCard = styled.div`
   [data-theme="dark"] & {
     background: transparent;
   }
-`;
-
-const JourneyScene = styled.div`
-  position: relative;
-  height: 154px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #f5f5f4;
-  border-radius: 14px;
-  .ground { width: 154px; height: 84px; transform: rotate(-30deg) skew(20deg); background: #e5e5e3; border-radius: 12px; box-shadow: 14px 12px 0 #cdcdca; }
-  .house { position: absolute; top: 34px; left: calc(50% - 29px); width: 58px; height: 58px; background: #fff8ee; border: 2px solid #b88c68; transform: skewY(-18deg); box-shadow: 12px 8px 0 #d6b59a; }
-  .roof { position: absolute; top: 22px; left: calc(50% - 37px); width: 74px; height: 30px; background: #544a44; transform: skewY(-18deg); border-radius: 6px 6px 2px 2px; }
-  .path { position: absolute; top: 110px; left: calc(50% + 12px); width: 38px; height: 13px; border-radius: 50%; background: #fa6a30; animation: travel 2.8s ease-in-out infinite; }
-  @keyframes travel { 0%, 100% { transform: translate(-42px, 14px); opacity: .45; } 50% { transform: translate(32px, -15px); opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .path { animation: none; opacity: 1; } }
 `;
 
 const SearchingTimelineArea = styled.div`
@@ -1175,6 +1160,18 @@ const ComposerArea = styled.div`
   @media (max-width: 720px) {
     padding: 10px 12px 12px;
   }
+`;
+
+const ComposerError = styled.p`
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #f3c7b3;
+  border-radius: 14px;
+  background: #fff5f0;
+  color: #8a2f12;
+  font-size: 15px;
+  line-height: 1.55;
+  word-break: keep-all;
 `;
 
 const ComposerInner = styled.div`
@@ -2485,9 +2482,7 @@ export default function JourneyChatInterface({
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
-                  <JourneyScene role="img" aria-label="한옥과 산책길을 따라 여정을 준비하는 모습">
-                    <span className="ground" /><span className="house" /><span className="roof" /><span className="path" />
-                  </JourneyScene>
+                  <HanokMarketScene />
                   {activeProgress ? (
                     <SearchingTimelineArea>
                       <JourneyProgressTimeline progress={activeProgress} />
@@ -2510,17 +2505,14 @@ export default function JourneyChatInterface({
                 </SearchingCard>
               </MessageGroup>
             )}
-            {error && (
-              <MessageGroup>
-                <Bubble>{error}</Bubble>
-              </MessageGroup>
-            )}
           </Transcript>
 
           <ComposerArea>
             <ComposerInner>
+              {error && <ComposerError role="alert">{error}</ComposerError>}
+              {(activeExplorationId || pendingQuery) && (
               <ComposerChipsRow aria-label="추천 질문 키워드">
-                {DEFAULT_SUGGESTED_KEYWORDS.map((keyword) => (
+                {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
                   <QuickChipButton
                     key={keyword}
                     type="button"
@@ -2530,6 +2522,7 @@ export default function JourneyChatInterface({
                   </QuickChipButton>
                 ))}
               </ComposerChipsRow>
+              )}
 
               <ComposerWrapper
                 onMouseMove={(e) => {
