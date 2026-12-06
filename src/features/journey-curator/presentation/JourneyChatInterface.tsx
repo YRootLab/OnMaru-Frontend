@@ -67,7 +67,7 @@ type Props = {
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
-  credits?: { remainingMonthlyCredits: number; monthlyLimit?: number; usedMonthlyCredits?: number; nextResetDate: string } | null;
+  credits?: { remainingMonthlyCredits: number; monthlyLimit?: number; usedMonthlyCredits?: number; nextResetDate: string; dailyLimit?: number | null; remainingDailyCredits?: number | null; dailyResetAt?: string | null } | null;
   creditsLoading?: boolean;
   creditsUnavailable?: boolean;
 };
@@ -384,6 +384,24 @@ const ConversationButton = styled.button<{ $active: boolean }>`
     flex: 0 0 190px;
   }
 `;
+
+/** 월 잔여와 하루 잔여를 함께 보여 준다. 하루 한도가 먼저 막히면 그 이유와 풀리는 시각을 앞세운다. */
+export function creditNoticeText(credits: {
+  remainingMonthlyCredits: number; monthlyLimit?: number; nextResetDate: string;
+  dailyLimit?: number | null; remainingDailyCredits?: number | null; dailyResetAt?: string | null;
+}): string {
+  if (credits.remainingMonthlyCredits === 0) return "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.";
+  const monthly = `이번 달 ${credits.remainingMonthlyCredits}/${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회`;
+  if (credits.dailyLimit == null || credits.remainingDailyCredits == null) return `${monthly} 남음 · ${credits.nextResetDate} 초기화`;
+  if (credits.remainingDailyCredits === 0) {
+    const at = credits.dailyResetAt ? new Date(credits.dailyResetAt) : null;
+    const when = at && Number.isFinite(at.getTime())
+      ? at.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
+      : "내일";
+    return `오늘 추천 ${credits.dailyLimit}회를 모두 썼어요 · ${when}부터 다시 이용할 수 있어요`;
+  }
+  return `오늘 ${credits.remainingDailyCredits}/${credits.dailyLimit}회 · ${monthly} 남음`;
+}
 
 /** 부제가 제목과 같은 질문을 되풀이하지 않도록, 겹치면 상태와 시간을 보여 준다. */
 function conversationSubtitle(conversation: ExplorationSummary): string {
@@ -2569,11 +2587,9 @@ export default function JourneyChatInterface({
               <ComposerNotice>
                 {!creditsLoading && credits && (
                   <CreditNotice
-                    $exhausted={credits.remainingMonthlyCredits === 0}
+                    $exhausted={credits.remainingMonthlyCredits === 0 || credits.remainingDailyCredits === 0}
                   >
-                    {credits.remainingMonthlyCredits === 0
-                      ? "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요."
-                      : `이번 달 ${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회 중 ${credits.remainingMonthlyCredits}회 남음 · ${credits.nextResetDate} 초기화`}
+                    {creditNoticeText(credits)}
                   </CreditNotice>
                 )}
                 {!creditsLoading && creditsUnavailable && (
