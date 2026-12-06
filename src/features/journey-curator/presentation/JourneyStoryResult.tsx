@@ -201,7 +201,7 @@ const Chapter = styled(motion.article, {
   row-gap: 28px;
   align-items: start;
   margin: 0;
-  padding: 0 0 64px;
+  padding: 0 0 52px;
   scroll-margin-top: 96px;
 
   /* 장소 경계: 상자 대신 굵은 상단 선과 순번 표식으로 구분해 좌우 여백을 늘리지 않는다. */
@@ -441,14 +441,13 @@ const SourceDisclosure = styled.div`
   }
 `;
 
-const ActionsRow = styled.div`
-  grid-column: 1 / -1;
-`;
+
 
 const WhyBlock = styled.div`
   display: grid;
   gap: 6px;
   margin-top: 6px;
+  max-width: 72ch;
 `;
 
 const NameRow = styled.div`
@@ -457,13 +456,7 @@ const NameRow = styled.div`
   gap: 12px;
 `;
 
-const RankNum = styled.span`
-  color: #b8a99a;
-  font-size: 22px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-`;
+
 
 const ExperienceList = styled.ul`
   display: grid;
@@ -674,6 +667,7 @@ const Note = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
+  max-width: 88ch;
   padding: 16px 0 0;
   border-top: 1px solid #e9e2da;
   strong {
@@ -996,7 +990,6 @@ function PlaceChapter({
       <Body data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
           <NameRow>
-            <RankNum aria-label={`${index + 1}위`}>{String(index + 1).padStart(2, "0")}</RankNum>
             <PlaceName>
               <a
                 href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
@@ -1066,6 +1059,55 @@ function PlaceChapter({
             <Shimmer style={{ width: "70%" }} />
           </div>
         )}
+        <motion.div variants={reduce ? undefined : lineVariants}>
+          <Actions>
+            <a
+              href={mapHref(place)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onOpen?.()}
+            >
+              지도에서 보기{" "}
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={15}
+                aria-hidden="true"
+              />
+            </a>
+            <button
+              type="button"
+              aria-pressed={isBookmarked}
+              onClick={() =>
+                toggleBookmark({
+                  id: place.ref.id,
+                  name: place.title,
+                  category: place.category,
+                  image: place.image?.url,
+                  lat: place.location?.latitude,
+                  lng: place.location?.longitude,
+                })
+              }
+            >
+              <HugeiconsIcon
+                icon={Bookmark01Icon}
+                size={15}
+                fill={isBookmarked ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+              {isBookmarked ? "저장됨" : "저장"}
+            </button>
+            {extra && !curated?.whyForYou && extra.length > 90 && (
+              <button
+                type="button"
+                className="linklike"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+              >
+                {open ? "접기" : "더 읽기"}
+              </button>
+            )}
+          </Actions>
+        </motion.div>
       </Body>
       {(hasDeepStory || hasDeepAside || reviews?.length || extra) && (
         <Deep $split={hasDeepAside || Boolean(reviews?.length) || Boolean(curated?.sources?.length)}>
@@ -1154,57 +1196,7 @@ function PlaceChapter({
           </DeepAside>
         </Deep>
       )}
-      <ActionsRow>
-        <motion.div variants={reduce ? undefined : lineVariants}>
-          <Actions>
-            <a
-              href={mapHref(place)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => onOpen?.()}
-            >
-              지도에서 보기{" "}
-              <HugeiconsIcon
-                icon={ArrowUpRight01Icon}
-                size={15}
-                aria-hidden="true"
-              />
-            </a>
-            <button
-              type="button"
-              aria-pressed={isBookmarked}
-              onClick={() =>
-                toggleBookmark({
-                  id: place.ref.id,
-                  name: place.title,
-                  category: place.category,
-                  image: place.image?.url,
-                  lat: place.location?.latitude,
-                  lng: place.location?.longitude,
-                })
-              }
-            >
-              <HugeiconsIcon
-                icon={Bookmark01Icon}
-                size={15}
-                fill={isBookmarked ? "currentColor" : "none"}
-                aria-hidden="true"
-              />
-              {isBookmarked ? "저장됨" : "저장"}
-            </button>
-            {extra && !curated?.whyForYou && extra.length > 90 && (
-              <button
-                type="button"
-                className="linklike"
-                aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
-              >
-                {open ? "접기" : "더 읽기"}
-              </button>
-            )}
-          </Actions>
-        </motion.div>
-      </ActionsRow>
+
     </Chapter>
   );
 }
