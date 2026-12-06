@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useId, useRef, useState } from "react";
+import { isCurationBusy, subscribeCurationBusy } from "../api/journeyCurationApi";
+import { FormEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -2394,7 +2395,9 @@ export default function JourneyChatInterface({
   const sendingRef = useRef(false);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
-  const isSending = isRunning || Boolean(pendingQuery);
+  // 장소 검색 실행뿐 아니라, 그 뒤 AI가 장소 본문을 쓰는 동안에도 새 질문을 막는다.
+  const curationBusy = useSyncExternalStore(subscribeCurationBusy, isCurationBusy, () => false);
+  const isSending = isRunning || Boolean(pendingQuery) || curationBusy;
   const cancelable = progress !== null && canCancel(progress);
   // 이번 화면에서 방금 끝난 실행의 답만 흘려 보낸다.
   const lastTurnForFresh = turns[turns.length - 1];

@@ -42,3 +42,20 @@ describe('streamJourneyCuration', () => {
     expect(onUpdate.mock.calls.at(-1)?.[0].curation.places).toHaveLength(1);
   });
 });
+
+describe('curation busy flag', () => {
+  it('stays busy until every running curation releases, and release is idempotent', async () => {
+    const { markCurationBusy, isCurationBusy, subscribeCurationBusy } = await import('./journeyCurationApi');
+    const seen: boolean[] = [];
+    const unsubscribe = subscribeCurationBusy(() => seen.push(isCurationBusy()));
+    const a = markCurationBusy();
+    const b = markCurationBusy();
+    a();
+    a();
+    expect(isCurationBusy()).toBe(true);
+    b();
+    expect(isCurationBusy()).toBe(false);
+    expect(seen).toEqual([true, true, true, false]);
+    unsubscribe();
+  });
+});
