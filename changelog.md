@@ -490,8 +490,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 - 언어 접두사가 있는 인증 화면에서 카카오 로그인 시 홈으로 복귀하도록 수정. BE Issue YRootLab/OnMaru-backend#934.
 - 인증 복귀 테스트 13개, 프로덕션 빌드 통과.
+
 # 2026-12-07
 
 - AI 여정 홈 검색창의 글자 크기와 추천 태그 간격을 조정했습니다.
 - 여정 대기 장면을 온이가 한옥 골목과 전통시장을 탐색하는 이미지로 교체하고, 질문 전송 직후 중복 전송을 막았습니다.
-
