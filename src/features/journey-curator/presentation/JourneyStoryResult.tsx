@@ -515,6 +515,7 @@ const PlaceName = styled.h3`
   a svg { color: #b8a99a; flex-shrink: 0; }
   a:hover { color: #9a3f19; border-bottom-color: rgba(154, 63, 25, 0.35); }
   a:hover svg { color: #9a3f19; }
+  a:hover .n { color: #9a3f19; }
   a:focus-visible { outline: 2px solid #c4572a; outline-offset: 3px; border-radius: 4px; }
 
   [data-theme="dark"] & {
@@ -819,14 +820,13 @@ const Compare = styled(motion.section)`
   li + li { border-top: 1px solid rgba(31, 29, 26, 0.1); }
   a {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto 20px;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     align-items: center;
     gap: 16px;
     padding: 12px 0;
     color: inherit;
     text-decoration: none;
   }
-  a:hover .go { color: #c4572a; transform: translateX(2px); }
   a:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; border-radius: 8px; }
   .num {
     color: #1f1d1a;
@@ -840,7 +840,6 @@ const Compare = styled(motion.section)`
   .n { font-size: 17px; font-weight: 700; color: #1f1d1a; word-break: keep-all; }
   .t { font-size: 15px; color: #55555a; line-height: 1.5; word-break: keep-all; }
   .tags { display: flex; gap: 10px; color: #8a5b3d; font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .go { color: #b5b5ba; font-size: 18px; transition: color 160ms ease, transform 160ms ease; }
   .closing {
     margin: 14px 0 0;
     color: #2b2925;
@@ -849,7 +848,7 @@ const Compare = styled(motion.section)`
     word-break: keep-all;
   }
   @media (max-width: 640px) {
-    a { grid-template-columns: 40px minmax(0, 1fr) 16px; gap: 12px; }
+    a { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
     .num { font-size: 24px; }
     .tags { display: none; }
   }
@@ -1380,7 +1379,6 @@ export default function JourneyStoryResult({
                   <span className="tags">
                     {(curated?.vibeTags ?? []).slice(0, 2).map((tag) => <span key={tag}>#{tag}</span>)}
                   </span>
-                  <span className="go" aria-hidden="true">→</span>
                 </a>
               </li>
             ))}

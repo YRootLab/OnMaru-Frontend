@@ -1365,7 +1365,6 @@ const QuickChipButton = styled.button`
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 
-  &::before { content: "↳"; color: #b0a89e; }
 
   &:hover {
     background: #efe9e2;
