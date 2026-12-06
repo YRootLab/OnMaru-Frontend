@@ -67,7 +67,15 @@ type Props = {
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
-  credits?: { remainingMonthlyCredits: number; monthlyLimit?: number; usedMonthlyCredits?: number; nextResetDate: string; dailyLimit?: number | null; remainingDailyCredits?: number | null; dailyResetAt?: string | null } | null;
+  credits?: {
+    remainingMonthlyCredits: number;
+    monthlyLimit?: number;
+    usedMonthlyCredits?: number;
+    nextResetDate: string;
+    dailyLimit?: number | null;
+    remainingDailyCredits?: number | null;
+    dailyResetAt?: string | null;
+  } | null;
   creditsLoading?: boolean;
   creditsUnavailable?: boolean;
 };
@@ -387,17 +395,24 @@ const ConversationButton = styled.button<{ $active: boolean }>`
 
 /** 월 잔여와 하루 잔여를 함께 보여 준다. 하루 한도가 먼저 막히면 그 이유와 풀리는 시각을 앞세운다. */
 export function creditNoticeText(credits: {
-  remainingMonthlyCredits: number; monthlyLimit?: number; nextResetDate: string;
-  dailyLimit?: number | null; remainingDailyCredits?: number | null; dailyResetAt?: string | null;
+  remainingMonthlyCredits: number;
+  monthlyLimit?: number;
+  nextResetDate: string;
+  dailyLimit?: number | null;
+  remainingDailyCredits?: number | null;
+  dailyResetAt?: string | null;
 }): string {
-  if (credits.remainingMonthlyCredits === 0) return "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.";
+  if (credits.remainingMonthlyCredits === 0)
+    return "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.";
   const monthly = `이번 달 ${credits.remainingMonthlyCredits}/${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회`;
-  if (credits.dailyLimit == null || credits.remainingDailyCredits == null) return `${monthly} 남음 · ${credits.nextResetDate} 초기화`;
+  if (credits.dailyLimit == null || credits.remainingDailyCredits == null)
+    return `${monthly} 남음 · ${credits.nextResetDate} 초기화`;
   if (credits.remainingDailyCredits === 0) {
     const at = credits.dailyResetAt ? new Date(credits.dailyResetAt) : null;
-    const when = at && Number.isFinite(at.getTime())
-      ? at.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
-      : "내일";
+    const when =
+      at && Number.isFinite(at.getTime())
+        ? at.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
+        : "내일";
     return `오늘 추천 ${credits.dailyLimit}회를 모두 썼어요 · ${when}부터 다시 이용할 수 있어요`;
   }
   return `오늘 ${credits.remainingDailyCredits}/${credits.dailyLimit}회 · ${monthly} 남음`;
@@ -408,12 +423,21 @@ function conversationSubtitle(conversation: ExplorationSummary): string {
   const normalize = (value: string) => value.replace(/[\s?!.~…]/g, "");
   const preview = conversation.lastUserQueryPreview?.trim() ?? "";
   const title = normalize(conversation.title ?? "");
-  const repeats = !preview || (title.length > 0 && normalize(preview).startsWith(title.slice(0, Math.max(1, title.length - 1))));
+  const repeats =
+    !preview ||
+    (title.length > 0 &&
+      normalize(preview).startsWith(
+        title.slice(0, Math.max(1, title.length - 1)),
+      ));
   if (!repeats) return `최근 질문 · ${preview}`;
   const status =
-    conversation.latestRunStatus === "COMPLETED" ? "추천 완료"
-      : conversation.latestRunStatus === "FAILED" ? "추천 실패"
-        : conversation.latestRunStatus ? "추천 중" : "여정 대화";
+    conversation.latestRunStatus === "COMPLETED"
+      ? "추천 완료"
+      : conversation.latestRunStatus === "FAILED"
+        ? "추천 실패"
+        : conversation.latestRunStatus
+          ? "추천 중"
+          : "여정 대화";
   return `${status} · ${relativeTime(conversation.updatedAt)}`;
 }
 
@@ -427,7 +451,10 @@ function relativeTime(iso: string): string {
   if (hours < 24) return `${hours}시간 전`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}일 전`;
-  return new Date(iso).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+  return new Date(iso).toLocaleDateString("ko-KR", {
+    month: "long",
+    day: "numeric",
+  });
 }
 
 const ConversationTitle = styled.span`
@@ -584,11 +611,22 @@ const SearchingCard = styled.div`
   width: min(660px, 100%);
   padding: 4px 12px 4px 0;
 
-  .scene { min-width: 0; border: 1px solid #e4e9e6; border-radius: 15px; overflow: hidden; }
-  .status { display: grid; gap: 16px; min-width: 0; }
+  .scene {
+    min-width: 0;
+    border: 1px solid #e4e9e6;
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .status {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
 
   [data-theme="dark"] & {
-    .scene { border-color: rgba(255, 255, 255, 0.12); }
+    .scene {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
   }
 
   @media (max-width: 560px) {
@@ -596,7 +634,9 @@ const SearchingCard = styled.div`
     gap: 14px;
     width: min(370px, 100%);
     padding: 0;
-    .status { padding: 0 4px; }
+    .status {
+      padding: 0 4px;
+    }
   }
 `;
 
@@ -616,7 +656,12 @@ const SearchingTitle = styled.p`
   font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
-  .live { width: 8px; height: 8px; border-radius: 50%; background: #c4572a; }
+  .live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c4572a;
+  }
 `;
 
 const SearchingTimelineArea = styled.div`
@@ -2238,7 +2283,13 @@ export default function JourneyChatInterface({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const query = draft.trim();
-    if (!query || isSending || sendingRef.current || credits?.remainingMonthlyCredits === 0) return;
+    if (
+      !query ||
+      isSending ||
+      sendingRef.current ||
+      credits?.remainingMonthlyCredits === 0
+    )
+      return;
     sendingRef.current = true;
     setDraft("");
     try {
@@ -2454,19 +2505,21 @@ export default function JourneyChatInterface({
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
-                  <div className="scene"><HanokMarketScene /></div>
+                  <div className="scene">
+                    <HanokMarketScene />
+                  </div>
                   <div className="status">
-                  <SearchingTitle>
-                    <span className="live" aria-hidden="true" />
-                    <span>온이가 어울리는 여정을 살펴보고 있어요</span>
-                  </SearchingTitle>
-                  {activeProgress ? (
-                    <SearchingTimelineArea>
-                      <JourneyProgressTimeline progress={activeProgress} />
-                    </SearchingTimelineArea>
-                  ) : (
-                    <SearchingHint>{getPreparingCopy()}</SearchingHint>
-                  )}
+                    <SearchingTitle>
+                      <span className="live" aria-hidden="true" />
+                      <span>온이가 어울리는 여정을 살펴보고 있어요</span>
+                    </SearchingTitle>
+                    {activeProgress ? (
+                      <SearchingTimelineArea>
+                        <JourneyProgressTimeline progress={activeProgress} />
+                      </SearchingTimelineArea>
+                    ) : (
+                      <SearchingHint>{getPreparingCopy()}</SearchingHint>
+                    )}
                   </div>
                 </SearchingCard>
               </MessageGroup>
@@ -2477,17 +2530,17 @@ export default function JourneyChatInterface({
             <ComposerInner>
               {error && <ComposerError role="alert">{error}</ComposerError>}
               {(activeExplorationId || pendingQuery) && (
-              <ComposerChipsRow aria-label="추천 질문 키워드">
-                {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
-                  <QuickChipButton
-                    key={keyword}
-                    type="button"
-                    onClick={() => handleChipClick(keyword)}
-                  >
-                    {keyword}
-                  </QuickChipButton>
-                ))}
-              </ComposerChipsRow>
+                <ComposerChipsRow aria-label="추천 질문 키워드">
+                  {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
+                    <QuickChipButton
+                      key={keyword}
+                      type="button"
+                      onClick={() => handleChipClick(keyword)}
+                    >
+                      {keyword}
+                    </QuickChipButton>
+                  ))}
+                </ComposerChipsRow>
               )}
 
               <ComposerWrapper
@@ -2535,7 +2588,10 @@ export default function JourneyChatInterface({
               <ComposerNotice>
                 {!creditsLoading && credits && (
                   <CreditNotice
-                    $exhausted={credits.remainingMonthlyCredits === 0 || credits.remainingDailyCredits === 0}
+                    $exhausted={
+                      credits.remainingMonthlyCredits === 0 ||
+                      credits.remainingDailyCredits === 0
+                    }
                   >
                     {creditNoticeText(credits)}
                   </CreditNotice>
@@ -2545,7 +2601,9 @@ export default function JourneyChatInterface({
                     추천 횟수를 확인할 수 없어요.
                   </CreditNotice>
                 )}
-                <span>AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.</span>
+                <span>
+                  AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.
+                </span>
               </ComposerNotice>
             </ComposerInner>
           </ComposerArea>
