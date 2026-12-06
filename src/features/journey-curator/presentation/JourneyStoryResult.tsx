@@ -201,7 +201,7 @@ const Chapter = styled(motion.article, {
   row-gap: 28px;
   align-items: start;
   margin: 0;
-  padding: 0 0 52px;
+  padding: 0 0 36px;
   scroll-margin-top: 96px;
 
   /* 장소 경계: 상자 대신 굵은 상단 선과 순번 표식으로 구분해 좌우 여백을 늘리지 않는다. */
@@ -361,7 +361,7 @@ const Deep = styled.section<{ $split: boolean }>`
   grid-template-columns: ${({ $split }) => ($split ? "minmax(0, 1.55fr) minmax(280px, 1fr)" : "minmax(0, 1fr)")};
   gap: 40px;
   align-items: start;
-  padding-top: 28px;
+  padding-top: 24px;
   border-top: 1px solid rgba(31, 29, 26, 0.08);
   @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
