@@ -460,9 +460,7 @@ export default function PlaceDetail() {
                 </BadgeRow>
               )}
               <ContentTagChips
-                tags={placeIsHanok
-                  ? data?.contentTags
-                  : data?.contentTags?.filter((t) => !/(한옥|고택|종택)/.test(t))}
+                tags={data?.contentTags}
                 max={5}
               />
               {smartFeatures.length > 0 && (

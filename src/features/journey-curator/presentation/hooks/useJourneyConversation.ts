@@ -107,6 +107,7 @@ export function useJourneyConversation(
   const acceptedRef = useRef<RunAccepted | null>(null);
   const latestSequenceRef = useRef(0);
   const recoveringRunIdsRef = useRef(new Set<string>());
+  const resumeRunRef = useRef<((accepted: RunAccepted) => Promise<void>) | null>(null);
   const selectionVersionRef = useRef(0);
   const explorationsRef = useRef<ExplorationSummary[]>([]);
   const requestInFlightRef = useRef(false);
@@ -220,6 +221,23 @@ export function useJourneyConversation(
         olderCursor: turnPage.nextCursor,
         hasOlderTurns: turnPage.hasMore,
       }));
+
+      // 새로고침·기존 대화 재진입: 실행 중인 run은 서버가 준 eventsUrl로 다시 구독한다.
+      const activeRun = snapshot.latestRun;
+      if (isActiveRun(activeRun) && activeRun?.eventsUrl && !unsubscribeRef.current) {
+        const base = `/api/v1/explorations/${encodeURIComponent(explorationId)}`;
+        const resumed: RunAccepted = {
+          schemaVersion: activeRun.schemaVersion,
+          explorationId,
+          runId: activeRun.runId,
+          stateVersion: 0,
+          runUrl: `${base}/runs/${encodeURIComponent(activeRun.runId)}`,
+          eventsUrl: activeRun.eventsUrl,
+          snapshotUrl: base,
+        };
+        acceptedRef.current = resumed;
+        void resumeRunRef.current?.(resumed);
+      }
     } catch {
       if (version !== loadVersionRef.current) return;
       setState((current) => ({ ...current, loading: false, error: '대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' }));
@@ -248,8 +266,10 @@ export function useJourneyConversation(
         return;
       }
 
+      // reset 이후에는 최신 snapshot의 eventsUrl을 우선한다.
+      const eventsUrl = run.eventsUrl || accepted.eventsUrl;
       unsubscribeRef.current = repository.subscribeToRunEvents(
-        accepted.eventsUrl,
+        eventsUrl,
         (frame: JourneySseFrame) => {
           if (activeIdRef.current !== accepted.explorationId) return;
           cancelReconnectFallback();
@@ -329,6 +349,8 @@ export function useJourneyConversation(
       recoveringRunIdsRef.current.delete(accepted.runId);
     }
   }, [cancelReconnectFallback, closeStream, loadConversation, refreshSidebar, repository]);
+
+  resumeRunRef.current = recoverAcceptedRun;
 
   const beginRun = useCallback(async (accepted: RunAccepted) => {
     acceptedRef.current = accepted;

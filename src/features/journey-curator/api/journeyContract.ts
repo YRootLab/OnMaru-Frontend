@@ -65,6 +65,8 @@ export type JourneyRunSnapshot = {
   startedAt: string | null;
   deadlineAt: string;
   error: { code: string; requestId: string } | null;
+  /** 서버가 내려주는 현재-origin SSE 주소. QUEUED/RUNNING일 때만 값이 있다. */
+  eventsUrl?: string | null;
 };
 
 export type JourneyStageFrame = {
