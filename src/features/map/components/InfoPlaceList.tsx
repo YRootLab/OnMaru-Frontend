@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { isOnmaruApiError } from '@/lib/api/errors';
@@ -244,6 +244,7 @@ export default function InfoPlaceList() {
   const infoRegionName = useMapStore((s) => s.infoRegionName);
   const setInfoRegionCode = useMapStore((s) => s.setInfoRegionCode);
   const retryInfoList = useMapStore((s) => s.retryInfoList);
+  const [initialLoadTimedOut, setInitialLoadTimedOut] = useState(false);
   const {
     isInfoHome,
     returnToInfoHome,
@@ -261,8 +262,18 @@ export default function InfoPlaceList() {
 
   const handleRetry = () => {
     cursorRecoveryScopeRef.current = '';
+    setInitialLoadTimedOut(false);
     retryInfoList();
   };
+
+  useEffect(() => {
+    if (!isListLoading || listItems.length > 0) {
+      setInitialLoadTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setInitialLoadTimedOut(true), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [infoCategory, infoRegionCode, isListLoading, listItems.length]);
 
   // Callback ref: sets up the IntersectionObserver when the sentinel element mounts,
   // so it works even when the sentinel first renders after listItems arrive.
@@ -436,7 +447,7 @@ export default function InfoPlaceList() {
         </CountLabel>
       </StickyHeader>
 
-      {isListLoading && listItems.length === 0 ? (
+      {isListLoading && listItems.length === 0 && !initialLoadTimedOut ? (
         <SkeletonWrapper aria-busy="true" aria-label="장소 목록을 불러오는 중이에요">
           {[1, 2, 3, 4, 5, 6].map((k) => (
             <SkeletonItem key={k}>
