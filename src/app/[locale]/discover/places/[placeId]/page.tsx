@@ -56,7 +56,7 @@ export default async function PlaceDetailPage({
           },
         }),
         ...(place.images[0] && { image: place.images[0] }),
-        url: `https://onmaru.site/ko/discover/places/${placeId}`,
+        url: `https://onmaru.site/ko/discover/places/${encodeURIComponent(decoded)}`,
       }
     : null;
 
