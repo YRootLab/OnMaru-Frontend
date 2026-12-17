@@ -148,7 +148,7 @@ async function requestViewport(
     method: 'GET',
     params: queryParams,
     signal,
-    retry: false,
+    retry: true,
   });
   return parseMapViewportResponse(response);
 }

@@ -651,7 +651,7 @@ const Input = styled.input`
   outline: none;
   caret-color: ${palette.juhong[500]};
   font-family: inherit;
-  font-size: ${fontSize.base};
+  font-size: calc(${fontSize.base} - 1px);
   font-weight: 500;
   color: #111827;
   padding: 8px 0;
@@ -671,7 +671,7 @@ const Input = styled.input`
   }
 
   @media (max-width: 640px) {
-    font-size: 15px;
+    font-size: 14px;
     padding: 6px 0;
   }
 `;
@@ -767,12 +767,12 @@ const MoodChipsContainer = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 14px;
+  margin-top: 16px;
 
   @media (max-width: 640px) {
-    gap: 8px;
-    margin-top: 8px;
+    gap: 11px;
+    margin-top: 13px;
   }
 `;
 
@@ -925,7 +925,6 @@ export default function JourneyHeroSearch({
   const currentQuery = useJourneyStore((s) => s.currentQuery);
   const setQuery = useJourneyStore((s) => s.setQuery);
   const activeMood = useJourneyStore((s) => s.activeMood);
-  const selectMood = useJourneyStore((s) => s.selectMood);
   const submitSearch = useJourneyStore((s) => s.submitSearch);
   const refinePlan = useJourneyStore((s) => s.refinePlan);
   const cancelRun = useJourneyStore((s) => s.cancelRun);
@@ -1046,6 +1045,7 @@ export default function JourneyHeroSearch({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isGenerating) return;
     if (!guardAuth()) return;
     const query = currentQuery.trim();
     if (!query) return;
@@ -1248,7 +1248,9 @@ export default function JourneyHeroSearch({
                       !moodQuery.includes(typed)
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
-                    selectMood(mood.id);
+                    // 검색창 제출과 같은 경로: 여정 화면으로만 이동하고 실행은 그 화면이 한 번만 시작한다.
+                    // (예전 selectMood는 홈에서 실행을 따로 시작해 모달이 뜨고 실행이 두 번 일어났다.)
+                    setIsNavigating(true);
                     navigateToJourney(
                       `/journey?query=${encodeURIComponent(combinedQuery)}`,
                     );

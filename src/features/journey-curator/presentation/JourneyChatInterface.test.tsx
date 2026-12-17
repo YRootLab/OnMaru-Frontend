@@ -298,6 +298,13 @@ describe("JourneyChatInterface", () => {
       expect(markup).toContain(">취소</button>");
     });
 
+    it("disables sending immediately after a question is submitted, before the run starts", () => {
+      const markup = renderChat({ pendingQuery: "서울 한옥 추천해줘" });
+      expect(markup).toContain("온이가 어울리는 여정을 살펴보고 있어요");
+      expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>보내기<\/button>/);
+      expect(markup).toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
+    });
+
     it("shows the remaining credit badge and disables the composer at zero", () => {
       const markup = renderChat({
         credits: { remainingMonthlyCredits: 0, nextResetDate: "2027-01-01" },
@@ -748,10 +755,10 @@ describe("JourneyChatInterface", () => {
   });
 
   it("keeps suggested quick chips aligned with backend AI supported scope without blocked keywords", () => {
-    const markup = renderToStaticMarkup(
+    const render = (activeExplorationId: string | null) => renderToStaticMarkup(
       <JourneyChatInterface
         explorations={[]}
-        activeExplorationId={null}
+        activeExplorationId={activeExplorationId}
         turns={[]}
         pendingQuery={null}
         progress={null}
@@ -766,8 +773,12 @@ describe("JourneyChatInterface", () => {
       />,
     );
 
+    // 빈 시작 화면에는 예시 질문만 두고 입력창 칩은 숨긴다.
+    expect(render(null)).not.toContain("근처 전통시장도 함께 넣어줘");
+    const markup = render("exp-1");
     expect(markup).toContain("근처 전통시장도 함께 넣어줘");
     expect(markup).toContain("도보로 걷기 편한 동선으로 바꿔줘");
+    expect(markup).not.toContain("역사 해설이 있는 명소 위주로 볼래");
     expect(markup).not.toContain("주변 맛집도 함께 알려줘");
     expect(markup).not.toContain("대중교통으로 가기 편해?");
   });
@@ -825,5 +836,17 @@ describe("JourneyChatInterface", () => {
     expect(markup).toContain("한옥");
     expect(markup).toContain("전통시장");
     expect(markup).toContain("걷기 좋은 길");
+  });
+});
+
+describe("creditNoticeText", () => {
+  it("shows daily and monthly remaining together", async () => {
+    const { creditNoticeText } = await import("./JourneyChatInterface");
+    expect(creditNoticeText({ remainingMonthlyCredits: 11, monthlyLimit: 20, nextResetDate: "2027-01-01", dailyLimit: 5, remainingDailyCredits: 2 }))
+      .toBe("오늘 2/5회 · 이번 달 11/20회 남음");
+    expect(creditNoticeText({ remainingMonthlyCredits: 11, monthlyLimit: 20, nextResetDate: "2027-01-01", dailyLimit: 5, remainingDailyCredits: 0, dailyResetAt: null }))
+      .toBe("오늘 추천 5회를 모두 썼어요 · 내일부터 다시 이용할 수 있어요");
+    expect(creditNoticeText({ remainingMonthlyCredits: 11, monthlyLimit: 20, nextResetDate: "2027-01-01" }))
+      .toBe("이번 달 11/20회 남음 · 2027-01-01 초기화");
   });
 });

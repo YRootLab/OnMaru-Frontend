@@ -70,6 +70,21 @@ function resolveLoadedProgress(current: JourneyProgress | null, run: JourneyRunS
   return null;
 }
 
+
+type CachedConversation = { snapshot: any; turns: any[]; olderCursor: any; hasOlderTurns: boolean };
+/** 세션 동안 연 대화를 기억하는 메모리 캐시(최근 20개). 새로고침하면 비워진다. */
+const conversationCache = new Map<string, CachedConversation>();
+/** 테스트·로그아웃용 초기화. */
+export function resetConversationCache() {
+  conversationCache.clear();
+}
+
+function rememberConversation(explorationId: string, value: CachedConversation) {
+  conversationCache.delete(explorationId);
+  conversationCache.set(explorationId, value);
+  while (conversationCache.size > 20) conversationCache.delete(conversationCache.keys().next().value as string);
+}
+
 export type JourneyConversationState = {
   explorations: ExplorationSummary[];
   activeExplorationId: string | null;
@@ -135,10 +150,14 @@ export function useJourneyConversation(
       selectionVersionRef.current += 1;
     }
     activeIdRef.current = explorationId;
+    // 한 번 연 대화는 메모리 캐시로 즉시 보여 주고, 서버 갱신은 뒤에서 조용히 맞춘다.
+    const cached = options?.preserveTurns ? undefined : conversationCache.get(explorationId);
     setState((current) => ({
       ...current,
       activeExplorationId: explorationId,
-      loading: !options?.preserveTurns,
+      ...(cached
+        ? { snapshot: cached.snapshot, turns: cached.turns, olderCursor: cached.olderCursor, hasOlderTurns: cached.hasOlderTurns, loading: false }
+        : { loading: !options?.preserveTurns }),
       loadingOlder: false,
       error: null,
     }));
@@ -209,6 +228,11 @@ export function useJourneyConversation(
         ];
       }
 
+      if (!isActiveRun(snapshot.latestRun)) {
+        rememberConversation(explorationId, { snapshot, turns, olderCursor: turnPage.nextCursor, hasOlderTurns: turnPage.hasMore });
+      } else {
+        conversationCache.delete(explorationId);
+      }
       setState((current) => ({
         ...current,
         activeExplorationId: explorationId,
@@ -222,6 +246,7 @@ export function useJourneyConversation(
       }));
     } catch {
       if (version !== loadVersionRef.current) return;
+      if (cached) return; // 캐시로 이미 보여 주고 있으면 갱신 실패를 오류로 띄우지 않는다.
       setState((current) => ({ ...current, loading: false, error: '대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' }));
     }
   }, [repository]);

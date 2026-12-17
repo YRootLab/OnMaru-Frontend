@@ -207,42 +207,6 @@ const PlaceSaveSlot = styled.span`
   transform: translateY(-50%);
 `;
 
-const HanokLink = styled.a`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 5px;
-  color: #64748b;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
-  text-decoration: underline;
-  text-decoration-color: #94a3b8;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-
-  &::after {
-    content: '\\2197';
-    font-size: 0.95rem;
-    transition: transform 150ms ease;
-  }
-
-  &:hover {
-    color: #1f2937;
-    text-decoration-color: currentColor;
-  }
-
-  &:hover::after {
-    transform: translateX(2px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid #475569;
-    outline-offset: 3px;
-  }
-`;
-
 const DEFAULT_MAX_PLACES = 4;
 
 interface Props {
@@ -270,7 +234,6 @@ export default function CulturalDiscoveryCollection({
 
   return (
     <Section aria-busy={loading} aria-label={t('ariaLabel')}>
-      <HanokLink href="/hanok">HANOK CULTURE WALK</HanokLink>
       <Title>{collection.title.ko}</Title>
       <Subtitle>{collection.subtitle.ko}</Subtitle>
       {collection.paths && collection.paths.length > 0 && (

@@ -39,7 +39,7 @@ describe('CulturalDiscoveryCollection', () => {
     );
     expect(screen.getByRole('heading', { name: collection.title.ko })).toBeTruthy();
     expect(screen.queryByText(collection.title.en!)).toBeNull();
-    expect(screen.getByRole('link', { name: 'HANOK CULTURE WALK' }).getAttribute('href')).toBe('/hanok');
+    expect(screen.queryByText('HANOK CULTURE WALK')).toBeNull();
     screen.getByRole('button', { name: place.name }).click();
     expect(onPlaceSelect).toHaveBeenCalledWith(place);
     expect(screen.queryByRole('button', { name: unrelatedPlace.name })).toBeNull();

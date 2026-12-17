@@ -78,7 +78,7 @@ describe('InfoPlaceList', () => {
 
     expect(screen.getByRole('heading', { name: '한옥에서 시작하는 한국의 하루' })).toBeTruthy();
     expect(screen.getByText('한옥의 마당에서 시작해 지역의 맛과 손으로 만드는 경험까지 이어가 보세요.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'HANOK CULTURE WALK' }).getAttribute('href')).toBe('/hanok');
+    expect(screen.queryByText('HANOK CULTURE WALK')).toBeNull();
     expect(screen.getByText('전통 문화 공간')).toBeTruthy();
     expect(screen.getAllByText('유지되는 한옥')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: '지역을 맛보다' }));
