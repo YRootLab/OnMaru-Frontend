@@ -5,8 +5,6 @@ import {
   fetchDiscoveryPlaceDetail,
   fetchDiscoveryWorks,
   fetchDiscoveryWorkDetail,
-  savePlace,
-  unsavePlace,
 } from '@/features/k-culture-discovery/infrastructure/discoverySource';
 
 export const resolvers = {
@@ -95,14 +93,4 @@ export const resolvers = {
     },
   },
 
-  Mutation: {
-    savePlace: async (_: unknown, args: { placeId: string }) => {
-      await savePlace(args.placeId);
-      return true;
-    },
-    unsavePlace: async (_: unknown, args: { placeId: string }) => {
-      await unsavePlace(args.placeId);
-      return true;
-    },
-  },
 };

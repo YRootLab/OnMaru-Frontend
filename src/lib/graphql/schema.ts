@@ -86,8 +86,9 @@ export const typeDefs = `#graphql
     work(id: ID!): WorkDetail
   }
 
-  type Mutation {
-    savePlace(placeId: ID!): Boolean!
-    unsavePlace(placeId: ID!): Boolean!
+  # Save/unsave는 인증 토큰이 클라이언트 메모리에만 존재하므로
+  # 서버사이드 resolver를 거치지 않고 클라이언트에서 직접 REST 호출.
+  type _Placeholder {
+    _: Boolean
   }
 `;

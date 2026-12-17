@@ -81,14 +81,3 @@ export const GET_WORK = gql`
   }
 `;
 
-export const SAVE_PLACE = gql`
-  mutation SavePlace($placeId: ID!) {
-    savePlace(placeId: $placeId)
-  }
-`;
-
-export const UNSAVE_PLACE = gql`
-  mutation UnsavePlace($placeId: ID!) {
-    unsavePlace(placeId: $placeId)
-  }
-`;
