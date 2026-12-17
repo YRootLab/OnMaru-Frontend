@@ -7,17 +7,26 @@ import { NextRequest, NextResponse } from 'next/server';
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 60;
 const WINDOW_MS = 60_000;
+const MAP_MAX = 10_000; // 메모리 상한: 약 1MB 미만
 
+// x-vercel-forwarded-for는 Vercel 인프라가 설정 — 클라이언트 조작 불가
+// 로컬/비Vercel 환경에서는 'unknown' 으로 폴백 (rate limit 적용 안 됨)
 function getIp(req: NextRequest): string {
-  return (
-    req.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
-    req.headers.get('x-real-ip') ??
-    'unknown'
-  );
+  return req.headers.get('x-vercel-forwarded-for') ?? 'unknown';
 }
 
 function isRateLimited(ip: string): boolean {
+  if (ip === 'unknown') return false;
   const now = Date.now();
+
+  // 만료된 항목이 쌓이면 정리
+  if (rateMap.size >= MAP_MAX) {
+    for (const [key, val] of rateMap) {
+      if (now >= val.resetAt) rateMap.delete(key);
+      if (rateMap.size < MAP_MAX) break;
+    }
+  }
+
   const entry = rateMap.get(ip);
   if (!entry || now >= entry.resetAt) {
     rateMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
