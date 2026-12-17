@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing'
 import Header from '@/shared/components/Header'
 import Footer from '@/shared/components/Footer'
 import PageContainer from '@/shared/components/Layout/PageContainer'
+import { buildAlternates, OG_IMAGE } from '@/shared/utils/seo'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -21,6 +22,22 @@ export async function generateMetadata({
   return {
     title: t('siteTitle'),
     description: t('siteDescription'),
+    alternates: buildAlternates(''),
+    openGraph: {
+      title: t('siteTitle'),
+      description: t('siteDescription'),
+      url: `https://onmaru.site/${locale}`,
+      siteName: '온마루',
+      images: [OG_IMAGE],
+      locale,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('siteTitle'),
+      description: t('siteDescription'),
+      images: [OG_IMAGE.url],
+    },
   };
 }
 
