@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
-import { getDiscoveryPlaceDetail } from '../../application/useCases';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { useQuery } from '@apollo/client/react';
+import { GET_DISCOVERY_PLACE } from '@/lib/graphql/queries';
 import type { DiscoveryPlaceDetail } from '../../domain/types';
 
 export interface UseDiscoveryPlaceDetailResult {
@@ -11,44 +10,36 @@ export interface UseDiscoveryPlaceDetailResult {
 }
 
 export function useDiscoveryPlaceDetail(placeId: string): UseDiscoveryPlaceDetailResult {
-  const [place, setPlace] = useState<DiscoveryPlaceDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isNotFound, setIsNotFound] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const { data, loading, error } = useQuery<{ discoveryPlace: { placeId: string; name: string; address: string; description: string; images: string[]; lat: number | null; lng: number | null } | null }>(GET_DISCOVERY_PLACE, {
+    variables: { id: placeId },
+    skip: !placeId,
+  });
 
-  useEffect(() => {
-    if (!placeId) return;
-    let ignore = false;
-    setIsLoading(true);
-    setIsNotFound(false);
-    setIsError(false);
-    setPlace(null);
+  const raw = data?.discoveryPlace;
+  const place: DiscoveryPlaceDetail | null = raw
+    ? {
+        placeId: raw.placeId,
+        name: raw.name,
+        address: raw.address,
+        description: raw.description,
+        images: raw.images,
+        coordinates: { latitude: raw.lat ?? 0, longitude: raw.lng ?? 0 },
+        region: { code: '', nameKo: '' },
+        placeRoles: [],
+        topics: [],
+        sourceTaxonomy: { provider: '', lclsSystm2: null, lclsSystm3: null, labelKo: '' },
+        odii: { linked: false, storyCount: 0 },
+        placeSummaryPoints: [],
+        kContents: { relationCount: 0, href: '' },
+        saveAvailable: false,
+        savedByMe: null,
+      }
+    : null;
 
-    getDiscoveryPlaceDetail(placeId)
-      .then((data) => {
-        if (!ignore) {
-          if (data) {
-            setPlace(data);
-          } else {
-            setIsNotFound(true);
-          }
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          if (isOnmaruApiError(err) && err.status === 404) {
-            setIsNotFound(true);
-          } else {
-            setIsError(true);
-          }
-        }
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false);
-      });
-
-    return () => { ignore = true; };
-  }, [placeId]);
-
-  return { place, isLoading, isNotFound, isError };
+  return {
+    place,
+    isLoading: loading,
+    isNotFound: !loading && !error && !raw,
+    isError: !!error,
+  };
 }

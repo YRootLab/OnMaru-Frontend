@@ -2,10 +2,12 @@
 
 import { Suspense } from 'react'
 import { Toaster } from 'sonner'
+import { ApolloProvider } from '@apollo/client/react'
 import { OnmaruThemeProvider, useOnmaruTheme } from '@/design-system/ThemeProvider'
 import { EmotionRegistry } from '@/design-system/EmotionRegistry'
 import { useAuthReturn } from '@/features/auth/hooks/useAuthReturn'
 import RouteScrollManager from '@/shared/navigation/RouteScrollManager'
+import { apolloClient } from '@/lib/graphql/client'
 
 function ThemedToaster() {
   const { mode } = useOnmaruTheme()
@@ -23,6 +25,7 @@ function AuthReturnHandler() {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
+    <ApolloProvider client={apolloClient}>
     <EmotionRegistry>
       <OnmaruThemeProvider defaultMode="system">
         <Suspense fallback={null}>
@@ -33,5 +36,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <ThemedToaster />
       </OnmaruThemeProvider>
     </EmotionRegistry>
+    </ApolloProvider>
   )
 }
