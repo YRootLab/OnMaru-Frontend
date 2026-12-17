@@ -1129,12 +1129,12 @@ function PlaceChapter({
           </motion.div>
         )}
         {(curated?.narrative || curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length) && (
-          <EditorialBlock variants={reduce ? undefined : lineVariants}>
+          <motion.div variants={reduce ? undefined : lineVariants}>
             {curated.narrative && <><EditorialLabel>이 장소에서 경험하는 것</EditorialLabel><EditorialText>{curated.narrative}</EditorialText></>}
             {curated.experienceMoments?.length ? <><EditorialLabel>걸으며 발견할 장면</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
             {curated.practicalTips?.length ? <><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
             {curated.nearbySuggestions?.length ? <><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><EditorialText>{curated.nearbySuggestions.join(' · ')}</EditorialText></> : null}
-          </EditorialBlock>
+          </motion.div>
         )}
         {extra && (!hasEditorialStory || open) && (
           <motion.div variants={reduce ? undefined : lineVariants}>
@@ -1456,6 +1456,7 @@ export default function JourneyStoryResult({
               <PlaceChapter
                 place={place}
                 index={index}
+                total={rows.length}
                 reason={reasonByPlace.get(place.ref.id) ?? null}
                 onOpen={onOpenPlace}
                 curated={curated}
