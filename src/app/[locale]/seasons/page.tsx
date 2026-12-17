@@ -5,10 +5,18 @@ import { getSeasonPlaceDetails } from '@/features/seasons/infrastructure/getSeas
 import { getNearbySeasonPlaces } from '@/features/seasons/infrastructure/getNearbySeasonPlaces';
 import SeasonsLanding from '@/features/seasons/presentation/SeasonsLanding';
 
+import { buildAlternates, OG_IMAGE } from '@/shared/utils/seo';
+
 export const metadata: Metadata = {
   title: '한옥의 사계 — 온마루',
   description: '봄·여름·가을·겨울, 한옥이 계절을 만나는 장면과 실제 한옥 장소를 따라 걷습니다.',
-  openGraph: { title: '한옥의 사계 | Onmaru', description: '지금의 계절에서 시작해 네 계절의 한옥을 걷는 온마루의 여행.', type: 'website' },
+  alternates: buildAlternates('/seasons'),
+  openGraph: {
+    title: '한옥의 사계 | Onmaru',
+    description: '지금의 계절에서 시작해 네 계절의 한옥을 걷는 온마루의 여행.',
+    images: [OG_IMAGE],
+    type: 'website',
+  },
 };
 
 

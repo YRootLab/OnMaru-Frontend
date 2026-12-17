@@ -16,6 +16,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://onmaru.site'),
   title: '온마루 — 한옥의 온기를 잇다',
   description: '전국 한옥의 온기와 이야기를 연결하는 플랫폼',
   icons: {
