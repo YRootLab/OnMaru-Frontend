@@ -18,6 +18,8 @@ export type CurationPlace = {
   practicalTips?: string[];
   nearbySuggestions?: string[];
   /** Google Search grounding 출처(설정 시). 약관상 searchEntryPoint와 함께 표시한다. */
+  /** LLM이 고른 핵심 구절(본문에 글자 그대로 있음). 형광 밑줄로 표시한다. */
+  keyPhrases?: string[];
   sources?: { title: string; url: string }[];
   searchEntryPoint?: string;
 };
@@ -55,7 +57,7 @@ export function fetchJourneyCuration(explorationId: string, runId: string, query
   }
   const promise = apiRequest<JourneyCuration>(
     `/explorations/${encodeURIComponent(explorationId)}/runs/${encodeURIComponent(runId)}/curation${params}`,
-    { method: 'GET', cache: 'no-store', retry: false, timeoutMs: 30_000 },
+    { method: 'GET', cache: 'no-store', retry: false, timeoutMs: 42_000 },
   )
     .then((value) => (value && Array.isArray(value.places) ? value : null))
     .catch(() => null);
@@ -160,4 +162,30 @@ export function streamJourneyCuration(
 
 function emptyCuration(): JourneyCuration {
   return { intro: '', closing: '', places: [], reviews: {}, generated: false };
+}
+
+
+/* 큐레이션을 쓰는 동안(스트림이 열려 있는 동안) 새 질문 전송을 막기 위한 작은 전역 상태. */
+let activeCurations = 0;
+const busyListeners = new Set<() => void>();
+function setBusy(delta: number) {
+  activeCurations = Math.max(0, activeCurations + delta);
+  busyListeners.forEach((listener) => listener());
+}
+export function subscribeCurationBusy(listener: () => void): () => void {
+  busyListeners.add(listener);
+  return () => busyListeners.delete(listener);
+}
+export function isCurationBusy(): boolean {
+  return activeCurations > 0;
+}
+/** 진행 중인 큐레이션을 표시하고, 끝나면 호출할 해제 함수를 돌려준다. */
+export function markCurationBusy(): () => void {
+  let released = false;
+  setBusy(1);
+  return () => {
+    if (released) return;
+    released = true;
+    setBusy(-1);
+  };
 }

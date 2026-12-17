@@ -9,6 +9,7 @@ import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
 import type { PlaceResource } from "../types/exploration.types";
 import {
   streamJourneyCuration,
+  markCurationBusy,
   type CurationPlace,
   type CurationReview,
   type JourneyCuration,
@@ -192,6 +193,51 @@ const Story = styled.div`
   width: 100%;
 `;
 
+const PlaceSteps = styled.div`
+  display: grid;
+  gap: 0;
+`;
+
+const PlaceStep = styled.div`
+  position: relative;
+  min-width: 0;
+  padding-left: 54px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    bottom: -17px;
+    left: 17px;
+    width: 1px;
+    background: #d9d3cc;
+  }
+
+  &:last-child::before { bottom: 0; }
+
+  @media (max-width: 640px) { padding-left: 44px; }
+`;
+
+const StepNumber = styled(motion.span)`
+  position: absolute;
+  top: 28px;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #c4572a;
+  border-radius: 50%;
+  background: #fff;
+  color: #8d3d1d;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  [data-theme='dark'] & { background: #262321; color: #ffb489; }
+`;
+
 const Chapter = styled(motion.article, {
   shouldForwardProp: (prop) => prop !== "$flip" && prop !== "$hasImage",
 })<{ $flip: boolean; $hasImage: boolean }>`
@@ -201,24 +247,37 @@ const Chapter = styled(motion.article, {
   row-gap: 28px;
   align-items: start;
   margin: 0;
-  padding: 0 0 52px;
+  padding: 0 0 36px;
   scroll-margin-top: 96px;
 
   /* 장소 경계: 상자 대신 굵은 상단 선과 순번 표식으로 구분해 좌우 여백을 늘리지 않는다. */
   & > [data-chapter-rule] {
     grid-column: 1 / -1;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-top: 14px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 16px;
     border-top: 2px solid #1f1d1a;
-    color: #55555a;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
   }
-  & > [data-chapter-rule] b { color: #1f1d1a; }
+  & > [data-chapter-rule] .num {
+    color: #1f1d1a;
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  & > [data-chapter-rule] .of {
+    margin-right: 14px;
+    color: #8a8a8f;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  & > [data-chapter-rule] h3 { align-self: baseline; }
+  @media (max-width: 760px) {
+    & > [data-chapter-rule] .num { font-size: 34px; }
+  }
 
   /* 사진은 첫 행에 고정한다. order를 쓰면 아래 행(본문·버튼)보다 뒤로 밀린다. */
   & > [data-gallery] {
@@ -361,7 +420,7 @@ const Deep = styled.section<{ $split: boolean }>`
   grid-template-columns: ${({ $split }) => ($split ? "minmax(0, 1.55fr) minmax(280px, 1fr)" : "minmax(0, 1fr)")};
   gap: 40px;
   align-items: start;
-  padding-top: 28px;
+  padding-top: 24px;
   border-top: 1px solid rgba(31, 29, 26, 0.08);
   @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
@@ -502,6 +561,7 @@ const PlaceName = styled.h3`
   a svg { color: #b8a99a; flex-shrink: 0; }
   a:hover { color: #9a3f19; border-bottom-color: rgba(154, 63, 25, 0.35); }
   a:hover svg { color: #9a3f19; }
+  a:hover .n { color: #9a3f19; }
   a:focus-visible { outline: 2px solid #c4572a; outline-offset: 3px; border-radius: 4px; }
 
   [data-theme="dark"] & {
@@ -788,80 +848,55 @@ const Intro = styled(motion.p)`
 
 const Compare = styled(motion.section)`
   display: grid;
-  gap: 14px;
-  padding: 22px;
-  border: 1px solid rgba(31, 29, 26, 0.09);
-  border-radius: 22px;
-  background: #fff;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 2px solid #1f1d1a;
   h3 {
-    margin: 0;
-    font-size: 20px;
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: #1f1d1a;
-  }
-  > p {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.7;
-    color: #55555a;
-    word-break: keep-all;
   }
   ol {
     margin: 0;
     padding: 0;
     list-style: none;
-    display: grid;
-    gap: 8px;
   }
-  li {
+  li + li { border-top: 1px solid rgba(31, 29, 26, 0.1); }
+  a {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: 12px;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     align-items: center;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: #faf7f2;
+    gap: 16px;
+    padding: 12px 0;
+    color: inherit;
+    text-decoration: none;
   }
-  li b {
-    font-size: 14px;
-    color: #c4572a;
+  a:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; border-radius: 8px; }
+  .num {
+    color: #1f1d1a;
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
-  li .n {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1f1d1a;
-  }
-  li .t {
-    font-size: 15px;
-    color: #3a3833;
+  .body { display: grid; gap: 4px; min-width: 0; }
+  .n { font-size: 17px; font-weight: 700; color: #1f1d1a; word-break: keep-all; }
+  .t { font-size: 15px; color: #55555a; line-height: 1.5; word-break: keep-all; }
+  .tags { display: flex; gap: 10px; color: #8a5b3d; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .closing {
+    margin: 14px 0 0;
+    color: #2b2925;
+    font-size: 17px;
+    line-height: 1.85;
     word-break: keep-all;
   }
-  .closing {
-    color: #2b2925;
-    font-size: 16px;
-  }
   @media (max-width: 640px) {
-    li {
-      grid-template-columns: 40px 1fr;
-    }
-    li .t {
-      grid-column: 2;
-    }
-  }
-  [data-theme="dark"] & {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
-    h3,
-    li .n {
-      color: #f5f1ea;
-    }
-    li {
-      background: rgba(255, 255, 255, 0.05);
-    }
-    li .t,
-    .closing {
-      color: rgba(240, 236, 228, 0.85);
-    }
+    a { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+    .num { font-size: 24px; }
+    .tags { display: none; }
   }
 `;
 
@@ -891,6 +926,38 @@ const lineVariants: Variants = {
 };
 
 /** 큐레이션 문장이 도착하면 글자가 써지듯 드러난다. 스크린 리더와 모션 감소 사용자는 전체 문장을 바로 받는다. */
+/** 본문 속 핵심 구절을 형광 밑줄로 감싼다. 겹치거나 없는 구절은 무시한다. */
+function withHighlights(text: string, phrases: string[] | undefined): React.ReactNode {
+  if (!phrases?.length || !text) return text;
+  const ranges: Array<[number, number]> = [];
+  for (const phrase of phrases) {
+    const at = text.indexOf(phrase);
+    if (at < 0) continue;
+    const end = at + phrase.length;
+    if (ranges.some(([a, b]) => at < b && end > a)) continue;
+    ranges.push([at, end]);
+  }
+  if (!ranges.length) return text;
+  ranges.sort((x, y) => x[0] - y[0]);
+  const out: React.ReactNode[] = [];
+  let cursor = 0;
+  ranges.forEach(([a, b], i) => {
+    if (a > cursor) out.push(text.slice(cursor, a));
+    out.push(<Mark key={i}>{text.slice(a, b)}</Mark>);
+    cursor = b;
+  });
+  if (cursor < text.length) out.push(text.slice(cursor));
+  return out;
+}
+
+const Mark = styled.mark`
+  padding: 0 2px;
+  color: inherit;
+  font-weight: 650;
+  background: linear-gradient(transparent 58%, rgba(244, 143, 177, 0.42) 58%);
+  border-radius: 2px;
+`;
+
 function TypeText({ text, play }: { text: string; play: boolean }) {
   const [count, setCount] = useState(play ? 0 : text.length);
   useEffect(() => {
@@ -949,11 +1016,15 @@ function PlaceChapter({
   const location = shortLocation(place.address);
   const category = categoryLabel(place.category);
   const extra = dedupeSummary(
-    curated?.whyForYou ? null : reason,
+    curated?.whyForYou || reason,
     place.summary,
   );
+
+  const hasEditorialStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length);
+
   const hasDeepStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.narrative);
   const hasDeepAside = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length);
+
 
   return (
     <Chapter
@@ -964,10 +1035,23 @@ function PlaceChapter({
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0, margin: "0px 0px 240px 0px" }}
+      id={`journey-place-${index + 1}`}
       aria-label={`${index + 1}번째 추천 ${place.title}`}
       >
       <div data-chapter-rule>
-        <span>추천 <b>{String(index + 1).padStart(2, "0")}</b> / {String(total).padStart(2, "0")}</span>
+        <span className="num" aria-label={`추천 ${index + 1}번째, 전체 ${total}곳`}>{String(index + 1).padStart(2, "0")}</span>
+        <span className="of" aria-hidden="true">/{String(total).padStart(2, "0")}</span>
+        <PlaceName>
+              <a
+                href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`네이버에서 ${place.title} 검색`}
+              >
+                {place.title}
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
+              </a>
+            </PlaceName>
       </div>
       {hasImage ? (
         <Gallery data-gallery>
@@ -989,25 +1073,17 @@ function PlaceChapter({
       ) : null}
       <Body data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
-          <NameRow>
-            <PlaceName>
-              <a
-                href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`네이버에서 ${place.title} 검색`}
-              >
-                {place.title}
-                <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
-              </a>
-            </PlaceName>
-          </NameRow>
           <Meta>
+
+            {category && <span className="chip">{category}</span>}
+            {location && <span>{location}</span>}
+
             {[category, ...(location ? location.split(" · ") : [])]
               .filter((tag): tag is string => Boolean(tag))
               .map((tag) => (
                 <span key={tag}>#{tag.replace(/\s+/g, "")}</span>
               ))}
+
           </Meta>
           {place.address && <Address>{place.address}</Address>}
         </motion.div>
@@ -1052,12 +1128,44 @@ function PlaceChapter({
             </Note>
           </motion.div>
         )}
-        {curating && !curated && (
-          <div style={{ display: "grid", gap: 8, marginTop: 6 }} aria-hidden="true">
-            <Shimmer style={{ width: "100%" }} />
-            <Shimmer style={{ width: "92%" }} />
-            <Shimmer style={{ width: "70%" }} />
-          </div>
+        {(curated?.narrative || curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length) && (
+          <motion.div variants={reduce ? undefined : lineVariants}>
+            {curated.narrative && <><EditorialLabel>이 장소에서 경험하는 것</EditorialLabel><EditorialText>{curated.narrative}</EditorialText></>}
+            {curated.experienceMoments?.length ? <><EditorialLabel>걸으며 발견할 장면</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
+            {curated.practicalTips?.length ? <><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></> : null}
+            {curated.nearbySuggestions?.length ? <><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><EditorialText>{curated.nearbySuggestions.join(' · ')}</EditorialText></> : null}
+          </motion.div>
+        )}
+        {extra && (!hasEditorialStory || open) && (
+          <motion.div variants={reduce ? undefined : lineVariants}>
+            <More $open={open}>{extra}</More>
+          </motion.div>
+        )}
+        {reviews && reviews.length > 0 && (
+          <Reviews>
+            <strong>다녀온 분들의 블로그 후기</strong>
+            {reviews.slice(0, 2).map((r) => (
+              <a
+                key={r.url}
+                href={r.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="t">{r.title}</span>
+                {r.snippet && <span className="s">{r.snippet}</span>}
+                <span className="m">
+                  {[
+                    r.author,
+                    r.date &&
+                      `${r.date.slice(0, 4)}.${r.date.slice(4, 6)}.${r.date.slice(6, 8)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}{" "}
+                  · 네이버 블로그 ↗
+                </span>
+              </a>
+            ))}
+          </Reviews>
         )}
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Actions>
@@ -1096,33 +1204,61 @@ function PlaceChapter({
               />
               {isBookmarked ? "저장됨" : "저장"}
             </button>
-            {extra && !curated?.whyForYou && extra.length > 90 && (
+            {extra && (hasEditorialStory || extra.length > 90) && (
               <button
                 type="button"
                 className="linklike"
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
               >
-                {open ? "접기" : "더 읽기"}
+                {open
+                  ? "접기"
+                  : hasEditorialStory
+                    ? "원문 소개 보기"
+                    : "더 읽기"}
               </button>
             )}
           </Actions>
         </motion.div>
       </Body>
-      {(hasDeepStory || hasDeepAside || reviews?.length || extra) && (
+      {curating && !curated && (
+        <Deep $split aria-hidden="true" data-skeleton>
+          <DeepMain>
+            <Shimmer style={{ width: "88%", height: 20 }} />
+            <Shimmer style={{ width: "64%", height: 20 }} />
+            <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
+              {["100%", "96%", "92%", "98%", "60%"].map((w, i) => <Shimmer key={i} style={{ width: w }} />)}
+            </div>
+            <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
+              {["97%", "94%", "72%"].map((w, i) => <Shimmer key={i} style={{ width: w }} />)}
+            </div>
+          </DeepMain>
+          <DeepAside>
+            {[3, 2].map((rows, i) => (
+              <AsideCard key={i}>
+                <Shimmer style={{ width: "46%", marginBottom: 14 }} />
+                <div style={{ display: "grid", gap: 10 }}>
+                  {Array.from({ length: rows }, (_, r) => <Shimmer key={r} style={{ width: r % 2 ? "78%" : "92%" }} />)}
+                </div>
+              </AsideCard>
+            ))}
+          </DeepAside>
+        </Deep>
+      )}
+      {!(curating && !curated) && (hasDeepStory || hasDeepAside || reviews?.length || extra) && (
         <Deep $split={hasDeepAside || Boolean(reviews?.length) || Boolean(curated?.sources?.length)}>
           <DeepMain>
             {curated?.editorialLead && (
-              <EditorialLead initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.6 }}>{curated.editorialLead}</EditorialLead>
+              <EditorialLead initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.6 }}>{withHighlights(curated.editorialLead, curated.keyPhrases)}</EditorialLead>
             )}
             {curated?.storyParagraphs?.map((paragraph, paragraphIndex) => (
               <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + paragraphIndex * 0.35 }}>{paragraph}</EditorialText>
+                transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + paragraphIndex * 0.35 }}>{withHighlights(paragraph, curated.keyPhrases)}</EditorialText>
             ))}
             {curated?.narrative && (
               <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.8 + (curated.storyParagraphs?.length ?? 0) * 0.35 }}>
                 <EditorialLabel>이 장소에서 보내는 시간</EditorialLabel>
-                <EditorialText>{curated.narrative}</EditorialText>
+                <EditorialText>{withHighlights(curated.narrative, curated.keyPhrases)}</EditorialText>
               </motion.div>
             )}
             {extra && curated?.whyForYou && (
@@ -1251,10 +1387,18 @@ export default function JourneyStoryResult({
       return;
     }
     setCurating(true);
-    return streamJourneyCuration(explorationId, runId, query ?? null, ({ curation: next, done }) => {
+    const release = markCurationBusy();
+    const stop = streamJourneyCuration(explorationId, runId, query ?? null, ({ curation: next, done }) => {
       setCuration(next.places.length || next.intro ? next : done ? null : next);
-      if (done) setCurating(false);
+      if (done) {
+        setCurating(false);
+        release();
+      }
     });
+    return () => {
+      stop();
+      release();
+    };
   }, [explorationId, runId, query]);
 
   const byPlace = useMemo(
@@ -1298,20 +1442,31 @@ export default function JourneyStoryResult({
           {curation.intro}
         </Intro>
       )}
-      {leadDone &&
-        rows.slice(0, visibleCount).map(({ place, index, curated }) => (
-          <PlaceChapter
-            key={place.ref.id || index}
-            place={place}
-            index={index}
-            total={rows.length}
-            reason={reasonByPlace.get(place.ref.id) ?? null}
-            onOpen={onOpenPlace}
-            curated={curated}
-            reviews={curation?.reviews?.[place.ref.id]}
-            curating={curating}
-          />
-        ))}
+      {leadDone && (
+        <PlaceSteps aria-label="추천 장소 순서">
+          {rows.slice(0, visibleCount).map(({ place, index, curated }) => (
+            <PlaceStep key={place.ref.id || index}>
+              <StepNumber
+                aria-hidden="true"
+                initial={reduce ? false : { opacity: 0, scale: 0.75 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+              >{String(index + 1).padStart(2, "0")}</StepNumber>
+              <PlaceChapter
+                place={place}
+                index={index}
+                total={rows.length}
+                reason={reasonByPlace.get(place.ref.id) ?? null}
+                onOpen={onOpenPlace}
+                curated={curated}
+                reviews={curation?.reviews?.[place.ref.id]}
+                curating={curating}
+              />
+            </PlaceStep>
+          ))}
+        </PlaceSteps>
+      )}
       {leadDone && visibleCount >= rows.length && showCompare && (
         <Compare
           aria-label="추천 장소 한눈에 비교"
@@ -1321,15 +1476,27 @@ export default function JourneyStoryResult({
           transition={{ duration: ENTER_MS, ease: EASE_OUT }}
         >
           <h3>한눈에 비교</h3>
-          <p>순위마다 어떤 취향에 잘 맞는지 나란히 정리했어요.</p>
           <ol>
             {rows.map(({ place, index, curated }) => (
               <li key={place.ref.id || index}>
-                <b>{index + 1}위</b>
-                <span className="n">{place.title}</span>
-                <span className="t">
-                  {curated?.tasteTitle || categoryLabel(place.category) || ""}
-                </span>
+                <a
+                  href={`#journey-place-${index + 1}`}
+                  onClick={(event) => {
+                    const target = document.getElementById(`journey-place-${index + 1}`);
+                    if (!target) return;
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+                  }}
+                >
+                  <span className="num">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="body">
+                    <span className="n">{place.title}</span>
+                    <span className="t">{curated?.tasteTitle || categoryLabel(place.category) || ""}</span>
+                  </span>
+                  <span className="tags">
+                    {(curated?.vibeTags ?? []).slice(0, 2).map((tag) => <span key={tag}>#{tag}</span>)}
+                  </span>
+                </a>
               </li>
             ))}
           </ol>
