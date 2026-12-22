@@ -320,7 +320,10 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
         const totalElapsed = Date.now() - startedAt;
         const delayMs = policy.getDelayMs(attempt, error);
         // Retry-After가 정책의 총 대기 한도를 넘으면(예: 일일 한도 12시간) 기다리지 않고 바로 알린다.
-        const canRetry = allowRetry && attempt <= maxRetries && totalElapsed + delayMs <= policy.maxTotalDurationMs;
+        const withinRequestTimeout = options.timeoutMs === undefined || totalElapsed + delayMs < options.timeoutMs;
+        const canRetry = allowRetry && attempt <= maxRetries && totalElapsed + delayMs <= policy.maxTotalDurationMs && withinRequestTimeout;
+
+        if (allowRetry && !withinRequestTimeout) throw timeoutError();
 
         if (canRetry) {
           if (error.classification === 'SERVER_WAKING' && options.onWaking) {
