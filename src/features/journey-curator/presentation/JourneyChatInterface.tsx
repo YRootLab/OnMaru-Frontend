@@ -1,7 +1,6 @@
 "use client";
 
-import { isCurationBusy, subscribeCurationBusy } from "../api/journeyCurationApi";
-import { FormEvent, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { FormEvent, useId, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -36,7 +35,6 @@ import {
 } from "../domain/journeyStepCopy";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
 import HanokMarketScene from "./HanokMarketScene";
-import HomeBrandAurora from "../components/HomeBrandAurora";
 import JourneyStoryResult, { shortLocation } from "./JourneyStoryResult";
 
 export type ClarificationAnswer = {
@@ -69,29 +67,24 @@ type Props = {
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
-  credits?: { remainingMonthlyCredits: number; monthlyLimit?: number; usedMonthlyCredits?: number; nextResetDate: string; dailyLimit?: number | null; remainingDailyCredits?: number | null; dailyResetAt?: string | null } | null;
+  credits?: {
+    remainingMonthlyCredits: number;
+    monthlyLimit?: number;
+    usedMonthlyCredits?: number;
+    nextResetDate: string;
+    dailyLimit?: number | null;
+    remainingDailyCredits?: number | null;
+    dailyResetAt?: string | null;
+  } | null;
   creditsLoading?: boolean;
   creditsUnavailable?: boolean;
 };
 
 const Page = styled.main`
-  position: relative;
-  isolation: isolate;
   min-height: 100dvh;
   padding: 68px 20px 24px;
-  background: #fbfaf8;
+  background: #f8f8f7;
   color: #202124;
-
-  /* 홈 히어로와 같은 오로라를 이어 깔아, 검색 → 여정으로 같은 공간이 이어지는 느낌을 준다. */
-  & > [data-aurora] {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 0;
-    animation: journeyAuroraIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  & > :not([data-aurora]) { position: relative; z-index: 1; }
-  @keyframes journeyAuroraIn { from { opacity: 0; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { & > [data-aurora] { animation: none; } }
 
   [data-theme="dark"] & {
     background: ${surface.dark.app};
@@ -108,15 +101,13 @@ const Layout = styled.div`
   min-height: calc(100dvh - 92px);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
   overflow: visible;
   position: relative;
-  border: 1px solid rgba(229, 229, 227, 0.8);
+  border: 1px solid #e5e5e3;
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0px, rgba(255, 255, 255, 0.94) 220px, #fff 520px);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 18px 56px rgba(25, 25, 25, 0.06);
+  background: #fff;
+  box-shadow: 0 18px 56px rgba(25, 25, 25, 0.08);
 
   [data-theme="dark"] & {
     background: ${surface.dark.card};
@@ -404,17 +395,24 @@ const ConversationButton = styled.button<{ $active: boolean }>`
 
 /** 월 잔여와 하루 잔여를 함께 보여 준다. 하루 한도가 먼저 막히면 그 이유와 풀리는 시각을 앞세운다. */
 export function creditNoticeText(credits: {
-  remainingMonthlyCredits: number; monthlyLimit?: number; nextResetDate: string;
-  dailyLimit?: number | null; remainingDailyCredits?: number | null; dailyResetAt?: string | null;
+  remainingMonthlyCredits: number;
+  monthlyLimit?: number;
+  nextResetDate: string;
+  dailyLimit?: number | null;
+  remainingDailyCredits?: number | null;
+  dailyResetAt?: string | null;
 }): string {
-  if (credits.remainingMonthlyCredits === 0) return "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.";
+  if (credits.remainingMonthlyCredits === 0)
+    return "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.";
   const monthly = `이번 달 ${credits.remainingMonthlyCredits}/${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회`;
-  if (credits.dailyLimit == null || credits.remainingDailyCredits == null) return `${monthly} 남음 · ${credits.nextResetDate} 초기화`;
+  if (credits.dailyLimit == null || credits.remainingDailyCredits == null)
+    return `${monthly} 남음 · ${credits.nextResetDate} 초기화`;
   if (credits.remainingDailyCredits === 0) {
     const at = credits.dailyResetAt ? new Date(credits.dailyResetAt) : null;
-    const when = at && Number.isFinite(at.getTime())
-      ? at.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
-      : "내일";
+    const when =
+      at && Number.isFinite(at.getTime())
+        ? at.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
+        : "내일";
     return `오늘 추천 ${credits.dailyLimit}회를 모두 썼어요 · ${when}부터 다시 이용할 수 있어요`;
   }
   return `오늘 ${credits.remainingDailyCredits}/${credits.dailyLimit}회 · ${monthly} 남음`;
@@ -425,12 +423,21 @@ function conversationSubtitle(conversation: ExplorationSummary): string {
   const normalize = (value: string) => value.replace(/[\s?!.~…]/g, "");
   const preview = conversation.lastUserQueryPreview?.trim() ?? "";
   const title = normalize(conversation.title ?? "");
-  const repeats = !preview || (title.length > 0 && normalize(preview).startsWith(title.slice(0, Math.max(1, title.length - 1))));
+  const repeats =
+    !preview ||
+    (title.length > 0 &&
+      normalize(preview).startsWith(
+        title.slice(0, Math.max(1, title.length - 1)),
+      ));
   if (!repeats) return `최근 질문 · ${preview}`;
   const status =
-    conversation.latestRunStatus === "COMPLETED" ? "추천 완료"
-      : conversation.latestRunStatus === "FAILED" ? "추천 실패"
-        : conversation.latestRunStatus ? "추천 중" : "여정 대화";
+    conversation.latestRunStatus === "COMPLETED"
+      ? "추천 완료"
+      : conversation.latestRunStatus === "FAILED"
+        ? "추천 실패"
+        : conversation.latestRunStatus
+          ? "추천 중"
+          : "여정 대화";
   return `${status} · ${relativeTime(conversation.updatedAt)}`;
 }
 
@@ -444,18 +451,19 @@ function relativeTime(iso: string): string {
   if (hours < 24) return `${hours}시간 전`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}일 전`;
-  return new Date(iso).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+  return new Date(iso).toLocaleDateString("ko-KR", {
+    month: "long",
+    day: "numeric",
+  });
 }
 
 const ConversationTitle = styled.span`
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
   font-size: 14px;
   font-weight: 700;
-  line-height: 1.45;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  word-break: keep-all;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const ConversationMeta = styled.span`
@@ -478,7 +486,7 @@ const Chat = styled.section`
   min-width: 0;
   min-height: 0;
   background: #fff;
-  border-radius: 24px;
+  border-radius: 0 24px 24px 0;
   overflow: clip;
 
   [data-theme="dark"] & {
@@ -488,63 +496,6 @@ const Chat = styled.section`
   @media (max-width: 720px) {
     border-radius: 0;
   }
-`;
-
-const HeaderRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-`;
-
-const HeaderActions = styled.div`
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-`;
-
-const HeaderButton = styled.button<{ $active?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid ${({ $active }) => ($active ? "rgba(196, 87, 42, 0.5)" : "#e5e5e3")};
-  border-radius: 999px;
-  background: ${({ $active }) => ($active ? "#fff5f0" : "#fff")};
-  color: #2b2925;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  &:hover { border-color: rgba(196, 87, 42, 0.45); }
-  &:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; }
-  span { color: #8a5b3d; font-size: 12px; }
-`;
-
-const HistoryPanel = styled.div`
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 20;
-  width: min(380px, calc(100vw - 32px));
-  max-height: min(60vh, 520px);
-  overflow-y: auto;
-  padding: 8px;
-  border: 1px solid #e5e5e3;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 18px 48px rgba(25, 25, 25, 0.14);
-`;
-
-const HistoryEmpty = styled.p`
-  margin: 0;
-  padding: 16px;
-  color: #6b6b70;
-  font-size: 14px;
 `;
 
 const ChatHeader = styled.header`
@@ -652,23 +603,6 @@ const Bubble = styled.div<{ $user?: boolean }>`
   }
 `;
 
-function SparkleClusterIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="2.5" r="2.2" fill="#1562FF" />
-      <circle cx="9" cy="15.5" r="2.2" fill="#1562FF" />
-      <circle cx="2.5" cy="9" r="2.2" fill="#1562FF" />
-      <circle cx="15.5" cy="9" r="2.2" fill="#1562FF" />
-    </svg>
-  );
-}
-
 const SearchingCard = styled.div`
   display: grid;
   grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
@@ -677,11 +611,22 @@ const SearchingCard = styled.div`
   width: min(660px, 100%);
   padding: 4px 12px 4px 0;
 
-  .scene { min-width: 0; border: 1px solid #e4e9e6; border-radius: 15px; overflow: hidden; }
-  .status { display: grid; gap: 16px; min-width: 0; }
+  .scene {
+    min-width: 0;
+    border: 1px solid #e4e9e6;
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .status {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
 
   [data-theme="dark"] & {
-    .scene { border-color: rgba(255, 255, 255, 0.12); }
+    .scene {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
   }
 
   @media (max-width: 560px) {
@@ -689,7 +634,9 @@ const SearchingCard = styled.div`
     gap: 14px;
     width: min(370px, 100%);
     padding: 0;
-    .status { padding: 0 4px; }
+    .status {
+      padding: 0 4px;
+    }
   }
 `;
 
@@ -710,82 +657,15 @@ const SearchingTitle = styled.p`
   font-weight: 700;
   line-height: 1.4;
   .live {
-    width: 8px; height: 8px; border-radius: 50%; background: #c4572a;
-    box-shadow: 0 0 0 0 rgba(196, 87, 42, 0.4);
-    animation: livePulse 1.6s ease-out infinite;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c4572a;
   }
-  @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(196, 87, 42, 0.45); } 100% { box-shadow: 0 0 0 8px rgba(196, 87, 42, 0); } }
-  @media (prefers-reduced-motion: reduce) { .live { animation: none; } }
 `;
 
 const SearchingTimelineArea = styled.div`
   padding: 4px 6px 0;
-`;
-
-const SearchingStatusRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #555;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 2px 4px;
-
-  [data-theme="dark"] & {
-    color: rgba(216, 229, 255, 0.8);
-  }
-`;
-
-// 로딩 중 오니 마스코트가 AI와 함께 고민하는 연출: 둥실거리고 생각 스파클이 점멸한다.
-const OniThinking = styled.span`
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-
-  img {
-    width: 42px;
-    height: 42px;
-    object-fit: contain;
-    animation: oniBob 2.4s ease-in-out infinite;
-  }
-
-  .spark {
-    position: absolute;
-    top: -3px;
-    right: -5px;
-    display: inline-flex;
-    transform-origin: center;
-    animation: sparkPulse 1.6s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    img,
-    .spark {
-      animation: none;
-    }
-  }
-
-  @keyframes oniBob {
-    0%,
-    100% {
-      transform: translateY(0) rotate(-2deg);
-    }
-    50% {
-      transform: translateY(-4px) rotate(2deg);
-    }
-  }
-
-  @keyframes sparkPulse {
-    0%,
-    100% {
-      transform: scale(0.65);
-      opacity: 0.45;
-    }
-    50% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
 `;
 
 const ResponseContainer = styled.div`
@@ -1355,24 +1235,24 @@ const NeedStateLabel = styled.span`
 const QuickChipButton = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 0;
+  padding: 7px 14px;
+  border: 1px solid #e5e5e3;
   border-radius: 999px;
-  background: #f5f3f0;
-  color: #4a4642;
+  background: #fff;
+  color: #242424;
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 
   &:hover {
-    background: #efe9e2;
-    color: #1f1d1a;
+    background: #f8f8f7;
+    border-color: #dcdcd9;
+    transform: translateY(-1px);
   }
 
   [data-theme="dark"] & {
@@ -1403,19 +1283,19 @@ const ComposerWrapper = styled.div`
       background-position: 0% 50%;
       filter: blur(14px);
       transform: scale(0.995);
-      opacity: 0.35;
+      opacity: 0.75;
     }
     50% {
       background-position: 100% 50%;
       filter: blur(18px);
       transform: scale(1.008);
-      opacity: 0.5;
+      opacity: 0.95;
     }
     100% {
       background-position: 0% 50%;
       filter: blur(14px);
       transform: scale(0.995);
-      opacity: 0.35;
+      opacity: 0.75;
     }
   }
 
@@ -1510,20 +1390,20 @@ const Composer = styled.form`
   -webkit-backdrop-filter: blur(20px);
   border-radius: 9999px;
   padding: 6px 8px 6px 22px;
-  border: 1.5px solid rgba(255, 85, 0, 0.28);
+  border: 1.5px solid rgba(255, 85, 0, 0.35);
   box-shadow:
-    0 0 0 1px rgba(255, 85, 0, 0.06),
-    0 4px 16px -4px rgba(255, 85, 0, 0.08),
-    0 10px 28px -8px rgba(255, 136, 64, 0.08);
+    0 0 0 1px rgba(255, 85, 0, 0.12),
+    0 4px 20px -2px rgba(255, 85, 0, 0.14),
+    0 12px 36px -4px rgba(255, 136, 64, 0.18);
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 
   &:hover {
     border-color: rgba(255, 85, 0, 0.55);
     box-shadow:
-      0 0 0 1.5px rgba(255, 85, 0, 0.12),
-      0 6px 20px -4px rgba(255, 85, 0, 0.12),
-      0 12px 32px -8px rgba(255, 136, 64, 0.12);
+      0 0 0 1.5px rgba(255, 85, 0, 0.2),
+      0 6px 24px -2px rgba(255, 85, 0, 0.2),
+      0 14px 40px -4px rgba(255, 136, 64, 0.22);
   }
 
   &:focus-within {
@@ -2269,7 +2149,7 @@ function AssistantResponse({
       <NarrativeBubble>
         {needStateLabels.length > 0 && (
           <NeedStateBlock aria-label="이해한 조건">
-            <NeedStateLabel>이 조건으로 찾았어요 · 눌러서 바꿀 수 있어요</NeedStateLabel>
+            <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
             <QuickChipsRow>
               {needStateLabels.map((label) => (
                 <QuickChipButton
@@ -2299,7 +2179,10 @@ function AssistantResponse({
         {places.some((place) => place.image?.sourceName) && (
           <Source>
             사진 출처:{" "}
-            {[...new Set(places.map((place) => place.image?.sourceName).filter(Boolean))].join(", ")}
+            {places
+              .map((place) => place.image?.sourceName)
+              .filter(Boolean)
+              .join(", ")}
           </Source>
         )}
         {evidenceSources.length > 0 && (
@@ -2377,27 +2260,11 @@ export default function JourneyChatInterface({
 }: Props) {
   const [draft, setDraft] = useState("");
   const [drawerPinned, setDrawerPinned] = useState(false);
-  const historyRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!drawerPinned) return;
-    const onPointer = (event: MouseEvent) => {
-      if (historyRef.current && !historyRef.current.contains(event.target as Node)) setDrawerPinned(false);
-    };
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setDrawerPinned(false); };
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [drawerPinned]);
   const inputRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
-  // 장소 검색 실행뿐 아니라, 그 뒤 AI가 장소 본문을 쓰는 동안에도 새 질문을 막는다.
-  const curationBusy = useSyncExternalStore(subscribeCurationBusy, isCurationBusy, () => false);
-  const isSending = isRunning || Boolean(pendingQuery) || curationBusy;
+  const isSending = isRunning || Boolean(pendingQuery);
   const cancelable = progress !== null && canCancel(progress);
   // 이번 화면에서 방금 끝난 실행의 답만 흘려 보낸다.
   const lastTurnForFresh = turns[turns.length - 1];
@@ -2416,7 +2283,13 @@ export default function JourneyChatInterface({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const query = draft.trim();
-    if (!query || isSending || sendingRef.current || credits?.remainingMonthlyCredits === 0) return;
+    if (
+      !query ||
+      isSending ||
+      sendingRef.current ||
+      credits?.remainingMonthlyCredits === 0
+    )
+      return;
     sendingRef.current = true;
     setDraft("");
     try {
@@ -2428,91 +2301,131 @@ export default function JourneyChatInterface({
 
   return (
     <Page data-chat-surface="conversation">
-      <div data-aurora aria-hidden="true"><HomeBrandAurora /></div>
       <Layout>
+        <Sidebar aria-label="여정 대화 목록" data-open={drawerPinned}>
+          <Rail>
+            <button
+              type="button"
+              data-primary
+              aria-label="새 대화"
+              title="새 대화"
+              onClick={() => onSelectConversation(null)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 5v14M5 12h14"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label="대화 목록 열기"
+              aria-expanded={drawerPinned}
+              title="대화 목록"
+              onClick={() => setDrawerPinned((v) => !v)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 6h16M4 12h16M4 18h10"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+            {explorations.length > 0 && (
+              <span className="count" aria-hidden="true">
+                {explorations.length}
+              </span>
+            )}
+          </Rail>
+          <div data-drawer>
+            <DrawerHeading>지난 여정 대화</DrawerHeading>
+            <NewChatButton
+              type="button"
+              onClick={() => {
+                setDrawerPinned(false);
+                onSelectConversation(null);
+              }}
+            >
+              새 대화
+            </NewChatButton>
+            <ConversationList>
+              {explorations.map((conversation) => (
+                <ConversationRow key={conversation.explorationId}>
+                  <ConversationButton
+                    type="button"
+                    $active={conversation.explorationId === activeExplorationId}
+                    onClick={() => {
+                      setDrawerPinned(false);
+                      onSelectConversation(conversation.explorationId);
+                    }}
+                  >
+                    <ConversationTitle>{conversation.title}</ConversationTitle>
+                    <ConversationMeta>
+                      {conversationSubtitle(conversation)}
+                    </ConversationMeta>
+                  </ConversationButton>
+                  {onDeleteConversation && (
+                    <ConversationDeleteButton
+                      type="button"
+                      className="conv-delete"
+                      aria-label={`${conversation.title} 대화 삭제`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        if (
+                          window.confirm(
+                            "이 대화를 삭제할까요? 되돌릴 수 없어요.",
+                          )
+                        ) {
+                          onDeleteConversation(conversation.explorationId);
+                        }
+                      }}
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </ConversationDeleteButton>
+                  )}
+                </ConversationRow>
+              ))}
+            </ConversationList>
+          </div>
+        </Sidebar>
 
         <Chat>
           <ChatHeader>
-            <HeaderRow>
-              <div>
-                <Title>여행을 같이 짜볼까요?</Title>
-                <Subtitle>
-                  조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
-                </Subtitle>
-              </div>
-              <HeaderActions ref={historyRef}>
-                <HeaderButton type="button" onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}>
-                  새 대화
-                </HeaderButton>
-                <HeaderButton
-                  type="button"
-                  $active={drawerPinned}
-                  aria-expanded={drawerPinned}
-                  aria-controls="journey-history-panel"
-                  onClick={() => setDrawerPinned((v) => !v)}
-                >
-                  지난 대화{explorations.length > 0 ? ` ${explorations.length}` : ""}
-                  <span aria-hidden="true">{drawerPinned ? "▴" : "▾"}</span>
-                </HeaderButton>
-                {drawerPinned && (
-                  <HistoryPanel id="journey-history-panel" role="dialog" aria-label="지난 여정 대화">
-                    {explorations.length === 0 ? (
-                      <HistoryEmpty>아직 지난 대화가 없어요.</HistoryEmpty>
-                    ) : (
-            <ConversationList>
-                      {explorations.map((conversation) => (
-                        <ConversationRow key={conversation.explorationId}>
-                          <ConversationButton
-                            type="button"
-                            $active={conversation.explorationId === activeExplorationId}
-                            onClick={() => {
-                              setDrawerPinned(false);
-                              onSelectConversation(conversation.explorationId);
-                            }}
-                          >
-                            <ConversationTitle>{conversation.title}</ConversationTitle>
-                          </ConversationButton>
-                          {onDeleteConversation && (
-                            <ConversationDeleteButton
-                              type="button"
-                              className="conv-delete"
-                              aria-label={`${conversation.title} 대화 삭제`}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                if (
-                                  window.confirm(
-                                    "이 대화를 삭제할까요? 되돌릴 수 없어요.",
-                                  )
-                                ) {
-                                  onDeleteConversation(conversation.explorationId);
-                                }
-                              }}
-                            >
-                              <svg
-                                width="15"
-                                height="15"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
-                                  stroke="currentColor"
-                                  strokeWidth="1.7"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            </ConversationDeleteButton>
-                          )}
-                        </ConversationRow>
-                      ))}
-                    </ConversationList>
-                    )}
-                  </HistoryPanel>
-                )}
-              </HeaderActions>
-            </HeaderRow>
+            <Title>여행을 같이 짜볼까요?</Title>
+            <Subtitle>
+              조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
+            </Subtitle>
           </ChatHeader>
 
           <Transcript aria-live="polite">
@@ -2592,19 +2505,21 @@ export default function JourneyChatInterface({
             {(isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
                 <SearchingCard>
-                  <div className="scene"><HanokMarketScene /></div>
+                  <div className="scene">
+                    <HanokMarketScene />
+                  </div>
                   <div className="status">
-                  <SearchingTitle>
-                    <span className="live" aria-hidden="true" />
-                    <span>온이가 어울리는 여정을 살펴보고 있어요</span>
-                  </SearchingTitle>
-                  {activeProgress ? (
-                    <SearchingTimelineArea>
-                      <JourneyProgressTimeline progress={activeProgress} hideBubble />
-                    </SearchingTimelineArea>
-                  ) : (
-                    <SearchingHint>{getPreparingCopy()}</SearchingHint>
-                  )}
+                    <SearchingTitle>
+                      <span className="live" aria-hidden="true" />
+                      <span>온이가 어울리는 여정을 살펴보고 있어요</span>
+                    </SearchingTitle>
+                    {activeProgress ? (
+                      <SearchingTimelineArea>
+                        <JourneyProgressTimeline progress={activeProgress} />
+                      </SearchingTimelineArea>
+                    ) : (
+                      <SearchingHint>{getPreparingCopy()}</SearchingHint>
+                    )}
                   </div>
                 </SearchingCard>
               </MessageGroup>
@@ -2615,17 +2530,17 @@ export default function JourneyChatInterface({
             <ComposerInner>
               {error && <ComposerError role="alert">{error}</ComposerError>}
               {(activeExplorationId || pendingQuery) && (
-              <ComposerChipsRow aria-label="추천 질문 키워드">
-                {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
-                  <QuickChipButton
-                    key={keyword}
-                    type="button"
-                    onClick={() => handleChipClick(keyword)}
-                  >
-                    {keyword}
-                  </QuickChipButton>
-                ))}
-              </ComposerChipsRow>
+                <ComposerChipsRow aria-label="추천 질문 키워드">
+                  {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
+                    <QuickChipButton
+                      key={keyword}
+                      type="button"
+                      onClick={() => handleChipClick(keyword)}
+                    >
+                      {keyword}
+                    </QuickChipButton>
+                  ))}
+                </ComposerChipsRow>
               )}
 
               <ComposerWrapper
@@ -2652,7 +2567,9 @@ export default function JourneyChatInterface({
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="여행 조건을 이어서 물어보세요"
                     aria-label="여행 질문"
-                    disabled={isSending || credits?.remainingMonthlyCredits === 0}
+                    disabled={
+                      isSending || credits?.remainingMonthlyCredits === 0
+                    }
                   />
                   {cancelable ? (
                     <SendButton type="button" onClick={() => void onCancel()}>
@@ -2671,7 +2588,10 @@ export default function JourneyChatInterface({
               <ComposerNotice>
                 {!creditsLoading && credits && (
                   <CreditNotice
-                    $exhausted={credits.remainingMonthlyCredits === 0 || credits.remainingDailyCredits === 0}
+                    $exhausted={
+                      credits.remainingMonthlyCredits === 0 ||
+                      credits.remainingDailyCredits === 0
+                    }
                   >
                     {creditNoticeText(credits)}
                   </CreditNotice>
@@ -2681,7 +2601,9 @@ export default function JourneyChatInterface({
                     추천 횟수를 확인할 수 없어요.
                   </CreditNotice>
                 )}
-                <span>AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.</span>
+                <span>
+                  AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.
+                </span>
               </ComposerNotice>
             </ComposerInner>
           </ComposerArea>

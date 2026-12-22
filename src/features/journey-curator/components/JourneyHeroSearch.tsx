@@ -767,12 +767,12 @@ const MoodChipsContainer = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 8px;
 
   @media (max-width: 640px) {
-    gap: 11px;
-    margin-top: 13px;
+    gap: 7px;
+    margin-top: 7px;
   }
 `;
 
@@ -925,6 +925,7 @@ export default function JourneyHeroSearch({
   const currentQuery = useJourneyStore((s) => s.currentQuery);
   const setQuery = useJourneyStore((s) => s.setQuery);
   const activeMood = useJourneyStore((s) => s.activeMood);
+  const selectMood = useJourneyStore((s) => s.selectMood);
   const submitSearch = useJourneyStore((s) => s.submitSearch);
   const refinePlan = useJourneyStore((s) => s.refinePlan);
   const cancelRun = useJourneyStore((s) => s.cancelRun);
@@ -1248,9 +1249,7 @@ export default function JourneyHeroSearch({
                       !moodQuery.includes(typed)
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
-                    // 검색창 제출과 같은 경로: 여정 화면으로만 이동하고 실행은 그 화면이 한 번만 시작한다.
-                    // (예전 selectMood는 홈에서 실행을 따로 시작해 모달이 뜨고 실행이 두 번 일어났다.)
-                    setIsNavigating(true);
+                    selectMood(mood.id);
                     navigateToJourney(
                       `/journey?query=${encodeURIComponent(combinedQuery)}`,
                     );
