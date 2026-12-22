@@ -267,8 +267,8 @@ export default function InfoPlaceList() {
   };
 
   useEffect(() => {
+    setInitialLoadTimedOut(false);
     if (!isListLoading || listItems.length > 0) {
-      setInitialLoadTimedOut(false);
       return;
     }
     const timer = window.setTimeout(() => setInitialLoadTimedOut(true), 12_000);
@@ -471,6 +471,12 @@ export default function InfoPlaceList() {
               다시 시도
             </RetryBtn>
           }
+        />
+      ) : initialLoadTimedOut && isListLoading && !listError && listItems.length === 0 ? (
+        <OniSearchEmpty
+          size="md"
+          title="목록 요청이 지연되고 있어요"
+          description="아직 장소 정보를 불러오는 중이에요."
         />
       ) : listItems.length === 0 ? (
         <OniSearchEmpty

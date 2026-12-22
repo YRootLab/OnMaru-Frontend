@@ -74,9 +74,15 @@ function resolveLoadedProgress(current: JourneyProgress | null, run: JourneyRunS
 type CachedConversation = { snapshot: any; turns: any[]; olderCursor: any; hasOlderTurns: boolean };
 /** 세션 동안 연 대화를 기억하는 메모리 캐시(최근 20개). 새로고침하면 비워진다. */
 const conversationCache = new Map<string, CachedConversation>();
+let conversationCacheGeneration = 0;
 /** 테스트·로그아웃용 초기화. */
 export function resetConversationCache() {
+  conversationCacheGeneration += 1;
   conversationCache.clear();
+}
+
+export function invalidateConversationCache(explorationId: string) {
+  conversationCache.delete(explorationId);
 }
 
 function rememberConversation(explorationId: string, value: CachedConversation) {
@@ -147,6 +153,8 @@ export function useJourneyConversation(
 
   const loadConversation = useCallback(async (explorationId: string, options?: { preserveTurns?: boolean }) => {
     const version = ++loadVersionRef.current;
+    const cacheGeneration = conversationCacheGeneration;
+    const sameExploration = activeIdRef.current === explorationId;
     if (activeIdRef.current !== explorationId) {
       selectionVersionRef.current += 1;
     }
@@ -156,6 +164,7 @@ export function useJourneyConversation(
     setState((current) => ({
       ...current,
       activeExplorationId: explorationId,
+      ...(!sameExploration ? { progress: null, pendingQuery: null } : {}),
       ...(cached
         ? { snapshot: cached.snapshot, turns: cached.turns, olderCursor: cached.olderCursor, hasOlderTurns: cached.hasOlderTurns, loading: false }
         : { loading: !options?.preserveTurns }),
@@ -229,21 +238,23 @@ export function useJourneyConversation(
         ];
       }
 
-      if (!isActiveRun(snapshot.latestRun)) {
+      if (cacheGeneration === conversationCacheGeneration && !isActiveRun(snapshot.latestRun)) {
         rememberConversation(explorationId, { snapshot, turns, olderCursor: turnPage.nextCursor, hasOlderTurns: turnPage.hasMore });
       } else {
         conversationCache.delete(explorationId);
       }
+      const preserveInFlight = requestInFlightRef.current && activeIdRef.current === explorationId;
       setState((current) => ({
         ...current,
         activeExplorationId: explorationId,
         snapshot,
         turns,
-        progress: resolveLoadedProgress(current.progress, snapshot.latestRun),
-        pendingQuery: null,
-        loading: false,
-        olderCursor: turnPage.nextCursor,
-        hasOlderTurns: turnPage.hasMore,
+        progress: preserveInFlight ? current.progress : resolveLoadedProgress(current.progress, snapshot.latestRun),
+        pendingQuery: preserveInFlight ? current.pendingQuery : null,
+        loading: preserveInFlight,
+        loadingOlder: current.loadingOlder,
+        olderCursor: current.loadingOlder ? current.olderCursor : turnPage.nextCursor,
+        hasOlderTurns: current.loadingOlder ? current.hasOlderTurns : turnPage.hasMore,
       }));
 
       // 새로고침·기존 대화 재진입: 실행 중인 run은 서버가 준 eventsUrl로 다시 구독한다.
@@ -494,6 +505,8 @@ export function useJourneyConversation(
       setState((current) => ({ ...current, error: '대화를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.' }));
       return false;
     }
+    invalidateConversationCache(explorationId);
+    loadVersionRef.current += 1;
     if (activeIdRef.current === explorationId) {
       closeStream();
       acceptedRef.current = null;
