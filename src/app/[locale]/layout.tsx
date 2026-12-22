@@ -22,7 +22,7 @@ export async function generateMetadata({
   return {
     title: t('siteTitle'),
     description: t('siteDescription'),
-    alternates: buildAlternates(''),
+    alternates: buildAlternates('', locale as 'ko' | 'en' | 'ja' | 'zh'),
     openGraph: {
       title: t('siteTitle'),
       description: t('siteDescription'),
