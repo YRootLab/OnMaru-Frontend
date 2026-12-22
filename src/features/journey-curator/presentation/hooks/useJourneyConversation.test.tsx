@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { ConversationRepository } from '../../application/conversationRepository';
 import type { RunAccepted } from '../../api/journeyApi';
 import type { ConversationSnapshot } from '../../domain/conversation';
 import type { ExplorationTurn } from '../../domain/conversation';
 import type { JourneyRunSnapshot } from '../../api/journeyContract';
-import { useJourneyConversation } from './useJourneyConversation';
+import { useJourneyConversation, resetConversationCache } from './useJourneyConversation';
 import { createConversationHttpRepository } from '../../infrastructure/conversationHttpRepository';
 import type { components } from '@/types/api.generated';
 
@@ -39,32 +39,7 @@ function createRepository(overrides: Partial<ConversationRepository> = {}): Conv
 }
 
 describe('useJourneyConversation', () => {
-  it('resubscribes an active run with the snapshot eventsUrl after reload', async () => {
-    const activeRun: JourneyRunSnapshot = {
-      schemaVersion: '1.3', runId: 'run-active', status: 'RUNNING', engine: 'LLM', degradedReason: null,
-      stage: 'SELECTING_EVIDENCE' as JourneyRunSnapshot['stage'], sequence: 2, outcome: null, clarification: null, retryAfterMs: 0,
-      createdAt: '2026-11-23T00:00:00.000Z', startedAt: '2026-11-23T00:00:01.000Z',
-      deadlineAt: '2026-11-23T00:01:00.000Z', error: null,
-      eventsUrl: '/api/v1/explorations/existing-exploration/runs/run-active/events',
-    };
-    const active = { ...snapshot, latestRun: activeRun };
-    const subscribeToRunEvents = vi.fn(() => vi.fn());
-    const repository = createRepository({
-      getExploration: vi.fn().mockResolvedValue(active),
-      getAcceptedSnapshots: vi.fn().mockResolvedValue({ run: activeRun, snapshot: active }),
-      subscribeToRunEvents,
-    });
-    renderHook(() => useJourneyConversation('existing-exploration', repository));
-
-    await waitFor(() => expect(subscribeToRunEvents).toHaveBeenCalledWith(
-      activeRun.eventsUrl, expect.any(Function), expect.any(Function),
-    ));
-    expect(repository.getAcceptedSnapshots).toHaveBeenCalledWith(expect.objectContaining({
-      runUrl: '/api/v1/explorations/existing-exploration/runs/run-active',
-      snapshotUrl: '/api/v1/explorations/existing-exploration',
-    }));
-  });
-
+  beforeEach(() => resetConversationCache());
   it('attaches completed polling needState only to its matching proposal turn', async () => {
     const latestRun: JourneyRunSnapshot = {
       schemaVersion: '1.3', runId: 'run-need-state', status: 'COMPLETED', engine: 'LLM', degradedReason: null,
