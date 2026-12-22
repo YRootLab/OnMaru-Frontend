@@ -7,13 +7,12 @@ import { buildSeasonsGuide, SEASON_PLACE_IDS } from '@/features/seasons/applicat
 import { getSeasonPlaceDetails } from '@/features/seasons/infrastructure/getSeasonPlaceDetails';
 import { seasonForMonth, SEASON_ORDER } from '@/features/seasons/domain/seasons';
 
-import { buildAlternates, OG_IMAGE } from '@/shared/utils/seo';
+import { OG_IMAGE } from '@/shared/utils/seo';
 
 export const metadata: Metadata = {
   title: '한옥도감 — 실시간 전국 전통 한옥 & 문화유산 도감 | 온마루',
   description:
     'TourAPI 4.0 기반 실시간 한옥 공공건축물, 궁궐, 고택, 서원, 한옥마을 정보를 제공하는 디지털 한옥도감입니다.',
-  alternates: buildAlternates('/hanok'),
   openGraph: {
     title: '한옥도감 — 온마루',
     description: '전국 한옥 & 문화유산을 기록하다',

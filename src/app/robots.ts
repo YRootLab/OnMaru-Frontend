@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/', '/api/', '/dev/'],
+      disallow: ['/admin', '/api', '/dev'],
     },
     sitemap: 'https://onmaru.site/sitemap.xml',
   };

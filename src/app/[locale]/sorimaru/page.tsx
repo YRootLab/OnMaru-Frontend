@@ -1,10 +1,23 @@
 import { Suspense } from 'react';
 import { SorimaruAudioFeature } from '@/features/sorimaru-audio/components/SorimaruAudioFeature';
 import { Metadata } from 'next';
+import { OG_IMAGE } from '@/shared/utils/seo';
 
 export const metadata: Metadata = {
   title: '소리마루 — 한국의 소리와 문화유산 오디오 도슨트 | 온마루',
-  description: '한국 문화유산의 숨결과 온기, 고품격 한옥 서사를 들려주는 온마루의 전문 오디오 도슨트 스트리밍 서비스입니다.',
+  description: '한국 문화유산과 한옥의 이야기를 장소와 연결된 오디오 도슨트로 들을 수 있는 온마루의 오디오 서비스입니다.',
+  openGraph: {
+    title: '소리마루 — 한국의 소리와 문화유산 오디오 도슨트 | 온마루',
+    description: '한국 문화유산과 한옥의 이야기를 오디오 도슨트로 듣는 온마루의 소리마루입니다.',
+    images: [OG_IMAGE],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '소리마루 — 온마루',
+    description: '한국 문화유산과 한옥의 이야기를 오디오 도슨트로 듣습니다.',
+    images: [OG_IMAGE.url],
+  },
 };
 
 export default function SoriMaruPage() {
