@@ -26,9 +26,11 @@ const MARK: Record<JourneyProgressStep['state'], string> = {
 type Props = {
   progress: JourneyProgress;
   onToggle?: () => void;
+  /** 바깥 카드가 제목을 보여 줄 때 말풍선을 생략한다. */
+  hideBubble?: boolean;
 };
 
-export default function JourneyProgressTimeline({ progress, onToggle }: Props) {
+export default function JourneyProgressTimeline({ progress, onToggle, hideBubble }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -48,10 +50,12 @@ export default function JourneyProgressTimeline({ progress, onToggle }: Props) {
 
   return (
     <Wrap>
-      <ProgressBubble>
-        <BubbleDot aria-hidden>✦</BubbleDot>
-        <span>{stale ? RECONNECT_COPY : conversationCopy}</span>
-      </ProgressBubble>
+      {!hideBubble && (
+        <ProgressBubble>
+          <BubbleDot aria-hidden>✦</BubbleDot>
+          <span>{stale ? RECONNECT_COPY : conversationCopy}</span>
+        </ProgressBubble>
+      )}
       <StepList aria-label="진행 단계">
         {progress.steps.map((step) => (
           <StepItem key={step.stage} step={step} />
@@ -159,7 +163,16 @@ const StepList = styled.ol`
 const StepRow = styled.li`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-size: 14px;
+
+  &[data-state='done'] {
+    color: #6b6b70;
+  }
+  &[data-state='active'] {
+    color: #1f1d1a;
+    font-weight: 600;
+  }
 
   &[data-state='stopped'] {
     color: #999;

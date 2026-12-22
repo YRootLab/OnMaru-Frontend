@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { ConversationRepository } from '../../application/conversationRepository';
 import type { RunAccepted } from '../../api/journeyApi';
 import type { ConversationSnapshot } from '../../domain/conversation';
 import type { ExplorationTurn } from '../../domain/conversation';
 import type { JourneyRunSnapshot } from '../../api/journeyContract';
-import { useJourneyConversation } from './useJourneyConversation';
+import { useJourneyConversation, resetConversationCache } from './useJourneyConversation';
 import { createConversationHttpRepository } from '../../infrastructure/conversationHttpRepository';
 import type { components } from '@/types/api.generated';
 
@@ -39,6 +39,8 @@ function createRepository(overrides: Partial<ConversationRepository> = {}): Conv
 }
 
 describe('useJourneyConversation', () => {
+  beforeEach(() => resetConversationCache());
+
   it('resubscribes an active run with the snapshot eventsUrl after reload', async () => {
     const activeRun: JourneyRunSnapshot = {
       schemaVersion: '1.3', runId: 'run-active', status: 'RUNNING', engine: 'LLM', degradedReason: null,
