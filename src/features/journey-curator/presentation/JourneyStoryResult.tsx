@@ -6,6 +6,8 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Bookmark01Icon } from "@hugeicons/core-free-icons";
 import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
+import { EligibleStampCheckInLink } from "@/features/stamp/presentation/StampCheckInLink";
+import { useStampEligibilityBatch } from "@/features/stamp/presentation/useStampEligibility";
 import type { PlaceResource } from "../types/exploration.types";
 import {
   streamJourneyCuration,
@@ -994,6 +996,7 @@ function PlaceChapter({
   curated,
   reviews,
   curating,
+  stampEligible,
 }: {
   place: PlaceResource;
   index: number;
@@ -1003,6 +1006,7 @@ function PlaceChapter({
   curated?: CurationPlace;
   reviews?: CurationReview[];
   curating?: boolean;
+  stampEligible?: boolean;
 }) {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -1169,6 +1173,7 @@ function PlaceChapter({
         )}
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Actions>
+            {stampEligible && <EligibleStampCheckInLink placeId={place.ref.id} />}
             <a
               href={mapHref(place)}
               target="_blank"
@@ -1362,6 +1367,8 @@ export default function JourneyStoryResult({
   const [curation, setCuration] = useState<JourneyCuration | null>(null);
   const [curating, setCurating] = useState(Boolean(explorationId && runId));
   const [visibleCount, setVisibleCount] = useState(reduce ? places.length : 0);
+  const { items: eligibility } = useStampEligibilityBatch(places.map(({ ref }) => ref.id));
+  const eligiblePlaceIds = new Set(eligibility.filter((item) => item.eligible).map((item) => item.placeId));
 
   useEffect(() => {
     if (reduce || !leadDone) {
@@ -1462,6 +1469,7 @@ export default function JourneyStoryResult({
                 curated={curated}
                 reviews={curation?.reviews?.[place.ref.id]}
                 curating={curating}
+                stampEligible={eligiblePlaceIds.has(place.ref.id)}
               />
             </PlaceStep>
           ))}

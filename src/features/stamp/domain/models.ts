@@ -82,6 +82,49 @@ export interface CheckInResponse {
   summary: StampSummary;
 }
 
+export type StampRewardCode = 'smile_profile' | 'hanok_cover' | 'travel_postcard';
+export type StampRewardSlot = 'PROFILE' | 'COVER' | 'POSTCARD';
+export type EquipableStampRewardSlot = Exclude<StampRewardSlot, 'POSTCARD'>;
+export type StampRewardState = 'LOCKED' | 'AVAILABLE' | 'CLAIMED';
+
+export interface StampEligibilityItem {
+  placeId: string;
+  eligible: boolean;
+  regionCodes: string[];
+  reason: 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'NOT_FOUND';
+}
+
+export interface StampEligibilityResponse {
+  items: StampEligibilityItem[];
+}
+
+export interface StampReward {
+  code: StampRewardCode;
+  slot: StampRewardSlot;
+  requiredDays: 30 | 90 | 120;
+  state: StampRewardState;
+  claimedAt: string | null;
+  equipped: boolean;
+}
+
+export interface StampRewardProgress {
+  visitDays: number;
+  creditedToday: boolean;
+  rewards: StampReward[];
+}
+
+export interface StampListeningRequest {
+  sessionId: string;
+  storyId: string;
+  positionSeconds: number;
+}
+
+export interface StampListeningResponse extends StampListeningRequest {
+  startedAt: string;
+  touchedAt: string;
+  completed: boolean;
+}
+
 export interface StampRankingEntry {
   rank: number;
   publicId: string;
@@ -129,7 +172,7 @@ export interface CollectedStamp {
   stampId: string;
   placeId: string;
   placeName: string;
-  collectedAt: string;
+  collectedAt: string | null;
   rarity: StampRarity;
   memo?: string;
 }
@@ -148,6 +191,7 @@ export interface StampErrorLike {
   code: string;
   requestId: string | null;
   details?: Record<string, unknown>;
+  headers?: Record<string, string>;
 }
 
 export interface ProvinceVisitStat {
