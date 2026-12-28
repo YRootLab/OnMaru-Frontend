@@ -702,7 +702,7 @@ export default function Header() {
 
   const isNavigationOpen = isMobileMenuOpen;
 
-  if (pathname.startsWith("/admin")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/stamps")) {
     return null;
   }
 

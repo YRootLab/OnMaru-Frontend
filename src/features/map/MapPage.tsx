@@ -363,6 +363,7 @@ export default function MapPage() {
   const queryLat = searchParams?.get('lat') || null;
   const queryLng = searchParams?.get('lng') || null;
   const queryId = searchParams?.get('id') || null;
+  const stampPlace = searchParams?.get('stampPlace') || null;
   const queryTitle = searchParams?.get('title') || null;
   const queryAddr = searchParams?.get('addr') || null;
   const queryImage = searchParams?.get('image') || null;
@@ -373,6 +374,13 @@ export default function MapPage() {
   const collabRoom = collabActive ? (searchParams?.get('room') || null) : null;
   const [infoUrlHydrated, setInfoUrlHydrated] = useState(false);
   const inboundInfoUrlPendingRef = useRef(false);
+
+  useEffect(() => {
+    if (!stampPlace) return;
+    useMapStore.setState({
+      mode: 'info', detailId: stampPlace, selectedId: stampPlace, panelOpen: true, sheetSnap: 'full',
+    });
+  }, [stampPlace]);
 
   // Apply inbound map mode and information filters on mount and history navigation.
   useEffect(() => {
@@ -524,6 +532,7 @@ export default function MapPage() {
   const setRouteEntrance = useMapEntranceStore((s) => s.setRouteEntrance);
 
   const activeStampModal = useStampStore((s) => s.activeStampModal);
+  const activeModalIsAward = useStampStore((s) => s.activeModalIsAward);
   const closeStampModal = useStampStore((s) => s.closeStampModal);
 
 
@@ -643,7 +652,8 @@ export default function MapPage() {
 
       {}
       <StampSealAnimation
-        stamp={activeStampModal}
+        stamp={activeModalIsAward ? activeStampModal : null}
+        celebrate={activeModalIsAward}
         onClose={closeStampModal}
       />
 
