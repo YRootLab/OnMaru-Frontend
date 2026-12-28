@@ -5,6 +5,7 @@
 
 
 import React, { useEffect } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
 import { AdminSidebar } from '@/features/admin/components/AdminSidebar';
@@ -12,6 +13,7 @@ import { AdminHeader } from '@/features/admin/components/AdminHeader';
 import { meok, palette } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ShieldAlertIcon, LockIcon } from '@hugeicons/core-free-icons'
+import styles from './AdminLayout.module.css';
 
 export default function AdminLayout({
   children,
@@ -165,12 +167,13 @@ export default function AdminLayout({
   }
 
 
-  const isAdminOnlyRoute = pathname.startsWith('/admin/users') || pathname.startsWith('/admin/data') || pathname.startsWith('/admin/planner');
+  const isPlannerPage = pathname.startsWith('/admin/planner');
+  const isAdminOnlyRoute = pathname.startsWith('/admin/users') || pathname.startsWith('/admin/data') || isPlannerPage;
   if (isEditor && !isAdmin && isAdminOnlyRoute) {
     return (
-      <div style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
-        <AdminSidebar />
-        <div style={{ marginLeft: '240px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div className={isPlannerPage ? styles.planner : undefined} style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
+        <div className={styles.sidebar}><AdminSidebar /></div>
+        <div className={styles.body} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
           <AdminHeader />
           <main style={{ padding: '60px 28px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div
@@ -219,11 +222,11 @@ export default function AdminLayout({
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
-      <AdminSidebar />
+    <div className={isPlannerPage ? styles.planner : undefined} style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
+      <div className={styles.sidebar}><AdminSidebar /></div>
       <div
+        className={styles.body}
         style={{
-          marginLeft: '240px',
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
@@ -231,14 +234,20 @@ export default function AdminLayout({
       >
         <AdminHeader />
         <main
+          className={styles.content}
           style={{
-            padding: '32px 40px',
             maxWidth: '1800px',
             width: '100%',
             boxSizing: 'border-box',
           }}
         >
           {children}
+          {isPlannerPage && (
+            <nav className={styles.mobileActions} aria-label="관리자 메뉴">
+              <Link href="/admin">운영 대시보드</Link>
+              <button type="button" onClick={logout}>로그아웃</button>
+            </nav>
+          )}
         </main>
       </div>
     </div>

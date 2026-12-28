@@ -1,11 +1,13 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LoadAdminPlannerStatus } from '../application/loadAdminPlannerStatus';
-import type { AdminPlannerStatus } from '../domain/adminPlannerStatus';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { LoadAdminPlannerStatus } from "../application/loadAdminPlannerStatus";
+import type { AdminPlannerStatus } from "../domain/adminPlannerStatus";
+import { isOnmaruApiError } from "@/lib/api/errors";
 
-export type AdminPlannerStatusError = { kind: 'auth-required' | 'forbidden' | 'failure' };
+export type AdminPlannerStatusError = {
+  kind: "auth-required" | "forbidden" | "failure";
+};
 
 interface Options {
   enabled: boolean;
@@ -35,7 +37,13 @@ export function useAdminPlannerStatus({ enabled, load }: Options) {
 
   const runRef = useRef<() => void>(() => undefined);
   const run = useCallback(() => {
-    if (!enabledRef.current || authStoppedRef.current || document.visibilityState === 'hidden' || inFlightRef.current) return;
+    if (
+      !enabledRef.current ||
+      authStoppedRef.current ||
+      document.visibilityState === "hidden" ||
+      inFlightRef.current
+    )
+      return;
     clearTimer();
     inFlightRef.current = true;
     const generation = ++generationRef.current;
@@ -55,12 +63,13 @@ export function useAdminPlannerStatus({ enabled, load }: Options) {
       })
       .catch((reason: unknown) => {
         if (generation !== generationRef.current || !enabledRef.current) return;
-        const kind: AdminPlannerStatusError['kind'] = isOnmaruApiError(reason) && reason.status === 401
-          ? 'auth-required'
-          : isOnmaruApiError(reason) && reason.status === 403
-            ? 'forbidden'
-            : 'failure';
-        if (kind === 'auth-required' || kind === 'forbidden') {
+        const kind: AdminPlannerStatusError["kind"] =
+          isOnmaruApiError(reason) && reason.status === 401
+            ? "auth-required"
+            : isOnmaruApiError(reason) && reason.status === 403
+              ? "forbidden"
+              : "failure";
+        if (kind === "auth-required" || kind === "forbidden") {
           authStoppedRef.current = true;
           dataRef.current = null;
           setData(null);
@@ -73,8 +82,15 @@ export function useAdminPlannerStatus({ enabled, load }: Options) {
         controllerRef.current = null;
         setLoading(false);
         setRefreshing(false);
-        if (enabledRef.current && !authStoppedRef.current && document.visibilityState === 'visible') {
-          timerRef.current = setTimeout(() => runRef.current(), POLL_INTERVAL_MS);
+        if (
+          enabledRef.current &&
+          !authStoppedRef.current &&
+          document.visibilityState === "visible"
+        ) {
+          timerRef.current = setTimeout(
+            () => runRef.current(),
+            POLL_INTERVAL_MS,
+          );
         }
       });
   }, [clearTimer, load]);
@@ -104,7 +120,7 @@ export function useAdminPlannerStatus({ enabled, load }: Options) {
   useEffect(() => {
     const onVisibilityChange = () => {
       clearTimer();
-      if (document.visibilityState === 'hidden') {
+      if (document.visibilityState === "hidden") {
         generationRef.current += 1;
         controllerRef.current?.abort();
         controllerRef.current = null;
@@ -115,18 +131,23 @@ export function useAdminPlannerStatus({ enabled, load }: Options) {
       }
       if (enabledRef.current && !authStoppedRef.current) runRef.current();
     };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [clearTimer]);
 
-  useEffect(() => () => {
-    enabledRef.current = false;
-    clearTimer();
-    generationRef.current += 1;
-    controllerRef.current?.abort();
-    controllerRef.current = null;
-    dataRef.current = null;
-  }, [clearTimer]);
+  useEffect(
+    () => () => {
+      enabledRef.current = false;
+      clearTimer();
+      generationRef.current += 1;
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+      inFlightRef.current = false;
+      dataRef.current = null;
+    },
+    [clearTimer],
+  );
 
   return { data, loading, refreshing, error, lastSuccessAt, retry: run };
 }

@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { act, render } from '@testing-library/react';
-import { flushSync } from 'react-dom';
-import { describe, expect, it } from 'vitest';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { act, render } from "@testing-library/react";
+import { flushSync } from "react-dom";
+import { describe, expect, it } from "vitest";
 
 type Update = (value: number) => void;
 
@@ -11,7 +17,13 @@ const LegacyContext = createContext({ plannerRevision: 41, cursorRevision: 0 });
 const PlannerContext = createContext({ plannerRevision: 41 });
 const CursorContext = createContext({ cursorRevision: 0 });
 
-function LegacyProvider({ children, expose }: { children: ReactNode; expose: (update: Update) => void }) {
+function LegacyProvider({
+  children,
+  expose,
+}: {
+  children: ReactNode;
+  expose: (update: Update) => void;
+}) {
   const [cursorRevision, setCursorRevision] = useState(0);
   expose(setCursorRevision);
   return (
@@ -23,18 +35,26 @@ function LegacyProvider({ children, expose }: { children: ReactNode; expose: (up
 
 const stablePlannerValue = { plannerRevision: 41 };
 
-function SplitProvider({ children, expose }: { children: ReactNode; expose: (update: Update) => void }) {
+function SplitProvider({
+  children,
+  expose,
+}: {
+  children: ReactNode;
+  expose: (update: Update) => void;
+}) {
   const [cursorRevision, setCursorRevision] = useState(0);
   expose(setCursorRevision);
   return (
     <PlannerContext.Provider value={stablePlannerValue}>
-      <CursorContext.Provider value={{ cursorRevision }}>{children}</CursorContext.Provider>
+      <CursorContext.Provider value={{ cursorRevision }}>
+        {children}
+      </CursorContext.Provider>
     </PlannerContext.Provider>
   );
 }
 
-describe('collaboration context render fixture', () => {
-  it('isolates planner consumers from 100 cursor context updates', () => {
+describe("collaboration context render fixture", () => {
+  it("isolates planner consumers from 100 cursor context updates", () => {
     let beforeRenders = 0;
     let afterRenders = 0;
     let updateBefore: Update = () => undefined;
@@ -51,10 +71,38 @@ describe('collaboration context render fixture', () => {
       return null;
     };
 
-    const legacyChild = <LegacyPlanner onCommit={() => { beforeRenders += 1; }} />;
-    const splitChild = <SplitPlanner onCommit={() => { afterRenders += 1; }} />;
-    const legacy = render(<LegacyProvider expose={(update) => { updateBefore = update; }}>{legacyChild}</LegacyProvider>);
-    const split = render(<SplitProvider expose={(update) => { updateAfter = update; }}>{splitChild}</SplitProvider>);
+    const legacyChild = (
+      <LegacyPlanner
+        onCommit={() => {
+          beforeRenders += 1;
+        }}
+      />
+    );
+    const splitChild = (
+      <SplitPlanner
+        onCommit={() => {
+          afterRenders += 1;
+        }}
+      />
+    );
+    const legacy = render(
+      <LegacyProvider
+        expose={(update) => {
+          updateBefore = update;
+        }}
+      >
+        {legacyChild}
+      </LegacyProvider>,
+    );
+    const split = render(
+      <SplitProvider
+        expose={(update) => {
+          updateAfter = update;
+        }}
+      >
+        {splitChild}
+      </SplitProvider>,
+    );
 
     act(() => {
       for (let sample = 1; sample <= 100; sample += 1) {

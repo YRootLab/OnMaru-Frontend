@@ -38,11 +38,12 @@ function buildCursorEl(displayName: string, memberId: string): HTMLElement {
 export function CollabCursorsOverlay() {
   const map = useMapStore((s) => s.map);
   const ctx = useCollabCursors();
+  const sendCursor = ctx?.sendCursor;
   const overlaysRef = useRef<Map<string, any>>(new Map());
 
   // 내 마우스 → sendCursor
   useEffect(() => {
-    if (!map || !ctx) return;
+    if (!map || !sendCursor) return;
     const container = document.querySelector<HTMLElement>('[role="application"][aria-label="한옥 위치 지도"]');
     if (!container) return;
 
@@ -53,18 +54,19 @@ export function CollabCursorsOverlay() {
         const coords = proj.coordsFromContainerPoint(
           new window.kakao.maps.Point(e.clientX - rect.left, e.clientY - rect.top),
         );
-        ctx.sendCursor(coords.getLat(), coords.getLng());
+        sendCursor(coords.getLat(), coords.getLng());
       } catch { /* map not ready */ }
     };
-    const handleMouseLeave = () => ctx.sendCursor(null, null);
+    const handleMouseLeave = () => sendCursor(null, null);
 
     container.addEventListener('mousemove', handleMouseMove);
     container.addEventListener('mouseleave', handleMouseLeave);
     return () => {
       container.removeEventListener('mousemove', handleMouseMove);
       container.removeEventListener('mouseleave', handleMouseLeave);
+      handleMouseLeave();
     };
-  }, [map, ctx]);
+  }, [map, sendCursor]);
 
   // 다른 멤버 커서 → CustomOverlay
   useEffect(() => {

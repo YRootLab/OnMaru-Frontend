@@ -1,15 +1,15 @@
-import { performance } from 'node:perf_hooks';
-import { describe, expect, it } from 'vitest';
-import { CursorSendGate } from '../../map/application/cursorSendGate';
-import { createPlanView, type PlanDay } from './collaboration';
+import { performance } from "node:perf_hooks";
+import { describe, expect, it } from "vitest";
+import { CursorSendGate } from "../../map/application/cursorSendGate";
+import { createPlanView, type PlanDay } from "./collaboration";
 
 const percentile = (samples: number[], ratio: number) => {
   const sorted = [...samples].sort((a, b) => a - b);
   return sorted[Math.ceil(sorted.length * ratio) - 1];
 };
 
-describe('planner collaboration fixture measurements', () => {
-  it('records cursor frequency and peer-apply CPU latency', () => {
+describe("planner collaboration fixture measurements", () => {
+  it("records cursor frequency and peer-apply CPU latency", () => {
     let legacyCursorSends = 0;
     let legacyLastSentAt = 0;
     for (let now = 0; now < 1_000; now += 1) {
@@ -21,12 +21,14 @@ describe('planner collaboration fixture measurements', () => {
     const gate = new CursorSendGate();
     let cursorSends = 0;
     for (let now = 0; now < 1_000; now += 1) {
-      gate.send({ lat: 35 + now / 100_000, lng: 127 }, now, () => { cursorSends += 1; });
+      gate.send({ lat: 35 + now / 100_000, lng: 127 }, now, () => {
+        cursorSends += 1;
+      });
     }
 
     const days: PlanDay[] = Array.from({ length: 60 }, (_, day) => ({
       dayId: `day-${day}`,
-      date: `2027-02-${String(day + 1).padStart(2, '0')}`,
+      date: `2027-02-${String(day + 1).padStart(2, "0")}`,
       stops: Array.from({ length: 20 }, (_, stop) => ({
         stopId: `server-stop-${day}-${stop}`,
         placeId: `synthetic-place-${stop % 5}`,

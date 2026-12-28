@@ -55,6 +55,7 @@ type Action =
   | { type: 'PIN_REMOVED'; seq: number; pinId: string }
   | { type: 'MEMBER_JOINED'; seq: number; memberId: string; displayName: string }
   | { type: 'CURSORS'; cursors: CursorState[] }
+  | { type: 'CURSORS_RESET' }
   | { type: 'PRESENCE'; memberId: string; online: boolean }
   | { type: 'WS_STATUS'; status: CollabState['wsStatus'] };
 
@@ -127,6 +128,8 @@ export function reducer(state: CollabState, action: Action): CollabState {
           state.members,
         ),
       };
+    case 'CURSORS_RESET':
+      return state.cursors.length === 0 ? state : { ...state, cursors: [] };
     case 'PRESENCE': {
       return {
         ...state,
@@ -169,11 +172,16 @@ const MAX_RECONNECT_DELAY_MS = 30_000;
 const MAX_CONSECUTIVE_FAILURES = 5;
 
 export function MapCollabProvider({ roomId, children }: Props) {
+  return <MapCollabSession key={roomId} roomId={roomId}>{children}</MapCollabSession>;
+}
+
+function MapCollabSession({ roomId, children }: Props) {
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectDelayRef = useRef(1000);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const destroyedRef = useRef(false);
+  const lifecycleRef = useRef(0);
   const lastSeqRef = useRef(-1);
   const resyncingRef = useRef(false);
   const consecutiveFailuresRef = useRef(0);
@@ -192,12 +200,15 @@ export function MapCollabProvider({ roomId, children }: Props) {
 
   // ── Snapshot fetch (RESYNC 혹은 초기) ──────────────────────────────────────
   const fetchSnapshot = useCallback(async () => {
+    const lifecycle = lifecycleRef.current;
     try {
       const [snap, detail] = await Promise.all([
         mapCollabApi.getSnapshot(roomId),
         mapCollabApi.getRoom(roomId),
       ]);
+      if (lifecycle !== lifecycleRef.current) return null;
       appliedSeqsRef.current.clear();
+      lastSeqRef.current = snap.lastSeq;
       dispatch({
         type: 'SNAPSHOT',
         payload: {
@@ -209,6 +220,7 @@ export function MapCollabProvider({ roomId, children }: Props) {
       });
       return snap.lastSeq;
     } catch {
+      if (lifecycle !== lifecycleRef.current) return null;
       dispatch({ type: 'WS_STATUS', status: 'error' });
       return -1;
     }
@@ -230,12 +242,12 @@ export function MapCollabProvider({ roomId, children }: Props) {
       wsRef.current = ws;
 
       ws.onopen = () => {
+        if (wsRef.current !== ws) return;
         cursorSendGateRef.current.reset();
-        reconnectDelayRef.current = 1000;
-        consecutiveFailuresRef.current = 0;
       };
 
       ws.onmessage = (ev) => {
+        if (wsRef.current !== ws || resyncingRef.current) return;
         let msg: WsServerMessage;
         try {
           msg = JSON.parse(ev.data as string) as WsServerMessage;
@@ -250,8 +262,9 @@ export function MapCollabProvider({ roomId, children }: Props) {
       };
 
       ws.onclose = (ev) => {
+        if (destroyedRef.current || wsRef.current !== ws) return;
         cursorSendGateRef.current.reset();
-        if (destroyedRef.current) return;
+        dispatch({ type: 'CURSORS_RESET' });
         wsRef.current = null;
         // RESYNC 진행 중이면 onclose 재연결 건너뜀 (fetchSnapshot → connect가 이미 예약됨)
         if (resyncingRef.current) return;
@@ -283,6 +296,8 @@ export function MapCollabProvider({ roomId, children }: Props) {
     switch (msg.type) {
       case 'WELCOME': {
         const p = msg.payload;
+        reconnectDelayRef.current = 1000;
+        consecutiveFailuresRef.current = 0;
         dispatch({
           type: 'WELCOME',
           payload: {
@@ -343,7 +358,9 @@ export function MapCollabProvider({ roomId, children }: Props) {
         // GAP 발생 — snapshot 다시 받고 재연결
         // resyncingRef로 onclose 재연결과의 경합 방지
         resyncingRef.current = true;
+        dispatch({ type: 'CURSORS_RESET' });
         fetchSnapshot().then((seq) => {
+          if (seq === null) return;
           resyncingRef.current = false;
           connect(seq);
         });
@@ -354,17 +371,19 @@ export function MapCollabProvider({ roomId, children }: Props) {
   // ── Mount: 초기 snapshot → WebSocket 연결 ───────────────────────────────────
   useEffect(() => {
     destroyedRef.current = false;
+    resyncingRef.current = false;
     fetchSnapshot().then((seq) => {
-      if (!destroyedRef.current) connect(seq);
+      if (seq !== null) connect(seq);
     });
 
     return () => {
       destroyedRef.current = true;
+      lifecycleRef.current += 1;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       if (wsRef.current) {
         if (wsRef.current.readyState === WebSocket.OPEN) {
           try {
-            cursorSendGateRef.current.send({ lat: null, lng: null }, Date.now(), (payload) => {
+            cursorSendGateRef.current.send({ lat: null, lng: null }, performance.now(), (payload) => {
               wsRef.current?.send(JSON.stringify({ v: 1, type: 'CURSOR', payload }));
             });
           } catch { /* closing sockets cannot accept the best-effort clear */ }
@@ -443,15 +462,25 @@ export function MapCollabProvider({ roomId, children }: Props) {
   const sendCursor = useCallback(
     (lat: number | null, lng: number | null) => {
       const ws = wsRef.current;
-      if (ws?.readyState !== WebSocket.OPEN) return;
+      if (ws?.readyState !== WebSocket.OPEN || resyncingRef.current) return;
+      if (lat !== null && document.visibilityState === 'hidden') return;
       try {
-        cursorSendGateRef.current.send({ lat, lng }, Date.now(), (payload) => {
+        cursorSendGateRef.current.send({ lat, lng }, performance.now(), (payload) => {
           ws.send(JSON.stringify({ v: 1, type: 'CURSOR', payload }));
         });
       } catch { /* onclose resets the gate; never queue a replay */ }
     },
     [],
   );
+
+  useEffect(() => {
+    const clearCursorWhenHidden = () => {
+      if (document.visibilityState === 'hidden') sendCursor(null, null);
+    };
+
+    document.addEventListener('visibilitychange', clearCursorWhenHidden);
+    return () => document.removeEventListener('visibilitychange', clearCursorWhenHidden);
+  }, [sendCursor]);
 
   // ── API: 초대 생성 ────────────────────────────────────────────────────────────
   const createInvite = useCallback(async () => {

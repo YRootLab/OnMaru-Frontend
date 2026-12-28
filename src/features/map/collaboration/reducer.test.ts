@@ -99,6 +99,15 @@ describe('collabReducer', () => {
     expect(s.members[0].online).toBe(false);
   });
 
+  it('clears peer cursors as soon as the socket disconnects', () => {
+    const state = {
+      ...INITIAL_STATE,
+      cursors: [{ memberId: 'member-2', displayName: 'Peer', lat: 35, lng: 127 }],
+    };
+
+    expect(reducer(state, { type: 'CURSORS_RESET' }).cursors).toEqual([]);
+  });
+
   it('SNAPSHOT replaces state with new pins and members', () => {
     const base = welcomeBase();
     const s = reducer(base, {

@@ -35,6 +35,19 @@ npx vitest run src/features/map/collaboration/collaborationRender.test.tsx src/f
 
 Timing varies by machine and load. Render counts and virtual send counts are deterministic; the CPU p95 is the recorded run on the environment above.
 
+### Integrated branch rerun
+
+The integration branch reran these tests on the same Windows 11 x64, i7-1255U, Node 22.20.0, React 19.2.4 and Vitest 4.1.12 environment. The projection figure below comes from the standalone measurement run. There is no pre-change peer projection or live peer paint measurement to compare.
+
+| Measurement | Before | After | Samples | Environment and coverage |
+| --- | ---: | ---: | --- | --- |
+| Non-cursor consumer commits | 101 | 1 | 100 cursor updates plus the initial commit | React context fixture in jsdom |
+| Changed coordinate sends in one second | 9 | 13 | 1,000 changed samples 1 ms apart | Vitest virtual-clock fixture |
+| Peer snapshot projection CPU p95 | Unmeasured | 0.706 ms | 1,000 projections of 60 days × 20 stops | Node fixture using synthetic input |
+| A-save to B-list-and-POI paint p95 | Unmeasured | Unmeasured | 0 | Live planner runtime and test accounts pending |
+
+The integration also checks the rolling 15-message limit when movement and immediate clears alternate. Socket replacement discards peer cursor state and late frames. The planner fixture releases a failed latest read or gap-recovery request so a subsequent head notification can retry it.
+
 ## Verification
 
 ```powershell
@@ -44,6 +57,40 @@ npx tsc --noEmit
 ```
 
 The installed `next@16.4.6` package does not include the repository-mandated `node_modules/next/dist/docs` directory. Before editing the client boundary, the current official Next.js 16 Server/Client Components and `use client` documentation was reviewed instead. No route, page, server component, or data-fetching code changed.
+
+That dependency installation note applies to the originating collaboration worktree. The integrated worktree includes the local Next.js 16 server/client, authentication, and error-handling guides. The admin planner page uses a client composition boundary for the existing in-memory admin session and polling use case.
+
+### Integrated verification
+
+```powershell
+npx vitest run --config ./vitest.config.mts src/features/admin-planner src/features/admin/components/AdminSidebar.planner.test.tsx src/lib/api/client.baseUrl.test.ts src/lib/api/client.contract.test.ts src/features/map/collaboration src/features/map/domain/collaborationCursor.test.ts src/features/map/application/cursorSendGate.test.ts src/features/planner/domain --reporter=dot --silent=false
+npx vitest run --config ./vitest.config.mts src/features/map/collaboration/collaborationRender.test.tsx src/features/planner/domain/collaboration.measure.test.ts --reporter=verbose --silent=false
+npx tsc --noEmit
+$sourceFiles = @(git diff --name-only origin/develop | Where-Object { $_ -match '\.(ts|tsx)$' })
+npx eslint $sourceFiles
+$formatFiles = @(git diff --name-only origin/develop | Where-Object { $_ -match '\.(ts|tsx|css)$' })
+npx --yes prettier --check $formatFiles
+$newSource = @(git diff --diff-filter=A --name-only origin/develop | Where-Object { $_ -match '\.(ts|tsx|css)$' })
+npx --yes prettier --check $newSource
+npm run build
+npm run build-storybook -- --output-dir "$env:TEMP/onmaru-fe1008-storybook-integrated" --quiet
+npx vitest run --config ./vitest.config.ts --project storybook AdminPlannerStatusView.stories.tsx
+git -c core.whitespace=cr-at-eol diff --check origin/develop
+```
+
+Targeted Vitest passed 61 tests in 14 files. The standalone measurement suite passed both tests. TypeScript, touched TypeScript/TSX ESLint, production build, Storybook build and all seven Chromium story tests passed. A separate Playwright check of the static Storybook found no horizontal overflow and identical loading/loaded card rectangles at 320 px and 1280 px across the four loaded status fixtures. Prettier passed for newly added sources. Its all-touched check flags eight legacy files that already fail on `origin/develop`. The branch whitespace check passed with Git configured to recognize the existing CRLF endings of `types.ts`.
+
+Two local Playwright scripts additionally ran Chromium against the built Storybook and the production-built admin route:
+
+```powershell
+node "$env:TEMP/onmaru-fe1008-admin-browser.cjs" "$env:TEMP/onmaru-fe1008-storybook-integrated"
+$env:NEXT_PUBLIC_API_URL = '/api/proxy'
+$env:NEXT_PUBLIC_API_URL_INTERNAL = 'http://127.0.0.1:1'
+npm run build
+node "$env:TEMP/onmaru-fe1008-admin-route.cjs"
+```
+
+All five route fixtures passed. ADMIN fetched once with the expected Bearer authorization, and long metrics fit at 320 px. The proxy 403 rendered the access-denied message. EDITOR, USER and anonymous sessions made zero planner status requests. The test initially used the local cross-origin HTTP API setting, which the production CSP blocked. The same-origin fixture build passed with the existing CSP active and all API responses intercepted by Playwright.
 
 ## Live integration dependency
 

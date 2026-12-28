@@ -18,9 +18,9 @@ export interface RevisionState {
 }
 
 export type RevisionEffect =
-  | { type: 'ignore' }
-  | { type: 'read'; revision: number }
-  | { type: 'changes'; after: number; targetRevision: number };
+  | { type: "ignore" }
+  | { type: "read"; revision: number }
+  | { type: "changes"; after: number; targetRevision: number };
 
 export function acceptRevisionSignal(
   state: RevisionState,
@@ -31,16 +31,17 @@ export function acceptRevisionSignal(
     signal.revision <= state.requestedRevision ||
     (signal.opId !== undefined && state.confirmedOpIds.has(signal.opId))
   ) {
-    return { state, effect: { type: 'ignore' } };
+    return { state, effect: { type: "ignore" } };
   }
 
-  const effect: RevisionEffect = signal.revision === state.confirmedRevision + 1
-    ? { type: 'read', revision: signal.revision }
-    : {
-        type: 'changes',
-        after: state.confirmedRevision,
-        targetRevision: signal.revision,
-      };
+  const effect: RevisionEffect =
+    signal.revision === state.confirmedRevision + 1
+      ? { type: "read", revision: signal.revision }
+      : {
+          type: "changes",
+          after: state.confirmedRevision,
+          targetRevision: signal.revision,
+        };
 
   return {
     state: { ...state, requestedRevision: signal.revision },
@@ -63,8 +64,21 @@ export function confirmRevision(
   };
 }
 
+/** Allow PLAN_HEAD or a reconnect to retry a failed read of the latest request. */
+export function releaseRevisionRequest(
+  state: RevisionState,
+  revision: number,
+): RevisionState {
+  if (
+    revision !== state.requestedRevision ||
+    revision <= state.confirmedRevision
+  )
+    return state;
+  return { ...state, requestedRevision: state.confirmedRevision };
+}
+
 export interface RecoverySummary {
-  kind: 'changes' | 'full-read';
+  kind: "changes" | "full-read";
   throughRevision: number;
   changedDayIds: string[];
   metaChanged: boolean;
@@ -84,7 +98,12 @@ export function summarizeRecovery(
   for (const page of pages) {
     for (const change of page.items) {
       if (change.revision !== expectedRevision) {
-        return { kind: 'full-read', throughRevision, changedDayIds: [], metaChanged: true };
+        return {
+          kind: "full-read",
+          throughRevision,
+          changedDayIds: [],
+          metaChanged: true,
+        };
       }
       throughRevision = change.revision;
       expectedRevision += 1;
@@ -92,17 +111,27 @@ export function summarizeRecovery(
       change.changedDayIds.forEach((dayId) => changedDayIds.add(dayId));
     }
     if (page.throughRevision !== throughRevision) {
-      return { kind: 'full-read', throughRevision, changedDayIds: [], metaChanged: true };
+      return {
+        kind: "full-read",
+        throughRevision,
+        changedDayIds: [],
+        metaChanged: true,
+      };
     }
     if (!page.hasMore) break;
   }
 
   if (throughRevision < targetRevision) {
-    return { kind: 'full-read', throughRevision, changedDayIds: [], metaChanged: true };
+    return {
+      kind: "full-read",
+      throughRevision,
+      changedDayIds: [],
+      metaChanged: true,
+    };
   }
 
   return {
-    kind: 'changes',
+    kind: "changes",
     throughRevision,
     changedDayIds: [...changedDayIds],
     metaChanged,
@@ -124,7 +153,10 @@ export interface PlanDay {
 
 export function normalizePlanDays(days: PlanDay[]): PlanDay[] {
   return [...days]
-    .map((day) => ({ ...day, stops: [...day.stops].sort((a, b) => a.position - b.position) }))
+    .map((day) => ({
+      ...day,
+      stops: [...day.stops].sort((a, b) => a.position - b.position),
+    }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 

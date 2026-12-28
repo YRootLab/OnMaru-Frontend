@@ -3,8 +3,12 @@ export interface CursorCoordinates {
   lng: number | null;
 }
 
-const sameCoordinates = (a: CursorCoordinates | null, b: CursorCoordinates) =>
-  a?.lat === b.lat && a.lng === b.lng;
+const sameCoordinates = (a: CursorCoordinates, b: CursorCoordinates) =>
+  a.lat === b.lat && a.lng === b.lng;
+
+const CLEAR: CursorCoordinates = { lat: null, lng: null };
+const SEND_WINDOW_MS = 1_000;
+const MAX_SENDS_PER_WINDOW = 15;
 
 const isValidCoordinates = ({ lat, lng }: CursorCoordinates) =>
   (lat === null && lng === null) ||
@@ -20,7 +24,8 @@ const isValidCoordinates = ({ lat, lng }: CursorCoordinates) =>
 /** Drops intermediate pointer samples instead of queueing them. */
 export class CursorSendGate {
   private lastSentAt = Number.NEGATIVE_INFINITY;
-  private lastSent: CursorCoordinates | null = null;
+  private lastSent = CLEAR;
+  private sentAt: number[] = [];
 
   constructor(private readonly minimumIntervalMs = 80) {}
 
@@ -29,14 +34,25 @@ export class CursorSendGate {
     now: number,
     transmit: (coordinates: CursorCoordinates) => void,
   ): boolean {
-    if (!isValidCoordinates(coordinates) || sameCoordinates(this.lastSent, coordinates)) {
+    if (
+      !isValidCoordinates(coordinates) ||
+      sameCoordinates(this.lastSent, coordinates)
+    ) {
       return false;
     }
 
     const isClear = coordinates.lat === null;
-    if (!isClear && now - this.lastSentAt < this.minimumIntervalMs) return false;
+    this.sentAt = this.sentAt.filter((sentAt) => now - sentAt < SEND_WINDOW_MS);
+    // Save one slot for an immediate clear after each position send.
+    if (
+      !isClear &&
+      (now - this.lastSentAt < this.minimumIntervalMs ||
+        this.sentAt.length >= MAX_SENDS_PER_WINDOW - 1)
+    )
+      return false;
 
     transmit(coordinates);
+    this.sentAt.push(now);
     this.lastSent = coordinates;
     this.lastSentAt = now;
     return true;
@@ -44,6 +60,7 @@ export class CursorSendGate {
 
   reset(): void {
     this.lastSentAt = Number.NEGATIVE_INFINITY;
-    this.lastSent = null;
+    this.lastSent = CLEAR;
+    this.sentAt = [];
   }
 }

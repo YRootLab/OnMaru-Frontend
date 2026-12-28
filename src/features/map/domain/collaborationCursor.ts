@@ -1,4 +1,4 @@
-import type { CursorState, Member } from '../collaboration/types';
+import type { CursorState, Member } from "../collaboration/types";
 
 /** CURSORS messages are incremental batches, not complete snapshots. */
 export function mergeCursorBatch(
@@ -30,7 +30,10 @@ export function mergeCursorBatch(
   return [...merged.values()];
 }
 
-export function removeMemberCursor(current: CursorState[], memberId: string): CursorState[] {
+export function removeMemberCursor(
+  current: CursorState[],
+  memberId: string,
+): CursorState[] {
   const next = current.filter((cursor) => cursor.memberId !== memberId);
   return next.length === current.length ? current : next;
 }

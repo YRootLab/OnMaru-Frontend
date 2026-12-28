@@ -1,12 +1,16 @@
-'use client';
+"use client";
 
-import type { LoadAdminPlannerStatus } from '../application/loadAdminPlannerStatus';
-import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
-import { AdminPlannerStatusView } from './AdminPlannerStatusView';
-import { useAdminPlannerStatus } from './useAdminPlannerStatus';
-import styles from './AdminPlannerStatusView.module.css';
+import type { LoadAdminPlannerStatus } from "../application/loadAdminPlannerStatus";
+import { useAdminAuth } from "@/features/admin/hooks/useAdminAuth";
+import { AdminPlannerStatusView } from "./AdminPlannerStatusView";
+import { useAdminPlannerStatus } from "./useAdminPlannerStatus";
+import styles from "./AdminPlannerStatusView.module.css";
 
-export function AdminPlannerStatusScreen({ load }: { load: LoadAdminPlannerStatus }) {
+export function AdminPlannerStatusScreen({
+  load,
+}: {
+  load: LoadAdminPlannerStatus;
+}) {
   const { isAdmin } = useAdminAuth();
   const status = useAdminPlannerStatus({ enabled: isAdmin, load });
 
