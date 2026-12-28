@@ -15,29 +15,43 @@ export const REWARD_CODES = [
 
 export type StampAssetCode = StampCode | StampRewardCode;
 
+interface StampArtworkVariants {
+  color: string;
+  gray: string;
+}
+
+function stampAssets(code: StampCode): StampArtworkVariants {
+  return {
+    color: `/images/stamps/${code}.svg`,
+    gray: `/images/stamps/gray/${code}.svg`,
+  };
+}
+
 /** API code is the only lookup key. Missing or invalid files fall back in presentation. */
-export const STAMP_ASSET_MANIFEST: Readonly<Record<StampAssetCode, string | null>> = Object.freeze({
-  stamp_bukchon: '/images/stamps/stamp_bukchon.svg',
-  stamp_eunpyeong: '/images/stamps/stamp_eunpyeong.svg',
-  stamp_hwaseong: '/images/stamps/stamp_hwaseong.svg',
-  stamp_gangneung: '/images/stamps/stamp_gangneung.svg',
-  stamp_oeam: '/images/stamps/stamp_oeam.svg',
-  stamp_jeonju: '/images/stamps/stamp_jeonju.svg',
-  stamp_unjoru: '/images/stamps/stamp_unjoru.svg',
-  stamp_andong: '/images/stamps/stamp_andong.svg',
-  stamp_yangdong: '/images/stamps/stamp_yangdong.svg',
-  stamp_jeju_seongup: '/images/stamps/stamp_jeju_seongup.svg',
-  stamp_night_hanok: '/images/stamps/stamp_night_hanok.svg',
-  stamp_national_master: '/images/stamps/stamp_national_master.svg',
+type StampAssetManifest = Record<StampCode, StampArtworkVariants | null> & Record<StampRewardCode, string | null>;
+
+export const STAMP_ASSET_MANIFEST: Readonly<StampAssetManifest> = Object.freeze({
+  stamp_bukchon: stampAssets('stamp_bukchon'),
+  stamp_eunpyeong: stampAssets('stamp_eunpyeong'),
+  stamp_hwaseong: stampAssets('stamp_hwaseong'),
+  stamp_gangneung: stampAssets('stamp_gangneung'),
+  stamp_oeam: stampAssets('stamp_oeam'),
+  stamp_jeonju: stampAssets('stamp_jeonju'),
+  stamp_unjoru: stampAssets('stamp_unjoru'),
+  stamp_andong: stampAssets('stamp_andong'),
+  stamp_yangdong: stampAssets('stamp_yangdong'),
+  stamp_jeju_seongup: stampAssets('stamp_jeju_seongup'),
+  stamp_night_hanok: stampAssets('stamp_night_hanok'),
+  stamp_national_master: stampAssets('stamp_national_master'),
   smile_profile: null,
   hanok_cover: null,
   travel_postcard: null,
 });
 
-export function getStampArtwork(stampCode: string): string | null {
-  return STAMP_CODES.includes(stampCode as StampCode)
-    ? STAMP_ASSET_MANIFEST[stampCode as StampCode]
-    : null;
+export function getStampArtwork(stampCode: string, collected: boolean): string | null {
+  if (!STAMP_CODES.includes(stampCode as StampCode)) return null;
+  const artwork = STAMP_ASSET_MANIFEST[stampCode as StampCode];
+  return artwork?.[collected ? 'color' : 'gray'] ?? null;
 }
 
 export function getStampRewardArtwork(code: StampRewardCode): string | null {

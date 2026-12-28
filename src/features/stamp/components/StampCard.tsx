@@ -81,8 +81,7 @@ const ArtworkWrap = styled.span<{ $unlocked: boolean }>`
   img {
     object-fit: contain;
     user-select: none;
-    filter: ${({ $unlocked }) => ($unlocked ? 'none' : 'grayscale(1)')};
-    opacity: ${({ $unlocked }) => ($unlocked ? 1 : 0.38)};
+    opacity: ${({ $unlocked }) => ($unlocked ? 1 : 0.52)};
   }
 `;
 
@@ -119,7 +118,7 @@ const Status = styled.span<{ $unlocked: boolean }>`
 export default function StampCard({ stamp, collected, onClick, personalStateLocked = false }: StampCardProps) {
   const isUnlocked = Boolean(collected);
   const isChallenge = stamp.id === 'stamp_night_hanok' && !isUnlocked;
-  const artwork = getStampArtwork(stamp.id);
+  const artwork = getStampArtwork(stamp.id, isUnlocked);
   const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
   const displayName = stamp.name;
   const color = safeStampColor(stamp.color);

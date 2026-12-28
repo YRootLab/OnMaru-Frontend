@@ -12,17 +12,17 @@ afterEach(cleanup);
 describe('stamp card artwork boundaries', () => {
   const stamp = mergeStampCatalog(fixtures.catalog as StampCatalogResponse, null).stamps[0];
 
-  it('uses one artwork and shows accessible state and seal text when the image fails', () => {
+  it('switches from the gray SVG to color on acquisition and falls back to seal text on error', () => {
     const { container, rerender } = render(<StampCard stamp={stamp} onClick={() => undefined} />);
     expect(screen.getByRole('button', { name: /북촌 한옥마을 인장.*미획득/ })).toBeDefined();
     const image = container.querySelector('img')!;
-    expect(new URL(image.src).pathname).toBe('/images/stamps/stamp_bukchon.svg');
+    expect(new URL(image.src).pathname).toBe('/images/stamps/gray/stamp_bukchon.svg');
     rerender(<StampCard stamp={stamp} collected={{
       stampId: stamp.id, placeId: '', placeName: '', collectedAt: '2026-12-28T10:30:00Z', rarity: stamp.rarity,
     }} onClick={() => undefined} />);
-    expect(container.querySelector('img')?.getAttribute('src')).toBe(image.getAttribute('src'));
+    expect(new URL(container.querySelector('img')!.src).pathname).toBe('/images/stamps/stamp_bukchon.svg');
     expect(screen.getByRole('button', { name: /북촌 한옥마을 인장.*획득 완료/ })).toBeDefined();
-    fireEvent.error(image);
+    fireEvent.error(container.querySelector('img')!);
     expect(screen.getByText(stamp.sealText)).toBeDefined();
     expect(container.querySelector('img')).toBeNull();
   });

@@ -120,8 +120,7 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collec
 
   img {
     object-fit: contain;
-    filter: ${({ $collected }) => ($collected ? 'none' : 'grayscale(1)')};
-    opacity: ${({ $collected }) => ($collected ? 1 : 0.38)};
+    opacity: ${({ $collected }) => ($collected ? 1 : 0.52)};
     user-select: none;
   }
 
@@ -268,7 +267,7 @@ export default function StampSealAnimation({
   const pulseRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
-  const artwork = stamp ? getStampArtwork(stamp.id) : null;
+  const artwork = stamp ? getStampArtwork(stamp.id, collected) : null;
   const color = safeStampColor(stamp?.color ?? '');
   const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
   const shownArtwork = artwork && failedArtwork !== artwork ? artwork : null;

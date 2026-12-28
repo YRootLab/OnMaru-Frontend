@@ -19,12 +19,13 @@ describe('stamp asset manifest', () => {
     );
   });
 
-  it('uses one normal-color source per server code and no gray source mapping', () => {
+  it('selects the canonical color SVG or its derived gray SVG by collection state for all 12 codes', () => {
     for (const code of STAMP_CODES) {
-      expect(getStampArtwork(code)).toBe(`/images/stamps/${code}.svg`);
+      expect(getStampArtwork(code, true)).toBe(`/images/stamps/${code}.svg`);
+      expect(getStampArtwork(code, false)).toBe(`/images/stamps/gray/${code}.svg`);
     }
-    expect(JSON.stringify(STAMP_ASSET_MANIFEST)).not.toContain('gray');
-    expect(getStampArtwork('stamp_future')).toBeNull();
+    expect(getStampArtwork('stamp_future', false)).toBeNull();
+    expect(getStampArtwork('stamp_future', true)).toBeNull();
     for (const code of REWARD_CODES) expect(getStampRewardArtwork(code)).toBeNull();
   });
 });
