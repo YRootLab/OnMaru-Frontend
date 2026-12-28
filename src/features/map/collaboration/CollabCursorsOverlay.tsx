@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useMapStore } from '../hooks/useMapStore';
-import { useCollab } from './MapCollabProvider';
+import { useCollabCursors } from './MapCollabProvider';
 import { escapeHtml } from '../utils/formatters';
 import { mapIconSvg } from '../utils/mapIconSvg';
 import { palette } from '@/design-system/tokens';
@@ -37,8 +37,7 @@ function buildCursorEl(displayName: string, memberId: string): HTMLElement {
 
 export function CollabCursorsOverlay() {
   const map = useMapStore((s) => s.map);
-  const ctx = useCollab();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ctx = useCollabCursors();
   const overlaysRef = useRef<Map<string, any>>(new Map());
 
   // 내 마우스 → sendCursor

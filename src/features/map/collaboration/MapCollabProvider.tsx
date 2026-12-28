@@ -5,14 +5,18 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
 import { mapCollabApi, buildWsUrl } from './api';
+import { CursorSendGate } from '../application/cursorSendGate';
+import { mergeCursorBatch, removeMemberCursor } from '../domain/collaborationCursor';
 import type {
   CollabContextValue,
+  CollabCursorContextValue,
   CollabPin,
   CursorState,
   Member,
@@ -70,6 +74,7 @@ export function reducer(state: CollabState, action: Action): CollabState {
         myDisplayName: action.payload.myDisplayName,
         members,
         pins: [...action.payload.pins].sort((a, b) => a.order - b.order),
+        cursors: [],
         lastSeq: action.payload.lastSeq,
         wsStatus: 'connected',
       };
@@ -80,6 +85,7 @@ export function reducer(state: CollabState, action: Action): CollabState {
         room: action.payload.room,
         members: action.payload.members,
         pins: [...action.payload.pins].sort((a, b) => a.order - b.order),
+        cursors: [],
         lastSeq: action.payload.lastSeq,
         wsStatus: 'connected',
       };
@@ -112,14 +118,26 @@ export function reducer(state: CollabState, action: Action): CollabState {
       };
     }
     case 'CURSORS':
-      return { ...state, cursors: action.cursors };
-    case 'PRESENCE':
       return {
         ...state,
+        cursors: mergeCursorBatch(
+          state.cursors,
+          action.cursors,
+          state.myMemberId,
+          state.members,
+        ),
+      };
+    case 'PRESENCE': {
+      return {
+        ...state,
+        cursors: action.online
+          ? state.cursors
+          : removeMemberCursor(state.cursors, action.memberId),
         members: state.members.map((m) =>
           m.memberId === action.memberId ? { ...m, online: action.online } : m,
         ),
       };
+    }
     case 'WS_STATUS':
       return { ...state, wsStatus: action.status };
     default:
@@ -132,6 +150,9 @@ export function reducer(state: CollabState, action: Action): CollabState {
 const CollabContext = createContext<CollabContextValue | null>(null);
 export const useCollab = () => useContext(CollabContext);
 
+const CollabCursorContext = createContext<CollabCursorContextValue | null>(null);
+export const useCollabCursors = () => useContext(CollabCursorContext);
+
 // Legacy – MapPage guards on this
 export const CollabActiveContext = createContext(false);
 export const useCollabActive = () => useContext(CollabActiveContext);
@@ -143,7 +164,6 @@ interface Props {
   children: ReactNode;
 }
 
-const CURSOR_THROTTLE_MS = 100;
 const MAX_RECONNECT_DELAY_MS = 30_000;
 
 const MAX_CONSECUTIVE_FAILURES = 5;
@@ -163,7 +183,7 @@ export function MapCollabProvider({ roomId, children }: Props) {
   const pendingOpsRef = useRef(new Map<string, string>());
 
   // 커서 throttle
-  const lastCursorSentRef = useRef(0);
+  const cursorSendGateRef = useRef(new CursorSendGate());
 
   // seq 변화 추적 (ref 형태로)
   useEffect(() => {
@@ -210,6 +230,7 @@ export function MapCollabProvider({ roomId, children }: Props) {
       wsRef.current = ws;
 
       ws.onopen = () => {
+        cursorSendGateRef.current.reset();
         reconnectDelayRef.current = 1000;
         consecutiveFailuresRef.current = 0;
       };
@@ -229,6 +250,7 @@ export function MapCollabProvider({ roomId, children }: Props) {
       };
 
       ws.onclose = (ev) => {
+        cursorSendGateRef.current.reset();
         if (destroyedRef.current) return;
         wsRef.current = null;
         // RESYNC 진행 중이면 onclose 재연결 건너뜀 (fetchSnapshot → connect가 이미 예약됨)
@@ -340,6 +362,13 @@ export function MapCollabProvider({ roomId, children }: Props) {
       destroyedRef.current = true;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       if (wsRef.current) {
+        if (wsRef.current.readyState === WebSocket.OPEN) {
+          try {
+            cursorSendGateRef.current.send({ lat: null, lng: null }, Date.now(), (payload) => {
+              wsRef.current?.send(JSON.stringify({ v: 1, type: 'CURSOR', payload }));
+            });
+          } catch { /* closing sockets cannot accept the best-effort clear */ }
+        }
         wsRef.current.onclose = null;
         wsRef.current.close();
         wsRef.current = null;
@@ -410,15 +439,16 @@ export function MapCollabProvider({ roomId, children }: Props) {
     [roomId],
   );
 
-  // ── API: 커서 (100ms throttle) ───────────────────────────────────────────────
+  // ── API: 커서 (80ms gate, changed coordinates only) ─────────────────────────
   const sendCursor = useCallback(
     (lat: number | null, lng: number | null) => {
-      const now = Date.now();
-      if (now - lastCursorSentRef.current < CURSOR_THROTTLE_MS) return;
-      lastCursorSentRef.current = now;
       const ws = wsRef.current;
       if (ws?.readyState !== WebSocket.OPEN) return;
-      ws.send(JSON.stringify({ v: 1, type: 'CURSOR', payload: { lat, lng } }));
+      try {
+        cursorSendGateRef.current.send({ lat, lng }, Date.now(), (payload) => {
+          ws.send(JSON.stringify({ v: 1, type: 'CURSOR', payload }));
+        });
+      } catch { /* onclose resets the gate; never queue a replay */ }
     },
     [],
   );
@@ -429,24 +459,43 @@ export function MapCollabProvider({ roomId, children }: Props) {
     return { shareUrl: res.invite.shareUrl, inviteId: res.invite.id };
   }, [roomId]);
 
-  const ctx: CollabContextValue = {
+  const ctx = useMemo<CollabContextValue>(() => ({
     roomId,
     room: state.room,
     myMemberId: state.myMemberId,
     myDisplayName: state.myDisplayName,
     members: state.members,
     pins: state.pins,
-    cursors: state.cursors,
     wsStatus: state.wsStatus,
     addPin,
     removePin,
-    sendCursor,
     createInvite,
-  };
+  }), [
+    roomId,
+    state.room,
+    state.myMemberId,
+    state.myDisplayName,
+    state.members,
+    state.pins,
+    state.wsStatus,
+    addPin,
+    removePin,
+    createInvite,
+  ]);
+
+  const cursorCtx = useMemo<CollabCursorContextValue>(() => ({
+    myMemberId: state.myMemberId,
+    cursors: state.cursors,
+    sendCursor,
+  }), [state.myMemberId, state.cursors, sendCursor]);
 
   return (
     <CollabActiveContext.Provider value={true}>
-      <CollabContext.Provider value={ctx}>{children}</CollabContext.Provider>
+      <CollabContext.Provider value={ctx}>
+        <CollabCursorContext.Provider value={cursorCtx}>
+          {children}
+        </CollabCursorContext.Provider>
+      </CollabContext.Provider>
     </CollabActiveContext.Provider>
   );
 }

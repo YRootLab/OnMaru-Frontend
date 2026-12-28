@@ -152,10 +152,14 @@ export interface CollabContextValue {
   myDisplayName: string | null;
   members: Member[];
   pins: CollabPin[];
-  cursors: CursorState[];
   wsStatus: 'connecting' | 'connected' | 'reconnecting' | 'error' | 'closed';
   addPin: (placeId: string) => void;
   removePin: (pinId: string) => void;
-  sendCursor: (lat: number | null, lng: number | null) => void;
   createInvite: () => Promise<{ shareUrl: string; inviteId: string }>;
+}
+
+export interface CollabCursorContextValue {
+  myMemberId: string | null;
+  cursors: CursorState[];
+  sendCursor: (lat: number | null, lng: number | null) => void;
 }
