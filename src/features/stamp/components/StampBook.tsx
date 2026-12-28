@@ -79,8 +79,8 @@ const Root = styled.main`
     [data-stamp-hero-copy] { width: 68%; padding: 16px 0 16px 15px; }
     [data-stamp-hero-copy] h2 { font-size: 21px; }
     [data-stamp-hero-copy] p { font-size: 14px; line-height: 21px; }
-    [data-stamp-hero-desktop] { display: none; }
-    [data-stamp-hero-mobile] { display: inline; }
+    [data-stamp-hero-copy] [data-stamp-hero-desktop] { display: none; }
+    [data-stamp-hero-copy] [data-stamp-hero-mobile] { display: inline; }
     [data-stamp-hero-copy] button { width: 164px; height: 45px; margin-top: 16px; font-size: 15px; }
     [data-stamp-gift] { grid-row: 3; min-height: 64px; margin: 0; padding: 8px 16px; }
     [data-stamp-gift] strong { font-size: 15px; line-height: 22px; }
@@ -147,7 +147,7 @@ const NavLinks = styled.div`
   }
 `;
 
-const NavLink = styled(Link)<{ $active?: boolean }>`
+const NavLink = styled(Link)`
   position: relative;
   min-width: 100px;
   padding: 0 14px;
@@ -165,9 +165,11 @@ const NavLink = styled(Link)<{ $active?: boolean }>`
     right: 14px;
     bottom: 0;
     left: 14px;
-    height: ${({ $active }) => ($active ? '4px' : '0')};
+    height: 0;
     background: ${BRIGHT_GREEN};
   }
+
+  &[aria-current='page']::after { height: 4px; }
 
   &:hover {
     background: #f8f8f7;
@@ -597,7 +599,7 @@ function StampBookNav({ onOpenRewards }: { onOpenRewards?: () => void }) {
           <span>온마루</span>
         </BrandLink>
         <NavLinks data-stamp-nav-links>
-          <NavLink href="/stamps" $active>수결첩</NavLink>
+          <NavLink href="/stamps" aria-current="page">수결첩</NavLink>
           <NavLink href="/journey">여행 플래너</NavLink>
           {onOpenRewards && <NavLink href="#stamp-rewards" onClick={(event) => {
             event.preventDefault();
