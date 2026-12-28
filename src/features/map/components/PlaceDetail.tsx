@@ -17,6 +17,7 @@ import {
 } from '@/features/map/services/infoMarker.service';
 import { useStampStore } from '@/features/stamp/presentation/useStampStore';
 import { useStampCheckIn } from '@/features/stamp/presentation/useStampCheckIn';
+import { useStampEligibility } from '@/features/stamp/presentation/useStampEligibility';
 import { calculateTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';
@@ -350,7 +351,8 @@ export default function PlaceDetail() {
   const isInJourney = journeyPlaces.some((p) => p.id === detailId);
 
   const isPlaceVisited = useStampStore((s) => s.isPlaceVisited(detailId || ''));
-  const { checkIn, checkingIn, isUnavailable } = useStampCheckIn();
+  const { checkIn, checkingIn, retryAt, isUnavailable } = useStampCheckIn();
+  const stampEligibility = useStampEligibility(detailId || null);
 
   const handleToggleBookmark = () => {
     if (!detailId) return;
@@ -546,8 +548,10 @@ export default function PlaceDetail() {
               </HeroActionTile>
             </HeroActionGrid>
 
-            {/* [TEMP] 도장첩 체크인 배너 — 준비 중, 복원 시 주석 해제
-            {isRealTraditional && detailId && !isUnavailable(detailId) && (
+            {stampEligibility.error && isRealTraditional && (
+              <StampBannerSub role="status">방문 인증 가능 여부를 확인할 수 없어요.</StampBannerSub>
+            )}
+            {stampEligibility.item?.eligible && detailId && !isUnavailable(detailId) && (
               <StampCheckInBanner $isVisited={isPlaceVisited}>
                 <StampBannerLeft>
                   <HugeiconsIcon icon={Award01Icon} size={18} color={isPlaceVisited ? '#059669' : palette.juhong[500]} />
@@ -565,10 +569,16 @@ export default function PlaceDetail() {
                 <StampActionBtn
                   type="button"
                   $isVisited={isPlaceVisited}
-                  disabled={checkingIn}
-                  onClick={() => void checkIn(detailId)}
+                  disabled={checkingIn || Boolean(retryAt)}
+                  onClick={() => void checkIn(detailId, () => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('stampPlace', detailId);
+                    window.history.replaceState(null, '', url);
+                  })}
                 >
-                  {checkingIn ? (
+                  {retryAt ? (
+                    <span>{new Date(retryAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} 이후 가능</span>
+                  ) : checkingIn ? (
                     <span>위치 확인 중...</span>
                   ) : isPlaceVisited ? (
                     <>
@@ -584,7 +594,6 @@ export default function PlaceDetail() {
                 </StampActionBtn>
               </StampCheckInBanner>
             )}
-            */}
 
             <CoreInfoBox>
               <CoreRow>

@@ -4,6 +4,7 @@ Backlog for follow-up improvements that are useful but not required to resume th
 
 ## Open
 
+- 수결첩 인장 원본의 지역별 모티프를 보완한다. 하회탈, 신라 문양, 제주 초가, 왕실 인장과 전통 구름을 담은 도안이 준비되면 피그마 원본과 같은 서버 코드의 SVG를 함께 교체한다.
 - 소리마루 지역 API는 9개 광역권만 제공해 경주·전주·안동 같은 도시 조회를 지원하지 않으며, `서울·경기·인천` 그룹 수 1,082건과 `regionCode=kr-11` 목록 `totalCount` 700건도 일치하지 않는다. 지역 탐색 계약에서 조회 가능한 단위와 집계 기준을 맞추는 후속 작업이 필요하다. (Refs FE #285)
 - 수결첩 API 1.3은 수결을 처음 지급한 `triggerPlaceId`만 제공한다. 새 수결을 만들지 않은 성공 체크인 장소도 새로고침 후 지도에 정확히 복원하려면 로그인 전용 `GET /api/v1/me/visited-places` 같은 중복 없는 공개 place ID 조회 계약이 필요하다. 그 전까지 FE는 서버 trigger 장소와 현재 브라우저 세션에서 성공한 체크인만 방문 상태로 표시하고 localStorage fallback을 사용하지 않는다. (Refs #262)
 - VisitReview 배포 OpenAPI를 실제 계약과 맞춘다. 현재 `CreateReviewRequest` schema는 `text`만/최대 1,000자로 문서화하지만 FE 계약은 `mood`·`score`·`tags`와 300자 제한을 사용한다. 목록·지역 응답도 구체 schema 대신 `object`로만 노출되고, `scope=REGION&regionCode=kr-45`는 0건이지만 leaf `kr-45-jeonju`는 2건을 반환하므로 부모 지역의 재귀 포함 여부를 백엔드 #256 후속으로 명시해야 한다. (2026-09-26 배포 `/v3/api-docs`·실응답 확인)

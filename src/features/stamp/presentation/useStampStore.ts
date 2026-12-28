@@ -25,7 +25,9 @@ interface StampStoreState {
   collectedStamps: Record<string, CollectedStamp>;
   visitedPlaceIds: Record<string, true>;
   activeStampModal: StampDef | null;
+  activeModalIsAward: boolean;
   awardQueue: StampDef[];
+  celebratedCheckInIds: Record<string, true>;
   setCatalog: (catalog: StampCatalogResponse) => void;
   setBook: (book: StampBookResponse) => void;
   setCatalogLoading: (loading: boolean) => void;
@@ -34,6 +36,7 @@ interface StampStoreState {
   setBookError: (error: unknown) => void;
   recordSuccessfulCheckIn: (placeId: string, summary: StampSummary) => void;
   enqueueAwards: (stamps: StampDef[]) => void;
+  claimCelebration: (checkInId: string) => boolean;
   openStampModal: (stamp: StampDef) => void;
   closeStampModal: () => void;
   isPlaceVisited: (placeId: string) => boolean;
@@ -59,17 +62,19 @@ const initialState = {
   collectedStamps: {},
   visitedPlaceIds: {},
   activeStampModal: null,
+  activeModalIsAward: false,
   awardQueue: [],
+  celebratedCheckInIds: {},
 };
 
 function collectedFromBook(book: StampBookResponse): Record<string, CollectedStamp> {
   return Object.fromEntries(book.stamps.flatMap((stamp) => {
-    if (!stamp.collected || !stamp.collectedAt) return [];
+    if (!stamp.collected) return [];
     return [[stamp.code, {
       stampId: stamp.code,
       placeId: stamp.triggerPlaceId ?? '',
       placeName: '',
-      collectedAt: stamp.collectedAt,
+      collectedAt: stamp.collectedAt ?? null,
       rarity: toStampRarity(stamp.rarity),
     } satisfies CollectedStamp]];
   }));
@@ -103,11 +108,20 @@ export const useStampStore = create<StampStoreState>((set, get) => ({
     return {
       awardQueue: state.activeStampModal ? [...state.awardQueue, ...stamps] : stamps.slice(1),
       activeStampModal: state.activeStampModal ?? stamps[0],
+      activeModalIsAward: state.activeStampModal ? state.activeModalIsAward : true,
     };
   }),
-  openStampModal: (activeStampModal) => set({ activeStampModal }),
+  claimCelebration: (checkInId) => {
+    if (get().celebratedCheckInIds[checkInId]) return false;
+    set((state) => ({
+      celebratedCheckInIds: { ...state.celebratedCheckInIds, [checkInId]: true },
+    }));
+    return true;
+  },
+  openStampModal: (activeStampModal) => set({ activeStampModal, activeModalIsAward: false }),
   closeStampModal: () => set((state) => ({
     activeStampModal: state.awardQueue[0] ?? null,
+    activeModalIsAward: state.awardQueue.length > 0,
     awardQueue: state.awardQueue.slice(1),
   })),
   isPlaceVisited: (placeId) => Boolean(get().visitedPlaceIds[placeId]),
@@ -120,7 +134,9 @@ export const useStampStore = create<StampStoreState>((set, get) => ({
     collectedStamps: {},
     visitedPlaceIds: {},
     activeStampModal: null,
+    activeModalIsAward: false,
     awardQueue: [],
+    celebratedCheckInIds: {},
   }),
   resetAll: () => set(initialState),
   checkIn: (place) => ({

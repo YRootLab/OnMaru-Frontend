@@ -21,6 +21,7 @@ import { useKContentRelations } from '../hooks/useKContentRelations';
 import { usePlaceSave } from '../hooks/usePlaceSave';
 import { useTourApiImage } from '../hooks/useTourApiImage';
 import { useRecentPlacesStore } from '@/features/map/hooks/useRecentPlacesStore';
+import { StampCheckInLink } from '@/features/stamp/presentation/StampCheckInLink';
 import { getLocalizedRegionName } from '../utils/regionLabel';
 import type { TopicCode } from '../../domain/types';
 
@@ -512,6 +513,7 @@ export default function PlaceDetailView({ placeId, backHref = '/discover' }: Pla
               : t('places.sorimaruAudio')}
           </OdiiBtn>
         )}
+        <StampCheckInLink placeId={place.placeId} />
       </ActionBar>
 
       {/* ─── address ─── */}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { stampHttpRepository } from '../infrastructure/stampHttpRepository';
+import { defaultStampRepository } from '../infrastructure/stampRepository';
 import {
   createStampRankingController,
   type StampRankingState,
@@ -15,7 +15,7 @@ interface UseStampRankingOptions {
 export function useStampRanking({ enabled, loggedIn }: UseStampRankingOptions) {
   const controllerRef = useRef<ReturnType<typeof createStampRankingController> | null>(null);
   if (!controllerRef.current) {
-    controllerRef.current = createStampRankingController(stampHttpRepository);
+    controllerRef.current = createStampRankingController(defaultStampRepository);
   }
   const controller = controllerRef.current;
   const [state, setState] = useState<StampRankingState>(controller.getState());

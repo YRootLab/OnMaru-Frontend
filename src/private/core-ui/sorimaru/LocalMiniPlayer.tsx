@@ -983,7 +983,7 @@ export const LocalMiniPlayer: React.FC = () => {
   const setIsExpanded = useSorimaruAudioStore((s) => s.setIsPlayerExpanded);
   const savedStories = useSorimaruAudioStore((s) => s.savedStories);
   const toggleSavedStory = useSorimaruAudioStore((s) => s.toggleSavedStory);
-  const { seekTo, analyserRef } = useSorimaruAudioPlayer();
+  const { seekTo, analyserRef } = useSorimaruAudioPlayer(true);
   const imgSrc = useSorimaruImage(story);
 
   const [isVisible, setIsVisible] = useState(false);

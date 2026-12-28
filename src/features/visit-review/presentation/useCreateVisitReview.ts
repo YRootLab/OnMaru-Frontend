@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { refreshStampRewardsAfterActivity } from '@/features/stamp/presentation/useStampRewards';
 import { defaultVisitReviewRepository } from '../infrastructure/visitReviewRepository';
 import { createVisitReviewWarmth } from '../application/visitReviewUseCases';
 
@@ -13,8 +15,11 @@ export function useCreateVisitReview() {
   const create = useCallback(async (input: CreateInput) => {
     setLoading(true);
     setError(null);
+    const accountId = useAuthSessionStore.getState().user?.id;
     try {
-      return await createVisitReviewWarmth(defaultVisitReviewRepository, input);
+      const review = await createVisitReviewWarmth(defaultVisitReviewRepository, input);
+      void refreshStampRewardsAfterActivity(accountId);
+      return review;
     } catch (nextError) {
       setError(nextError);
       throw nextError;

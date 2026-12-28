@@ -65,12 +65,12 @@ export function toRegionCode(regionGroup: string | null): RegionCode {
 }
 
 function toCollectedStamp(item: StampBookItem | undefined): CollectedStamp | null {
-  if (!item?.collected || !item.collectedAt) return null;
+  if (!item?.collected) return null;
   return {
     stampId: item.code,
     placeId: item.triggerPlaceId ?? '',
     placeName: '',
-    collectedAt: item.collectedAt,
+    collectedAt: item.collectedAt ?? null,
     rarity: toStampRarity(item.rarity),
   };
 }
@@ -121,14 +121,36 @@ export function mergeStampCatalog(
 }
 
 export function resolveAwardStamps(
-  catalog: StampCatalogResponse,
+  catalog: StampCatalogResponse | null,
   awards: CheckInResponse['newAwards'],
 ): StampDef[] {
-  const definitions = new Map(catalog.stamps.map((stamp) => [stamp.code, stamp]));
-  return awards.flatMap((award) => {
+  const definitions = new Map(catalog?.stamps.map((stamp) => [stamp.code, stamp]));
+  return awards.map((award) => {
     const definition = definitions.get(award.code);
-    return definition ? [toStampView(definition)] : [];
+    return definition ? toStampView(definition) : {
+      id: award.code,
+      name: award.name,
+      sealText: award.sealText,
+      rarity: toStampRarity(award.rarity),
+      region: 'all',
+      regionName: '',
+      condition: '',
+      description: '',
+      iconName: '',
+      color: '#505e66',
+    };
   });
+}
+
+export function stampRetryAfter(error: StampErrorLike, now: number): number | null {
+  if (error.status !== 429) return null;
+  const header = error.headers?.['retry-after'];
+  const secs = error.details?.retryAfterSeconds;
+  const seconds = typeof secs === 'number' && Number.isFinite(secs) ? Math.max(0, secs) : 0;
+  const headerTime = header && /^\d+$/.test(header)
+    ? now + Number(header) * 1000
+    : Date.parse(header ?? '');
+  return Math.max(now + seconds * 1000, Number.isFinite(headerTime) ? headerTime : now);
 }
 
 export function stampErrorMessage(error: StampErrorLike): string {
@@ -150,6 +172,7 @@ export type StampBookViewState = 'loading' | 'catalog-error' | 'book-error' | 'r
 export function resolveStampBookViewState(input: StampBookViewStateInput): StampBookViewState {
   if (!input.hasCatalog) return input.catalogError ? 'catalog-error' : 'loading';
   if (input.authLoading) return 'loading';
-  if (input.loggedIn && !input.hasBook) return input.bookError ? 'book-error' : 'loading';
+  if (input.loggedIn && input.bookError) return 'book-error';
+  if (input.loggedIn && !input.hasBook) return 'loading';
   return 'ready';
 }
