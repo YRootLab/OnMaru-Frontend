@@ -18,6 +18,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/curation': '한옥 큐레이션 관리',
   '/admin/users': '사용자 및 권한 관리',
   '/admin/data': '데이터 파이프라인 콘솔',
+  '/admin/planner': '여행 플래너 운영 상태',
 };
 
 export const AdminHeader: React.FC = () => {
@@ -36,6 +37,8 @@ export const AdminHeader: React.FC = () => {
       ? '사용자 및 권한 관리'
       : pathname.startsWith('/admin/data')
       ? '데이터 파이프라인 콘솔'
+      : pathname.startsWith('/admin/planner')
+      ? '여행 플래너 운영 상태'
       : '관리자 콘솔');
 
   return (

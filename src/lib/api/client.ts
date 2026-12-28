@@ -47,7 +47,7 @@ let apiClientConfig: ApiClientConfig = {
 
 
 
-let csrfProvider = createCsrfTokenProvider(apiClientConfig.fetcher, apiClientConfig.baseUrl.replace(/\/+$/, ''));
+let csrfProvider = createCsrfTokenProvider(apiClientConfig.fetcher, getApiRootBaseUrl());
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, '');
@@ -55,7 +55,7 @@ function trimSlashes(value: string): string {
 
 function resolveApiBase(baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
-  return `${cleanBase}/api/v1`;
+  return /\/api\/v1$/i.test(cleanBase) ? cleanBase : `${cleanBase}/api/v1`;
 }
 
 
@@ -68,7 +68,7 @@ export function getApiV1BaseUrl(): string {
 
 
 export function getApiRootBaseUrl(): string {
-  return apiClientConfig.baseUrl.replace(/\/+$/, '');
+  return apiClientConfig.baseUrl.replace(/\/+$/, '').replace(/\/api\/v1$/i, '');
 }
 
 function isInternalNextApiPath(path: string): boolean {
@@ -77,12 +77,10 @@ function isInternalNextApiPath(path: string): boolean {
 
 function buildUrl(path: string, params?: Record<string, any>, rootPath = false): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const base = apiClientConfig.baseUrl.replace(/\/+$/, '');
-  const urlPath = rootPath
-    ? normalizedPath
-    : isInternalNextApiPath(normalizedPath)
-    ? normalizedPath
-    : `/api/v1/${trimSlashes(normalizedPath)}`;
+  const rootBase = getApiRootBaseUrl();
+  const useRoot = rootPath || isInternalNextApiPath(normalizedPath);
+  const base = useRoot ? rootBase : getApiV1BaseUrl();
+  const urlPath = useRoot ? normalizedPath : `/${trimSlashes(normalizedPath)}`;
   let url = base ? `${base}${urlPath}` : normalizedPath;
 
   if (params && Object.keys(params).length > 0) {
@@ -106,7 +104,7 @@ export function resetApiClientForTests(config?: Partial<ApiClientConfig>): void 
     baseUrl: config?.baseUrl ?? DEFAULT_BASE,
     fetcher: config?.fetcher ?? ((...args) => fetch(...args)),
   };
-  csrfProvider = createCsrfTokenProvider(apiClientConfig.fetcher, apiClientConfig.baseUrl.replace(/\/+$/, ''));
+  csrfProvider = createCsrfTokenProvider(apiClientConfig.fetcher, getApiRootBaseUrl());
   refreshPromise = null;
   _accessToken = null;
 }
@@ -150,7 +148,7 @@ async function handleUnauthorized(): Promise<void> {
 
       for (let csrfAttempt = 0; csrfAttempt < 2; csrfAttempt += 1) {
         const csrf = await csrfProvider.getToken();
-        const res = await apiClientConfig.fetcher(`${apiClientConfig.baseUrl}/api/v1/auth/admin/refresh`, {
+        const res = await apiClientConfig.fetcher(`${getApiV1BaseUrl()}/auth/admin/refresh`, {
           method: 'POST',
           credentials: 'include',
           headers: { Accept: 'application/json', [csrf.headerName]: csrf.token },

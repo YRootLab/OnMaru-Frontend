@@ -165,7 +165,7 @@ export default function AdminLayout({
   }
 
 
-  const isAdminOnlyRoute = pathname.startsWith('/admin/users') || pathname.startsWith('/admin/data');
+  const isAdminOnlyRoute = pathname.startsWith('/admin/users') || pathname.startsWith('/admin/data') || pathname.startsWith('/admin/planner');
   if (isEditor && !isAdmin && isAdminOnlyRoute) {
     return (
       <div style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
@@ -193,7 +193,7 @@ export default function AdminLayout({
               최고 관리자(ADMIN) 전용 메뉴입니다
             </h3>
             <p style={{ fontSize: '13px', color: meok[500], marginBottom: '20px' }}>
-              사용자 및 데이터 파이프라인 관리는 최고 관리자만 접근할 수 있습니다.
+              사용자, 데이터 파이프라인 및 여행 플래너 운영 상태는 최고 관리자만 접근할 수 있습니다.
             </p>
             <button
               type="button"

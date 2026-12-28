@@ -65,6 +65,12 @@ export const AdminSidebar: React.FC = () => {
       icon: <HugeiconsIcon icon={Database01Icon} size={18} strokeWidth={1.75} />,
       adminOnly: true,
     },
+    {
+      label: '여행 플래너',
+      href: '/admin/planner',
+      icon: <HugeiconsIcon icon={DashboardCircleIcon} size={18} strokeWidth={1.75} />,
+      adminOnly: true,
+    },
   ];
 
   const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin);
