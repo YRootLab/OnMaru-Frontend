@@ -19,6 +19,7 @@ export default function InfoMapEditorialFeed({ items, loading = false, onPlaceSe
     store.setInfoCategory(path.category);
     store.setSearchQuery(path.searchQuery);
     store.setPanelOpen(true);
+    if (window.innerWidth < 1024) store.setSheetSnap('half');
   }, [captureBeforeNavigation]);
 
   if (!isDiscovery || !collection) return null;
@@ -26,6 +27,7 @@ export default function InfoMapEditorialFeed({ items, loading = false, onPlaceSe
     <CulturalDiscoveryCollection
       collection={collection}
       places={items}
+      maxPlaces={0}
       loading={loading}
       onPlaceSelect={onPlaceSelect}
       onPathSelect={handlePathSelect}

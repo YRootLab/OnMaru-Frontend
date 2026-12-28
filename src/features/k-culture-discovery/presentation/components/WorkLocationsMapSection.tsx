@@ -135,7 +135,7 @@ const MapPanel = styled.div`
   }
 
   [data-theme='dark'] & {
-    background: #171e2b;
+    background: #202020;
     box-shadow: ${ringShadow.dark.card};
   }
 `;
@@ -161,7 +161,7 @@ const MapOverlayNotice = styled.div`
   line-height: 1.5;
 
   [data-theme='dark'] & {
-    background: #171e2b;
+    background: #202020;
     color: rgba(255, 255, 255, 0.48);
   }
 `;
@@ -198,12 +198,12 @@ const StopCard = styled.li<{ $focused: boolean }>`
   }
 
   [data-theme='dark'] & {
-    background: ${({ $focused }) => ($focused ? '#282e3b' : '#1e2330')};
+    background: ${({ $focused }) => ($focused ? '#333333' : '#292929')};
     box-shadow: ${({ $focused }) =>
       $focused ? `0 0 0 1.5px ${lightPalette.juhong[400]}` : ringShadow.dark.card};
 
     &:hover {
-      background: #282e3b;
+      background: #333333;
     }
   }
 `;

@@ -254,7 +254,7 @@ const TypeBadge = styled.span`
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
   [data-theme='dark'] & {
-    background: rgba(23, 30, 43, 0.88);
+    background: rgba(32, 32, 32, 0.88);
     border-color: rgba(255, 255, 255, 0.12);
     color: ${meok[200]};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -278,7 +278,7 @@ const DocentTag = styled.span`
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
   [data-theme='dark'] & {
-    background: rgba(23, 30, 43, 0.88);
+    background: rgba(32, 32, 32, 0.88);
     border-color: rgba(255, 255, 255, 0.12);
     color: ${meok[200]};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);

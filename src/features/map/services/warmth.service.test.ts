@@ -12,6 +12,22 @@ describe('Warmth Service & Fallback (FE #92 / Spec)', () => {
     vi.restoreAllMocks();
   });
 
+  it('권한 오류는 반복하지 않고 같은 위치의 대체 결과를 재사용한다', async () => {
+    const repository = {
+      getHeatmap: vi.fn().mockRejectedValue({ status: 401, code: 'UNAUTHORIZED' }),
+      getObservations: vi.fn(),
+    };
+    const fallbackFetcher = vi.fn().mockResolvedValue({ spots: [{}], coverageStatus: 'COMPLETE' });
+    const options = { repository, fallbackFetcher, delayFn: vi.fn() };
+    const params = { lat: 36.31, lng: 127.41, level: 5, radius: 5000 };
+    await fetchWarmthData(params, options);
+    await fetchWarmthData(params, options);
+    await fetchWarmthData({ ...params, lat: 35.81 }, options);
+    expect(repository.getHeatmap).toHaveBeenCalledTimes(1);
+    expect(fallbackFetcher).toHaveBeenCalledTimes(2);
+    expect(options.delayFn).not.toHaveBeenCalled();
+  });
+
   const mockDelayImmediate = async () => {};
 
   it('기본 온기 조회는 날짜를 생략해 백엔드 최신 발행일을 사용한다', async () => {

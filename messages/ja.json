@@ -733,12 +733,17 @@
       "useMyLocation": "現在地を使用",
       "archiveTitle": "音で出会う韓国",
       "archiveDesc": "軒先の風の音から千年古都の息吹まで、心に残る物語トラック。",
-      "locationDefault": "位置情報を許可すると、半径3km以内の実際のオーディオを見つけます。",
+      "locationTimeout": "時間がかかっています。もう一度「現在地を使用」を押してください。",
+      "locationUnavailable": "端末の位置情報をオンにして、もう一度お試しください。",
+      "nearbyLoading": "周辺の物語を検索中…",
+      "nearbyFailed": "周辺の物語を読み込めませんでした。しばらくしてからお試しください。",
+      "browseAll": "すべての物語を見る",
+      "locationDefault": "「現在地を使用」を押すと、半径3km以内の物語を探します。",
       "locationUnsupported": "このブラウザでは位置情報に基づく物語をご利用いただけません。",
-      "locationSearching": "現在地を確認し、周辺の物語を探しています。",
+      "locationSearching": "位置情報の確認が表示されたら「許可」を押してください。",
       "locationFound": "{count}件の物語が見つかりました。近い場所からお聴きいただけます。",
-      "locationEmpty": "半径3km以内にはまだ登録された物語がありません。全国のキュレーションを表示します。",
-      "locationDenied": "ブラウザ設定 → 位置情報 → 許可に変更すると、周辺の物語を聴くことができます。"
+      "locationEmpty": "半径3km以内にはまだ登録された物語がありません。",
+      "locationDenied": "サイト設定で位置情報を許可してから「現在地を使用」を押してください。"
     },
     "saved": {
       "openLabel": "お気に入りの音 {count}件を開く",
@@ -1256,7 +1261,7 @@
       "next": "次へ ›"
     },
     "intro": {
-      "kicker": "消えゆく前に記録する · 全国{total}ヶ所",
+      "description": "宮殿や古宅、書院や伝統集落、泊まれる韓屋まで。季節ごとに一か所ずつ訪ねます。",
       "titleMain": "今の韓屋",
       "titleSuffix": "はどこに残っているのだろうか？"
     },

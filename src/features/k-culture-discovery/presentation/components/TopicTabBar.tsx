@@ -1,5 +1,6 @@
 'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import { useLocale, useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
 import { meok, ringShadow, fontSize } from '@/design-system/tokens';
@@ -119,38 +120,40 @@ export default function TopicTabBar({ topics, activeCode, isLoading, onChange }:
   }
 
   return (
-    <ScrollRow role="tablist" aria-label={t('topicTabLabel')}>
-      <Tab
-        type="button"
-        role="tab"
-        $active={activeCode === 'all'}
-        aria-selected={activeCode === 'all'}
-        onClick={() => onChange('all')}
-      >
-        {t('allTab')}
-      </Tab>
+    <RailNavigation label={t('topicTabLabel')} compact>
+      <ScrollRow data-rail-viewport role="tablist" aria-label={t('topicTabLabel')}>
+        <Tab
+          type="button"
+          role="tab"
+          $active={activeCode === 'all'}
+          aria-selected={activeCode === 'all'}
+          onClick={() => onChange('all')}
+        >
+          {t('allTab')}
+        </Tab>
 
-      {topics.map((topic) => {
-        const isActive = activeCode === topic.code;
-        const label = KNOWN_TOPIC_CODES.has(topic.code)
-          ? t(`topic.${topic.code}`)
-          : locale === 'ko'
-            ? topic.labelKo
-            : topic.labelEn || topic.labelKo;
-        return (
-          <Tab
-            key={topic.code}
-            type="button"
-            role="tab"
-            $active={isActive}
-            aria-selected={isActive}
-            onClick={() => onChange(topic.code)}
-          >
-            {label}
-            <Count $active={isActive}>{topic.placeCount}</Count>
-          </Tab>
-        );
-      })}
-    </ScrollRow>
+        {topics.map((topic) => {
+          const isActive = activeCode === topic.code;
+          const label = KNOWN_TOPIC_CODES.has(topic.code)
+            ? t(`topic.${topic.code}`)
+            : locale === 'ko'
+              ? topic.labelKo
+              : topic.labelEn || topic.labelKo;
+          return (
+            <Tab
+              key={topic.code}
+              type="button"
+              role="tab"
+              $active={isActive}
+              aria-selected={isActive}
+              onClick={() => onChange(topic.code)}
+            >
+              {label}
+              <Count $active={isActive}>{topic.placeCount}</Count>
+            </Tab>
+          );
+        })}
+      </ScrollRow>
+    </RailNavigation>
   );
 }

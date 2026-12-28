@@ -7,18 +7,18 @@ export const CULTURAL_COLLECTIONS: readonly CulturalCollection[] = [
   {
     id: 'hanok-neighborhoods',
     scope: 'hanok-home',
-    title: { ko: '한옥에서 시작하는 한국의 하루', en: 'A day in Korea, beginning with Hanok' },
+    title: { ko: '어디부터 걸어볼까요?', en: 'A day in Korea, beginning with Hanok' },
     subtitle: {
-      ko: '한옥의 마당에서 시작해 지역의 맛과 손으로 만드는 경험까지 이어가 보세요.',
+      ko: '관심 있는 장소를 골라 지도에서 찾아보세요.',
       en: 'Start in a Hanok courtyard, then continue into local food and hands-on traditions.',
     },
     provenance: 'OnMaru editorial collection',
     placeRefs: [],
     paths: [
-      { id: 'stay', label: '한옥에 머물다', category: 'stay', searchQuery: '한옥스테이' },
-      { id: 'food', label: '지역을 맛보다', category: 'food', searchQuery: '향토음식' },
-      { id: 'experience', label: '손으로 만들다', category: 'experience', searchQuery: '체험' },
-      { id: 'market', label: '시장을 걷다', category: 'market', searchQuery: '전통시장' },
+      { id: 'stay', label: '한옥스테이', category: 'stay', searchQuery: '한옥스테이' },
+      { id: 'food', label: '향토음식', category: 'food', searchQuery: '향토음식' },
+      { id: 'experience', label: '전통 체험', category: 'experience', searchQuery: '체험' },
+      { id: 'market', label: '전통시장', category: 'market', searchQuery: '전통시장' },
     ],
   },
 ];

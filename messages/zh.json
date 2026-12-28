@@ -733,12 +733,17 @@
       "useMyLocation": "使用我的位置",
       "archiveTitle": "用声音遇见韩国",
       "archiveDesc": "从屋檐风声到千年古都的呼吸——留在心中的故事音轨。",
-      "locationDefault": "允许位置权限，为您查找3公里内的音频。",
+      "locationTimeout": "定位超时，请再次点击“使用我的位置”。",
+      "locationUnavailable": "请开启设备定位服务，然后再次点击“使用我的位置”。",
+      "nearbyLoading": "正在查找附近的故事…",
+      "nearbyFailed": "无法加载附近的故事，请稍后重试。",
+      "browseAll": "查看全部故事",
+      "locationDefault": "点击“使用我的位置”，查找方圆3公里内的故事。",
       "locationUnsupported": "此浏览器不支持基于位置的故事功能。",
-      "locationSearching": "正在确认您的位置并查找附近故事。",
+      "locationSearching": "当浏览器请求位置权限时，请选择“允许”。",
       "locationFound": "找到{count}个故事，从最近的地点开始播放。",
-      "locationEmpty": "3公里内暂无已注册的故事，为您展示全国精选。",
-      "locationDenied": "请在浏览器设置 → 位置 → 允许，即可收听附近故事。"
+      "locationEmpty": "3公里内暂无已注册的故事。",
+      "locationDenied": "请在网站设置中允许位置访问，然后再次点击“使用我的位置”。"
     },
     "saved": {
       "openLabel": "打开{count}个收藏的声音",
@@ -1256,7 +1261,7 @@
       "next": "下一页 ›"
     },
     "intro": {
-      "kicker": "在消逝前记录 · 全国{total}处",
+      "description": "从宫殿、古宅到书院、传统村落，还有可以留宿的韩屋。每个季节，走访一处。",
       "titleMain": "当今韩屋",
       "titleSuffix": "如今散落在何方？"
     },

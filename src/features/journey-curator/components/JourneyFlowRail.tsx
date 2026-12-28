@@ -8,6 +8,7 @@
 
 
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import { useRef } from 'react';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
@@ -32,6 +33,7 @@ const Rail = styled.div`
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
   scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
   padding: 6px 4px 14px;
   margin: -4px -4px -14px;
 
@@ -112,42 +114,44 @@ export default function JourneyFlowRail({ board }: JourneyFlowRailProps) {
   );
 
   return (
-    <Rail role="list" aria-label="여정 순서" ref={railRef}>
-      {board.candidates.map((candidate, idx) => {
-        const place = findPlace(board, candidate.placeRef);
-        if (!place) return null;
-        const isPinned = false;
-        const leg = board.legs.find((l) => l.order === idx + 1 && l.fromRef.id === place.ref.id);
+    <RailNavigation label="여정 순서">
+      <Rail data-rail-viewport role="list" aria-label="여정 순서" ref={railRef}>
+        {board.candidates.map((candidate, idx) => {
+          const place = findPlace(board, candidate.placeRef);
+          if (!place) return null;
+          const isPinned = false;
+          const leg = board.legs.find((l) => l.order === idx + 1 && l.fromRef.id === place.ref.id);
 
-        return (
-          <CardItemWrap
-            key={place.ref.id}
-            role="listitem"
-            initial={reduceMotion ? false : { opacity: 0, y: 20, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <JourneyPlaceCard
-              order={idx + 1}
-              candidate={candidate}
-              place={place}
-              regionTitle={regionTitle}
-              state={'default'}
-              isPinned={false}
-            />
-            {leg && (
-              <ConnectorWrap
-                $width={DISTANCE_BAND_CONNECTOR_PX[leg.distanceBand]}
-                aria-hidden="true"
-              >
-                <ConnectorLine $dashed={leg.distanceBand === 'UNKNOWN'} data-connector-line />
-                <ConnectorLabel>{distanceLabel(leg.distanceMeters, leg.distanceBand)}</ConnectorLabel>
-              </ConnectorWrap>
-            )}
-          </CardItemWrap>
-        );
-      })}
-    </Rail>
+          return (
+            <CardItemWrap
+              key={place.ref.id}
+              role="listitem"
+              initial={reduceMotion ? false : { opacity: 0, y: 20, filter: 'blur(10px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <JourneyPlaceCard
+                order={idx + 1}
+                candidate={candidate}
+                place={place}
+                regionTitle={regionTitle}
+                state={'default'}
+                isPinned={false}
+              />
+              {leg && (
+                <ConnectorWrap
+                  $width={DISTANCE_BAND_CONNECTOR_PX[leg.distanceBand]}
+                  aria-hidden="true"
+                >
+                  <ConnectorLine $dashed={leg.distanceBand === 'UNKNOWN'} data-connector-line />
+                  <ConnectorLabel>{distanceLabel(leg.distanceMeters, leg.distanceBand)}</ConnectorLabel>
+                </ConnectorWrap>
+              )}
+            </CardItemWrap>
+          );
+        })}
+      </Rail>
+    </RailNavigation>
   );
 }
 

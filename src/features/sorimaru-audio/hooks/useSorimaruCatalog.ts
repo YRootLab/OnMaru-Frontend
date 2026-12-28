@@ -106,7 +106,7 @@ export function createSorimaruCatalogController(repository: SorimaruRepository, 
       });
     }
     const result: SorimaruInitialData = initialPage && !force
-      ? { archive: initialPage, heroStories: initialPage.items.slice(0, 7), nearbyStories: initialPage.items, archiveError: null }
+      ? { archive: initialPage, heroStories: initialPage.items.slice(0, 7), nearbyStories: [], archiveError: null }
       : await loadSorimaruInitialData(repository);
     if (requestInitialGeneration !== initialGeneration) return;
     initialReady = true;

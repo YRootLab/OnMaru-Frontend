@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
-import { useReducedMotion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -47,12 +46,12 @@ const IntroStage = styled.div`
   [data-theme='dark'] &::before {
     background: linear-gradient(
       to right,
-      rgba(11, 18, 32, 0.88) 0%,
-      rgba(11, 18, 32, 0.3) 8%,
+      rgba(21, 21, 21, 0.88) 0%,
+      rgba(21, 21, 21, 0.3) 8%,
       transparent 18%,
       transparent 82%,
-      rgba(11, 18, 32, 0.3) 92%,
-      rgba(11, 18, 32, 0.88) 100%
+      rgba(21, 21, 21, 0.3) 92%,
+      rgba(21, 21, 21, 0.88) 100%
     );
   }
 
@@ -69,7 +68,7 @@ const IntroPoster = styled.div<{ $visible: boolean }>`
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(135deg, ${meok[900]} 0%, #201c18 50%, ${meok[700]} 100%);
+  background: ${meok[900]} url('/images/about/5-maru.jpg') center/cover;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
   transition: opacity 0.6s ease;
   will-change: transform;
@@ -101,18 +100,23 @@ const IntroScrim = styled.div`
 `;
 
 export const SorimaruAutoSliceRail: React.FC<SorimaruAutoSliceRailProps> = () => {
-  const shouldReduceMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const [showIntroVideo, setShowIntroVideo] = useState(false);
   const [introVideoReady, setIntroVideoReady] = useState(false);
 
   useEffect(() => {
-    if (shouldReduceMotion) return undefined;
-    setShowIntroVideo(true);
-  }, [shouldReduceMotion]);
+    const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => {
+      setShowIntroVideo(!preference?.matches);
+      if (preference?.matches) setIntroVideoReady(false);
+    };
+    syncMotion();
+    preference?.addEventListener('change', syncMotion);
+    return () => preference?.removeEventListener('change', syncMotion);
+  }, []);
 
   useGSAP(() => {
-    if (shouldReduceMotion) return;
+    if (!showIntroVideo) return;
     const media = stageRef.current?.querySelectorAll('.sorimaru-hero-media');
     if (!media?.length) return;
 
@@ -122,7 +126,7 @@ export const SorimaruAutoSliceRail: React.FC<SorimaruAutoSliceRailProps> = () =>
       ease: 'none',
       scrollTrigger: { trigger: stageRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.4 },
     });
-  }, { scope: stageRef, dependencies: [shouldReduceMotion, showIntroVideo] });
+  }, { scope: stageRef, dependencies: [showIntroVideo], revertOnUpdate: true });
 
   return (
     <IntroStage ref={stageRef} aria-label="소리마루 오디오 히어로">

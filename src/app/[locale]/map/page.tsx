@@ -1,14 +1,15 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { preconnect, preload } from 'react-dom';
+import MapShell from '@/features/map/MapShell';
+import { KAKAO_SDK_SRC } from '@/features/map/infrastructure/kakaoSdk';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { MapCollabProvider } from '@/features/map/collaboration/MapCollabProvider';
 import { mapCollabApi } from '@/features/map/collaboration/api';
 
-const MapPage = dynamic(() => import('@/features/map/MapPage'), { ssr: false });
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -69,7 +70,6 @@ function MapPageWrapper() {
         router.replace('/map');
       })
       .finally(() => setJoining(false));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invite, authLoading, isLoggedIn]);
 
   if (joining || (invite && authLoading)) return null;
@@ -77,15 +77,17 @@ function MapPageWrapper() {
   if (resolvedRoomId) {
     return (
       <MapCollabProvider roomId={resolvedRoomId}>
-        <MapPage />
+        <MapShell />
       </MapCollabProvider>
     );
   }
 
-  return <MapPage />;
+  return <MapShell />;
 }
 
 export default function Page() {
+  preconnect('https://t1.kakaocdn.net');
+  preload(KAKAO_SDK_SRC, { as: 'script' });
   return (
     <Suspense fallback={null}>
       <MapPageWrapper />

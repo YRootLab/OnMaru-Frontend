@@ -11,11 +11,7 @@ import { distanceInMeters } from '@/features/map/utils/geo';
 import { useMapStore } from './useMapStore';
 
 
-export const KAKAO_SDK_SRC =
-  `https://dapi.kakao.com/v2/maps/sdk.js` +
-  `?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAP_KEY}` +
-  `&libraries=services,clusterer&autoload=false`;
-
+export { KAKAO_SDK_SRC } from '../infrastructure/kakaoSdk';
 
 export { distanceInMeters };
 
@@ -41,7 +37,7 @@ export function snapshotFromMap(
   return {
     center,
     level: overrides.level ?? map.getLevel(),
-    radius: Math.max(1_000, Math.round(radius)),
+    radius: Math.max(1, Math.round(radius)),
   };
 }
 
@@ -60,10 +56,7 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
     const generation = initializationGenerationRef.current;
 
     window.kakao.maps.load(() => {
-      if (generation !== initializationGenerationRef.current) {
-        createdRef.current = false;
-        return;
-      }
+      if (generation !== initializationGenerationRef.current) return;
       const { center, level, setMap, setCenter, initializeCommittedViewport } = useMapStore.getState();
       const map = new window.kakao.maps.Map(container, {
         center: new window.kakao.maps.LatLng(center.lat, center.lng),
@@ -93,21 +86,9 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
 
       window.kakao.maps.event.addListener(map, 'idle', onIdle);
 
-      const onZoomChanged = () => {
-        if (useMapStore.getState().mode === 'info') {
-          useMapStore.getState().setIsViewportLoading(true);
-        }
-      };
-      window.kakao.maps.event.addListener(map, 'zoom_changed', onZoomChanged);
-
-
-
-
-
       disposeRef.current = () => {
         if (debounceTimer) clearTimeout(debounceTimer);
         window.kakao?.maps?.event?.removeListener(map, 'idle', onIdle);
-        window.kakao?.maps?.event?.removeListener(map, 'zoom_changed', onZoomChanged);
       };
 
       setMap(map);

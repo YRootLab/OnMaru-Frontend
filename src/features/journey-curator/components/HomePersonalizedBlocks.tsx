@@ -1,8 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import RailNavigation from '@/shared/components/RailNavigation';
+import { useEffect, useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { Link } from '@/i18n/navigation';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
@@ -31,99 +30,14 @@ const ScrollerBase = styled.div<{ $dragging: boolean }>`
 /** '이번 주 추천 코스'와 같은 방식: 넘칠 때만 좌우 버튼과 가장자리 흐림을 보여 준다. */
 function DragScroller({ children, ariaLabel }: { children: ReactNode; ariaLabel: string }) {
   const { ref, dragging, handlers } = useDragScroll<HTMLDivElement>();
-  const [edges, setEdges] = useState({ atStart: true, atEnd: true });
-  const sync = useCallback(() => {
-    const node = ref.current;
-    if (!node) return;
-    setEdges({ atStart: node.scrollLeft <= 2, atEnd: node.scrollLeft + node.clientWidth >= node.scrollWidth - 2 });
-  }, [ref]);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    sync();
-    node.addEventListener('scroll', sync, { passive: true });
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    observer?.observe(node);
-    return () => {
-      node.removeEventListener('scroll', sync);
-      observer?.disconnect();
-    };
-  }, [ref, sync, children]);
-  const move = (direction: 1 | -1) => {
-    const node = ref.current;
-    if (!node) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    node.scrollBy({ left: direction * node.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
-  };
-  const overflow = !(edges.atStart && edges.atEnd);
   return (
-    <ScrollerStage $showLeading={!edges.atStart} $showTrailing={!edges.atEnd}>
-      {overflow && (
-        <ScrollerArrow type="button" data-direction="prev" aria-label={`${ariaLabel} 이전`} disabled={edges.atStart} onClick={() => move(-1)}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={17} aria-hidden="true" />
-        </ScrollerArrow>
-      )}
-      <ScrollerBase ref={ref} $dragging={dragging} role="list" aria-label={ariaLabel} {...handlers}>
+    <RailNavigation label={ariaLabel}>
+      <ScrollerBase data-rail-viewport ref={ref} $dragging={dragging} role="list" aria-label={ariaLabel} {...handlers}>
         {children}
       </ScrollerBase>
-      {overflow && (
-        <ScrollerArrow type="button" data-direction="next" aria-label={`${ariaLabel} 다음`} disabled={edges.atEnd} onClick={() => move(1)}>
-          <HugeiconsIcon icon={ArrowRight01Icon} size={17} aria-hidden="true" />
-        </ScrollerArrow>
-      )}
-    </ScrollerStage>
+    </RailNavigation>
   );
 }
-
-const ScrollerStage = styled.div<{ $showLeading: boolean; $showTrailing: boolean }>`
-  position: relative;
-  &::before,
-  &::after {
-    position: absolute;
-    top: 0;
-    bottom: 10px;
-    z-index: 10;
-    width: 48px;
-    pointer-events: none;
-    content: '';
-    transition: opacity 0.2s ease;
-  }
-  &::before {
-    left: -2px;
-    opacity: ${({ $showLeading }) => ($showLeading ? 1 : 0)};
-    background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
-  }
-  &::after {
-    right: -2px;
-    opacity: ${({ $showTrailing }) => ($showTrailing ? 1 : 0)};
-    background: linear-gradient(270deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
-  }
-  [data-theme='dark'] &::before { background: linear-gradient(90deg, ${surface.dark.surface} 0%, rgba(23, 30, 43, 0) 100%); }
-  [data-theme='dark'] &::after { background: linear-gradient(270deg, ${surface.dark.surface} 0%, rgba(23, 30, 43, 0) 100%); }
-`;
-
-const ScrollerArrow = styled.button`
-  position: absolute;
-  z-index: 30;
-  top: calc(50% - 4px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(25, 31, 40, 0.1);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  color: #191f28;
-  box-shadow: 0 4px 10px rgba(25, 31, 40, 0.08);
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-  &:disabled { opacity: 0.3; cursor: default; }
-  &[data-direction='prev'] { left: 0; }
-  &[data-direction='next'] { right: 0; transform: translate(50%, -50%); }
-  [data-theme='dark'] & { border-color: rgba(255, 255, 255, 0.12); background: rgba(23, 30, 43, 0.94); color: #f8f9fa; }
-  @media (max-width: 640px) { display: none; }
-`;
 
 const JourneyCard = styled(Link)`
   flex: 0 0 min(280px, 78vw);

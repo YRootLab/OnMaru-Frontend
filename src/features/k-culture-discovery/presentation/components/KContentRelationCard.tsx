@@ -66,7 +66,7 @@ const Card = styled.div<{ $accent: string }>`
   }
 
   [data-theme='dark'] & {
-    background: #1e2330;
+    background: #292929;
     box-shadow: ${ringShadow.dark.cardElevated};
   }
 `;

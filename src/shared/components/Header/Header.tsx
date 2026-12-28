@@ -1,5 +1,6 @@
 "use client";
 
+import { prepareMap } from '@/shared/navigation/prepareMap';
 import React, {
   useState,
   useRef,
@@ -60,7 +61,7 @@ const NavigationBackdrop = styled(motion.div, transientProps)<LandingProps>`
   position: fixed;
   inset: 0;
   z-index: 99;
-  background: ${({ $isLanding }) => ($isLanding ? "rgba(5, 15, 40, 0.34)" : "rgba(11, 18, 32, 0.22)")};
+  background: ${({ $isLanding }) => ($isLanding ? "rgba(0, 0, 0, 0.34)" : "rgba(21, 21, 21, 0.22)")};
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 
@@ -138,7 +139,7 @@ const HeaderBackdrop = styled("div", transientProps)<LandingProps>`
 
   background: ${({ $isLanding, $isScrolled }) => {
     if ($isLanding) {
-      return $isScrolled ? "rgba(11, 18, 32, 0.98)" : "rgba(11, 18, 32, 0.92)";
+      return $isScrolled ? "rgba(21, 21, 21, 0.98)" : "rgba(21, 21, 21, 0.92)";
     }
     return $isScrolled ? "#ffffff" : "rgba(255, 255, 255, 0.96)";
   }};
@@ -147,8 +148,8 @@ const HeaderBackdrop = styled("div", transientProps)<LandingProps>`
     ${({ $isLanding, $isScrolled }) => {
       if ($isLanding) {
         return $isScrolled
-          ? "rgba(100, 150, 255, 0.18)"
-          : "rgba(100, 150, 255, 0.10)";
+          ? "rgba(255, 255, 255, 0.18)"
+          : "rgba(255, 255, 255, 0.10)";
       }
       return $isScrolled ? "rgba(0, 0, 0, 0.06)" : "rgba(255, 255, 255, 0.35)";
     }};
@@ -164,12 +165,12 @@ const HeaderBackdrop = styled("div", transientProps)<LandingProps>`
     background: ${({ $isLanding, $isScrolled }) => {
       if ($isLanding) {
         return $isScrolled
-          ? "rgba(11, 18, 32, 0.98)"
-          : "rgba(11, 18, 32, 0.92)";
+          ? "rgba(21, 21, 21, 0.98)"
+          : "rgba(21, 21, 21, 0.92)";
       }
-      return $isScrolled ? "rgba(23, 30, 43, 0.98)" : "rgba(23, 30, 43, 0.95)";
+      return $isScrolled ? "rgba(32, 32, 32, 0.98)" : "rgba(32, 32, 32, 0.95)";
     }};
-    border: 1px solid rgba(100, 150, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: ${ringShadow.dark.card};
   }
 `;
@@ -366,7 +367,7 @@ const MobileStatusBlur = styled("div", transientProps)<LandingProps>`
     pointer-events: none;
 
     [data-theme="dark"] & {
-      background: rgba(11, 18, 32, 0.5);
+      background: rgba(21, 21, 21, 0.5);
     }
   }
 `;
@@ -448,8 +449,8 @@ const MobileMenuPanel = styled(motion.nav, transientProps)<LandingProps>`
 
   [data-theme="dark"] & {
     background: ${({ $isScrolled }) =>
-      $isScrolled ? "rgba(23, 30, 43, 0.96)" : "rgba(23, 30, 43, 0.90)"};
-    border: 1px solid rgba(100, 150, 255, 0.14);
+      $isScrolled ? "rgba(32, 32, 32, 0.96)" : "rgba(32, 32, 32, 0.90)"};
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
 `;
 
@@ -520,12 +521,12 @@ const LoginButton = styled(Link, transientProps)<LandingProps>`
 
   [data-theme="dark"] & {
     color: #ffffff;
-    background: rgba(23, 30, 43, 0.96);
-    border-color: rgba(100, 150, 255, 0.2);
+    background: rgba(32, 32, 32, 0.96);
+    border-color: rgba(255, 255, 255, 0.2);
     box-shadow: none;
 
     &:hover {
-      background: rgba(33, 40, 56, 0.98);
+      background: rgba(51, 51, 51, 0.98);
       box-shadow: none;
     }
   }
@@ -820,6 +821,9 @@ export default function Header() {
               <NavLink
                 key={item.href}
                 href={item.href}
+                onPointerEnter={item.href === '/map' ? prepareMap : undefined}
+                onFocus={item.href === '/map' ? prepareMap : undefined}
+                onPointerDown={item.href === '/map' ? prepareMap : undefined}
                 $isLanding={usesDarkSurface}
                 $isSoriMaru={isSoriMaruPage}
                 $isActive={isSelected}

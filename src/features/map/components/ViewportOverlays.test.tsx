@@ -29,21 +29,23 @@ describe('ViewportOverlays', () => {
       viewportRenderMode: 'CLUSTER',
       viewportItems: [
         { type: 'CLUSTER', name: '청주', count: 7, center: { lat: 36.6, lng: 127.4 } },
-        { type: 'CLUSTER', name: '대전', count: 80, center: { lat: 36.3, lng: 127.3 } },
+        { type: 'CLUSTER', name: '대전', count: 80, categoryCounts: { HANOK: 25, HANOK_STAY: 20, STAY: 10, HANOK_CAFE: 15, MARKET: 10 }, center: { lat: 36.3, lng: 127.3 } },
         { type: 'PLACE', placeId: 'singleton', name: '단독 장소', center: { lat: 36.4, lng: 127.5 } },
       ],
     }, true);
 
     try {
       render(<ViewportOverlays />);
-      expect(contents).toHaveLength(3);
+      expect(contents).toHaveLength(2);
       expect(contents[0].textContent).toBe('청주7');
-      expect(contents[0].querySelector('svg')).toBeNull();
+      expect(contents[0].querySelectorAll('svg')).toHaveLength(1);
+      expect(Array.from(contents[1].querySelectorAll('[data-theme-icon]'), el => el.getAttribute('data-theme-icon')))
+        .toEqual(['stay', 'hanok', 'cafe']);
+      expect(contents[1].textContent).toBe('대전80');
       expect(contents[0].getAttribute('aria-label')).toContain('청주 7곳');
       expect(Number.parseInt(contents[1].style.getPropertyValue('--aggregate-badge-size'), 10))
         .toBeGreaterThan(Number.parseInt(contents[0].style.getPropertyValue('--aggregate-badge-size'), 10));
-      expect(contents[2].textContent).toBe('단독 장소1');
-      expect(contents[2].querySelector('svg')).toBeNull();
+
     } finally {
       window.kakao = previousKakao;
     }

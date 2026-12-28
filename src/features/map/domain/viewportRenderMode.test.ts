@@ -3,8 +3,10 @@ import { resolveViewportRenderMode } from './viewportRenderMode';
 
 describe('resolveViewportRenderMode', () => {
   it.each([
-    [5, 'PLACE'],
-    [6, 'PLACE'],
+    [3, 'PLACE'],
+    [4, 'CLUSTER'],
+    [5, 'CLUSTER'],
+    [6, 'CLUSTER'],
     [7, 'CLUSTER'],
     [8, 'DISTRICT'],
     [10, 'DISTRICT'],

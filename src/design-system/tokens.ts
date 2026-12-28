@@ -103,12 +103,12 @@ export const surface = {
     card:     '#FFFFFF',
     elevated: '#FFFFFF',
   },
-  // elevation = white overlay on #0B1220 (MD dark theme 원칙)
+  // 다크 모드 배경은 깊이에 따라 무채색 명도만 높인다.
   dark: {
-    app:      '#0B1220',  // 0dp  baseline
-    surface:  '#171E2B',  // 1dp  +5%  white overlay
-    card:     '#212734',  // 4dp  +9%  white overlay
-    elevated: '#282E3B',  // 8dp  +12% white overlay
+    app:      '#151515',
+    surface:  '#202020',
+    card:     '#292929',
+    elevated: '#333333',
   },
 } as const;
 
@@ -122,9 +122,9 @@ export const glass = {
     glow:    '0 8px 32px 0 rgba(25, 31, 40, 0.08)',
   },
   dark: {
-    thin:    'rgba(11, 18, 32, 0.65)',
-    regular: 'rgba(23, 30, 43, 0.82)',
-    thick:   'rgba(33, 39, 52, 0.94)',
+    thin:    'rgba(21, 21, 21, 0.65)',
+    regular: 'rgba(32, 32, 32, 0.82)',
+    thick:   'rgba(41, 41, 41, 0.94)',
     border:  'rgba(255, 255, 255, 0.12)',
     glow:    '0 8px 32px 0 rgba(0, 0, 0, 0.60)',
   },

@@ -414,7 +414,7 @@ const WinnerOverlay = styled(motion.div)`
   box-shadow: ${ringShadow.light.cardHoverGlow};
 
   [data-theme='dark'] & {
-    background: rgba(11, 18, 32, 0.96);
+    background: rgba(21, 21, 21, 0.96);
     box-shadow: ${ringShadow.dark.cardHoverGlow};
   }
 `;

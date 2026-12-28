@@ -1,11 +1,7 @@
+import { SkeletonBlock } from '@/shared/components/SkeletonBlock';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { lightPalette, darkPalette, palette, meok, surface, typographyRole } from '@/design-system/tokens';
-
-export const pulse = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-`;
 
 export const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(4px); }
@@ -820,21 +816,18 @@ export const SkeletonBox = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: ${pulse} 1.5s ease-in-out infinite;
 `;
 
-export const SkeletonImg = styled.div`
+export const SkeletonImg = styled(SkeletonBlock)`
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 16px;
-  background: rgba(78, 89, 104, 0.08);
 `;
 
-export const SkeletonLine = styled.div<{ $w: string; $h: string }>`
+export const SkeletonLine = styled(SkeletonBlock)<{ $w: string; $h: string }>`
   width: ${({ $w }) => $w};
   height: ${({ $h }) => $h};
   border-radius: 4px;
-  background: rgba(78, 89, 104, 0.08);
 `;
 
 export const ErrorBox = styled.div`

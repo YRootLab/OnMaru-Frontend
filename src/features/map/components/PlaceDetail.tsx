@@ -1,5 +1,7 @@
 'use client';
 
+import { usePlanMap } from '../hooks/usePlanMap';
+import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, PlayIcon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
@@ -98,15 +100,22 @@ export default function PlaceDetail() {
 
   const [isRoadviewOpen, setIsRoadviewOpen] = useState(false);
 
-  const selectedItem = useMemo(() => {
+  const currentItem = useMemo(() => {
     if (mode === 'info') {
       const listItem = listItems.find((item) => item.placeId === detailId);
       if (listItem) return mapInfoPlaceToItem(listItem);
       return selectInfoMarkerItems(viewportRenderMode, viewportItems)
-        .find((item) => item.id === detailId);
+        .find((item) => item.id === detailId) ?? items.find(item=>item.id===detailId);
     }
     return items.find((item) => item.id === detailId);
   }, [mode, listItems, viewportItems, viewportRenderMode, items, detailId]);
+
+  // Panning to a selection can replace the current list page while its detail is open.
+  const [lastItem, remember] = useState(currentItem);
+  useEffect(() => {
+    if (currentItem || !detailId) remember(currentItem);
+  }, [currentItem, detailId]);
+  const selectedItem = currentItem ?? (lastItem?.id === detailId ? lastItem : undefined);
 
   const { data, loading, error, reload } = usePlaceDetail(
     detailId,
@@ -181,7 +190,7 @@ export default function PlaceDetail() {
   const tel = data?.tel || selectedItem?.tel;
 
   const placeIsHanok = useMemo(() => {
-    return isHanok(selectedItem || data);
+    return selectedItem?.isTraditional || isHanok(selectedItem || data);
   }, [selectedItem, data]);
 
   const bldStructure =
@@ -254,12 +263,15 @@ export default function PlaceDetail() {
 
   const navLinks = createKakaoNavigationLinks(title, lat, lng);
 
-  const { story: matchedSorimaruStory } = useSorimaruPlaceStory(
+  const linkedStory = useSorimaruAudioStore(s => s.availableStories.find(story => !!detailId && story.linkedPlaceId === detailId));
+  const { story: suggestedStory } = useSorimaruPlaceStory(
     title,
     hasValidCoords ? lat : undefined,
     hasValidCoords ? lng : undefined,
   );
 
+  const matchedSorimaruStory = linkedStory ?? suggestedStory;
+  const planId = usePlanMap(s => s.id);
   const smartFeatures = useMemo(() => {
     const list: { label: string; type: 'free' | 'parking' | 'audio' | 'general' }[] = [];
     if (matchedSorimaruStory) {
@@ -451,6 +463,7 @@ export default function PlaceDetail() {
                 {title}
               </PlaceTitle>
               {addr && <PlaceAddress>{addr}</PlaceAddress>}
+
               {badges.length > 0 && (
                 <BadgeRow>
                   {placeIsHanok && (
@@ -479,6 +492,9 @@ export default function PlaceDetail() {
               )}
             </TitleSection>
 
+            {detailId && hasValidCoords && mode==='info' && (
+              <WalkPanel key={detailId} start={{id:detailId,name:title,lat,lng}} />
+            )}
             {/* 실시간 체감 온기도 */}
             <LiveWarmthMeter>
               <LiveWarmthStatus>
@@ -561,8 +577,8 @@ export default function PlaceDetail() {
                     </StampBannerTitle>
                     <StampBannerSub>
                       {isPlaceVisited
-                        ? '도장첩에 도장을 남겼어요 · 눌러서 확인하기'
-                        : '이곳을 다녀오셨다면 방문 도장을 남겨보세요'}
+                        ? '이 한옥의 방문 기록이 있어요'
+                        : '현장에서 위치를 확인하고 도장을 남겨요'}
                     </StampBannerSub>
                   </StampBannerText>
                 </StampBannerLeft>
@@ -750,7 +766,7 @@ export default function PlaceDetail() {
           <span>{isBookmarked ? '저장됨' : '저장'}</span>
         </BookmarkButton>
 
-        {hasValidCoords && (
+        {hasValidCoords && !planId && (
           <BookmarkButton
             type="button"
             $active={isInJourney}

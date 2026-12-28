@@ -6,7 +6,7 @@ import { useMapStore } from './useMapStore';
 
 const { fetchWarmthData } = vi.hoisted(() => ({ fetchWarmthData: vi.fn() }));
 
-vi.mock('@/features/map/services/warmth.service', () => ({ fetchWarmthData }));
+vi.mock('@/features/map/services/warmth.service', () => ({ fetchWarmthData, clearWarmthCache: vi.fn() }));
 
 import { useMapData } from './useMapData';
 

@@ -13,7 +13,8 @@ import { SorimaruAudioFeature } from './SorimaruAudioFeature';
 const archiveBrowseProps = vi.hoisted(() => vi.fn());
 const editorialRailProps = vi.hoisted(() => vi.fn());
 
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -90,6 +91,26 @@ function renderWithIntl(ui: React.ReactNode) {
 }
 
 describe('SorimaruAudioFeature archive count', () => {
+  it('requests a three-kilometre search only after explicit location consent', async () => {
+    const api = repository();
+    vi.mocked(api.listNearbyStories).mockResolvedValue({ ...initialPage, items: [], totalCount: 0 });
+    const locate = vi.fn(success => success({ coords: { latitude: 37, longitude: 127 } }));
+    const original = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: locate } });
+    try {
+      renderWithIntl(<SorimaruAudioFeature apiService={api} initialPage={initialPage} />);
+      const button = await screen.findByRole('button', { name: '내 위치 사용' });
+      expect(locate).not.toHaveBeenCalled();
+      expect(screen.queryByText(/가까운 이야기 .*편/)).toBeNull();
+      fireEvent.click(button);
+      expect(api.listNearbyStories).toHaveBeenCalledWith(37, 127, 3000);
+      expect(await screen.findByText('반경 3km 안에는 아직 등록된 이야기가 없어요.')).toBeTruthy();
+    } finally {
+      if (original) Object.defineProperty(navigator, 'geolocation', original);
+      else Reflect.deleteProperty(navigator, 'geolocation');
+    }
+  });
+
   it('replaces the current archive cards with skeletons while the next page is loading', async () => {
     let resolveNextPage!: (page: SorimaruStoryPage) => void;
     const nextPagePromise = new Promise<SorimaruStoryPage>((resolve) => {
@@ -132,9 +153,9 @@ describe('SorimaruAudioFeature archive count', () => {
   it('shows the filtered backend total instead of the current page length', async () => {
     renderWithIntl(<SorimaruAudioFeature apiService={repository()} initialPage={initialPage} />);
 
-    expect(await screen.findByText('23,675개')).toBeTruthy();
+    expect(await screen.findByText('23,675편')).toBeTruthy();
     expect(screen.getByText('1 / 1184')).toBeTruthy();
-    expect(screen.queryByText('1개')).toBeNull();
+    expect(screen.queryByText('1편')).toBeNull();
   });
 
   it.each([
@@ -148,29 +169,29 @@ describe('SorimaruAudioFeature archive count', () => {
     const api = repository([{ ...initialPage, totalCount: 42 }]);
     renderWithIntl(<SorimaruAudioFeature apiService={api} initialPage={initialPage} />);
 
-    expect(await screen.findByText('23,675개')).toBeTruthy();
+    expect(await screen.findByText('23,675편')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: label }));
 
     await waitFor(() => expect(api.listStories).toHaveBeenCalledWith({
       language: 'ko-KR', limit: 20, category,
     }));
-    expect(await screen.findByText('42개')).toBeTruthy();
+    expect(await screen.findByText('42편')).toBeTruthy();
   });
 
   it('does not render region chips in the theme tab list', async () => {
     renderWithIntl(<SorimaruAudioFeature apiService={repository()} initialPage={initialPage} />);
 
-    expect(await screen.findByText('23,675개')).toBeTruthy();
+    expect(await screen.findByText('23,675편')).toBeTruthy();
     expect(screen.queryByRole('button', { name: '경주' })).toBeNull();
   });
 
   it('shows the filtered current-page count while a keyword search is active', async () => {
     renderWithIntl(<SorimaruAudioFeature apiService={repository()} initialPage={initialPage} />);
-    expect(await screen.findByText('23,675개')).toBeTruthy();
+    expect(await screen.findByText('23,675편')).toBeTruthy();
 
     act(() => useSorimaruAudioStore.getState().setSearchQuery('첫'));
 
-    expect(await screen.findByText('1개')).toBeTruthy();
-    expect(screen.queryByText('23,675개')).toBeNull();
+    expect(await screen.findByText('1편')).toBeTruthy();
+    expect(screen.queryByText('23,675편')).toBeNull();
   });
 });

@@ -47,7 +47,7 @@ const RailContainer = styled(motion.aside, transientProps)`
   transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 
   [data-theme='dark'] & {
-    background: rgba(11, 18, 32, 0.88);
+    background: rgba(21, 21, 21, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: ${ringShadow.dark.card};
   }

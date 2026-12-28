@@ -18,7 +18,7 @@ export function shouldCommitViewport(
   committed: ViewportSnapshot,
 ): boolean {
   const zoomChanged = Math.abs(current.level - committed.level) >= MIN_ZOOM_DELTA;
-  const movementThreshold = Math.max(MIN_MOVE_METERS, current.radius * VIEWPORT_MOVE_RATIO);
+  const movementThreshold = Math.max(current.level <= 5 ? 35 : MIN_MOVE_METERS, current.radius * VIEWPORT_MOVE_RATIO);
   const moved = distanceInMeters(current.center, committed.center) >= movementThreshold;
 
   return zoomChanged || moved;

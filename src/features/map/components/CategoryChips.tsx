@@ -211,7 +211,7 @@ const Chip = styled.button<{
     background: ${({ $isEmphasis, $isAll, $active }) => {
       if ($isEmphasis) return $active ? palette.juhong[500] : 'rgba(255, 85, 0, 0.14)';
       if ($isAll && $active) return 'rgba(255, 255, 255, 0.92)';
-      return 'rgba(23, 30, 43, 0.92)';
+      return 'rgba(32, 32, 32, 0.92)';
     }};
     border: none;
     color: ${({ $isEmphasis, $isAll, $active, $categoryColor }) => {
@@ -226,7 +226,7 @@ const Chip = styled.button<{
       background: ${({ $isEmphasis, $isAll, $active }) => {
         if ($isEmphasis) return $active ? palette.juhong[600] : 'rgba(255, 85, 0, 0.22)';
         if ($isAll && $active) return '#ffffff';
-        return 'rgba(23, 30, 43, 0.92)';
+        return 'rgba(32, 32, 32, 0.92)';
       }};
       color: ${({ $isEmphasis, $isAll, $active, $categoryColor }) => {
         if ($isEmphasis) return $active ? '#ffffff' : '#ffffff';
