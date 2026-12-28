@@ -2,20 +2,12 @@
 
 import styled from '@emotion/styled';
 
-const Root = styled.div`
-  width: 100%;
-  padding: clamp(80px, 10vw, 120px) clamp(16px, 4vw, 48px) 100px;
-`;
-
-const Line = styled.div<{ $width: string; $height: number }>`
-  width: ${({ $width }) => $width};
-  height: ${({ $height }) => $height}px;
-  border-radius: 8px;
+const shimmer = `
   background: linear-gradient(90deg, #e5e5e3 25%, #f5f5f4 50%, #e5e5e3 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
+  animation: stamp-skeleton-shimmer 1.6s ease-in-out infinite;
 
-  @keyframes shimmer {
+  @keyframes stamp-skeleton-shimmer {
     to { background-position: -200% 0; }
   }
 
@@ -24,101 +16,157 @@ const Line = styled.div<{ $width: string; $height: number }>`
   }
 `;
 
-const Header = styled.div`
-  display: grid;
-  gap: 10px;
-  margin-bottom: clamp(32px, 4vw, 48px);
+const Root = styled.div`
+  width: 100%;
+  min-height: 940px;
+  background: #ffffff;
 `;
 
-const Hero = styled.div`
-  display: grid;
-  grid-template-columns: minmax(320px, 1.2fr) minmax(220px, 0.8fr);
-  gap: 40px;
-  align-items: center;
-  min-height: 430px;
-  margin-bottom: 48px;
+const Nav = styled.div`
+  height: 64px;
+  border-bottom: 1px solid #e4e9e8;
+`;
 
-  @media (max-width: 900px) {
+const Layout = styled.div`
+  width: min(100%, 1320px);
+  min-height: 876px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(340px, 444px) minmax(0, 876px);
+
+  @media (max-width: 1120px) {
     grid-template-columns: 1fr;
-    gap: 24px;
   }
 `;
 
-const Map = styled.div`
-  width: 100%;
-  max-width: 580px;
-  aspect-ratio: 800 / 759;
-  border-radius: 40%;
-  background: #f5f5f4;
+const Sidebar = styled.div`
+  padding: 47px 36px 48px;
+  border-right: 1px solid #e4e9e8;
+
+  @media (max-width: 1120px) {
+    border-right: 0;
+    border-bottom: 1px solid #e4e9e8;
+  }
 `;
 
-const Stats = styled.div`
+const Main = styled.div`
+  padding: 38px;
+
+  @media (max-width: 720px) {
+    padding: 24px 16px 40px;
+  }
+`;
+
+const Line = styled.div<{ $width: string; $height: number; $marginTop?: number }>`
+  width: ${({ $width }) => $width};
+  height: ${({ $height }) => $height}px;
+  margin-top: ${({ $marginTop = 0 }) => $marginTop}px;
+  border-radius: 7px;
+  ${shimmer}
+`;
+
+const Segments = styled.div`
+  margin-top: 26px;
   display: grid;
-  gap: 20px;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
 `;
 
-const Tabs = styled.div`
-  height: 45px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid #e5e5e3;
+const Segment = styled.div`
+  height: 8px;
+  border-radius: 4px;
+  background: #e5e5e3;
+`;
+
+const Gift = styled.div`
+  height: 190px;
+  margin-top: 84px;
+  border-radius: 14px;
+  ${shimmer}
+`;
+
+const Button = styled.div`
+  height: 52px;
+  margin-top: 35px;
+  border-radius: 13px;
+  ${shimmer}
+`;
+
+const Hero = styled.div`
+  width: 100%;
+  aspect-ratio: 800 / 305;
+  min-height: 260px;
+  border-radius: 22px;
+  ${shimmer}
+`;
+
+const SectionRule = styled.div`
+  height: 57px;
+  margin-top: 35px;
+  border-bottom: 1px solid #e4e9e8;
 `;
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px 16px;
+  grid-template-columns: repeat(6, minmax(112px, 1fr));
+  justify-items: center;
+  gap: 17px 2px;
+  padding-top: 15px;
 
-  @media (max-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 28px 12px;
+  @media (max-width: 820px) {
+    grid-template-columns: repeat(4, minmax(112px, 1fr));
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
 const Card = styled.div`
-  min-height: 190px;
+  width: 132px;
+  min-height: 176px;
+  padding-top: 9px;
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 12px;
 `;
 
 const Seal = styled.div`
-  width: clamp(96px, 14vw, 140px);
-  aspect-ratio: 1;
+  width: 86px;
+  height: 86px;
   border-radius: 50%;
-  background: #e5e5e3;
-
-  @media (max-width: 480px) {
-    width: clamp(72px, 20vw, 96px);
-  }
+  ${shimmer}
 `;
 
 export default function StampBookSkeleton() {
   return (
     <Root aria-label="수결첩을 불러오는 중" aria-busy="true">
-      <Header>
-        <Line $width="260px" $height={44} />
-        <Line $width="90px" $height={20} />
-        <Line $width="220px" $height={16} />
-      </Header>
-      <Hero>
-        <Map />
-        <Stats>
-          <Line $width="190px" $height={116} />
-          <Line $width="90px" $height={18} />
-          <Line $width="100%" $height={18} />
-        </Stats>
-      </Hero>
-      <Tabs />
-      <Grid>
-        {Array.from({ length: 12 }, (_, index) => (
-          <Card key={index}>
-            <Seal />
-            <Line $width="70%" $height={18} />
-            <Line $width="54%" $height={13} />
-          </Card>
-        ))}
-      </Grid>
+      <Nav />
+      <Layout>
+        <Sidebar>
+          <Line $width="180px" $height={49} />
+          <Line $width="270px" $height={25} $marginTop={4} />
+          <Line $width="160px" $height={55} $marginTop={48} />
+          <Segments>{Array.from({ length: 12 }, (_, index) => <Segment key={index} />)}</Segments>
+          <Line $width="100px" $height={30} $marginTop={23} />
+          <Line $width="100%" $height={52} $marginTop={15} />
+          <Gift />
+          <Button />
+        </Sidebar>
+        <Main>
+          <Hero />
+          <SectionRule />
+          <Grid>
+            {Array.from({ length: 12 }, (_, index) => (
+              <Card key={index}>
+                <Seal />
+                <Line $width="58px" $height={23} $marginTop={12} />
+                <Line $width="54px" $height={20} $marginTop={4} />
+              </Card>
+            ))}
+          </Grid>
+        </Main>
+      </Layout>
     </Root>
   );
 }

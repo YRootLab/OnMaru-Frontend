@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -9,6 +10,7 @@ import { Cancel01Icon, CheckIcon, Award01Icon } from '@hugeicons/core-free-icons
 import type { StampDef } from '../types';
 import { meok, surface } from '@/design-system/tokens';
 import { stampAudio } from '../utils/sound';
+import { getStampArtwork } from '../presentation/stampArtwork';
 
 
 gsap.registerPlugin(useGSAP);
@@ -100,23 +102,23 @@ const SealPulseWave = styled.div<{ $color: string }>`
   opacity: 0;
 `;
 
-const SealStampRing = styled.div<{ $color: string }>`
+const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean }>`
   position: relative;
   width: 120px;
   height: 120px;
-  border-radius: 26px;
-  border: 4.5px solid ${({ $color }) => $color};
+  border-radius: ${({ $hasArtwork }) => ($hasArtwork ? '50%' : '26px')};
+  border: ${({ $hasArtwork, $color }) => ($hasArtwork ? 'none' : `4.5px solid ${$color}`)};
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: ${({ $color }) => $color};
   box-shadow: 0 8px 32px rgba(234, 88, 12, 0.25);
-  background: rgba(255, 255, 255, 0.95);
+  background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(255, 255, 255, 0.95)')};
   opacity: 0;
 
   [data-theme='dark'] & {
-    background: rgba(11, 18, 32, 0.85);
+    background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(11, 18, 32, 0.85)')};
     box-shadow: 0 8px 32px rgba(234, 88, 12, 0.4);
   }
 
@@ -127,7 +129,13 @@ const SealStampRing = styled.div<{ $color: string }>`
     border: 1.5px dashed ${({ $color }) => $color};
     border-radius: 19px;
     opacity: 0.7;
+    display: ${({ $hasArtwork }) => ($hasArtwork ? 'none' : 'block')};
   }
+`;
+
+const SealArtwork = styled(Image)`
+  object-fit: contain;
+  user-select: none;
 `;
 
 const HanziSealText = styled.span`
@@ -241,15 +249,37 @@ const SPARKS_COUNT = 14;
 
 interface StampSealAnimationProps {
   stamp: StampDef | null;
+  collected?: boolean;
   onClose: () => void;
 }
 
-export default function StampSealAnimation({ stamp, onClose }: StampSealAnimationProps) {
+export default function StampSealAnimation({ stamp, collected = true, onClose }: StampSealAnimationProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const pulseRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
+  const artwork = stamp ? getStampArtwork(stamp.id) : null;
+
+  useEffect(() => {
+    if (!stamp) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') handleClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [stamp]);
 
 
   useGSAP(() => {
@@ -269,7 +299,7 @@ export default function StampSealAnimation({ stamp, onClose }: StampSealAnimatio
 
 
       .add(() => {
-        stampAudio.playStampSound();
+        if (collected) stampAudio.playStampSound();
 
         gsap.to(cardRef.current, { y: 6, duration: 0.05, yoyo: true, repeat: 1, ease: 'power2.inOut' });
       }, '+=0.15')
@@ -298,7 +328,7 @@ export default function StampSealAnimation({ stamp, onClose }: StampSealAnimatio
         ease: 'power3.out',
       }, '<');
 
-  }, { scope: overlayRef, dependencies: [stamp] });
+  }, { scope: overlayRef, dependencies: [stamp, collected] });
 
 
   const handleClose = () => {
@@ -322,10 +352,13 @@ export default function StampSealAnimation({ stamp, onClose }: StampSealAnimatio
     <Overlay ref={overlayRef} onClick={handleClose}>
       <SealCard
         ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stamp-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
         <HanjiBackdrop />
-        <CloseButton onClick={handleClose} aria-label="닫기">
+        <CloseButton ref={closeButtonRef} onClick={handleClose} aria-label="닫기">
           <HugeiconsIcon icon={Cancel01Icon} size={18} />
         </CloseButton>
 
@@ -365,17 +398,27 @@ export default function StampSealAnimation({ stamp, onClose }: StampSealAnimatio
           })}
 
           {}
-          <SealStampRing ref={ringRef} $color={stamp.color}>
-            <HanziSealText>{stamp.sealText}</HanziSealText>
+          <SealStampRing ref={ringRef} $color={stamp.color} $hasArtwork={Boolean(artwork)}>
+            {artwork ? (
+              <SealArtwork
+                src={collected ? artwork.colorSrc : artwork.graySrc}
+                alt=""
+                fill
+                sizes="120px"
+                priority
+              />
+            ) : (
+              <HanziSealText>{stamp.sealText}</HanziSealText>
+            )}
           </SealStampRing>
         </SealStage>
 
-        <StampTitle>{stamp.name}</StampTitle>
-        <StampDesc>{stamp.description}</StampDesc>
+        <StampTitle id="stamp-modal-title">{stamp.name}</StampTitle>
+        <StampDesc>{collected ? stamp.description : stamp.condition}</StampDesc>
 
         <ConfirmBtn $color={stamp.color} onClick={handleClose}>
           <HugeiconsIcon icon={CheckIcon} size={16} strokeWidth={2.5} />
-          <span>인장첩에 담았어요</span>
+          <span>{collected ? '인장첩에 담았어요' : '확인했어요'}</span>
         </ConfirmBtn>
       </SealCard>
     </Overlay>

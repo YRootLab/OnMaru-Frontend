@@ -1,19 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
+import Image from 'next/image';
 import styled from '@emotion/styled';
-import { keyframes } from '@emotion/react';
-import gsap from 'gsap';
-import type { StampDef, CollectedStamp } from '../types';
-import { meok, ringShadow } from '@/design-system/tokens';
+import type { CollectedStamp, StampDef } from '../types';
 import { stampAudio } from '../utils/sound';
-
-const CINNABAR = '#C9221A';
-
-const sealBreathe = keyframes`
-  0%, 100% { filter: brightness(1); }
-  50%       { filter: brightness(1.22); }
-`;
+import { getStampArtwork, getStampDisplayName } from '../presentation/stampArtwork';
 
 interface StampCardProps {
   stamp: StampDef;
@@ -21,214 +12,137 @@ interface StampCardProps {
   onClick: () => void;
 }
 
-const Slot = styled.div`
+const CardButton = styled.button`
+  width: 132px;
+  min-height: 176px;
+  padding: 9px 0 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 4px 4px 16px;
+  border: 0;
+  background: transparent;
+  color: #18262e;
+  font: inherit;
   cursor: pointer;
-  user-select: none;
-  perspective: 1000px;
+  border-radius: 16px;
+  transition: background-color 160ms ease, transform 160ms ease;
 
-  &:focus-visible {
-    outline: 2px solid ${CINNABAR};
-    outline-offset: 8px;
-    border-radius: 50%;
+  &:hover {
+    background: #f8f8f7;
+    transform: translateY(-2px);
   }
 
-  &:hover [data-ghost='true'] {
-    color: rgba(232, 223, 200, 0.28) !important;
+  &:focus-visible {
+    outline: 2px solid #03ca60;
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    perspective: none;
+    transition: none;
+  }
+
+  @media (max-width: 560px) {
+    width: 100%;
   }
 `;
 
-const Seal = styled.div<{ $unlocked: boolean; $color: string }>`
+const SealFrame = styled.span<{ $unlocked: boolean; $challenge: boolean; $color: string }>`
   position: relative;
-  width: clamp(96px, 14vw, 140px);
-  height: clamp(96px, 14vw, 140px);
+  width: 86px;
+  height: 86px;
+  flex: 0 0 86px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-  flex-shrink: 0;
-  transform-style: preserve-3d;
-
-  background: ${({ $unlocked, $color }) =>
+  border: ${({ $unlocked, $challenge, $color }) =>
     $unlocked
-      ? `radial-gradient(circle at 38% 32%, color-mix(in srgb, ${$color} 82%, white), ${$color} 52%, color-mix(in srgb, ${$color} 86%, black) 100%)`
-      : 'rgba(255, 255, 255, 0.04)'};
-
-  box-shadow: ${({ $unlocked, $color }) =>
-    $unlocked
-      ? `inset 0 4px 14px rgba(0,0,0,0.5), inset 0 -2px 6px rgba(255,255,255,0.06), 0 0 0 1px ${$color}28, 0 6px 24px ${$color}22`
-      : 'none'};
-
-  animation: ${({ $unlocked }) => ($unlocked ? `${sealBreathe} 5s ease-in-out infinite` : 'none')};
-  animation-delay: ${({ $color }) => `${($color.codePointAt(3) ?? 0) % 3}s`};
-
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-
-  @media (max-width: 480px) {
-    width: clamp(72px, 20vw, 96px);
-    height: clamp(72px, 20vw, 96px);
-    margin-bottom: 10px;
-  }
+      ? `3px solid ${$color}`
+      : $challenge
+        ? '1.5px dashed #765188'
+        : '1.5px dashed #a3adac'};
+  background: ${({ $unlocked, $challenge }) =>
+    $unlocked ? '#fffaf4' : $challenge ? '#f6f0fb' : '#f7f9f9'};
 `;
 
-const SealText = styled.span`
+const ArtworkWrap = styled.span`
+  position: relative;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 50%;
+`;
+
+const Artwork = styled(Image)`
+  object-fit: contain;
+  user-select: none;
+`;
+
+const SealFallback = styled.span<{ $unlocked: boolean }>`
   font-family: var(--font-traditional);
-  font-size: clamp(26px, 4vw, 50px);
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.93);
-  position: relative;
-  z-index: 1;
-  white-space: pre;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-
-  @media (max-width: 480px) {
-    font-size: clamp(18px, 5.5vw, 28px);
-  }
+  color: ${({ $unlocked }) => ($unlocked ? '#18262e' : '#8f9998')};
 `;
 
-
-const RarityRing = styled.div<{ $rarity: string; $color: string }>`
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: ${({ $rarity, $color }) => {
-    if ($rarity === 'legendary') return `2px solid ${$color}`;
-    if ($rarity === 'rare') return `1.5px solid ${$color}55`;
-    return 'none';
-  }};
-  pointer-events: none;
-`;
-
-const StampName = styled.h4<{ $unlocked: boolean }>`
-  font-family: var(--font-traditional);
-  font-size: clamp(12px, 1.4vw, 14px);
-  font-weight: ${({ $unlocked }) => ($unlocked ? 600 : 400)};
-  margin: 0 0 4px 0;
-  color: ${({ $unlocked }) => ($unlocked ? 'rgba(232,223,200,0.85)' : 'rgba(232,223,200,0.28)')};
-  letter-spacing: -0.01em;
+const StampName = styled.span`
+  margin-top: 12px;
+  color: #18262e;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 23px;
+  letter-spacing: -0.03em;
   word-break: keep-all;
-  line-height: 1.35;
 `;
 
-const DateLine = styled.div`
-  font-size: 11px;
-  color: rgba(232, 223, 200, 0.35);
-  letter-spacing: 0;
-`;
-
-const ConditionLine = styled.div`
-  font-size: 10.5px;
-  color: rgba(232, 223, 200, 0.2);
-  line-height: 1.4;
-  word-break: keep-all;
+const Status = styled.span<{ $unlocked: boolean }>`
+  margin-top: 4px;
+  color: ${({ $unlocked }) => ($unlocked ? '#008747' : '#50616a')};
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.03em;
 `;
 
 export default function StampCard({ stamp, collected, onClick }: StampCardProps) {
-  const sealRef = useRef<HTMLDivElement>(null);
   const isUnlocked = Boolean(collected);
+  const isChallenge = stamp.id === 'stamp_night_hanok' && !isUnlocked;
+  const artwork = getStampArtwork(stamp.id);
+  const displayName = getStampDisplayName(stamp.id, stamp.name);
 
-  const formattedDate = collected
-    ? new Date(collected.collectedAt).toLocaleDateString('ko-KR', {
-        year: '2-digit',
-        month: 'numeric',
-        day: 'numeric',
-      })
-    : null;
-
-  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const seal = sealRef.current;
-    if (!seal || !isUnlocked || reduced()) return;
-
-    const rect = seal.getBoundingClientRect();
-    const rx = -((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * 10;
-    const ry = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 10;
-
-    gsap.to(seal, {
-      rotationX: rx, rotationY: ry, y: -6,
-      boxShadow: `inset 0 4px 12px rgba(0,0,0,0.28), ${ringShadow.light.cardHoverGlow}`,
-      duration: 0.3, ease: 'power2.out', overwrite: 'auto',
-    });
-  };
-
-  const handleMouseLeave = () => {
-    const seal = sealRef.current;
-    if (!seal) return;
-    gsap.to(seal, {
-      rotationX: 0, rotationY: 0, y: 0,
-      duration: 0.45, ease: 'back.out(1.4)', overwrite: 'auto',
-      onComplete: () => gsap.set(seal, { clearProps: 'boxShadow' }),
-    });
-  };
-
-  const handleMouseDown = () => {
-    const seal = sealRef.current;
-    if (!seal || reduced()) return;
-    gsap.to(seal, { scale: 0.91, duration: 0.08, ease: 'power2.in', overwrite: 'auto' });
-  };
-
-  const handleMouseUp = () => {
-    const seal = sealRef.current;
-    if (!seal) return;
-    gsap.to(seal, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' });
+  const handleActivate = () => {
+    stampAudio.playMapClickSound();
+    onClick();
   };
 
   return (
-    <Slot
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onClick={() => {
-        stampAudio.playMapClickSound();
-        onClick();
-      }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          stampAudio.playMapClickSound();
-          onClick();
-        }
-      }}
-      aria-label={`${stamp.name} — ${isUnlocked ? '도장 획득' : '미방문'}`}
+    <CardButton
+      type="button"
+      onClick={handleActivate}
+      aria-label={`${displayName} — ${isUnlocked ? '획득 완료' : isChallenge ? '도전하기' : '미획득'}`}
     >
-      <Seal ref={sealRef} $unlocked={isUnlocked} $color={stamp.color}>
-        {isUnlocked && <RarityRing $rarity={stamp.rarity} $color={stamp.color} />}
-        <SealText
-          data-ghost={isUnlocked ? undefined : 'true'}
-          style={
-            isUnlocked
-              ? undefined
-              : { color: 'rgba(24,17,10,0.10)', textShadow: 'none', transition: 'color 0.2s ease' }
-          }
-        >
-          {stamp.sealText}
-        </SealText>
-      </Seal>
-
-      <StampName $unlocked={isUnlocked}>{stamp.name}</StampName>
-
-      {isUnlocked ? (
-        <DateLine>{formattedDate}</DateLine>
-      ) : (
-        <ConditionLine>{stamp.condition}</ConditionLine>
-      )}
-    </Slot>
+      <SealFrame
+        $unlocked={isUnlocked}
+        $challenge={isChallenge}
+        $color={stamp.color}
+      >
+        <ArtworkWrap>
+          {artwork ? (
+            <Artwork
+              src={isUnlocked ? artwork.colorSrc : artwork.graySrc}
+              alt=""
+              fill
+              sizes="76px"
+            />
+          ) : (
+            <SealFallback $unlocked={isUnlocked}>{stamp.sealText}</SealFallback>
+          )}
+        </ArtworkWrap>
+      </SealFrame>
+      <StampName>{displayName}</StampName>
+      <Status $unlocked={isUnlocked}>
+        {isUnlocked ? '획득 완료' : isChallenge ? '도전하기  ›' : '미획득'}
+      </Status>
+    </CardButton>
   );
 }

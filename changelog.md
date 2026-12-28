@@ -4,6 +4,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- 피그마 기획에 맞춰 수결첩의 전용 헤더, 진행 현황, 다음 목표, 방문 선물, 야간 한옥 안내, 12종 인장 그리드와 상세 모달을 재구성했습니다. 지역·특별 인장은 미획득 시 회색, 획득 시 컬러 도안을 표시하며 모바일 화면에도 반응합니다.
+
 - FE #844 (미병합·미배포): 온보딩 완료를 서버 `onboardingCompleted`로 판정한다. 다른 브라우저의 완료 회원은 재설정을 건너뛰고, 서버 미완료 회원은 과거 localStorage 기록이나 pending save로 우회하지 않는다. 구 BE가 필드를 생략할 때만 기존 기록으로 한시 호환하며 저장 실패/명시 false 응답을 완료로 꾸미지 않는다.
 
 - 홈 "이번 주 추천 코스" 수정 및 카테고리 하드코딩 제거:
