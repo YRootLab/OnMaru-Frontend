@@ -77,3 +77,7 @@
 - 2026-12-30 백엔드 인계와 develop 코드 기준으로 플래너 API 연동을 시작했습니다. 운영 쓰기와 인증된 WebSocket 검증에는 전용 계정과 사용자가 직접 만든 테스트 방이 필요합니다.
 
 - `npm run dev:prod-api -- --port 3119` 미리 보기에서 공개 삽화는 HTTP 200 PNG를 반환했습니다. 여행 목록, 전체 지도 개요, 지역 커버리지는 모두 `401 LOGIN_REQUIRED`였습니다. 로케일 플래너 경로는 HTTP 200으로 렌더링됐습니다. 운영 변경 요청과 인증된 소켓은 실행하지 않았습니다.
+
+- FE-1008: Implemented admin-only planner monitoring on the PR #591 baseline. The repository contract and polling tests passed all 13 cases using a standalone Vitest configuration.
+
+  - Admin planner implementation is based on a558d0c591ef5c4d92b1d6fb4341dc6b0fb58756. The package prompt is at its root; admin contains the README, OpenAPI and fixtures. Integration needs the API origin, allowed frontend origin, test accounts, and an authorized Grafana URL if available.

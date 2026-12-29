@@ -523,3 +523,5 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - 데스크톱 내비게이션, 모바일 메뉴, 하단 탭에 수결첩 링크를 복구했습니다. `/stamps`에서도 공통 헤더가 유지됩니다. 데스크톱 내비게이션과 모바일 메뉴에서 플래너 경로로 이동할 수 있습니다.
 
 - 운영 API 기반 여행 플래너 경로를 추가했습니다. 기존 여행 조회, 장소 검색, 방문 미리 보기와 확정, 일정 revision 기반 갱신을 지원합니다.
+
+- FE-1008: Added an administrator-only travel planner status panel to the admin dashboard. It shows server health, database sample time, queue metrics, and process counters, and pauses polling in hidden tabs.

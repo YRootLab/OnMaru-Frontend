@@ -10,6 +10,7 @@ import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
 import { AdminSidebar } from '@/features/admin/components/AdminSidebar';
 import { AdminHeader } from '@/features/admin/components/AdminHeader';
 import { meok, palette } from '@/design-system/tokens';
+import styles from './layout.module.css';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ShieldAlertIcon, LockIcon } from '@hugeicons/core-free-icons'
 
@@ -170,7 +171,7 @@ export default function AdminLayout({
     return (
       <div style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
         <AdminSidebar />
-        <div style={{ marginLeft: '240px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <div className={styles.content} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
           <AdminHeader />
           <main style={{ padding: '60px 28px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div
@@ -222,8 +223,8 @@ export default function AdminLayout({
     <div style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
       <AdminSidebar />
       <div
+        className={styles.content}
         style={{
-          marginLeft: '240px',
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
@@ -231,8 +232,8 @@ export default function AdminLayout({
       >
         <AdminHeader />
         <main
+          className={styles.main}
           style={{
-            padding: '32px 40px',
             maxWidth: '1800px',
             width: '100%',
             boxSizing: 'border-box',
