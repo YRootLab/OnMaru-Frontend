@@ -4,8 +4,8 @@ import React, { useState, useEffect } from 'react';
 import styled from '@emotion/styled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { CheckmarkCircle01Icon, RotateCcwIcon, SparklesIcon, TrophyIcon, Gamepad01Icon, Timer01Icon, FlameIcon } from '@hugeicons/core-free-icons'
-import { fontSize, palette, ringShadow } from '@/design-system/tokens';
+import { CheckmarkCircle01Icon, RotateCcwIcon, SparklesIcon, TrophyIcon, Gamepad01Icon, Timer01Icon } from '@hugeicons/core-free-icons'
+import { palette, ringShadow } from '@/design-system/tokens';
 
 interface WordPuzzle {
   id: number;
@@ -221,26 +221,6 @@ const ThemeTag = styled.div`
   [data-theme='dark'] & {
     box-shadow: ${ringShadow.dark.button};
     color: #e5c058;
-  }
-`;
-
-const DifficultyBadge = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.045);
-  border: none;
-  box-shadow: ${ringShadow.light.button};
-  color: #6b7280;
-  font-size: 11px;
-  font-weight: 600;
-
-  [data-theme='dark'] & {
-    color: #9ca3af;
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: ${ringShadow.dark.button};
   }
 `;
 

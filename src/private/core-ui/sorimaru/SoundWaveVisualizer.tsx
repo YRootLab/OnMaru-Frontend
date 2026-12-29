@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { motion } from 'framer-motion';
-import { palette, meok } from '@/design-system/tokens';
+import { palette } from '@/design-system/tokens';
 
 interface SoundWaveVisualizerProps {
   isPlaying: boolean;

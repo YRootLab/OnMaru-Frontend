@@ -1,6 +1,38 @@
 import { NextResponse } from 'next/server';
 import { TourApiClient } from '@/lib/tour-api/tourApiClient';
 
+const MAX_KEYWORD_LENGTH = 200;
+
+function stripBracketedSegments(input: string): string {
+  let result = '';
+  let i = 0;
+  let noMoreSquare = false;
+  let noMoreParen = false;
+
+  while (i < input.length) {
+    const ch = input[i];
+    if (ch === '[' && !noMoreSquare) {
+      const closeIdx = input.indexOf(']', i + 1);
+      if (closeIdx !== -1) {
+        i = closeIdx + 1;
+        continue;
+      }
+      noMoreSquare = true;
+    } else if (ch === '(' && !noMoreParen) {
+      const closeIdx = input.indexOf(')', i + 1);
+      if (closeIdx !== -1) {
+        i = closeIdx + 1;
+        continue;
+      }
+      noMoreParen = true;
+    }
+    result += ch;
+    i += 1;
+  }
+
+  return result;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const keyword = searchParams.get('keyword');
@@ -9,9 +41,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ imageUrl: null });
   }
 
-
-  const cleanKeyword = keyword
-    .replace(/\[.*?\]|\(.*?\)/g, '')
+  const boundedKeyword = keyword.slice(0, MAX_KEYWORD_LENGTH);
+  const cleanKeyword = stripBracketedSegments(boundedKeyword)
     .split('-')[0]
     .replace(/^(서울|경기|강원|충북|충남|전북|전남|경북|경남|제주|부산|대구|인천|광주|대전|울산|세종)\s+/, '')
     .trim();

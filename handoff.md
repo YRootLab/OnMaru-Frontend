@@ -1,4 +1,36 @@
+# Current work: PR #575 review follow-up
+
+- Verified valid findings and fixed detail SEO fallback, page-scoped metadata, GraphQL pagination and response mapping, request field-count limit, rate-map capacity, proxy matcher/decoding, and journey stream cleanup.
+- Verification passed: 25 focused tests, TypeScript `--noEmit`, touched-file ESLint, and `npm run build` (113 static pages; `/api/graphql`, `/robots.txt`, and `/sitemap.xml` emitted). No live upstream/API smoke test was run.
+- Kept `/admin` crawlable so crawlers can read middleware `X-Robots-Tag: noindex`; `robots.txt` still disallows `/api`. Locale-aware `buildAlternates(pathname, locale)` already exists and public route metadata callers pass `params.locale`.
+- PR #575 remains open against `develop`; existing GitHub inline threads were already resolved. Update the PR description template and recheck CI/review state after publishing this follow-up.
+
+# Current work: PR #576 stamp-book conflict resolution
+
+- Follow-up review verification: ranking withdrawal, server-driven region goal copy, `overflow-x: clip`, and the close ref guard are already present. The medium desktop grid now uses four columns from 1121–1319px; loading cards share the same `StampsGrid`. Native reward dialog key events bypass the stamp modal keyboard handler, with focused coverage added.
+- Re-run stamp tests, TypeScript, touched-file ESLint, and production build; then push the reviewed follow-up and resolve the new open PR thread after validation.
+- Branch: `feature/stamp-book-figma` (`f326b63f`), based on the earlier `develop` revision `50e7993c`.
+- Merged current `origin/develop` (`4e1a54ff`) to bring the branch current with the merged SEO work. The Figma layout remains, while stamp cards use the current server-code color/gray SVG manifest and retain login, eligibility, reward, and ranking flows.
+- The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed. Merge commit `213e8516` is pushed, and GitHub reports no branch conflicts.
+- Follow-up review fixes: the completed region-goal copy now uses `requiredRegionCount`; the stamp detail modal traps Tab focus and uses a shared ref guard against duplicate close callbacks. The reward dialog and ranking withdrawal path were already present after the develop merge. Added focused tests for the goal copy and focus wrapping.
+- Verification: 74 tests across 22 stamp test files, touched-file ESLint, TypeScript `--noEmit`, and `npm run build` passed. Push these follow-up fixes, resolve verified review threads, and check the updated PR CI and approval status.
+
+# Completed work: PR #574 SEO review follow-up
+
+- Updated `yshls/seoaeo` with latest `origin/develop` (merge commit `58f3f27b`).
+- Added locale-aware canonical and Open Graph URLs to public route metadata, including localized homepage, discover, hanok, journey, map, seasons, SoriMaru, stamps, works and detail routes. Robots now disallows only `/api`, leaving middleware `X-Robots-Tag` available for private routes.
+- `seo.test.ts`, touched-file ESLint, TypeScript and production build passed. Local HTTP checks confirmed canonical and `og:url` on `/ja/discover`, `/en/sorimaru` and `/ko/stamps`; robots.txt lists only `/api` as disallowed.
+- The new CodeRabbit FAQ finding was valid: translated the FAQ content for all four locales and made the WebPage JSON-LD language follow the route locale. JSON parse checks passed for all locale message files; targeted lint, SEO/middleware tests (5), TypeScript and production build passed. HTTP checks returned 200 and the correct FAQ title for `/ko`, `/en`, `/ja` and `/zh`.
+- Pushed commit `1ed174dd` to PR #574, resolved all four inline review conversations, and confirmed the PR merged to `develop` as `4e1a54ff` on 2026-12-29.
+
 # Stamp book #1009 integration
+
+## 2026-12-29 · Stamp 3001 stale mock session fix
+
+- Chrome Network showed `GET /api/proxy/api/v1/me/stamp-book` returning 401 while the public stamp catalog remained available. A stale `onmaru.mock_session` flag was incorrectly treated as a real login in API mode, which caused the personal-book failure screen to hide the catalog.
+- `fix/stamp-book-stale-mock-session` gates mock-session handling on `USE_MOCK` in both auth and member API paths. The regression test proves API mode queries `/members/me` even when the stale flag is present.
+- Verified 22 focused auth/stamp tests, TypeScript, touched-file ESLint, and a 3001 browser probe with the stale flag injected: 12 gray stamp SVGs rendered, no catalog error, only the expected `/members/me` 401, and no `/me/stamp-book` request.
+
 
 - `feature/stamp-book-1009-integrated` starts at `origin/develop` `50e7993c`. It applies the focused frontend changes from `ddc8de1c`, `82d20482`, `e680e0ec` and `4946f3d9`. The twelve canonical files and validator match artwork commit `6f0f02da` byte for byte. Frontend PR #576 supplied reviewed layout and illustrations.
 - Existing check-in and ranking consume server results. Eligibility gates check-in in the map, journey recommendations and K-Maru. The application distinguishes first visit (201) and replay (200), deduplicates awards, and handles CSRF, rate limit, missing place and location errors. Account changes cancel pending stamp work and clear private stamp, reward and CSRF state.
@@ -24,3 +56,9 @@
   - 다중 턴 초기 의도 보존 및 `clarificationAnswer` 계약 정합화: 보드가 아직 확정되지 않은 초기 되묻기 직후 후속 질문(`대전에서 말이야` 등) 전송 시 1턴의 여행 주제 질의를 함께 결합(`240`자 코드포인트 상한 준수)하고, 백엔드 `ExplorationController.regionCode` 검증 규칙에 맞춰 `choiceId: null` + 비어 있지 않은 `text`만 전송하도록 정규화.
   - 백엔드 AI 허용 범위(`HANOK`, `TRADITIONAL_MARKET`, `ODII` 등) 및 차단 키워드(`교통`, `날씨` 등)에 맞춰 하단 추천 칩·빈 화면 예시·홈 무드 옵션 문구와 `NeedState` 대문자 Concept 코드(`DefaultPlanAuthorityGate.CONCEPTS` 20종) 라벨 매핑 정렬.
   - 동기 Intake 거절(`422 JOURNEY_SCOPE_UNSUPPORTED`, `PRIVACY_REDACT_REQUIRED`, `SAFETY_BLOCKED`, `429 RATE_LIMITED`) 사유별 한국어 안내 문구 표시 및 되묻기 자유 입력창 한글 IME 조합 중 `Enter` 오작동 방지(`isComposing` / `keyCode === 229`).
+# Current handoff: stamp navigation visibility
+
+- The `/stamps` route was returning no shared header, which also removed all global navigation on that page. Desktop navigation, the mobile menu, and the mobile tab bar now include the stamp-book route, and the header suppression is limited to `/admin`.
+- Changes are in `src/shared/components/Header/Header.tsx` and `src/shared/components/Header/GlobalMobileTabs.tsx` on `fix/stamp-book-stale-mock-session-verify`.
+- Targeted ESLint and TypeScript passed. The production build passed, and Playwright verified visible stamp navigation on `/ko/stamps` at 1280px and 390px against the restarted port 3001 server.
+- The first PR CI run caught the desktop header alignment test's stale five-item expectation after adding the stamp link; the test now expects six items and asserts the stamp navigation entry. Removed the unused `SearchAreaIcon` import identified by CodeQL.

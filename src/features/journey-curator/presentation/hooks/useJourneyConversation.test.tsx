@@ -41,6 +41,61 @@ function createRepository(overrides: Partial<ConversationRepository> = {}): Conv
 describe('useJourneyConversation', () => {
   beforeEach(() => resetConversationCache());
 
+  it('closes the previous run stream before loading a different conversation', async () => {
+    const activeRun: JourneyRunSnapshot = {
+      schemaVersion: '1.3', runId: 'run-first', status: 'RUNNING', engine: 'LLM', degradedReason: null,
+      stage: 'SELECTING_EVIDENCE' as JourneyRunSnapshot['stage'], sequence: 1, outcome: null, clarification: null, retryAfterMs: 0,
+      createdAt: '2026-11-23T00:00:00.000Z', startedAt: '2026-11-23T00:00:01.000Z',
+      deadlineAt: '2026-11-23T00:01:00.000Z', error: null,
+      eventsUrl: '/api/v1/explorations/first/runs/run-first/events',
+    };
+    const closeStream = vi.fn();
+    const subscribeToRunEvents = vi.fn(() => closeStream);
+    const repository = createRepository({
+      getExploration: vi.fn(async (id: string) => ({
+        ...snapshot,
+        explorationId: id,
+        latestRun: id === 'first' ? activeRun : null,
+      })),
+      getAcceptedSnapshots: vi.fn().mockResolvedValue({ run: activeRun, snapshot: { ...snapshot, latestRun: activeRun } }),
+      subscribeToRunEvents,
+    });
+    const { result } = renderHook(() => useJourneyConversation('first', repository));
+
+    await waitFor(() => expect(subscribeToRunEvents).toHaveBeenCalledTimes(1));
+    await act(async () => result.current.loadConversation('second'));
+
+    expect(closeStream).toHaveBeenCalledTimes(1);
+    expect(repository.getExploration).toHaveBeenCalledWith('second');
+    expect(subscribeToRunEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not resume a run when an in-flight conversation load resolves after unmount', async () => {
+    let resolveExploration: ((value: ConversationSnapshot) => void) | undefined;
+    const activeRun: JourneyRunSnapshot = {
+      schemaVersion: '1.3', runId: 'run-late', status: 'RUNNING', engine: 'LLM', degradedReason: null,
+      stage: 'SELECTING_EVIDENCE' as JourneyRunSnapshot['stage'], sequence: 1, outcome: null, clarification: null, retryAfterMs: 0,
+      createdAt: '2026-11-23T00:00:00.000Z', startedAt: '2026-11-23T00:00:01.000Z',
+      deadlineAt: '2026-11-23T00:01:00.000Z', error: null,
+      eventsUrl: '/api/v1/explorations/slow/runs/run-late/events',
+    };
+    const subscribeToRunEvents = vi.fn(() => vi.fn());
+    const repository = createRepository({
+      getExploration: vi.fn(() => new Promise<ConversationSnapshot>((resolve) => { resolveExploration = resolve; })),
+      subscribeToRunEvents,
+    });
+    const { unmount } = renderHook(() => useJourneyConversation('slow', repository));
+
+    await waitFor(() => expect(resolveExploration).toBeDefined());
+    unmount();
+    await act(async () => {
+      resolveExploration?.({ ...snapshot, explorationId: 'slow', latestRun: activeRun });
+      await Promise.resolve();
+    });
+
+    expect(subscribeToRunEvents).not.toHaveBeenCalled();
+  });
+
   it('resubscribes an active run with the snapshot eventsUrl after reload', async () => {
     const activeRun: JourneyRunSnapshot = {
       schemaVersion: '1.3', runId: 'run-active', status: 'RUNNING', engine: 'LLM', degradedReason: null,

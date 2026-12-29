@@ -3,8 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Global, css } from '@emotion/react';
 import { gsap } from 'gsap';
-import { logger } from '@/lib/log';
-import { meok, lightPalette, palette, fontSize } from '@/design-system/tokens';
+import { meok, lightPalette, palette } from '@/design-system/tokens';
 import { escapeHtml, safeImageUrl } from '@/features/map/utils/formatters';
 import { mapIconSvg, type MapIconName } from '@/features/map/utils/mapIconSvg';
 import { calculateTravelEstimate } from '@/features/map/utils/geo';
@@ -29,7 +28,6 @@ import {
   type ZoomDir,
 } from '../presentation/overlayTransitionCoordinator';
 
-const log = logger('map');
 const selectedMarkerLight = getSelectedMarkerVisualStyle('light');
 const selectedMarkerDark = getSelectedMarkerVisualStyle('dark');
 

@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import styled from '@emotion/styled';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Bookmark01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, UserIcon } from '@hugeicons/core-free-icons';
 import { HanokIcon } from './HanokIcon'
@@ -77,19 +76,6 @@ const LogoArea = styled.div`
     outline: 2px solid var(--color-action-secondary);
     outline-offset: 2px;
     border-radius: 8px;
-  }
-`;
-
-const LogoText = styled.span`
-  font-family: var(--font-hanok);
-  font-weight: 900;
-  font-size: 11px;
-  letter-spacing: -0.03em;
-  color: ${meok[900]};
-  line-height: 1;
-
-  [data-theme='dark'] & {
-    color: #ffffff;
   }
 `;
 

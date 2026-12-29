@@ -18,6 +18,16 @@ const SAMPLE_SIZE = Number(process.env.PROBE_SAMPLE ?? 50);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function stripHtmlTags(input) {
+  let s = String(input ?? '');
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]*>/g, '');
+  } while (s !== prev);
+  return s.replace(/[<>]/g, '').trim();
+}
+
 let calls = 0;
 async function get(path, params) {
   const rest = new URLSearchParams({ MobileOS: 'ETC', MobileApp: 'OnMaru', _type: 'json', ...params });
@@ -152,7 +162,7 @@ async function test4(hanokItems) {
     if (!d) continue;
     counted++;
     if (!d.firstimage) noImage++;
-    const overview = (d.overview ?? '').replace(/<[^>]*>/g, '').trim();
+    const overview = stripHtmlTags(d.overview);
     if (!overview) noOverview++;
     else {
       lens.push(overview.length);

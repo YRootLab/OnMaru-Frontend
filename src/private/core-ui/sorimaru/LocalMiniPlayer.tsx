@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/navigation';
 import { mapLink } from '@/features/map/domain/mapLink';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { AnimatePresence, motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -13,7 +13,6 @@ import { useSorimaruAudioPlayer } from '@/features/sorimaru-audio/hooks/useSorim
 import { useSorimaruImage } from '@/features/sorimaru-audio/hooks/useSorimaruImage';
 import { SorimaruRoadview } from './SorimaruRoadview';
 import { PlayerTranscriptPanel } from './PlayerTranscriptPanel';
-import { normalizeContentTags } from './playerTranscriptModel';
 
 import { useIsAppleDevice } from '@/shared/hooks/useIsAppleDevice';
 import { livelyBottomSheetSpring } from '@/shared/motion/modalMotion';

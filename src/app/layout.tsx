@@ -29,9 +29,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const nonce = (await headers()).get('x-nonce') ?? '';
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') ?? '';
+  const locale = requestHeaders.get('x-locale') ?? 'ko';
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <ThemeModeScript nonce={nonce} />
         {/* Google Tag Manager */}

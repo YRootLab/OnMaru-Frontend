@@ -11,13 +11,39 @@ function resolveKakaoMapKey(env: Record<string, string | undefined>): string | u
 
 const kakaoMapKey = resolveKakaoMapKey(process.env);
 
+const CSP = [
+  "default-src 'self'",
+  // Next.js inline scripts (nonce 방식으로 처리하므로 unsafe-inline 불필요)
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms",
+  // Emotion CSS-in-JS는 런타임에 style을 삽입하므로 unsafe-inline 필요
+  "style-src 'self' 'unsafe-inline'",
+  // 이미지: 한옥 API, TourAPI CDN, 카카오맵 타일
+  "img-src 'self' data: blob: https:",
+  // 미디어: ODII 오디오
+  "media-src 'self' https:",
+  // 외부 연결: 백엔드 API, GTM, Clarity, 카카오맵, Supabase
+  "connect-src 'self' https://api.onmaru.site https://www.google-analytics.com https://www.clarity.ms https://dapi.kakao.com https://*.supabase.co wss://*.supabase.co",
+  // 폰트
+  "font-src 'self'",
+  // 카카오맵 iframe + 클릭재킹 방지 (X-Frame-Options와 함께 이중 보호)
+  "frame-src https://map.kakao.com",
+  "frame-ancestors 'self'",
+  // object 완전 차단
+  "object-src 'none'",
+  // base URI 제한
+  "base-uri 'self'",
+  // form 제출 제한
+  "form-action 'self'",
+].join('; ');
+
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), bluetooth=(), midi=(), interest-cohort=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+  { key: 'Content-Security-Policy', value: CSP },
 ];
 
 const nextConfig: NextConfig = {

@@ -44,9 +44,6 @@ export function filterWarmth(list: Warmth[], filter: WarmthFilter): Warmth[] {
   return list;
 }
 
-const DAY = 86_400_000;
-
-
 // filterWarmth는 백엔드에서 처리
 // 프론트는 이미 필터링된 데이터를 받음
 // 예: GET /api/warmth?filter=busy&filter=quiet&filter=today

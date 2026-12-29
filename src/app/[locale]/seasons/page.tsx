@@ -1,16 +1,13 @@
 import type { Metadata } from 'next';
 import { getHanokYearSnapshot } from '@/features/hanok-year/infrastructure/hanokYearSnapshot';
-import { buildSeasonsGuide, SEASON_PLACE_IDS } from '@/features/seasons/application/buildSeasonsGuide';
-import { getSeasonPlaceDetails } from '@/features/seasons/infrastructure/getSeasonPlaceDetails';
-import { getNearbySeasonPlaces } from '@/features/seasons/infrastructure/getNearbySeasonPlaces';
+import { buildSeasonsGuide } from '@/features/seasons/application/buildSeasonsGuide';
 import SeasonsLanding from '@/features/seasons/presentation/SeasonsLanding';
 
-import { buildAlternates, OG_IMAGE } from '@/shared/utils/seo';
+import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: '한옥의 사계 — 온마루',
   description: '봄·여름·가을·겨울, 한옥이 계절을 만나는 장면과 실제 한옥 장소를 따라 걷습니다.',
-  alternates: buildAlternates('/seasons'),
   openGraph: {
     title: '한옥의 사계 | Onmaru',
     description: '지금의 계절에서 시작해 네 계절의 한옥을 걷는 온마루의 여행.',
@@ -18,6 +15,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return withLocalizedMetadata(pageMetadata, '/seasons', locale);
+}
 
 
 export default function JournalRoute() {

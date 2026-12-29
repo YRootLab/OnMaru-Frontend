@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import { useSorimaruAudioPlayer } from '@/features/sorimaru-audio/hooks/useSorimaruAudioPlayer';
-import { palette, meok, surface } from '@/design-system/tokens';
+import { palette, surface } from '@/design-system/tokens';
 
 function formatTime(seconds: number) {
   const minutes = Math.floor(seconds / 60);

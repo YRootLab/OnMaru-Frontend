@@ -2,7 +2,6 @@
 
 
 
-import { ApiError } from '@/features/admin/types';
 import { createCsrfTokenProvider } from './csrf';
 import { isOnmaruApiError, normalizeApiError } from './errors';
 import { API_RETRY_POLICIES, delay } from './retryPolicy';

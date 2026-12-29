@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import styled from '@emotion/styled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Award01Icon, BotIcon, CheckmarkCircle01Icon, CrownIcon, FlameIcon, RotateCcwIcon, Search01Icon, SparklesIcon, Sword01Icon, TrophyIcon, UserIcon } from '@hugeicons/core-free-icons'
+import { BotIcon, CheckmarkCircle01Icon, CrownIcon, RotateCcwIcon, Search01Icon, SparklesIcon, Sword01Icon, UserIcon } from '@hugeicons/core-free-icons'
 import { fontSize, palette, ringShadow } from '@/design-system/tokens';
 
 const BOARD_SIZE = 11;
@@ -120,26 +120,6 @@ const TurnBadge = styled.div<{ $isUserTurn: boolean }>`
     background: ${({ $isUserTurn }) =>
       $isUserTurn ? 'rgba(0, 184, 130, 0.16)' : 'rgba(212, 175, 55, 0.16)'};
     color: ${({ $isUserTurn }) => ($isUserTurn ? '#4ade80' : '#e5c058')};
-  }
-`;
-
-const DifficultyBadge = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #6b7280;
-  background: rgba(0, 0, 0, 0.045);
-  border: none;
-  box-shadow: ${ringShadow.light.button};
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-weight: 600;
-
-  [data-theme='dark'] & {
-    color: #9ca3af;
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: ${ringShadow.dark.button};
   }
 `;
 
@@ -536,7 +516,6 @@ function evaluateDirection(
   dc: number,
   stone: Stone
 ): number {
-  const opponent: Stone = stone === 'B' ? 'W' : 'B';
   let consecutive = 1;
   let openEnds = 0;
 

@@ -28,6 +28,21 @@ describe('member repository (FE #97)', () => {
     ]);
   });
 
+  it('ignores a stale mock session when the backend API is configured', async () => {
+    const sessionStorage = { getItem: vi.fn(() => '1') };
+    vi.stubGlobal('window', { sessionStorage });
+    const profile = { id: 'member-1', displayName: 'Server member' };
+    const request = vi.fn(async () => profile);
+    const repository = createMemberRepository(request as never);
+
+    try {
+      await expect(repository.getMyProfile()).resolves.toEqual(profile);
+      expect(request).toHaveBeenCalledWith('/members/me', { method: 'GET', cache: 'no-store' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('returns the 202 deletion receipt from DELETE /members/me', async () => {
     const repository = createMemberRepository((async () => ({
       status: 'DELETING',

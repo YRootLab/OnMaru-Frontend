@@ -157,6 +157,8 @@ export function useJourneyConversation(
     const sameExploration = activeIdRef.current === explorationId;
     if (activeIdRef.current !== explorationId) {
       selectionVersionRef.current += 1;
+      closeStream();
+      acceptedRef.current = null;
     }
     activeIdRef.current = explorationId;
     // 한 번 연 대화는 메모리 캐시로 즉시 보여 주고, 서버 갱신은 뒤에서 조용히 맞춘다.
@@ -278,7 +280,7 @@ export function useJourneyConversation(
       if (cached) return; // 캐시로 이미 보여 주고 있으면 갱신 실패를 오류로 띄우지 않는다.
       setState((current) => ({ ...current, loading: false, error: '대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' }));
     }
-  }, [repository]);
+  }, [closeStream, repository]);
 
   const recoverAcceptedRun = useCallback(async (accepted: RunAccepted) => {
     if (recoveringRunIdsRef.current.has(accepted.runId)) return;
@@ -556,7 +558,13 @@ export function useJourneyConversation(
     return closeStream;
   }, [activeExplorationId, closeStream, loadConversation]);
 
-  useEffect(() => () => closeStream(), [closeStream]);
+  useEffect(() => () => {
+    loadVersionRef.current += 1;
+    selectionVersionRef.current += 1;
+    activeIdRef.current = null;
+    acceptedRef.current = null;
+    closeStream();
+  }, [closeStream]);
 
   return {
     ...state,

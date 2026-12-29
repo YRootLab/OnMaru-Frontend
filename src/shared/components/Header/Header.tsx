@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Award01Icon,
   BookOpen01Icon,
   Cancel01Icon,
   ChevronRightIcon,
@@ -21,7 +22,6 @@ import {
   Home01Icon,
   MapIcon,
   Menu01Icon,
-  SearchAreaIcon,
 } from "@hugeicons/core-free-icons";
 import { transientProps } from "@/design-system/styled";
 import { meok, ringShadow } from "@/design-system/tokens";
@@ -199,19 +199,6 @@ const LogoLink = styled(Link)`
 
   &:hover {
     opacity: 0.82;
-  }
-`;
-
-const LogoTitle = styled.span<{ $isLanding?: boolean }>`
-  font-family: var(--font-hanok);
-  font-weight: 900;
-  font-size: 0.98rem;
-  letter-spacing: -0.03em;
-  color: ${({ $isLanding }) => ($isLanding ? "#ffffff" : meok[900])};
-  white-space: nowrap;
-
-  [data-theme="dark"] & {
-    color: #ffffff;
   }
 `;
 
@@ -478,16 +465,6 @@ const MobileMenuLink = styled(Link, transientProps)<LandingProps>`
   }
 `;
 
-const MobileMenuDivider = styled("div", transientProps)<LandingProps>`
-  height: 1px;
-  margin: 4px 6px;
-  background: ${({ $isLanding }) => ($isLanding ? "rgba(255, 248, 235, 0.13)" : "rgba(33, 30, 25, 0.09)")};
-
-  [data-theme="dark"] & {
-    background: rgba(255, 248, 235, 0.13);
-  }
-`;
-
 const LoginButton = styled(Link, transientProps)<LandingProps>`
   font-family: "Spoqa Han Sans Neo", sans-serif;
   font-size: 0.8125rem;
@@ -565,8 +542,7 @@ export default function Header() {
   const pathname = usePathname();
   const isMapPage = pathname.startsWith("/map");
   const isLandingPage = pathname === "/";
-  const isSoriMaruPage =
-    pathname.startsWith("/sorimaru") || pathname.startsWith("/sorimaru");
+  const isSoriMaruPage = pathname.startsWith("/sorimaru");
   const recordNavigation = useMapEntranceStore((s) => s.recordNavigation);
   const resetJourney = useJourneyStore((s) => s.resetJourney);
   const { user, isLoggedIn } = useAuth();
@@ -703,7 +679,7 @@ export default function Header() {
 
   const isNavigationOpen = isMobileMenuOpen;
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/stamps")) {
+  if (pathname.startsWith("/admin")) {
     return null;
   }
 
@@ -814,6 +790,12 @@ export default function Header() {
               label: "K-마루",
               icon: Film01Icon,
               active: pathname.startsWith("/discover"),
+            },
+            {
+              href: "/stamps",
+              label: "수결첩",
+              icon: Award01Icon,
+              active: pathname.startsWith("/stamps"),
             },
           ].map((item) => {
             const isSelected = item.active;
@@ -1031,6 +1013,21 @@ export default function Header() {
                     }}
                   >
                     <HugeiconsIcon icon={Film01Icon} size={15} /> K-마루
+                  </span>
+                </MobileMenuLink>
+                <MobileMenuLink
+                  href="/stamps"
+                  $isLanding={usesDarkSurface}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <HugeiconsIcon icon={Award01Icon} size={15} /> 수결첩
                   </span>
                 </MobileMenuLink>
                 <MobileMenuLink

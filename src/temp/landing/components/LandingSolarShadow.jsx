@@ -172,16 +172,6 @@ const Stats = styled.dl`
   margin: 0 0 6px;
 `;
 
-const StatGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2vw, 24px);
-
-  @media (max-width: 600px) {
-    gap: 10px;
-  }
-`;
-
 const Stat = styled.div`
   display: flex;
   align-items: center;
@@ -300,32 +290,6 @@ const Card = styled.div`
     padding: 8px 12px 4px;
     border-radius: 14px;
   }
-`;
-
-
-const StatNote = styled.dd`
-  align-self: center;
-  margin: 0 0 0 4px;
-  font-size: 12px;
-  line-height: 1.45;
-  word-break: keep-all;
-  text-wrap: balance;
-  color: ${INK_SUB};
-
-  @media (max-width: 900px) {
-    display: none;
-  }
-`;
-
-const ReachText = styled.p`
-  margin: 8px 0 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: ${ACCENT};
-  text-align: center;
-  word-break: keep-all;
-  text-wrap: balance;
 `;
 
 

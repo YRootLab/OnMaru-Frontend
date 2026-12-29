@@ -10,7 +10,6 @@ import { Bookmark01Icon, Cancel01Icon, Car01Icon, ChevronLeftIcon, ChevronRightI
 import { meok, surface, typographyRole } from '@/design-system/tokens';
 import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
 import type { Village } from '@/features/hanok-archive/types';
-import { filterLabel } from '@/features/hanok-archive/filterLabels';
 import { useStayDetail } from '@/features/hanok-archive/hooks/useStayDetail';
 import { inferSeasonTags } from '@/features/hanok-archive/utils/villageInsights';
 import ContentTagChips from '@/shared/components/ContentTagChips';
@@ -44,8 +43,6 @@ import {
   GalleryGrid,
   GalleryThumb,
   ActionRow,
-  MapBtn,
-  BookingModalBtn,
   BookmarkActionBtn,
   HeroZoomBadge,
   LightboxOverlay,
@@ -80,17 +77,26 @@ interface HanokStayDetailModalProps {
   onClose: () => void;
 }
 
+const HTML_ENTITY_MAP: Record<string, string> = {
+  '&nbsp;': ' ',
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+};
+
 function cleanTourApiHtml(str?: string | null): string {
   if (!str) return '';
-  return str
-    .replace(/<br\s*[\/]?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+  let text = str.replace(/<br\s*\/?>/gi, '\n');
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, '');
+  } while (text !== previous);
+
+  return text
+    .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, (entity) => HTML_ENTITY_MAP[entity] ?? entity)
     .trim();
 }
 

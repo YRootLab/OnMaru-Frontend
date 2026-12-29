@@ -3,9 +3,12 @@ import fixtures from '../infrastructure/__fixtures__/stampContract.json';
 import {
   getStampArtwork,
   getStampRewardArtwork,
+  compactStampName,
+  getStampDisplayOrder,
   REWARD_CODES,
   STAMP_ASSET_MANIFEST,
   STAMP_CODES,
+  STAMP_DISPLAY_ORDER,
 } from './stampArtwork';
 
 describe('stamp asset manifest', () => {
@@ -27,5 +30,25 @@ describe('stamp asset manifest', () => {
     expect(getStampArtwork('stamp_future', false)).toBeNull();
     expect(getStampArtwork('stamp_future', true)).toBeNull();
     for (const code of REWARD_CODES) expect(getStampRewardArtwork(code)).toBeNull();
+  });
+
+  it('keeps the Figma collection order and short stamp labels', () => {
+    expect(STAMP_DISPLAY_ORDER).toEqual([
+      'stamp_bukchon',
+      'stamp_eunpyeong',
+      'stamp_jeonju',
+      'stamp_night_hanok',
+      'stamp_hwaseong',
+      'stamp_gangneung',
+      'stamp_oeam',
+      'stamp_unjoru',
+      'stamp_andong',
+      'stamp_yangdong',
+      'stamp_jeju_seongup',
+      'stamp_national_master',
+    ]);
+    expect(compactStampName('stamp_night_hanok', 'fallback')).toBe('달빛 야행인');
+    expect(getStampDisplayOrder('stamp_bukchon')).toBe(0);
+    expect(getStampDisplayOrder('stamp_future')).toBe(Number.MAX_SAFE_INTEGER);
   });
 });

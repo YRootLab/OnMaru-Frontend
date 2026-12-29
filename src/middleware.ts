@@ -42,6 +42,21 @@ export function middleware(request: NextRequest) {
   ].join('; ');
 
   const { pathname } = request.nextUrl;
+  const pathnameLocale = pathname.split('/')[1];
+  const requestLocale = LOCALES.includes(pathnameLocale) ? pathnameLocale : getLocale(request);
+
+  // /api/proxy path traversal 방지: /../ 또는 %2f..%2f 패턴 차단
+  if (pathname.startsWith('/api/proxy/') || pathname === '/api/proxy') {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      return NextResponse.json({ error: 'Bad Request' }, { status: 400 });
+    }
+    if (decoded.includes('..')) {
+      return NextResponse.json({ error: 'Bad Request' }, { status: 400 });
+    }
+  }
 
   // Public assets (for example `/anchae.glb`) must retain their root URL;
   // locale-rewriting them turns model and media requests into 404s.
@@ -50,6 +65,7 @@ export function middleware(request: NextRequest) {
 
   const reqHeaders = new Headers(request.headers);
   reqHeaders.set('x-nonce', nonce);
+  reqHeaders.set('x-locale', requestLocale);
   reqHeaders.set('Content-Security-Policy', csp);
 
   let response: NextResponse;
@@ -73,12 +89,21 @@ export function middleware(request: NextRequest) {
 
   response.headers.set('Content-Security-Policy', csp);
   response.headers.set('x-nonce', nonce);
+  if (
+    pathname === '/admin' || pathname.startsWith('/admin/') ||
+    pathname === '/dev' || pathname.startsWith('/dev/') ||
+    pathname.includes('/auth/') || pathname.includes('/mypage') ||
+    pathname.includes('/sorimaru/be-ver')
+  ) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
 
   return response;
 }
 
 export const config = {
   matcher: [
+    '/api/proxy/:path*',
     {
       source: '/((?!_next/static|_next/image|favicon.ico).*)',
       missing: [

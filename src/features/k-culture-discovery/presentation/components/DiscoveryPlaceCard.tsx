@@ -7,7 +7,7 @@ import { keyframes } from '@emotion/react';
 import { motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Layers01Icon } from '@hugeicons/core-free-icons';
-import { meok, ringShadow } from '@/design-system/tokens';
+import { ringShadow } from '@/design-system/tokens';
 import WorkTypeBadge from './WorkTypeBadge';
 import { useTourApiImage } from '../hooks/useTourApiImage';
 import { getLocalizedRegionName } from '../utils/regionLabel';

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { palette, meok } from '@/design-system/tokens';
 import type { ConnectionState, PresenceSnapshot } from '../../domain/presence.types';
 import {
   DISPLAY_DEBOUNCE_MS,
@@ -17,7 +16,6 @@ export interface LivePresenceBadgeProps {
 }
 
 const ROLL_DURATION_MS = 250;
-const ARIA_INTERVAL_MS = 5_000;
 
 // ── 인라인 스타일 상수 ──────────────────────────────────────────────────────
 

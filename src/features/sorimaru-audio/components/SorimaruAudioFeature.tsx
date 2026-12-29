@@ -14,7 +14,6 @@ import { SorimaruArchiveBrowse } from './SorimaruArchiveBrowse';
 import { SorimaruArchiveMetaBar } from './SorimaruArchiveMetaBar';
 import { CategoryTagFilter } from './CategoryTagFilter';
 import { SorimaruPagination } from './SorimaruPagination';
-import { SavedSoundDrawer } from './SavedSoundDrawer';
 import { SorimaruAutoSliceRail } from '@/private/core-ui/sorimaru/SorimaruAutoSliceRail';
 import { SorimaruEditorialRail } from '@/private/core-ui/sorimaru/SorimaruEditorialRail';
 import { SoundConstellationSection } from '@/private/core-ui/sorimaru/SoundConstellationSection';
@@ -33,7 +32,6 @@ import { useSorimaruRegionStories } from '@/features/sorimaru-audio/presentation
 import { useViewportActivation } from '@/shared/hooks/useViewportActivation';
 import { SOUND_CONSTELLATION_API_ROOT_MARGIN } from '@/private/core-ui/sorimaru/soundConstellationMotion';
 import { palette, meok, surface } from '@/design-system/tokens';
-import { HanjiDeckleEdge } from '@/shared/components/HanjiDeckleEdge';
 import { NearbyLocationDescription } from '@/features/sorimaru-audio/presentation/NearbyLocationDescription';
 
 const AllStoriesModal = dynamic(
@@ -228,14 +226,6 @@ const SectionDescription = styled.p<{ $notice?: boolean }>`
         white-space: nowrap;
       `}
 
-  color: ${meok[700]};
-
-  [data-theme='dark'] & {
-    color: ${meok[400]};
-  }
-`;
-
-const SectionSubText = styled.span`
   color: ${meok[700]};
 
   [data-theme='dark'] & {

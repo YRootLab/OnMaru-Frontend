@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 
 import { HugeiconsIcon } from '@hugeicons/react'
 import { palette, surface } from '@/design-system/tokens';
-import { Compass01Icon, ArrowExpand01Icon, ArrowShrink01Icon, RotateCwIcon, MapPinIcon, RefreshCwIcon } from '@hugeicons/core-free-icons'
+import { Compass01Icon, ArrowExpand01Icon, ArrowShrink01Icon, RotateCwIcon, RefreshCwIcon } from '@hugeicons/core-free-icons'
 import { motion, AnimatePresence } from 'framer-motion';
 import { AudioReactiveAura } from './AudioReactiveAura';
 
@@ -150,13 +150,6 @@ const SkeletonOverlay = styled(motion.div)`
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
-`;
-
-const ControlButtonGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  pointer-events: auto;
 `;
 
 const IconButton = styled.button`

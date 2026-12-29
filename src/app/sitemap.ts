@@ -10,6 +10,9 @@ const PAGES = [
   { path: '/map', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/seasons', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/discover', priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/sorimaru', priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/stamps', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/discover/works', priority: 0.7, changeFrequency: 'weekly' },
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,7 +21,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${BASE_URL}/${locale}${path}`,
       priority,
       changeFrequency,
-      lastModified: new Date(),
     }))
   );
 }

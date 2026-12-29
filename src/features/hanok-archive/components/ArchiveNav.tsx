@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import styled from '@emotion/styled';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';

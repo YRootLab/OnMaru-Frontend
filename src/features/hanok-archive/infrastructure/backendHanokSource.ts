@@ -22,14 +22,30 @@ interface BackendHanokListResponse {
   hasMore?: boolean;
 }
 
+export interface BackendHanokPage {
+  items: BackendHanokItem[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+export async function fetchBackendHanokPage(options: { cursor?: string; limit?: number } = {}): Promise<BackendHanokPage> {
+  const res = await apiGet<BackendHanokListResponse>('/hanoks', {
+    limit: options.limit ?? 50,
+    ...(options.cursor ? { cursor: options.cursor } : {}),
+  });
+  if (!res || !Array.isArray(res.items)) throw new Error('Invalid hanok page response');
+  return {
+    items: res.items,
+    hasMore: res.hasMore === true,
+    nextCursor: res.nextCursor ?? null,
+  };
+}
+
 export async function fetchBackendHanoks(): Promise<BackendHanokItem[]> {
   const all: BackendHanokItem[] = [];
   let cursor: string | undefined;
   do {
-    const res = await apiGet<BackendHanokListResponse>('/hanoks', {
-      limit: 50,
-      ...(cursor ? { cursor } : {}),
-    });
+    const res = await fetchBackendHanokPage({ limit: 50, ...(cursor ? { cursor } : {}) });
     all.push(...res.items);
     if (!res.hasMore || !res.nextCursor) break;
     cursor = res.nextCursor;

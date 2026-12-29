@@ -1,8 +1,19 @@
 # changelog.md
 
+## PR #575 review follow-up
+
+- Hardened SEO and GraphQL BFF review fixes: detail metadata failures use the existing recovery UI, list resolvers honor bounded pagination and backend counts, and journey stream recovery is invalidated on conversation switch/unmount.
+
 Lightweight human-readable summary of meaningful repository changes. This does not replace Git history.
 
 ## [Unreleased]
+
+- Ignore stale mock-login session flags whenever the real API is configured, preventing a development-only mock identity from turning a 401 personal stamp-book response into a full-page failure. The public catalog remains visible, and a regression test covers the stale-session case.
+- Prevented the stamp modal keyboard handler from intercepting keys originating in an open native reward dialog, and kept the 1121–1319px stamp grid within its available width.
+- Resolved PR #576 against current `develop` while retaining the Figma stamp-book layout and ordered cards with the shared server-code SVG manifest, reward, ranking, and eligibility behavior.
+- Made the region-goal completion copy follow the server requirement and added a focus trap plus duplicate-close guard to the stamp detail modal.
+- Updated PR #574 SEO metadata so public routes publish locale-specific canonical and Open Graph URLs, and robots.txt allows crawlers to read noindex headers for private routes.
+- Localized the homepage FAQ title, summary, questions, answers, and WebPage language metadata for Korean, English, Japanese, and Chinese routes.
 
 - 수결첩 계약 (OnMaru-backend #1009)
   - 기존 인증 체크인과 랭킹을 유지하고, 서버의 장소 인증 가능 여부와 체크인 결과로 화면을 갱신한다. 최초 방문과 중복 응답을 구분하고 위치·거리·정확도·재시도 오류를 안내한다.
@@ -501,3 +512,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 - AI 여정 홈 검색창의 글자 크기와 추천 태그 간격을 조정했습니다.
 - 여정 대기 장면에서 온이가 한옥 골목과 전통시장 사이를 걷고 살피도록 분리 애니메이션을 적용하고, 질문 전송 직후 중복 전송을 막았습니다.
+
+# 2026-12-29
+
+- Restored the stamp-book link in the desktop navigation, mobile menu, and mobile tab bar. The shared header now remains visible on `/stamps`.

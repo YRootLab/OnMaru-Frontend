@@ -7,7 +7,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SkeletonBlock as SkeletonBox } from '@/shared/components/SkeletonBlock';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ChevronLeftIcon, ChevronRightIcon, MapIcon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
+import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import type { SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
 import { getRailIndicator, shouldUpdateRailIndicator } from './storyCarouselMetrics';

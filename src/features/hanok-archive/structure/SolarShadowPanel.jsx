@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, ArrowRight01Icon, MapPinIcon } from '@hugeicons/core-free-icons'
+import { MapPinIcon } from '@hugeicons/core-free-icons'
 
 import { useSceneStore } from './sceneStore';
 import useUserLocation from '@/hooks/useUserLocation';

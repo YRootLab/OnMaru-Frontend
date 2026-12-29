@@ -46,7 +46,6 @@ const LINE_PAUSE_MS = 650;
 
 const TEXT_COLOR = meok[100];
 const LEAD_COLOR = 'rgba(250, 250, 250, 0.72)';
-const LINE_COLOR = 'rgba(250, 250, 250, 0.4)';
 
 const VIDEO_SRC = '/videos/hanok-neungsohwa-loop.mp4';
 

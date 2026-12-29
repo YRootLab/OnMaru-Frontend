@@ -2,7 +2,7 @@ import { apiRequest, USE_MOCK, type ApiRequestOptions } from '@/lib/api/client';
 import { useAuthSessionStore } from '../store/useAuthSessionStore';
 
 function isMockSession(): boolean {
-  if (process.env.NODE_ENV === 'production') return false;
+  if (!USE_MOCK || process.env.NODE_ENV === 'production') return false;
   try {
     return typeof window !== 'undefined' && window.sessionStorage.getItem('onmaru.mock_session') === '1';
   } catch {
