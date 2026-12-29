@@ -1,5 +1,11 @@
 # improvements.md
 
+## FE-1008 collaboration follow-up
+
+- Verify two-account list and map parity, event-before-receipt behavior and reconnect in a private integration room. Planner POIs, focus, leases and map cursor integration remain open.
+- The legacy map provider replaces cursor batches and updates all consumers of the shared context. Its throttle can suppress the pointer-leave clear message. Check member-keyed merging, expiry and independent cursor subscriptions before using it for planner cursors.
+- Collect browser and mobile latency, LCP and two-account projection timings with the agreed fixture and network conditions.
+
 Backlog for follow-up improvements that are useful but not required to resume the current session.
 
 ## Open
@@ -161,3 +167,5 @@ Backlog for follow-up improvements that are useful but not required to resume th
 - Initialized shared harness entry files and continuity documents.
 
 - 플래너 운영 검증에는 전용 테스트 계정 2개와 사용자가 만든 비공개 방이 필요합니다. 편집 순서, 충돌, 응답 유실 재시도, 재접속, revision 복구를 확인해야 합니다. 남은 화면 연동은 방 생성·초대, 임대 기반 이동·메모, 검토·내보내기, AI 대화, 일기입니다.
+
+- FE-1008 integration follow-up: Verify admin planner polling and Bearer reauthentication against the integration API with supplied admin, editor and member accounts. Capture the four service states and sanitized request IDs for failures. Add a Grafana link when an authorized URL is supplied.
