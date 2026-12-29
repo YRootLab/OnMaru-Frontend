@@ -23,7 +23,7 @@ const SkeletonCuratedCard = styled.div`
   overflow: hidden;
 
   [data-theme='dark'] & {
-    background: #1f2125;
+    background: #242424;
     border-color: rgba(255, 255, 255, 0.1);
   }
 `;
@@ -216,7 +216,7 @@ const CuratedCard = styled.button`
   }
 
   [data-theme='dark'] & {
-    background: #1f2125;
+    background: #242424;
     border-color: rgba(255, 255, 255, 0.1);
   }
 

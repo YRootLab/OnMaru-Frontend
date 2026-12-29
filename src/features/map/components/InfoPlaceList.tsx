@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
-import { keyframes } from '@emotion/react';
+import { StaySuggestions } from './StaySuggestions';
+import { ExploreTools } from './ExploreTools';
+import { CatalogList } from './CatalogList';
+import { useCatalog } from '../hooks/useCatalogSearch';
+import SearchBar from './SearchBar';
+import PlaceListSkeleton from './PlaceListSkeleton';
 import { isOnmaruApiError } from '@/lib/api/errors';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, ChevronLeftIcon, ListIcon, RotateCcwIcon, Location01Icon } from '@hugeicons/core-free-icons'
@@ -20,10 +25,6 @@ import { focusMapOnPlace } from '@/features/map/presentation/mapPlaceFocus';
 import { useInfoMapHomeNavigation } from '@/features/map/presentation/useInfoMapHomeNavigation';
 import { useInfoMapPresentation } from '@/features/map/presentation/useInfoMapPresentation';
 
-const shimmer = keyframes`
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-`;
 
 const StickyHeader = styled.div`
   position: sticky;
@@ -41,7 +42,7 @@ const CountLabel = styled.span`
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   color: ${meok[900]};
   letter-spacing: -0.02em;
@@ -110,47 +111,6 @@ const InlineError = styled.div`
   }
 `;
 
-const SkeletonWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 24px;
-`;
-const SkeletonItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 14px;
-`;
-const SkeletonThumb = styled.div`
-  width: 88px;
-  height: 88px;
-  border-radius: 11px;
-  background: linear-gradient(90deg, #f2f2f0 25%, #e6e6e3 50%, #f2f2f0 75%);
-  background-size: 200% 100%;
-  animation: ${shimmer} 1.6s ease-in-out infinite;
-  flex-shrink: 0;
-
-  @media (max-width: 1023px) {
-    width: 80px;
-    height: 80px;
-  }
-`;
-const SkeletonContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-`;
-const SkeletonBar = styled.div<{ $w: string; $h: string }>`
-  width: ${({ $w }) => $w};
-  height: ${({ $h }) => $h};
-  border-radius: 4px;
-  background: linear-gradient(90deg, #f2f2f0 25%, #e6e6e3 50%, #f2f2f0 75%);
-  background-size: 200% 100%;
-  animation: ${shimmer} 1.6s ease-in-out infinite;
-`;
-
 const RegionSection = styled.div`
   padding: 4px 14px 14px;
 `;
@@ -166,6 +126,28 @@ const RegionSectionTitle = styled.h3`
   gap: 6px;
   [data-theme='dark'] & { color: ${meok[100]}; }
 `;
+
+const ExpandStay = styled.button`
+  display: block;
+  width: calc(100% - 32px);
+  margin: 12px 16px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: #f6f4ef;
+  color: #453d32;
+  [data-theme='dark'] & { background:#ffffff0f; color:#eee7dc; }
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover, &:focus-visible { background: #8882; }
+`;
+
+function widenMap() {
+  const { map } = useMapStore.getState();
+  if (map) map.setLevel(Math.min(10, map.getLevel() + 2), { animate: true });
+}
 
 const RegionChips = styled.div`
   display: flex;
@@ -229,8 +211,22 @@ const RetryBtn = styled.button`
   margin-top: 4px;
 `;
 
+const MobileSearch = styled.div`
+  padding: 10px 14px 0;
+  @media (min-width:1024px) { display:none; }
+`;
+
 export default function InfoPlaceList() {
+  const active = useCatalog(s => !!s.request);
+  return <>
+    <MobileSearch><SearchBar /></MobileSearch>
+    {active ? <CatalogList /> : <BrowsePlaces />}
+  </>;
+}
+
+function BrowsePlaces() {
   const infoCategory = useMapStore((s) => s.infoCategory);
+  const canZoomOut = useMapStore((s) => !!s.map && s.level < 10);
   const infoRegionCode = useMapStore((s) => s.infoRegionCode);
   const listItems = useMapStore((s) => s.listItems);
   const listTotalCount = useMapStore((s) => s.listTotalCount);
@@ -309,6 +305,8 @@ export default function InfoPlaceList() {
           category: requestCategory,
           regionCode: requestRegionCode,
           cursor,
+          limit: 20,
+          bbox: store.listBbox,
           ...(requestUserLocation
             ? { sort: 'DISTANCE', lat: requestUserLocation.lat, lng: requestUserLocation.lng }
             : {}),
@@ -316,7 +314,7 @@ export default function InfoPlaceList() {
         })
           .then((page) => {
             const s = useMapStore.getState();
-            if (s.infoCategory !== requestCategory || s.infoRegionCode !== requestRegionCode) return;
+            if (ctrl.signal.aborted || s.listBbox !== store.listBbox || s.infoCategory !== requestCategory || s.infoRegionCode !== requestRegionCode) return;
             if (s.listSnapshotId !== requestSnapshotId || page.snapshot.id !== requestSnapshotId) return;
             if (page.nextCursor === cursor) return; // guard: cursor not advancing
             s.appendListItems(page.items, page.nextCursor);
@@ -341,7 +339,11 @@ export default function InfoPlaceList() {
           .finally(() => {
             if (nextPageControllerRef.current === ctrl) {
               nextPageControllerRef.current = null;
-              store.setIsListLoading(false);
+              const current = useMapStore.getState();
+              if (current.listBbox === store.listBbox && current.listSnapshotId === requestSnapshotId
+                  && current.infoCategory === requestCategory && current.infoRegionCode === requestRegionCode) {
+                store.setIsListLoading(false);
+              }
               loadingMoreRef.current = false;
             }
           });
@@ -363,10 +365,10 @@ export default function InfoPlaceList() {
   };
 
   const categoryLabel = infoCategory === 'hanok'
-    ? '전통 문화 공간'
+    ? '지도에서 찾은 곳'
     : CATEGORY_LABELS[infoCategory] ?? '장소';
   const headerTitle = infoCategory === 'hanok'
-    ? '전통 문화 공간'
+    ? '지도에서 찾은 곳'
     : isListLoading && listItems.length === 0
       ? `${categoryLabel} 목록`
       : `${categoryLabel} ${listTotalCount.toLocaleString()}곳`;
@@ -376,7 +378,9 @@ export default function InfoPlaceList() {
     if (!isDiscovery || listItems.length === 0) return [];
     const counts = new Map<string, { code: string; name: string; count: number }>();
     for (const item of listItems) {
-      const { regionCode: code, name } = item.region;
+      const code = item.region.regionCode?.trim();
+      const name = item.region.name?.trim();
+      if (!code || !name) continue;
       const existing = counts.get(code);
       if (existing) existing.count++;
       else counts.set(code, { code, name, count: 1 });
@@ -404,7 +408,7 @@ export default function InfoPlaceList() {
         </Breadcrumb>
       )}
 
-      {isDiscovery && regionGroups.length > 0 && (
+      {isInfoHome && <ExploreTools regions={isDiscovery && regionGroups.length > 0 && (
         <RegionSection>
           <RegionSectionTitle>
             <HugeiconsIcon icon={Location01Icon} size={15} strokeWidth={2} color={meok[600]} />
@@ -422,15 +426,13 @@ export default function InfoPlaceList() {
             ))}
           </RegionChips>
         </RegionSection>
-      )}
-
-      <InfoMapEditorialFeed
+      )} themes={<InfoMapEditorialFeed
         items={editorialItems}
         loading={isListLoading}
         onPlaceSelect={handleSelect}
-      />
+      />} />}
 
-      {isDiscovery && (
+      {isDiscovery && festivalItems.length > 0 && (
         <FestivalSection>
           <FestivalExhibitionCarousel
             festivals={festivalItems}
@@ -448,18 +450,7 @@ export default function InfoPlaceList() {
       </StickyHeader>
 
       {isListLoading && listItems.length === 0 && !initialLoadTimedOut ? (
-        <SkeletonWrapper aria-busy="true" aria-label="장소 목록을 불러오는 중이에요">
-          {[1, 2, 3, 4, 5, 6].map((k) => (
-            <SkeletonItem key={k}>
-              <SkeletonThumb />
-              <SkeletonContent>
-                <SkeletonBar $w="64%" $h="19px" />
-                <SkeletonBar $w="44%" $h="15px" />
-                <SkeletonBar $w="52%" $h="15px" />
-              </SkeletonContent>
-            </SkeletonItem>
-          ))}
-        </SkeletonWrapper>
+        <PlaceListSkeleton />
       ) : listError && listItems.length === 0 ? (
         <OniSearchEmpty
           size="md"
@@ -485,12 +476,16 @@ export default function InfoPlaceList() {
           description={
             infoRegionName
               ? `${infoRegionName} 지역에는 이 카테고리의 장소가 아직 등록되지 않았어요.`
-              : '선택하신 카테고리에 등록된 장소를 찾지 못했어요.'
+              : '지도를 넓히거나 ‘지역 이동’에서 다른 동네를 골라 보세요.'
           }
           action={
             infoRegionCode ? (
               <RetryBtn type="button" onClick={() => setInfoRegionCode(null)}>
                 <span>전국 목록 보기</span>
+              </RetryBtn>
+            ) : canZoomOut ? (
+              <RetryBtn type="button" onClick={widenMap}>
+                지도 넓혀서 다시 찾기
               </RetryBtn>
             ) : undefined
           }
@@ -525,11 +520,20 @@ export default function InfoPlaceList() {
             })}
           </ListContainer>
 
+          {infoCategory === 'stay' && !infoRegionCode && canZoomOut && !isListLoading &&
+            !listError && listTotalCount <= 3 && (
+              <ExpandStay type="button" onClick={widenMap}>
+                <span aria-hidden="true" style={{marginRight: 8}}>⤢</span>지도 넓혀서 숙소 더 찾기
+              </ExpandStay>
+            )}
           <Sentinel ref={sentinelRef} />
           {isListLoading && listItems.length > 0 && (
             <LoadingMore>불러오는 중…</LoadingMore>
           )}
         </>
+      )}
+      {infoCategory === 'stay' && !isListLoading && !listError && listTotalCount <= 3 && (
+        <StaySuggestions />
       )}
     </div>
   );

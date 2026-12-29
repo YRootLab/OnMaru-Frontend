@@ -85,7 +85,7 @@ const isTrustedSorimaruImage = (imageUrl: string) =>
   !imageUrl.includes('unsplash.com') &&
   !imageUrl.includes('pixabay.com');
 
-const CardMotionButton = styled(motion.button)<{ $isActive: boolean }>`
+const CardMotionButton = styled(motion.button, { shouldForwardProp: prop => prop !== "$isActive" })<{ $isActive: boolean }>`
   position: relative;
   height: 280px;
   width: 175px;

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { SkeletonBlock as SkeletonBox } from '@/shared/components/SkeletonBlock';
 import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
 import { keyframes } from '@emotion/react';
@@ -94,72 +95,52 @@ function getStoryTags(story: SorimaruStorySummary, max = 4): string[] {
   return tags.slice(0, max);
 }
 
-const shimmerKeyframe = keyframes`
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-`;
 
 const eqAnim = keyframes`
   0%, 100% { height: 3px; }
   50% { height: 13px; }
 `;
 
-const SkeletonBox = styled.div`
-  background: linear-gradient(90deg, #f0f0f0 25%, #e5e5e3 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: ${shimmerKeyframe} 1.6s ease-in-out infinite;
-  border-radius: 8px;
-`;
 
-const SkeletonGrid = styled.div`
+const ArchiveGrid = styled.div<{ $view: ArchiveView }>`
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.875rem;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, ${({ $view }) => $view === 'places' ? 330 : 310}px), 1fr));
+  gap: ${({ $view }) => $view === 'places' ? '1.15rem' : '0.85rem'};
 `;
 
-function ArchiveSkeleton() {
+function ArchiveSkeleton({ view }: { view: ArchiveView }) {
   const t = useTranslations('sorimaru.archive');
   return (
-    <SkeletonGrid aria-busy="true" aria-label={t('skeletonLabel')}>
-      {Array.from({ length: 6 }, (_, index) => (
-        <div
-          key={index}
-          data-skeleton-archive-card
-          style={{
-            display: 'flex',
-            minHeight: '6.5rem',
-            alignItems: 'center',
-            gap: '0.875rem',
-            borderRadius: '16px',
-            backgroundColor: '#ffffff',
-            padding: '0.875rem',
-            border: '1px solid rgba(0, 0, 0, 0.05)',
-          }}
-        >
-          <SkeletonBox style={{ height: 68, width: 68, minWidth: 68, flexShrink: 0, borderRadius: '12px' }} />
-          <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
-              <SkeletonBox data-skeleton-title-row style={{ height: 16, width: '65%' }} />
-              <SkeletonBox style={{ height: 14, width: 38, borderRadius: 4 }} />
+    <ArchiveGrid $view={view} aria-busy="true" aria-label={t('skeletonLabel')}>
+      {Array.from({ length: 6 }, (_, index) => {
+        const row = (
+          <StoryArticle key={index} data-skeleton-archive-card $isCurrent={false} style={{ pointerEvents: 'none' }}>
+            <SkeletonBox style={{ height: 68, width: 68, minWidth: 68, flexShrink: 0, borderRadius: '12px' }} />
+            <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+                <SkeletonBox data-skeleton-title-row style={{ height: 16, width: '65%' }} />
+                <SkeletonBox style={{ height: 14, width: 38, borderRadius: 4 }} />
+              </div>
+              <SkeletonBox data-skeleton-title-row style={{ height: 16, width: '52%' }} />
+              <SkeletonBox style={{ height: 12, width: '45%' }} />
+              <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
+                <SkeletonBox style={{ height: 10, width: 36 }} />
+                <SkeletonBox style={{ height: 10, width: 44 }} />
+              </div>
             </div>
-            <SkeletonBox data-skeleton-title-row style={{ height: 16, width: '52%' }} />
-            <SkeletonBox style={{ height: 12, width: '45%' }} />
-            <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
-              <SkeletonBox style={{ height: 10, width: 36 }} />
-              <SkeletonBox style={{ height: 10, width: 44 }} />
-            </div>
-          </div>
-        </div>
-      ))}
-    </SkeletonGrid>
+          </StoryArticle>
+        );
+        return view === 'stories' ? row : (
+          <PlaceGroupContainer key={index}>
+            <PlaceGroupHeader>
+              <SkeletonBox style={{ height: 16, width: '45%' }} />
+              <SkeletonBox style={{ height: 20, width: 38 }} />
+            </PlaceGroupHeader>
+            {row}
+          </PlaceGroupContainer>
+        );
+      })}
+    </ArchiveGrid>
   );
 }
 
@@ -266,7 +247,7 @@ const PlayIconBtn = styled.button`
   }
 
   [data-theme='dark'] & {
-    background: rgba(23, 30, 43, 0.92);
+    background: rgba(32, 32, 32, 0.92);
     color: #ffffff;
 
     &:hover {
@@ -602,7 +583,7 @@ const ViewSegmentBtn = styled.button<{ $active: boolean }>`
   [data-theme='dark'] & {
     color: ${({ $active }) => ($active ? '#ffffff' : meok[400])};
     background-color: ${({ $active }) =>
-      $active ? '${surface.dark.surface}' : 'transparent'};
+      $active ? surface.dark.elevated : 'transparent'};
     box-shadow: ${({ $active }) =>
       $active ? '0 2px 8px rgba(0, 0, 0, 0.3)' : 'none'};
 
@@ -659,7 +640,7 @@ export function SorimaruArchiveBrowse({ stories, isLoading, error = null, onRetr
       </div>
 
       {isLoading ? (
-        <ArchiveSkeleton />
+        <ArchiveSkeleton view={view} />
       ) : error && onRetry ? (
         <SorimaruRequestErrorState onRetry={onRetry} />
       ) : stories.length === 0 ? (
@@ -669,29 +650,17 @@ export function SorimaruArchiveBrowse({ stories, isLoading, error = null, onRetr
           description={t('emptyDesc')}
         />
       ) : view === 'stories' ? (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
-            gap: '0.85rem',
-          }}
-        >
+        <ArchiveGrid $view={view}>
           {stories.map((story, index) => (
             <StoryRow key={`${story.storyId}-${index}`} story={story} index={index} />
           ))}
-        </div>
+        </ArchiveGrid>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))',
-            gap: '1.15rem',
-          }}
-        >
+        <ArchiveGrid $view={view}>
           {groups.map((group, index) => (
             <PlaceGroupCard key={group.key} group={group} startIndex={index * 10} />
           ))}
-        </div>
+        </ArchiveGrid>
       )}
     </div>
   );

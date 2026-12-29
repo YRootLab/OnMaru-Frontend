@@ -1,5 +1,6 @@
 'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useState, useMemo, useEffect } from 'react';
 import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
@@ -216,23 +217,25 @@ export default function HanokGrid({
         subtitle={t('recordCount', { count: filteredCount })}
       />
 
-      <CurationRow>
-        {CURATION_THEMES.filter((theme) =>
-          villages.some((v) => v.badges.includes(theme.badge)),
-        ).map((theme) => {
-          const isActive = state.activeBadges.includes(theme.badge);
-          return (
-            <CurationChip
-              key={theme.badge}
-              type="button"
-              $active={isActive}
-              onClick={() => handleBadgeToggle(theme.badge)}
-            >
-              {theme.label}
-            </CurationChip>
-          );
-        })}
-      </CurationRow>
+      <RailNavigation label={t('sectionTitle')} compact>
+        <CurationRow data-rail-viewport>
+          {CURATION_THEMES.filter((theme) =>
+            villages.some((v) => v.badges.includes(theme.badge)),
+          ).map((theme) => {
+            const isActive = state.activeBadges.includes(theme.badge);
+            return (
+              <CurationChip
+                key={theme.badge}
+                type="button"
+                $active={isActive}
+                onClick={() => handleBadgeToggle(theme.badge)}
+              >
+                {theme.label}
+              </CurationChip>
+            );
+          })}
+        </CurationRow>
+      </RailNavigation>
 
       <FilterBar
         villages={villages}

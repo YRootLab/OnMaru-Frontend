@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import {mapLink} from '@/features/map/domain/mapLink';
 import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -80,6 +81,15 @@ const BackLink = styled(Link)`
 `;
 
 /* ─── cinematic hero ─── */
+const SceneLinks = styled.section`
+  margin: 24px 0;
+  padding: 22px 0;
+  border-block: 1px solid #8885;
+  h2 {font: 700 26px/1.4 var(--font-hanok), serif; color:inherit; margin:0 0 8px}
+  p {font-size:16px;line-height:1.65;word-break:keep-all}
+  a {display:inline-block;color:inherit;margin-right:20px;line-height:44px;text-decoration:underline;text-underline-offset:5px}
+`;
+
 const HeroWrap = styled.div`
   position: relative;
   border-radius: 18px;
@@ -94,7 +104,7 @@ const HeroWrap = styled.div`
   }
 
   [data-theme='dark'] & {
-    background: #141822;
+    background: #202020;
   }
 `;
 
@@ -388,7 +398,7 @@ const SkeletonBlock = styled.div<{ $h?: string; $w?: string; $mb?: string }>`
   animation: ${shimmerAnim} 1.6s infinite ease-in-out;
 
   [data-theme='dark'] & {
-    background: linear-gradient(90deg, #1e2330 25%, #252c3a 50%, #1e2330 75%);
+    background: linear-gradient(90deg, #292929 25%, #252c3a 50%, #292929 75%);
     background-size: 200% 100%;
   }
 `;
@@ -406,6 +416,7 @@ export interface PlaceDetailViewProps {
 }
 
 export default function PlaceDetailView({ placeId, backHref = '/discover' }: PlaceDetailViewProps) {
+  const korean = useLocale() === 'ko';
   const t = useTranslations('kCulture');
   const { place, isLoading, isNotFound, isError } = useDiscoveryPlaceDetail(placeId);
   const { relations, isLoading: relLoading } = useKContentRelations(placeId);
@@ -487,6 +498,7 @@ export default function PlaceDetailView({ placeId, backHref = '/discover' }: Pla
       </HeroWrap>
 
       {/* ─── action bar ─── */}
+      {place.coordinates && <OdiiBtn href={mapLink({id:placeId,name:place.name,addr:place.address,lat:place.coordinates.latitude,lng:place.coordinates.longitude})}>{korean?'지도마루에서 보기':'Onmaru Map'}</OdiiBtn>}
       <ActionBar>
         {place.saveAvailable && (
           <SaveBtn
@@ -533,6 +545,17 @@ export default function PlaceDetailView({ placeId, backHref = '/discover' }: Pla
             </TopicChip>
           ))}
         </TopicChips>
+      )}
+
+      {korean && (
+        <SceneLinks>
+          {relations[0] && <h2>{relations[0].work.canonicalTitle}</h2>}
+          {relations[0]?.contextSummary && <p>{relations[0].contextSummary}</p>}
+          <Link href={`/journey?query=${encodeURIComponent([place.address, place.name, '주변을 걷는 반나절 코스를 추천해 줘'].filter(Boolean).join(' '))}`}>
+            이곳에서 시작하는 반나절 코스 →
+          </Link>
+          {relations[0] && <Link href={`/discover?workId=${encodeURIComponent(relations[0].work.workId)}`}>작품 속 장소 더 보기</Link>}
+        </SceneLinks>
       )}
 
       {/* ─── summary points ─── */}

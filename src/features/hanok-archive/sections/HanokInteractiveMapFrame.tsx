@@ -187,7 +187,7 @@ const BottomRegionBar = styled.div`
   }
 
   [data-theme='dark'] & {
-    background: rgba(33, 39, 52, 0.92);
+    background: rgba(41, 41, 41, 0.92);
   }
 `;
 
@@ -243,7 +243,7 @@ const LeftPanel = styled(motion.div)`
   }
 
   [data-theme='dark'] & {
-    background: rgba(33, 39, 52, 0.94);
+    background: rgba(41, 41, 41, 0.94);
   }
 
   @media (max-width: 900px) {
@@ -448,7 +448,7 @@ const CollapsedPillBtn = styled(motion.button)`
   }
 
   [data-theme='dark'] & {
-    background: rgba(33, 39, 52, 0.92);
+    background: rgba(41, 41, 41, 0.92);
     color: ${meok[100]};
   }
 `;

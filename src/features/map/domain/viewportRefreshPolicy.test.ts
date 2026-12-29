@@ -24,6 +24,12 @@ describe('viewport refresh policy', () => {
     expect(shouldCommitViewport({ ...committed, level: 9 }, committed)).toBe(true);
   });
 
+  it('refreshes a street-level map after a short walk but ignores jitter', () => {
+    const close = { ...committed, level: 3, radius: 300 };
+    expect(shouldCommitViewport({ ...close, center: { lat: 36.3501, lng: 127.75 } }, close)).toBe(false);
+    expect(shouldCommitViewport({ ...close, center: { lat: 36.351, lng: 127.75 } }, close)).toBe(true);
+  });
+
   it('uses at least 1.2km as the movement threshold', () => {
     const narrow = { ...committed, radius: 2_000 };
     expect(

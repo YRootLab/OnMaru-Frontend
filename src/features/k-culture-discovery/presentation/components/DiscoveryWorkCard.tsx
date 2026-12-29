@@ -33,7 +33,7 @@ const Card = styled(motion.button)`
   transition: background 0.14s ease, box-shadow 0.14s ease, transform 0.10s ease;
 
   [data-theme='dark'] & {
-    background: #1e2330;
+    background: #292929;
     box-shadow: ${ringShadow.dark.card};
   }
 

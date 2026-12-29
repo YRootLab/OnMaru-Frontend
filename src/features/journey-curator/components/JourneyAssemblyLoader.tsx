@@ -15,7 +15,7 @@ const Overlay = styled(motion.div)`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(14, 16, 22, 0.78);
+  background: rgba(21, 21, 21, 0.78);
   backdrop-filter: blur(14px);
   padding: 12px;
 `;

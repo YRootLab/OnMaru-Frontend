@@ -40,6 +40,7 @@ const mapGlobalStyles = css`
     transform: scale(1.08);
   }
 
+  [data-theme='dark'] .om-catalog-pin,
   [data-theme='dark'] .om-my-location-pin {
     filter: invert(100%) hue-rotate(180deg) brightness(105%) contrast(95%);
   }
@@ -175,15 +176,13 @@ const Frame = styled.div`
   inset: 0;
 `;
 
-const Canvas = styled.div<{ $isNight: boolean }>`
+const Canvas = styled.div`
   width: 100%;
   height: 100%;
-  background: #f2ece1;
-  transition: filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  filter: ${({ $isNight }) =>
-    $isNight
-      ? 'invert(92%) hue-rotate(180deg) brightness(92%) contrast(112%) saturate(85%)'
-      : 'none'};
+  background: #f2f2f2;
+  [data-theme='dark'] & {
+    filter: invert(92%) hue-rotate(180deg) brightness(92%) contrast(112%) saturate(85%);
+  }
 `;
 
 const MapFailureOverlay = styled.div`
@@ -197,7 +196,7 @@ const MapFailureOverlay = styled.div`
   backdrop-filter: blur(8px);
 
   [data-theme='dark'] & {
-    background: rgba(23, 30, 43, 0.96);
+    background: rgba(32, 32, 32, 0.96);
   }
 `;
 
@@ -240,14 +239,15 @@ const MapRetryButton = styled.button`
 
 
 
-const WarmTint = styled.div<{ $active: boolean }>`
+const WarmTint = styled.div`
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 2;
   mix-blend-mode: multiply;
   background: #f6ecd9;
-  opacity: ${({ $active }) => ($active ? 0.06 : 0)};
+  opacity: 0.06;
+  [data-theme='dark'] & { opacity: 0; }
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 `;
 
@@ -328,7 +328,7 @@ const ModalCard = styled.div`
   animation: modal-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 
   [data-theme='dark'] & {
-    background: #1e2028;
+    background: #292929;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   }
 
@@ -585,11 +585,33 @@ const ControlButton = styled.button<{ $active?: boolean }>`
 
 
 
+const ThemeButton = styled(ControlButton)`
+  flex-shrink: 0;
+  @media (max-width: 1023px) {
+    border-radius: 50%;
+    box-shadow: 0 2px 8px #0002;
+    [data-theme='dark'] & { background: ${surface.dark.card}; }
+  }
+`;
+
+export function MapThemeButton() {
+  const { mode: themeMode, setMode: setThemePreference } = useOnmaruTheme();
+  const isEffectiveNight = themeMode === 'dark';
+  return (
+    <ThemeButton
+      type="button"
+      aria-label={isEffectiveNight ? '라이트 모드로 전환' : '다크 모드로 전환'}
+      title={isEffectiveNight ? '라이트 모드로 전환' : '다크 모드로 전환'}
+      onClick={() => setThemePreference(isEffectiveNight ? 'light' : 'dark')}
+    >
+      <HugeiconsIcon icon={isEffectiveNight ? Sun01Icon : Moon01Icon} size={18} strokeWidth={2} />
+    </ThemeButton>
+  );
+}
+
 export default function KakaoMap() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { initMap, resetMapInitialization } = useKakaoMap(containerRef);
-  const { mode: themeMode, setMode: setThemePreference } = useOnmaruTheme();
-  const isEffectiveNight = themeMode === 'dark';
   const map = useMapStore((s) => s.map);
   const isSearchDirty = useMapStore((s) => s.isSearchDirty);
   const panelOpen = useMapStore((s) => s.panelOpen);
@@ -683,7 +705,7 @@ export default function KakaoMap() {
   };
 
   useEffect(() => {
-    if (!map || hasAutoLocatedRef.current || hasQueryCoords) return;
+    if (!map || hasAutoLocatedRef.current || hasQueryCoords || searchParams?.get('planId')) return;
     hasAutoLocatedRef.current = true;
 
     if (typeof window === 'undefined' || !navigator.geolocation) return;
@@ -712,7 +734,7 @@ export default function KakaoMap() {
         setShowLocationModal(true);
       }
     }
-  }, [map, hasQueryCoords]);
+  }, [map, hasQueryCoords, searchParams]);
 
   const myLocationNonce = useMapStore((s) => s.myLocationNonce);
   const myLocationNonceInitRef = useRef(myLocationNonce);
@@ -952,7 +974,7 @@ export default function KakaoMap() {
     const onSuccess = (pos: GeolocationPosition) => {
       setIsLocating(false);
       const currentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      moveTo(currentPos, 3, pos.coords.accuracy);
+      moveTo(currentPos, useMapStore.getState().mode === 'info' ? 7 : 3, pos.coords.accuracy);
     };
 
     const onError = (err: GeolocationPositionError) => {
@@ -1031,9 +1053,8 @@ export default function KakaoMap() {
         ref={containerRef}
         role="application"
         aria-label="한옥 위치 지도"
-        $isNight={isEffectiveNight}
       />
-      <WarmTint $active={!isEffectiveNight} aria-hidden="true" />
+      <WarmTint aria-hidden="true" />
 
       {mapLoadError && mapErrorCopy && (
         <MapFailureOverlay>
@@ -1086,6 +1107,9 @@ export default function KakaoMap() {
       )}
 
       <Controls>
+        <Stack>
+          <MapThemeButton />
+        </Stack>
         <Stack>
           <ControlButton
             type="button"

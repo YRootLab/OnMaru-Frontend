@@ -1,5 +1,7 @@
 'use client';
 
+import WarmthFeed from '@/private/core-ui/map-warmth/WarmthFeed';
+
 import { useState, useEffect } from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -9,8 +11,8 @@ import { useMapStore } from '@/features/map/hooks/useMapStore';
 import ModeToggle from './ModeToggle';
 import InfoPlaceList from './InfoPlaceList';
 import SearchBar from './SearchBar';
-import WarmthFeed from '@/private/core-ui/map-warmth/WarmthFeed';
 import { useInfoListScrollRestoration } from '@/features/map/presentation/useInfoListScrollRestoration';
+
 
 const PANEL_WIDTH = 400;
 const PANEL_WIDTH_COMPACT = 358;
@@ -78,6 +80,7 @@ const ModeToggleContainer = styled.div`
 `;
 
 const ListArea = styled.div`
+  &[hidden] { display: none; }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -111,7 +114,7 @@ const BottomFadeGradient = styled.div`
   z-index: 15;
 
   [data-theme='dark'] & {
-    background: linear-gradient(to top, rgba(33, 39, 52, 0.98) 0%, rgba(33, 39, 52, 0.7) 45%, rgba(33, 39, 52, 0) 100%);
+    background: linear-gradient(to top, rgba(41, 41, 41, 0.98) 0%, rgba(41, 41, 41, 0.7) 45%, rgba(41, 41, 41, 0) 100%);
   }
 `;
 
@@ -159,6 +162,7 @@ const Toggle = styled.button`
 export default function ListPanel() {
   const panelOpen = useMapStore((s) => s.panelOpen);
   const togglePanel = useMapStore((s) => s.togglePanel);
+  const visited = useMapStore(s => s.warmthVisited);
   const mode = useMapStore((s) => s.mode);
   const infoScrollBinding = useInfoListScrollRestoration('desktop');
 
@@ -179,12 +183,11 @@ export default function ListPanel() {
         </HeaderArea>
 
         {}
-        <ListArea {...infoScrollBinding}>
-          {mode === 'warmth' ? (
-            <WarmthFeed />
-          ) : (
-            <InfoPlaceList />
-          )}
+        <ListArea {...infoScrollBinding} hidden={mode !== 'info'}>
+          <InfoPlaceList />
+        </ListArea>
+        <ListArea hidden={mode !== 'warmth'}>
+          {(visited || mode === 'warmth') && <WarmthFeed />}
         </ListArea>
 
         {}

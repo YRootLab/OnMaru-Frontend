@@ -16,6 +16,7 @@ import {
 import { toast } from 'sonner';
 import { useMapStore } from '../hooks/useMapStore';
 import { getInfoPlaceMarkerPresentation, selectInfoMarkerItems } from '../services/infoMarker.service';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import { useStampStore } from '@/features/stamp/presentation/useStampStore';
 import type { PlaceCategory } from '../types';
 import { focusMapOnPlace } from '../presentation/mapPlaceFocus';
@@ -190,6 +191,13 @@ const styles = css`
     z-index: 100 !important;
   }
 
+  .om-pin[data-compact='true']:not(:hover, :focus-visible, [data-hovered='true'], [data-selected='true'], [data-detail='true']) {
+    padding: 3px;
+    min-height: 32px;
+    border-radius: 50%;
+    .om-pin-name, .om-pin-dist { display:none; }
+  }
+
   .om-pin:active {
     transform: translateY(-2px) scale(0.94);
     transition: transform 0.08s ease;
@@ -233,23 +241,6 @@ const styles = css`
     white-space: nowrap;
     opacity: 0.85;
   }
-
-  .om-pin-hanok-tag {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    height: 20px;
-    padding: 0 6px;
-    border: 1px solid ${palette.juhong[200]};
-    border-radius: 5px;
-    background: ${palette.juhong[50]};
-    color: ${palette.juhong[700]};
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1;
-  }
-
-
 
   .om-pin-eq {
     display: inline-flex;
@@ -824,6 +815,8 @@ export default function PlaceMarkers() {
   const viewportRenderMode = useMapStore((s) => s.viewportRenderMode);
   const listItems = useMapStore((s) => s.listItems);
   const infoCategory = useMapStore((s) => s.infoCategory);
+  const stories = useSorimaruAudioStore(s=>s.availableStories);
+  const visited = useStampStore(s=>s.visitedPlaceIds);
   const selectedId = useMapStore((s) => s.selectedId);
   const hoveredId = useMapStore((s) => s.hoveredId);
   const detailId = useMapStore((s) => s.detailId);
@@ -914,7 +907,15 @@ export default function PlaceMarkers() {
     });
     const entranceWrappers: HTMLDivElement[] = [];
 
-    targetItems.forEach((item) => {
+    // Leave isolated place names visible. Dense neighbours expand on focus or selection.
+    const projection = map.getProjection?.();
+    const pixels = targetItems.length > 1 && projection?.containerPointFromCoords
+      ? targetItems.map(item => projection.containerPointFromCoords(new window.kakao.maps.LatLng(item.lat, item.lng)))
+      : [];
+    targetItems.forEach((item, index) => {
+      const point = pixels[index];
+      const compact = !!point && pixels.some((other, i) => i !== index &&
+        Math.abs(other.x - point.x) < 200 && Math.abs(other.y - point.y) < 48);
       const catStyle = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.spot;
 
 
@@ -931,9 +932,9 @@ export default function PlaceMarkers() {
         ? `${estimate.distanceStr} · ${estimate.travelTimeStr}`
         : estimate.distanceStr;
 
-      const placeIsHanok = isHanok(item);
+      const placeIsHanok = item.isTraditional || isHanok(item);
 
-      const catLabel = item.category === 'stay'
+      const catLabel = item.cuisineLabel ?? (item.category === 'stay'
         ? (placeIsHanok ? '한옥 숙소' : '주변 숙소')
         : item.category === 'cafe'
           ? (placeIsHanok ? '한옥 카페' : '카페')
@@ -947,11 +948,13 @@ export default function PlaceMarkers() {
                   ? '전통 체험'
                   : item.category === 'festival'
                     ? '축제'
-                    : '전통 시장';
+                    : '전통 시장');
 
-      const markerKey = `${item.category}|${item.name}|${item.lat}|${item.lng}|${item.image}|${item.isTraditional}`;
+      const hasAudio=stories.some(story=>story.linkedPlaceId===item.id);
+      const markerKey = `${hasAudio}|${!!visited[item.id]}|${item.category}|${item.name}|${item.lat}|${item.lng}|${item.image}|${item.isTraditional}`;
       const existing = overlayMapRef.current.get(item.id);
       if (existing?.markerKey === markerKey) {
+        existing.el.dataset.compact = String(compact);
         existing.el.setAttribute('aria-label', `${item.name}, ${catLabel}${metaText ? `, ${metaText}` : ''}. 상세 정보 열기`);
         const hoverDist = existing.el.querySelector('.om-pin-hover-dist');
         if (hoverDist) hoverDist.textContent = distInfo;
@@ -993,10 +996,10 @@ export default function PlaceMarkers() {
       el.innerHTML = `
         <span class="om-pin-icon-box" style="background: ${catStyle.lightBg}; border: 1px solid ${catStyle.lightBorder}; color: ${catStyle.main};">${renderCategoryIconSvg(item.category, 16)}</span>
         <span class="om-pin-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
-        ${placeIsHanok ? '<span class="om-pin-hanok-tag">한옥</span>' : ''}
         ${distInfo ? `<span class="om-pin-dist">${escapeHtml(distInfo)}</span>` : ''}
       `;
 
+      el.dataset.compact = String(compact);
       el.dataset.category = item.category;
       // Set initial selection state so the O(1) patch effect doesn't need to run on creation
       el.dataset.selected = String(item.id === selectedId || item.id === detailId);
@@ -1015,7 +1018,14 @@ export default function PlaceMarkers() {
       );
 
 
-      const isVisited = useStampStore.getState().isPlaceVisited(item.id);
+      if(hasAudio){
+        const icon=document.createElement('span');
+        icon.style.cssText='position:absolute;top:-9px;left:-8px;background:#155747;color:white;padding:3px;border-radius:50%;display:flex';
+        icon.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h5v7H5a2 2 0 0 1-2-2zM21 14h-5v7h3a2 2 0 0 0 2-2z"/></svg>';
+        el.appendChild(icon);
+        el.setAttribute('aria-label',item.name+' 오디오 해설 · 상세 정보 열기');
+      }
+      const isVisited = visited[item.id];
       if (isVisited) {
         const badge = document.createElement('span');
         badge.className = 'om-pin-stamp-badge';
@@ -1109,6 +1119,8 @@ export default function PlaceMarkers() {
     map,
     mode,
     viewportItems,
+    visited,
+    stories,
     viewportRenderMode,
     infoCategory,
     userLocation,

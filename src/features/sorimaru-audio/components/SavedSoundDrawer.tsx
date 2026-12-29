@@ -35,7 +35,7 @@ const FloatingOpenButton = styled.button`
   transition: color 0.2s ease, background-color 0.2s ease;
 
   [data-theme='dark'] & {
-    background-color: rgba(23, 30, 43, 0.95);
+    background-color: rgba(32, 32, 32, 0.95);
     color: ${meok[100]};
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);

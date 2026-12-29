@@ -14,7 +14,7 @@ export async function loadSorimaruInitialData(repository: SorimaruRepository): P
     return {
       archive,
       heroStories: archive.items.slice(0, 7),
-      nearbyStories: archive.items,
+      nearbyStories: [],
       archiveError: null,
     };
   } catch (reason) {

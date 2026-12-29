@@ -19,8 +19,17 @@ describe('selectInfoMarkerItems', () => {
     },
   );
 
-  it('leaves singleton PLACE items in the CLUSTER bucket to the aggregate overlay', () => {
-    expect(selectInfoMarkerItems('CLUSTER', [placeItem])).toEqual([]);
+  it.each([
+    ['TEA_HOUSE', 'cafe', '찻집'],
+    ['KOREAN_RESTAURANT', 'food', '한식'],
+    ['TRADITIONAL_MARKET', 'market', undefined],
+  ])('maps %s to the correct pin', (category, expected, cuisineLabel) => {
+    expect(selectInfoMarkerItems('CLUSTER', [{ ...placeItem, category }]))
+      .toMatchObject([{ category: expected, cuisineLabel, isTraditional: false }]);
+  });
+
+  it('opens individual places in mixed H3 results', () => {
+    expect(selectInfoMarkerItems('CLUSTER', [placeItem])).toMatchObject([{ id: 'canonical-1' }]);
   });
 
   it('maps only canonical PLACE viewport items at the PLACE render bucket', () => {
@@ -58,7 +67,7 @@ describe('getInfoPlaceMarkerPresentation', () => {
     expect(getInfoPlaceMarkerPresentation('PLACE')).toBe('full');
   });
 
-  it.each(['CLUSTER', 'DISTRICT', 'REGION', null] as const)(
+  it.each(['DISTRICT', 'REGION', null] as const)(
     'hides place markers after the %s response replaces them',
     (renderMode) => {
       expect(getInfoPlaceMarkerPresentation(renderMode)).toBe('hidden');

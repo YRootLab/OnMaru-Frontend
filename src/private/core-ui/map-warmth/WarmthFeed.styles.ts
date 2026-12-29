@@ -88,8 +88,8 @@ export const RegionArrowBtn = styled.button<{ $direction: 'left' | 'right' }>`
   [data-theme='dark'] & {
     background: ${({ $direction }) =>
       $direction === 'left'
-        ? 'linear-gradient(to right, rgba(11, 18, 32, 1) 40%, rgba(11, 18, 32, 0.85) 65%, rgba(11, 18, 32, 0) 100%)'
-        : 'linear-gradient(to left, rgba(11, 18, 32, 1) 40%, rgba(11, 18, 32, 0.85) 65%, rgba(11, 18, 32, 0) 100%)'};
+        ? 'linear-gradient(to right, rgba(21, 21, 21, 1) 40%, rgba(21, 21, 21, 0.85) 65%, rgba(21, 21, 21, 0) 100%)'
+        : 'linear-gradient(to left, rgba(21, 21, 21, 1) 40%, rgba(21, 21, 21, 0.85) 65%, rgba(21, 21, 21, 0) 100%)'};
     color: #9ca3af;
   }
 

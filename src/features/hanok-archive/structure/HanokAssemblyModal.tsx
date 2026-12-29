@@ -64,8 +64,8 @@ const Body = styled.div`
   [data-theme='dark'] & {
     background: ${surface.dark.surface};
 
-    --sim-fade: rgba(11, 18, 32, 0.94);
-    --sim-pill: rgba(33, 39, 52, 0.9);
+    --sim-fade: rgba(21, 21, 21, 0.94);
+    --sim-pill: rgba(41, 41, 41, 0.9);
     --sim-pill-border: rgba(255, 255, 255, 0.12);
     --sim-ink-weak: ${meok[400]};
   }
