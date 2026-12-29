@@ -921,7 +921,6 @@ export default function HanokStayAccordion({
               >
             {currentBatch.map((item, idx) => {
               const isActive = idx === activeIndex;
-              const icon = ICONS[idx % ICONS.length];
 
               return (
                 <AccordionPill

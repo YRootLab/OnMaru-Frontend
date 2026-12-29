@@ -6,7 +6,7 @@ import Image from 'next/image';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { BookOpen01Icon, Calendar01Icon, Coffee01Icon, HeadphonesIcon, Home01Icon, LandmarkIcon, ShoppingBag01Icon, SparklesIcon, Store01Icon, UtensilsIcon } from '@hugeicons/core-free-icons'
+import { BookOpen01Icon, Calendar01Icon, Coffee01Icon, HeadphonesIcon, Home01Icon, LandmarkIcon, ShoppingBag01Icon, SparklesIcon, UtensilsIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, typographyRole } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';

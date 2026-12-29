@@ -226,7 +226,6 @@ const ViewTypeBtn = styled.button<{ $active: boolean; $isDark: boolean }>`
 export default function WarmthLegend() {
   const mode = useMapStore((s) => s.mode);
   const warmths = useMapStore((s) => s.warmths);
-  const category = useMapStore((s) => s.category);
   const period = useMapStore((s) => s.warmthPeriod);
   const setPeriod = useMapStore((s) => s.setWarmthPeriod);
   const warmthViewType = useMapStore((s) => s.warmthViewType);

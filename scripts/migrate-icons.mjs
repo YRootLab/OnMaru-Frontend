@@ -3,7 +3,7 @@
  * Usage: node scripts/migrate-icons.mjs
  */
 
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
+import { readFileSync, writeFileSync, readdirSync } from 'fs';
 import { join, extname } from 'path';
 
 const MAPPING = {
@@ -90,9 +90,6 @@ const MAPPING = {
   Volume2: 'VolumeHighIcon',
   X: 'Cancel01Icon',
 };
-
-// These need styled(HugeiconsIcon).attrs({ icon: XxxIcon }) treatment
-const STYLED_ICONS = new Set(['ChevronDown', 'ChevronRight', 'AlertCircle']);
 
 function transformFile(filePath) {
   let content = readFileSync(filePath, 'utf-8');

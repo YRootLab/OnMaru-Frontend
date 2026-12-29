@@ -4,7 +4,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import PlaceListSkeleton from './PlaceListSkeleton';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Cancel01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MapIcon, RotateCcwIcon, AlertCircleIcon, SparklesIcon, ListIcon, Bookmark01Icon, GridViewIcon } from '@hugeicons/core-free-icons'
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MapIcon, RotateCcwIcon, SparklesIcon, ListIcon, Bookmark01Icon, GridViewIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, surface, typographyRole, ringShadow } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
