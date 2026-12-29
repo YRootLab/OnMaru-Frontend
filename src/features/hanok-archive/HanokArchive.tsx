@@ -311,12 +311,6 @@ export default function HanokArchive({
             </SectionContainer>
           </HanokSectionFrame>
 
-          {seasonGateway && (
-            <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.seasons}>
-              <SeasonGateway season={seasonGateway} />
-            </HanokSectionFrame>
-          )}
-
           <ArchiveSection>
             <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.stay}>
               <SectionContainer>
@@ -331,6 +325,22 @@ export default function HanokArchive({
 
         {}
         <ChapterBreak>
+          <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.structure}>
+            <SectionContainer>
+              <HanokStructureCards />
+            </SectionContainer>
+          </HanokSectionFrame>
+        </ChapterBreak>
+
+        {seasonGateway && (
+          <ChapterBreak>
+            <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.seasons}>
+              <SeasonGateway season={seasonGateway} />
+            </HanokSectionFrame>
+          </ChapterBreak>
+        )}
+
+        <ChapterBreak>
           <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.map}>
             <SectionContainer>
               <HanokMap
@@ -343,14 +353,6 @@ export default function HanokArchive({
                   }
                 }}
               />
-            </SectionContainer>
-          </HanokSectionFrame>
-        </ChapterBreak>
-
-        <ChapterBreak>
-          <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.structure}>
-            <SectionContainer>
-              <HanokStructureCards />
             </SectionContainer>
           </HanokSectionFrame>
         </ChapterBreak>
