@@ -55,7 +55,8 @@ describe("Header desktop vertical alignment", () => {
     render(<Header />);
 
     const items = screen.getAllByTestId(/^desktop-nav-.*-content$/);
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(6);
+    expect(screen.getByTestId("desktop-nav-stamps-content").textContent).toContain("수결첩");
     items.forEach((item) => {
       expect(getComputedStyle(item).alignItems).toBe("center");
       expect(getComputedStyle(item).transform).toBe("none");

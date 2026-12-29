@@ -36,3 +36,4 @@
 - The `/stamps` route was returning no shared header, which also removed all global navigation on that page. Desktop navigation, the mobile menu, and the mobile tab bar now include the stamp-book route, and the header suppression is limited to `/admin`.
 - Changes are in `src/shared/components/Header/Header.tsx` and `src/shared/components/Header/GlobalMobileTabs.tsx` on `fix/stamp-book-stale-mock-session-verify`.
 - Targeted ESLint and TypeScript passed. The production build passed, and Playwright verified visible stamp navigation on `/ko/stamps` at 1280px and 390px against the restarted port 3001 server.
+- The first PR CI run caught the desktop header alignment test's stale five-item expectation after adding the stamp link; the test now expects six items and asserts the stamp navigation entry. Removed the unused `SearchAreaIcon` import identified by CodeQL.

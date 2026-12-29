@@ -5,7 +5,7 @@ import React from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, SearchAreaIcon, UserIcon } from '@hugeicons/core-free-icons'
+import { Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, UserIcon } from '@hugeicons/core-free-icons'
 import { transientProps } from '@/design-system/styled';
 import { typographyRole } from '@/design-system/tokens';
 import { HanokIcon } from '@/features/map/components/HanokIcon';
