@@ -3,6 +3,26 @@
     "siteTitle": "OnMaru — 韩屋的温暖",
     "siteDescription": "连接全国韩屋温暖与故事的平台"
   },
+  "homeFaq": {
+    "title": "OnMaru 常见问题",
+    "summary": "OnMaru 将韩屋与韩国文化遗产、地点故事、语音导览和旅行行程连接起来，是一个文化旅游平台。",
+    "service": {
+      "question": "OnMaru 是什么服务？",
+      "answer": "OnMaru 是一个文化旅游平台，帮助用户探索韩屋和韩国文化遗产，并连接地点故事、语音导览与旅行行程。"
+    },
+    "places": {
+      "question": "我可以在 OnMaru 探索什么？",
+      "answer": "您可以在韩屋图鉴中查看传统韩屋和文化遗产，也可以在探索板块查找传统空间与 K-Culture 地点。"
+    },
+    "map": {
+      "question": "OnMaru 地图可以做什么？",
+      "answer": "在地图上查看韩国各地的韩屋村和古宅，并探索附近地点。"
+    },
+    "audio": {
+      "question": "SoriMaru 是什么服务？",
+      "answer": "SoriMaru 是 OnMaru 的语音导览服务，带您聆听韩国文化遗产与韩屋故事。"
+    }
+  },
   "nav": {
     "home": "首页",
     "map": "地图",

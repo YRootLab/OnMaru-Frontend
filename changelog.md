@@ -5,6 +5,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 ## [Unreleased]
 
 - Updated PR #574 SEO metadata so public routes publish locale-specific canonical and Open Graph URLs, and robots.txt allows crawlers to read noindex headers for private routes.
+- Localized the homepage FAQ title, summary, questions, answers, and WebPage language metadata for Korean, English, Japanese, and Chinese routes.
 
 - 수결첩 계약 (OnMaru-backend #1009)
   - 기존 인증 체크인과 랭킹을 유지하고, 서버의 장소 인증 가능 여부와 체크인 결과로 화면을 갱신한다. 최초 방문과 중복 응답을 구분하고 위치·거리·정확도·재시도 오류를 안내한다.

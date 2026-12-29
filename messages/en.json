@@ -3,6 +3,26 @@
     "siteTitle": "OnMaru — Warmth of Hanok",
     "siteDescription": "A platform connecting the warmth and stories of traditional Korean hanok houses"
   },
+  "homeFaq": {
+    "title": "Frequently asked questions about OnMaru",
+    "summary": "OnMaru connects hanok and Korean cultural heritage with place stories, audio guides, and travel itineraries.",
+    "service": {
+      "question": "What is OnMaru?",
+      "answer": "OnMaru is a cultural tourism platform for exploring hanok and Korean cultural heritage, with connected place stories, audio guides, and travel itineraries."
+    },
+    "places": {
+      "question": "What can I explore on OnMaru?",
+      "answer": "Browse traditional hanok and cultural heritage in Hanok Archive, and discover traditional spaces and K-culture locations in Discover."
+    },
+    "map": {
+      "question": "What can I do with the OnMaru map?",
+      "answer": "Browse hanok villages and historic homes across Korea on the map, then explore nearby places."
+    },
+    "audio": {
+      "question": "What is SoriMaru?",
+      "answer": "SoriMaru is OnMaru's audio guide service for stories about Korean cultural heritage and hanok."
+    }
+  },
   "nav": {
     "home": "Home",
     "map": "Map",
