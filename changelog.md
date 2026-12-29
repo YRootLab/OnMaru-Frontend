@@ -520,3 +520,5 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 # 2026-12-29
 
 - Restored the stamp-book link in the desktop navigation, mobile menu, and mobile tab bar. The shared header now remains visible on `/stamps`.
+
+- Added the production-backed trip planner route for existing trips, catalog search, visit preview and confirmation, and revision-aware live refresh.

@@ -71,3 +71,9 @@
 - Focused Vitest run passed 77 tests across 23 files. Live check-in and stamp awards remain unverified because no eligible test place or authorized test account and setup were provided. Verification used public GETs only.
 - Chromium confirmed the unavailable message and absent check-in action on two map loads for an ID drawn from the live Jeonju list. The stamp book showed the live catalog stamp with its guest login label. A gray stamp asset returned 500 during the initial Next compilation and returned 200 on retry. Targeted ESLint passed.
 - TypeScript passed on rerun after Next generated its route types.
+
+## 2026-12-30 planner production integration
+
+- Planner production integration started from 04df368a using the 2026-12-30 backend handoff. Production writes and authenticated socket verification require dedicated accounts and a user-created room.
+
+- Planner preview uses npm run dev:prod-api -- --port 3119. Anonymous GET verified the shared illustration (200 PNG), and trips, overview, and coverage all returned 401 LOGIN_REQUIRED. The localized planner route rendered HTTP 200. No production mutations or authenticated sockets were exercised.

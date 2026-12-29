@@ -159,3 +159,5 @@ Backlog for follow-up improvements that are useful but not required to resume th
 ## Done
 
 - Initialized shared harness entry files and continuity documents.
+
+- Planner production verification needs two dedicated test accounts and a user-created private room. Verify edit ordering, conflicts, response-loss retry, reconnect, and revision recovery. Remaining API screen work includes room creation and invites, lease-backed move and memo, review and exports, AI conversations, and diary.
