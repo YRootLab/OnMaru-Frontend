@@ -212,7 +212,7 @@ const OniBubble = styled.div<{ $visible?: boolean }>`
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 9999px;
-  background: rgba(14, 16, 22, 0.85);
+  background: rgba(21, 21, 21, 0.85);
   color: #f8fafc;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(12px);
@@ -233,7 +233,7 @@ const OniBubble = styled.div<{ $visible?: boolean }>`
     transform: translateX(-50%);
     border-width: 4px;
     border-style: solid;
-    border-color: rgba(14, 16, 22, 0.85) transparent transparent transparent;
+    border-color: rgba(21, 21, 21, 0.85) transparent transparent transparent;
   }
 
   [data-theme="dark"] & {
@@ -597,7 +597,7 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   }
 
   [data-theme="dark"] & {
-    background: rgba(22, 28, 40, 0.82);
+    background: rgba(32, 32, 32, 0.82);
     border: 1.5px solid rgba(255, 106, 16, 0.4);
     box-shadow:
       0 0 0 1px rgba(255, 106, 16, 0.2),

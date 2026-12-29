@@ -90,6 +90,7 @@ export default function SavePlaceButton({
         await repository.unsavePlace(placeId);
         toast.success(`${placeName} 담기를 해제했어요.`);
       }
+      window.dispatchEvent(new Event('onmaru:saved-place-changed'));
     } catch {
       setSaved(previous);
       toast.error('서버 상태를 확인하지 못해 담기 상태를 되돌렸어요.');

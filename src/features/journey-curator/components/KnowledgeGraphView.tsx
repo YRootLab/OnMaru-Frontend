@@ -185,7 +185,7 @@ const NodeElement = styled.div<{
   }
 
   [data-theme='dark'] & {
-    background: ${({ $active }) => ($active ? '#2b2722' : 'rgba(23, 30, 43, 0.94)')};
+    background: ${({ $active }) => ($active ? '#2b2722' : 'rgba(32, 32, 32, 0.94)')};
     border-color: ${({ $active, $color }) => ($active ? $color : 'rgba(255, 255, 255, 0.1)')};
     box-shadow: ${({ $active, $color }) =>
       $active

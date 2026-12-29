@@ -67,7 +67,7 @@ const ImageWrap = styled.div`
   }
 
   [data-theme='dark'] & {
-    background: #0f1420;
+    background: #151515;
   }
 `;
 
@@ -201,7 +201,7 @@ export const SkeletonCard = styled.div`
   background: #f5f5f4;
 
   [data-theme='dark'] & {
-    background: #161c28;
+    background: #202020;
   }
 `;
 

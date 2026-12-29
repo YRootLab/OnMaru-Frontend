@@ -1,5 +1,6 @@
 'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
@@ -77,13 +78,15 @@ export default function HorizontalSection({ label, items, onPlaceClick }: Props)
         <Label>{label}</Label>
         <Count>{t('placeCount', { count: items.length })}</Count>
       </Header>
-      <ScrollRow>
-        {items.map((place, i) => (
-          <CardWrap key={place.placeId}>
-            <DiscoveryPlaceCard place={place} index={i} onClick={onPlaceClick} />
-          </CardWrap>
-        ))}
-      </ScrollRow>
+      <RailNavigation label={label}>
+        <ScrollRow data-rail-viewport>
+          {items.map((place, i) => (
+            <CardWrap key={place.placeId}>
+              <DiscoveryPlaceCard place={place} index={i} onClick={onPlaceClick} />
+            </CardWrap>
+          ))}
+        </ScrollRow>
+      </RailNavigation>
     </Section>
   );
 }

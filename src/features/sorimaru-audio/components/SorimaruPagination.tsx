@@ -37,7 +37,7 @@ const NavPillGroup = styled.div`
   box-shadow: none;
 
   [data-theme='dark'] & {
-    background: rgba(11, 18, 32, 0.8);
+    background: rgba(21, 21, 21, 0.8);
     border: none;
     box-shadow: none;
   }

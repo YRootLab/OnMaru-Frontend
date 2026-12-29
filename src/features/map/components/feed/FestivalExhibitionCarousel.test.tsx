@@ -34,7 +34,7 @@ describe('FestivalExhibitionCarousel', () => {
 
     render(
       <FestivalExhibitionCarousel
-        festivals={[]}
+        festivals={[{ ...useMapStore.getState().items[0], category: 'festival', name: '전주 야행' }]}
         loading={false}
         onShowAll={onShowAll}
         onSelect={onSelect}
@@ -46,9 +46,14 @@ describe('FestivalExhibitionCarousel', () => {
     expect(onShowAll).toHaveBeenCalledTimes(1);
     expect(useMapStore.getState().category).toBeNull();
 
-    fireEvent.click(screen.getAllByRole('button', { name: /2026 전주 한옥마을 문화재 야행/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /전주 야행/ })[0]);
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(useMapStore.getState().detailId).toBeNull();
+  });
+
+  it('does not invent events when the list is empty', () => {
+    const { container } = render(<FestivalExhibitionCarousel festivals={[]} loading={false} />);
+    expect(container.childElementCount).toBe(0);
   });
 
   it('shows the canonical skeleton even when legacy items remain', () => {

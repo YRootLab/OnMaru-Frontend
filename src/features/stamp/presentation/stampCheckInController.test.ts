@@ -50,6 +50,7 @@ describe('stamp check-in controller', () => {
       refreshBook: vi.fn(),
       resolveAwards: vi.fn(),
       enqueueAwards: vi.fn(),
+      claimCelebration: vi.fn(() => true),
     })).resolves.toEqual({ kind: 'login-required' });
 
     expect(runCheckIn).not.toHaveBeenCalled();
@@ -74,6 +75,7 @@ describe('stamp check-in controller', () => {
       refreshBook: vi.fn(async () => undefined),
       resolveAwards: vi.fn(() => [awardOne, awardTwo]),
       enqueueAwards,
+      claimCelebration: vi.fn(() => true),
     })).resolves.toEqual({ kind: 'awarded', response, awardCount: 2 });
 
     expect(recordSuccess).toHaveBeenCalledWith('place-1', response.summary);
@@ -92,8 +94,25 @@ describe('stamp check-in controller', () => {
       refreshBook: vi.fn(async () => undefined),
       resolveAwards: vi.fn(() => []),
       enqueueAwards,
+      claimCelebration: vi.fn(() => true),
     })).resolves.toEqual({ kind: 'duplicate', response });
 
+    expect(enqueueAwards).not.toHaveBeenCalled();
+  });
+
+  it('deduplicates a replayed 201 celebration by checkIn.id', async () => {
+    const response = checkInResponse();
+    const enqueueAwards = vi.fn();
+    await expect(executeStampCheckIn({
+      loggedIn: true,
+      placeId: 'place-1',
+      runCheckIn: vi.fn(async () => response),
+      recordSuccess: vi.fn(),
+      refreshBook: vi.fn(async () => undefined),
+      resolveAwards: vi.fn(() => [awardOne]),
+      enqueueAwards,
+      claimCelebration: vi.fn(() => false),
+    })).resolves.toEqual({ kind: 'recorded', response });
     expect(enqueueAwards).not.toHaveBeenCalled();
   });
 });

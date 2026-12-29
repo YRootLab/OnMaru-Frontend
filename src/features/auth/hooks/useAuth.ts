@@ -7,6 +7,7 @@ import { USE_MOCK } from '@/lib/api/client';
 import { buildBackendKakaoLoginUrl } from '../api/kakaoAuth';
 import { clearPrivateClientState, markSessionHint } from '../privateState';
 import { defaultMemberRepository } from '../api/memberApi';
+import { resetConversationCache } from '@/features/journey-curator/presentation/hooks/useJourneyConversation';
 import { useAuthSessionStore } from '../store/useAuthSessionStore';
 import { resolveKakaoLoginReturnTo } from '../services/authReturn';
 
@@ -125,6 +126,7 @@ export function useAuth() {
     }
     window.sessionStorage.removeItem(MOCK_SESSION_KEY);
     clearPrivateClientState();
+    resetConversationCache();
     clearSession();
     toast.success('로그아웃했어요.');
     router.push('/');
@@ -148,6 +150,7 @@ export function useAuth() {
     }
     window.sessionStorage.removeItem(MOCK_SESSION_KEY);
     clearPrivateClientState();
+    resetConversationCache();
     // clear() 대신 reset() — user:undefined+hasLoadedOnce:false로 초기화해
     // 재로그인 시 isLoading:true가 보장되어 MyPage 가드가 조기 발동하지 않는다.
     resetSession();

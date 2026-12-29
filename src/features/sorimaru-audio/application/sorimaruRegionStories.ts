@@ -10,6 +10,7 @@ export interface RegionGroupsState {
 export interface RegionStoriesState {
   status: 'idle' | 'loading' | 'success' | 'empty' | 'error';
   items: SorimaruStorySummary[];
+  totalCount?: number;
   hasMore: boolean;
   loadingNext: boolean;
   error: Error | null;
@@ -62,6 +63,8 @@ export function createSorimaruRegionStories(
       else { codeIndex += 1; cursor = undefined; }
       publish({ regionStoriesState: {
         status: items.length ? 'success' : 'empty', items,
+        // A single code covers the entire group. Multi-code totals come from the region summary.
+        totalCount: codes.length === 1 ? page.totalCount : undefined,
         hasMore: codeIndex < codes.length, loadingNext: false, error: null,
       } });
     } catch (reason) {

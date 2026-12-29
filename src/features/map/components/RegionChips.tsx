@@ -52,7 +52,7 @@ const Chip = styled.button<{ $active: boolean }>`
   }
 
   [data-theme='dark'] & {
-    background: ${({ $active }) => ($active ? '#3B6FD4' : 'rgba(23, 30, 43, 0.90)')};
+    background: ${({ $active }) => ($active ? '#3B6FD4' : 'rgba(32, 32, 32, 0.90)')};
     border: 1px solid ${({ $active }) => ($active ? 'rgba(100, 160, 255, 0.35)' : 'rgba(255, 255, 255, 0.12)')};
     color: ${({ $active }) => ($active ? '#ffffff' : 'rgba(255, 255, 255, 0.87)')};
     box-shadow: ${ringShadow.dark.mapChip};
@@ -60,7 +60,7 @@ const Chip = styled.button<{ $active: boolean }>`
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) & {
-      background: ${({ $active }) => ($active ? '#3B6FD4' : 'rgba(23, 30, 43, 0.90)')};
+      background: ${({ $active }) => ($active ? '#3B6FD4' : 'rgba(32, 32, 32, 0.90)')};
       border: 1px solid ${({ $active }) => ($active ? 'rgba(100, 160, 255, 0.35)' : 'rgba(255, 255, 255, 0.12)')};
       color: ${({ $active }) => ($active ? '#ffffff' : 'rgba(255, 255, 255, 0.87)')};
       box-shadow: ${ringShadow.dark.mapChip};

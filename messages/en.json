@@ -733,12 +733,17 @@
       "useMyLocation": "Use my location",
       "archiveTitle": "Korea through sound",
       "archiveDesc": "From the wind at the eaves to the breath of ancient cities — story tracks that stay with you.",
-      "locationDefault": "Allow location access to find audio within 3 km.",
+      "locationTimeout": "Location check timed out. Select “Use my location” again.",
+      "locationUnavailable": "Turn on location services and select “Use my location” again.",
+      "nearbyLoading": "Finding stories…",
+      "nearbyFailed": "Could not load nearby stories. Try again shortly.",
+      "browseAll": "Browse all stories",
+      "locationDefault": "Select “Use my location” to find stories within 3 km.",
       "locationUnsupported": "Location-based stories are not available in this browser.",
-      "locationSearching": "Checking your location and finding nearby stories.",
+      "locationSearching": "Choose Allow if your browser asks for your location.",
       "locationFound": "Found {count} stories. Playing from the nearest place.",
-      "locationEmpty": "No stories within 3 km yet. Showing nationwide curation.",
-      "locationDenied": "Go to browser settings → Location → Allow to hear nearby stories."
+      "locationEmpty": "No stories within 3 km yet.",
+      "locationDenied": "Allow location access in your site settings, then select “Use my location” again."
     },
     "saved": {
       "openLabel": "Open {count} saved sounds",
@@ -1256,7 +1261,7 @@
       "next": "Next ›"
     },
     "intro": {
-      "kicker": "Documenting before it fades · {total} places nationwide",
+      "description": "Each season, explore a palace, a historic home, a Confucian academy, a traditional village or a hanok where you can spend the night.",
       "titleMain": "Hanok Today",
       "titleSuffix": " — where are they still standing?"
     },

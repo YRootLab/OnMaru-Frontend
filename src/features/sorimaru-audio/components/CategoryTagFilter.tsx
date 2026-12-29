@@ -1,5 +1,6 @@
 'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import React from 'react';
 import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
@@ -97,39 +98,41 @@ export const CategoryTagFilter: React.FC<CategoryTagFilterProps> = () => {
   return (
     <FilterContainer>
       {}
-      <ScrollRail as="nav" aria-label={tCategory('navLabel')}>
-        <ThemePillButton
-          type="button"
-          onClick={() => {
-            setSelectedCategory('전체');
-            setSearchQuery('');
-          }}
-          $selected={selectedCategory === '전체'}
-        >
-          {tCategory('allLabel')}
-        </ThemePillButton>
-        {SORIMARU_THEME_CATEGORIES.map((theme) => {
-          const isSelected = selectedCategory === theme.apiCategory;
-          const labelKey = `${theme.id}Label`;
-          const descKey = `${theme.id}Desc`;
-          const label = (tData as any).has(labelKey) ? tData(labelKey as any) : theme.label;
-          const desc = (tData as any).has(descKey) ? tData(descKey as any) : theme.description;
-          return (
-            <ThemePillButton
-              key={theme.id}
-              type="button"
-              onClick={() => {
-                setSelectedCategory(theme.apiCategory);
-                setSearchQuery('');
-              }}
-              title={desc}
-              $selected={isSelected}
-            >
-              {label}
-            </ThemePillButton>
-          );
-        })}
-      </ScrollRail>
+      <RailNavigation label={tCategory('navLabel')} compact>
+        <ScrollRail data-rail-viewport as="nav" aria-label={tCategory('navLabel')}>
+          <ThemePillButton
+            type="button"
+            onClick={() => {
+              setSelectedCategory('전체');
+              setSearchQuery('');
+            }}
+            $selected={selectedCategory === '전체'}
+          >
+            {tCategory('allLabel')}
+          </ThemePillButton>
+          {SORIMARU_THEME_CATEGORIES.map((theme) => {
+            const isSelected = selectedCategory === theme.apiCategory;
+            const labelKey = `${theme.id}Label`;
+            const descKey = `${theme.id}Desc`;
+            const label = (tData as any).has(labelKey) ? tData(labelKey as any) : theme.label;
+            const desc = (tData as any).has(descKey) ? tData(descKey as any) : theme.description;
+            return (
+              <ThemePillButton
+                key={theme.id}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(theme.apiCategory);
+                  setSearchQuery('');
+                }}
+                title={desc}
+                $selected={isSelected}
+              >
+                {label}
+              </ThemePillButton>
+            );
+          })}
+        </ScrollRail>
+      </RailNavigation>
 
     </FilterContainer>
   );

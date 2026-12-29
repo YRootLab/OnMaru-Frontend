@@ -44,6 +44,7 @@ export type TrendingSound = {
 
 export type PopularSound = TrendingSound & {
   story?: {
+    audioTitle?: string;
     storyId: string;
     title: string;
     category?: string;
@@ -69,6 +70,8 @@ export type PopularRegion = {
 export type PopularSoundsResponse = { items: PopularSound[]; basis?: string; languageStatus?: LanguageStatus };
 
 export type HomeReview = {
+  thumbnailUrl?: string | null;
+  isSample?: boolean;
   id: string;
   placeId: string;
   placeName: string;
@@ -93,7 +96,7 @@ export type HomeRepository = {
   listCuratedCourses(category?: string): Promise<HomeCursorPage<CuratedCourse>>;
   listCourseCategories(): Promise<{ items: CourseCategory[] }>;
   listTrendingSounds(): Promise<HomeCursorPage<TrendingSound>>;
-  listPopularSounds(input?: { limit?: number; window?: 'week' | 'all'; language?: string }): Promise<PopularSoundsResponse>;
+  listPopularSounds(input?: { category?: string; limit?: number; window?: 'week' | 'all'; language?: string }): Promise<PopularSoundsResponse>;
   listPopularRegions(): Promise<PopularRegionsResponse>;
   listLatestReviews(limit?: number): Promise<{ items: HomeReview[] }>;
 };
@@ -123,7 +126,7 @@ export function createHomeRepository(request: RequestFn = apiRequest): HomeRepos
     listPopularSounds(input = {}) {
       return request<PopularSoundsResponse>('/home/popular-sounds', {
         method: 'GET',
-        params: { limit: input.limit ?? 7, window: input.window ?? 'week', language: input.language ?? 'ko-KR' },
+        params: { category: input.category, limit: input.limit ?? 7, window: input.window ?? 'week', language: input.language ?? 'ko-KR' },
         cache: 'no-store',
       });
     },

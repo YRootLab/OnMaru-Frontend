@@ -42,7 +42,7 @@ describe('SoundConstellationSection props data flow', () => {
     vi.stubGlobal('fetch', fetch);
     const input = props();
     render(<SoundConstellationSection {...input} />);
-    expect(screen.getByText('25개 이야기')).toBeTruthy();
+    expect(screen.getByText('25편의 이야기')).toBeTruthy();
     expect(screen.getByText('3:05')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /궁궐 이야기/ }));
     expect(input.onSelectStory).toHaveBeenCalledWith(input.regionStoriesState.items[0]);
@@ -57,7 +57,7 @@ describe('SoundConstellationSection props data flow', () => {
     input.groupsState = { status: 'error', data: null, error: new Error('offline') };
     input.regionStoriesState = { status: 'idle', items: [], hasMore: false, loadingNext: false, error: null };
     render(<SoundConstellationSection {...input} />);
-    expect(screen.queryByText('0개 이야기')).toBeNull();
+    expect(screen.queryByText('0편의 이야기')).toBeNull();
     expect(screen.getByRole('button', { name: /서울/ }).textContent).not.toContain('0');
     fireEvent.click(screen.getByRole('button', { name: /서울/ }));
     expect(input.onRetry).toHaveBeenCalledOnce();
@@ -126,14 +126,14 @@ describe('SoundConstellationSection props data flow', () => {
     const nextPage = new Promise<SorimaruStoryPage>((resolve) => { resolveNext = resolve; });
     if (kind === 'empty') input.groupsState.data!.groups[0].regionCodes.push('second-returned-code');
     const listStories = vi.fn<SorimaruRepository['listStories']>()
-      .mockResolvedValueOnce({ items: kind === 'short' ? input.regionStoriesState.items : [], totalCount: kind === 'short' ? input.regionStoriesState.items.length : 0, nextCursor: kind === 'short' ? 'actual-next-cursor' : null, hasMore: kind === 'short' })
+      .mockResolvedValueOnce({ items: kind === 'short' ? input.regionStoriesState.items : [], totalCount: kind === 'short' ? 20 : 0, nextCursor: kind === 'short' ? 'actual-next-cursor' : null, hasMore: kind === 'short' })
       .mockReturnValueOnce(nextPage);
     const repository: SorimaruRepository = {
       listStories, getStoryDetail: vi.fn(), listRegionGroups: vi.fn().mockResolvedValue(input.groupsState.data),
       searchStoriesByKeyword: vi.fn(), listNearbyStories: vi.fn(), getRecommendations: vi.fn(),
     };
     const { container } = render(<RegionSection repository={repository} />);
-    await waitFor(() => expect(screen.getByText('25개 이야기')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(kind === 'short' ? '20편의 이야기' : '25편의 이야기')).toBeTruthy());
     expect(repository.listRegionGroups).toHaveBeenCalledOnce();
     expect(listStories).toHaveBeenCalledOnce();
     expect(repository.getStoryDetail).not.toHaveBeenCalled();
