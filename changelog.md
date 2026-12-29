@@ -8,6 +8,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- Ignore stale mock-login session flags whenever the real API is configured, preventing a development-only mock identity from turning a 401 personal stamp-book response into a full-page failure. The public catalog remains visible, and a regression test covers the stale-session case.
 - Prevented the stamp modal keyboard handler from intercepting keys originating in an open native reward dialog, and kept the 1121–1319px stamp grid within its available width.
 - Resolved PR #576 against current `develop` while retaining the Figma stamp-book layout and ordered cards with the shared server-code SVG manifest, reward, ranking, and eligibility behavior.
 - Made the region-goal completion copy follow the server requirement and added a focus trap plus duplicate-close guard to the stamp detail modal.
@@ -511,3 +512,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 - AI 여정 홈 검색창의 글자 크기와 추천 태그 간격을 조정했습니다.
 - 여정 대기 장면에서 온이가 한옥 골목과 전통시장 사이를 걷고 살피도록 분리 애니메이션을 적용하고, 질문 전송 직후 중복 전송을 막았습니다.
+
+# 2026-12-29
+
+- Restored the stamp-book link in the desktop navigation, mobile menu, and mobile tab bar. The shared header now remains visible on `/stamps`.
