@@ -65,7 +65,7 @@ export const ImageHero = styled.div<{ $bg: string | null }>`
   ${({ $bg }) =>
     $bg
       ? `background-image: url("${$bg}"); background-size: cover; background-position: center;`
-      : 'background: linear-gradient(135deg, ${surface.dark.app} 0%, ${surface.dark.card} 100%);'}
+      : `background: linear-gradient(135deg, ${surface.dark.app} 0%, ${surface.dark.card} 100%);`}
 
   &::after {
     content: '';

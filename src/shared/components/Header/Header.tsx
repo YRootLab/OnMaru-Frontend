@@ -565,8 +565,7 @@ export default function Header() {
   const pathname = usePathname();
   const isMapPage = pathname.startsWith("/map");
   const isLandingPage = pathname === "/";
-  const isSoriMaruPage =
-    pathname.startsWith("/sorimaru") || pathname.startsWith("/sorimaru");
+  const isSoriMaruPage = pathname.startsWith("/sorimaru");
   const recordNavigation = useMapEntranceStore((s) => s.recordNavigation);
   const resetJourney = useJourneyStore((s) => s.resetJourney);
   const { user, isLoggedIn } = useAuth();
