@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Award01Icon,
   BookOpen01Icon,
   Cancel01Icon,
   ChevronRightIcon,
@@ -703,7 +704,7 @@ export default function Header() {
 
   const isNavigationOpen = isMobileMenuOpen;
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/stamps")) {
+  if (pathname.startsWith("/admin")) {
     return null;
   }
 
@@ -814,6 +815,12 @@ export default function Header() {
               label: "K-마루",
               icon: Film01Icon,
               active: pathname.startsWith("/discover"),
+            },
+            {
+              href: "/stamps",
+              label: "수결첩",
+              icon: Award01Icon,
+              active: pathname.startsWith("/stamps"),
             },
           ].map((item) => {
             const isSelected = item.active;
@@ -1031,6 +1038,21 @@ export default function Header() {
                     }}
                   >
                     <HugeiconsIcon icon={Film01Icon} size={15} /> K-마루
+                  </span>
+                </MobileMenuLink>
+                <MobileMenuLink
+                  href="/stamps"
+                  $isLanding={usesDarkSurface}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <HugeiconsIcon icon={Award01Icon} size={15} /> 수결첩
                   </span>
                 </MobileMenuLink>
                 <MobileMenuLink

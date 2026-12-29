@@ -5,7 +5,7 @@ import React from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, SearchAreaIcon, UserIcon } from '@hugeicons/core-free-icons'
+import { Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, SearchAreaIcon, UserIcon } from '@hugeicons/core-free-icons'
 import { transientProps } from '@/design-system/styled';
 import { typographyRole } from '@/design-system/tokens';
 import { HanokIcon } from '@/features/map/components/HanokIcon';
@@ -61,7 +61,7 @@ const Nav = styled.nav`
   height: 100%;
   display: grid;
 
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   align-items: stretch;
 `;
 
@@ -123,6 +123,7 @@ export default function GlobalMobileTabs({ isLanding }: { isLanding: boolean }) 
     { href: '/', label: 'AI홈마루', icon: Home01Icon, active: pathname === '/' },
     { href: '/map', label: '지도마루', icon: MapIcon, active: pathname.startsWith('/map') },
     { href: '/discover', label: 'K-마루', icon: Film01Icon, active: pathname.startsWith('/discover') },
+    { href: '/stamps', label: '수결첩', icon: Award01Icon, active: pathname.startsWith('/stamps') },
     {
       href: isLoggedIn ? '/mypage' : '/auth/login',
       label: isLoggedIn ? '나의 마루' : '로그인',
