@@ -12,6 +12,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- 한옥 아카이브 섹션 순서를 바꿨다. 「한옥은 왜 이렇게 생겼을까」를 전국 한옥 지도 위로, 「한옥의 사계」를 그 바로 아래로 옮기고 사이드 목차 순서도 맞췄다.
 - Ignore stale mock-login session flags whenever the real API is configured, preventing a development-only mock identity from turning a 401 personal stamp-book response into a full-page failure. The public catalog remains visible, and a regression test covers the stale-session case.
 - Prevented the stamp modal keyboard handler from intercepting keys originating in an open native reward dialog, and kept the 1121–1319px stamp grid within its available width.
 - Resolved PR #576 against current `develop` while retaining the Figma stamp-book layout and ordered cards with the shared server-code SVG manifest, reward, ranking, and eligibility behavior.
