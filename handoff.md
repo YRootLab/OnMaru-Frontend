@@ -63,17 +63,17 @@
 - Targeted ESLint and TypeScript passed. The production build passed, and Playwright verified visible stamp navigation on `/ko/stamps` at 1280px and 390px against the restarted port 3001 server.
 - The first PR CI run caught the desktop header alignment test's stale five-item expectation after adding the stamp link; the test now expects six items and asserts the stamp navigation entry. Removed the unused `SearchAreaIcon` import identified by CodeQL.
 
-## 2026-12-30 production stamp integration
+## 2026-12-30 수결첩 운영 API 연동
 
-- Reviewed the supplied README, stamp guide, OpenAPI and examples against develop commit 04df368a. The existing repository already implements the plural eligibility query and the authenticated, CSRF-protected check-in request.
-- Ran the supplied public eligibility probe at 01:33 KST. The production map returned 20 HANOK places each in Jeonju and Seoul. Eligibility returned HTTP 200 with 40 NOT_ELIGIBLE results and zero eligible candidates in those samples. The payload matched the contract. The catalog classification and stamp eligibility differed for the sampled places. The backend cause is unverified.
-- Started npm run dev:prod-api -- --port 3118. The same-origin production proxy returned HTTP 200 for the map sample and stamp catalog. The catalog returned schema 1.3 with 12 stamps.
-- Focused Vitest run passed 77 tests across 23 files. Live check-in and stamp awards remain unverified because no eligible test place or authorized test account and setup were provided. Verification used public GETs only.
-- Chromium confirmed the unavailable message and absent check-in action on two map loads for an ID drawn from the live Jeonju list. The stamp book showed the live catalog stamp with its guest login label. A gray stamp asset returned 500 during the initial Next compilation and returned 200 on retry. Targeted ESLint passed.
-- TypeScript passed on rerun after Next generated its route types.
+- 제공된 README, 수결첩 가이드, OpenAPI, 예시를 develop 기준 코드와 대조했습니다. 기존 FE에는 복수 장소 인증 조회와 인증된 CSRF 보호 체크인 요청이 구현되어 있었습니다.
+- 01:33 KST 운영 공개 인증 조회에서 지도 API는 전주와 서울의 한옥 장소를 각각 20곳 반환했습니다. 인증 API는 HTTP 200과 계약에 맞는 응답을 반환했지만, 40곳 모두 `NOT_ELIGIBLE`이고 인증 가능한 후보는 없었습니다. 원인은 아직 확인되지 않았습니다.
+- `npm run dev:prod-api -- --port 3118`로 실행했습니다. 동일 출처 프록시에서 지도 샘플과 인장 목록이 HTTP 200을 반환했고, 인장 목록은 schema 1.3의 12종이었습니다.
+- Vitest 23개 파일, 77개 테스트와 수정 파일 ESLint, TypeScript 검사가 통과했습니다. 실제 체크인과 인장 지급은 인증 가능한 테스트 장소와 권한 있는 테스트 계정·설정이 없어 검증하지 않았습니다. 운영 공개 GET만 사용했습니다.
+- Chromium에서 운영 전주 목록의 장소 ID로 두 번 조회해 인증 불가 안내와 버튼 비노출을 확인했습니다. 수결첩에서는 운영 인장 목록과 비회원 로그인 안내를 확인했습니다. 회색 인장 이미지는 최초 Next 컴파일 중 500 이후 재시도 시 200을 반환했습니다.
+- Next가 route types를 생성한 뒤 TypeScript 검사가 통과했습니다.
 
-## 2026-12-30 planner production integration
+## 2026-12-30 플래너 운영 API 연동
 
-- Planner production integration started from 04df368a using the 2026-12-30 backend handoff. Production writes and authenticated socket verification require dedicated accounts and a user-created room.
+- 2026-12-30 백엔드 인계와 develop 코드 기준으로 플래너 API 연동을 시작했습니다. 운영 쓰기와 인증된 WebSocket 검증에는 전용 계정과 사용자가 직접 만든 테스트 방이 필요합니다.
 
-- Planner preview uses npm run dev:prod-api -- --port 3119. Anonymous GET verified the shared illustration (200 PNG), and trips, overview, and coverage all returned 401 LOGIN_REQUIRED. The localized planner route rendered HTTP 200. No production mutations or authenticated sockets were exercised.
+- `npm run dev:prod-api -- --port 3119` 미리 보기에서 공개 삽화는 HTTP 200 PNG를 반환했습니다. 여행 목록, 전체 지도 개요, 지역 커버리지는 모두 `401 LOGIN_REQUIRED`였습니다. 로케일 플래너 경로는 HTTP 200으로 렌더링됐습니다. 운영 변경 요청과 인증된 소켓은 실행하지 않았습니다.

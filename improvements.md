@@ -160,4 +160,4 @@ Backlog for follow-up improvements that are useful but not required to resume th
 
 - Initialized shared harness entry files and continuity documents.
 
-- Planner production verification needs two dedicated test accounts and a user-created private room. Verify edit ordering, conflicts, response-loss retry, reconnect, and revision recovery. Remaining API screen work includes room creation and invites, lease-backed move and memo, review and exports, AI conversations, and diary.
+- 플래너 운영 검증에는 전용 테스트 계정 2개와 사용자가 만든 비공개 방이 필요합니다. 편집 순서, 충돌, 응답 유실 재시도, 재접속, revision 복구를 확인해야 합니다. 남은 화면 연동은 방 생성·초대, 임대 기반 이동·메모, 검토·내보내기, AI 대화, 일기입니다.
