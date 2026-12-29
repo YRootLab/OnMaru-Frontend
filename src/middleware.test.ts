@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { middleware } from './middleware';
+import { config, middleware } from './middleware';
 
 describe('Sorimaru media policy', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -34,5 +34,17 @@ describe('Sorimaru media policy', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('returns JSON 400 for malformed encoded proxy paths', async () => {
+    const response = middleware(new NextRequest('http://localhost:3000/api/proxy/%E0%A4%A'));
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get('content-type')).toContain('application/json');
+    await expect(response.json()).resolves.toEqual({ error: 'Bad Request' });
+  });
+
+  it('runs the proxy path matcher even for prefetch requests', () => {
+    expect(config.matcher).toContain('/api/proxy/:path*');
   });
 });

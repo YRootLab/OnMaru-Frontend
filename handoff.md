@@ -1,3 +1,28 @@
+# Current work: PR #575 review follow-up
+
+- Verified valid findings and fixed detail SEO fallback, page-scoped metadata, GraphQL pagination and response mapping, request field-count limit, rate-map capacity, proxy matcher/decoding, and journey stream cleanup.
+- Verification passed: 25 focused tests, TypeScript `--noEmit`, touched-file ESLint, and `npm run build` (113 static pages; `/api/graphql`, `/robots.txt`, and `/sitemap.xml` emitted). No live upstream/API smoke test was run.
+- Kept `/admin` crawlable so crawlers can read middleware `X-Robots-Tag: noindex`; `robots.txt` still disallows `/api`. Locale-aware `buildAlternates(pathname, locale)` already exists and public route metadata callers pass `params.locale`.
+- PR #575 remains open against `develop`; existing GitHub inline threads were already resolved. Update the PR description template and recheck CI/review state after publishing this follow-up.
+
+# Current work: PR #576 stamp-book conflict resolution
+
+- Follow-up review verification: ranking withdrawal, server-driven region goal copy, `overflow-x: clip`, and the close ref guard are already present. The medium desktop grid now uses four columns from 1121–1319px; loading cards share the same `StampsGrid`. Native reward dialog key events bypass the stamp modal keyboard handler, with focused coverage added.
+- Re-run stamp tests, TypeScript, touched-file ESLint, and production build; then push the reviewed follow-up and resolve the new open PR thread after validation.
+- Branch: `feature/stamp-book-figma` (`f326b63f`), based on the earlier `develop` revision `50e7993c`.
+- Merged current `origin/develop` (`4e1a54ff`) to bring the branch current with the merged SEO work. The Figma layout remains, while stamp cards use the current server-code color/gray SVG manifest and retain login, eligibility, reward, and ranking flows.
+- The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed. Merge commit `213e8516` is pushed, and GitHub reports no branch conflicts.
+- Follow-up review fixes: the completed region-goal copy now uses `requiredRegionCount`; the stamp detail modal traps Tab focus and uses a shared ref guard against duplicate close callbacks. The reward dialog and ranking withdrawal path were already present after the develop merge. Added focused tests for the goal copy and focus wrapping.
+- Verification: 74 tests across 22 stamp test files, touched-file ESLint, TypeScript `--noEmit`, and `npm run build` passed. Push these follow-up fixes, resolve verified review threads, and check the updated PR CI and approval status.
+
+# Completed work: PR #574 SEO review follow-up
+
+- Updated `yshls/seoaeo` with latest `origin/develop` (merge commit `58f3f27b`).
+- Added locale-aware canonical and Open Graph URLs to public route metadata, including localized homepage, discover, hanok, journey, map, seasons, SoriMaru, stamps, works and detail routes. Robots now disallows only `/api`, leaving middleware `X-Robots-Tag` available for private routes.
+- `seo.test.ts`, touched-file ESLint, TypeScript and production build passed. Local HTTP checks confirmed canonical and `og:url` on `/ja/discover`, `/en/sorimaru` and `/ko/stamps`; robots.txt lists only `/api` as disallowed.
+- The new CodeRabbit FAQ finding was valid: translated the FAQ content for all four locales and made the WebPage JSON-LD language follow the route locale. JSON parse checks passed for all locale message files; targeted lint, SEO/middleware tests (5), TypeScript and production build passed. HTTP checks returned 200 and the correct FAQ title for `/ko`, `/en`, `/ja` and `/zh`.
+- Pushed commit `1ed174dd` to PR #574, resolved all four inline review conversations, and confirmed the PR merged to `develop` as `4e1a54ff` on 2026-12-29.
+
 # Stamp book #1009 integration
 
 ## 2026-12-29 · Stamp 3001 stale mock session fix

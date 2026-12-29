@@ -15,7 +15,8 @@ import { useStampRanking } from '../presentation/useStampRanking';
 import { mergeStampCatalog, resolveStampBookViewState } from '../domain/stampRules';
 import type { StampCatalogResponse, StampCollectionView, StampDef, StampRewardProgress } from '../domain/models';
 import { StampSkeleton } from './StampBookSkeleton';
-import { STAMP_CODES } from '../presentation/stampArtwork';
+import { getStampDisplayOrder, STAMP_CODES } from '../presentation/stampArtwork';
+import { getRegionGoalDescription } from '../presentation/regionGoalCopy';
 import { StampRewardDialog } from './StampRewardDialog';
 import StampLeaderboard from './StampLeaderboard';
 import StampCard from './StampCard';
@@ -93,8 +94,8 @@ const Root = styled.main`
     [data-stamp-condition] { grid-row: 5; margin-top: 7px; }
   }
 
-  @media (max-width: 375px) {
-    [data-stamp-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 560px) {
+    [data-stamp-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 `;
 
@@ -214,9 +215,9 @@ const Layout = styled.div`
   min-height: 876px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(290px, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(340px, 444px) minmax(0, 876px);
 
-  @media (max-width: 900px) {
+  @media (max-width: 1120px) {
     grid-template-columns: 1fr;
   }
 `;
@@ -559,6 +560,10 @@ const StampsGrid = styled.div`
   gap: 17px 2px;
   padding-top: 15px;
 
+  @media (min-width: 1121px) and (max-width: 1319px) {
+    grid-template-columns: repeat(4, minmax(112px, 1fr));
+  }
+
   @media (max-width: 820px) {
     grid-template-columns: repeat(4, minmax(112px, 1fr));
   }
@@ -650,7 +655,9 @@ export function StampBookView({
   const visitedRegionCount = collection.summary.visitedRegionCount;
   const requiredRegionCount = collection.summary.requiredRegionCount || 5;
   const remainingRegions = Math.max(requiredRegionCount - visitedRegionCount, 0);
-  const stamps = collection.stamps;
+  const stamps = collection.stamps
+    .slice()
+    .sort((left, right) => getStampDisplayOrder(left.id) - getStampDisplayOrder(right.id));
   const nightStamp = stamps.find((stamp) => stamp.id === 'stamp_night_hanok') ?? null;
   const activeModalCollected = activeModalStamp
     ? stamps.find((stamp) => stamp.id === activeModalStamp.id)?.collected ?? null
@@ -700,9 +707,7 @@ export function StampBookView({
           <GoalDescription>
             {loading ? <StampSkeleton $width={200} $height={46} /> : personalStateLocked
               ? '로그인하고 나의 방문 권역을 확인해 보세요.'
-              : remainingRegions > 0
-              ? `서로 다른 권역의 한옥을 찾아보세요.\n새 권역 ${remainingRegions}곳을 더 방문하면 돼요.`
-              : '다섯 권역 방문을 모두 달성했어요.\n팔도어보 획득 여부를 확인해 보세요.'}
+              : getRegionGoalDescription(remainingRegions, requiredRegionCount)}
           </GoalDescription>
           </div>
 

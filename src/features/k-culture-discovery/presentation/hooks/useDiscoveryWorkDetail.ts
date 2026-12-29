@@ -1,7 +1,22 @@
-import { useState, useEffect } from 'react';
-import { getDiscoveryWorkDetail } from '../../application/useCases';
-import { isOnmaruApiError } from '@/lib/api/errors';
-import type { WorkDetail } from '../../domain/types';
+import { useQuery } from '@apollo/client/react';
+import { GET_WORK } from '@/lib/graphql/queries';
+import type { Artist, WorkDetail, WorkType } from '../../domain/types';
+
+interface WorkDetailQueryData {
+  work: {
+    workId: string;
+    title: string;
+    englishTitle: string | null;
+    type: string;
+    releaseYear: number | null;
+    artwork: string | null;
+    artists: Artist[];
+    publicPlaceCount: number;
+    workTags: string[];
+    summaryPoints: string[];
+    officialPageUrl: string | null;
+  } | null;
+}
 
 export interface UseDiscoveryWorkDetailResult {
   work: WorkDetail | null;
@@ -11,44 +26,34 @@ export interface UseDiscoveryWorkDetailResult {
 }
 
 export function useDiscoveryWorkDetail(workId: string): UseDiscoveryWorkDetailResult {
-  const [work, setWork] = useState<WorkDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isNotFound, setIsNotFound] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const { data, loading, error } = useQuery<WorkDetailQueryData>(GET_WORK, {
+    variables: { id: workId },
+    skip: !workId,
+  });
 
-  useEffect(() => {
-    if (!workId) return;
-    let ignore = false;
-    setIsLoading(true);
-    setIsNotFound(false);
-    setIsError(false);
-    setWork(null);
+  const raw = data?.work;
+  const work: WorkDetail | null = raw
+    ? {
+        workId: raw.workId,
+        canonicalTitle: raw.title,
+        englishTitle: raw.englishTitle,
+        type: raw.type as WorkType,
+        releaseYear: raw.releaseYear ?? null,
+        artists: raw.artists,
+        workArtwork: raw.artwork ?? null,
+        publicPlaceCount: raw.publicPlaceCount,
+        workTags: raw.workTags,
+        summaryPoints: raw.summaryPoints ?? [],
+        officialPageUrl: raw.officialPageUrl ?? null,
+        metadataSources: [],
+        placesHref: '',
+      }
+    : null;
 
-    getDiscoveryWorkDetail(workId)
-      .then((data) => {
-        if (!ignore) {
-          if (data) {
-            setWork(data);
-          } else {
-            setIsNotFound(true);
-          }
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          if (isOnmaruApiError(err) && err.status === 404) {
-            setIsNotFound(true);
-          } else {
-            setIsError(true);
-          }
-        }
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false);
-      });
-
-    return () => { ignore = true; };
-  }, [workId]);
-
-  return { work, isLoading, isNotFound, isError };
+  return {
+    work,
+    isLoading: loading,
+    isNotFound: !loading && !error && !raw,
+    isError: !!error,
+  };
 }
