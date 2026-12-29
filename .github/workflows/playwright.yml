@@ -11,8 +11,7 @@ on:
       - master
 
 env:
-  # Use the repository fixtures, including fixture-need-state, in this build only.
-  NEXT_PUBLIC_API_URL: ''
+  NEXT_PUBLIC_API_URL: '/api/proxy'
 
 jobs:
   Playwright:
