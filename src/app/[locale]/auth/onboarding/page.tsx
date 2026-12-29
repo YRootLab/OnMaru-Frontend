@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
@@ -176,7 +177,7 @@ const StartButton = styled.button<{ disabled: boolean }>`
   }
 `;
 
-export default function OnboardingPage() {
+function OnboardingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextUrl = safeNext(searchParams.get('next'));
@@ -299,5 +300,13 @@ export default function OnboardingPage() {
         </StartButton>
       </Card>
     </PageWrapper>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={null}>
+      <OnboardingPageContent />
+    </Suspense>
   );
 }
