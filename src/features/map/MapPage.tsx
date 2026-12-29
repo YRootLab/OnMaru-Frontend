@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import styled from '@emotion/styled';
 import type { Item, PlaceCategory } from './types';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronLeftIcon, LocateFixedIcon } from '@hugeicons/core-free-icons'
 
@@ -296,7 +296,6 @@ export default function MapPage() {
   const panelOpen = useMapStore((s) => s.panelOpen);
   const detailId = useMapStore((s) => s.detailId);
   const popularPanelOpen = useMapStore((s) => s.popularPanelOpen);
-  const isWarmthWriteOpen = useMapStore((s) => s.isWarmthWriteOpen);
   const isLocating = useMapStore((s) => s.isLocating);
   const requestMyLocation = useMapStore((s) => s.requestMyLocation);
 

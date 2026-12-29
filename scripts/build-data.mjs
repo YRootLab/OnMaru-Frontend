@@ -14,10 +14,8 @@ import {
   detailPetTour,
   areaBasedList,
   CATEGORY_MAPPINGS,
-  parseHanokQuery,
   getCallStats,
   itemsOf,
-  totalOf,
   stripTags,
   toHttps,
 } from './lib/tourapi.mjs';

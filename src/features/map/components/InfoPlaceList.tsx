@@ -182,18 +182,6 @@ const FestivalSection = styled.div`
   padding: 8px 0 6px;
 `;
 
-const EmptyBox = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 20px;
-  text-align: center;
-  gap: 8px;
-  color: ${meok[500]};
-  font-size: ${typographyRole.bodySm.fontSize};
-`;
-
 const RetryBtn = styled.button`
   display: inline-flex;
   align-items: center;

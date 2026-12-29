@@ -19,9 +19,6 @@ interface SorimaruBackgroundStageProps {
 
 type BackgroundVariables = CSSProperties & Record<`--sorimaru-bg-${string}`, string>;
 
-const DECKLE_EDGE_PATH =
-  'M18 0 L14 55 L20 110 L16 165 L22 220 L15 275 L19 330 L13 385 L21 440 L17 495 L14 550 L20 605 L16 660 L23 715 L15 770 L18 825 L12 880 L20 935 L16 990 L22 1045 L14 1100 L19 1155 L17 1200';
-
 export function SorimaruBackgroundStage({
   variant,
   selectedCategory,

@@ -3,7 +3,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
-import { lightPalette, meok, typographyRole } from '@/design-system/tokens';
+import { lightPalette, meok } from '@/design-system/tokens';
 
 const Lead = styled.p`
   font-size: clamp(0.875rem, 1.25vw, 1.05rem);
