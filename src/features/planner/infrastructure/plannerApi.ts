@@ -25,6 +25,7 @@ export const plannerApi: Planner = {
   save: (id, body) => data(plan(id) + '/commands', { method: 'POST', csrf: true, body }),
   changes: (id, after, signal) => data(plan(id) + '/changes', { params: { after, limit: 100 }, signal }),
   subscribe(trip, receive) {
+    let active = true;
     let socket: WebSocket;
     try {
       const url = new URL(process.env.NEXT_PUBLIC_PLANNER_WS_API_URL || getApiV1BaseUrl());
@@ -37,8 +38,8 @@ export const plannerApi: Planner = {
       url.searchParams.set('planner', '1');
       socket = new WebSocket(url);
     } catch {
-      queueMicrotask(() => receive({ type: 'closed' }));
-      return () => {};
+      queueMicrotask(() => { if (active) receive({ type: 'closed' }); });
+      return () => { active = false; };
     }
     let welcomed = false;
     socket.onclose = () => receive({ type: 'closed' });
@@ -48,6 +49,11 @@ export const plannerApi: Planner = {
       try { frame = JSON.parse(raw); } catch { return; }
       if (!isRecord(frame) || frame.v !== 1 || !isRecord(frame.payload)) return;
       if (frame.type === 'WELCOME') welcomed = isRecord(frame.payload.room) && frame.payload.room.id === trip.roomId;
+      if (welcomed && ((frame.type === 'EVENT' && frame.payload.eventType === 'ROOM_CLOSED')
+        || (frame.type === 'ERROR' && (frame.payload.code === 'ROOM_CLOSED' || frame.payload.code === 'ROOM_EXPIRED')))) {
+        receive({ type: 'ended' });
+        return;
+      }
       const { planId, roomId, revision, sessionId } = frame.payload;
       if (!welcomed || planId !== trip.planId || typeof revision !== 'number'
         || !Number.isSafeInteger(revision) || revision < 1) return;

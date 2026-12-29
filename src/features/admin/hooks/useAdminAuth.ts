@@ -104,16 +104,24 @@ export function useAdminAuth() {
     }
   }, [setUser]);
 
-  const logout = useCallback(async () => {
-    await adminLogout();
+  const expireSession = useCallback(() => {
     removeAccessToken();
     setUser(null);
     router.push('/admin/login');
   }, [router, setUser]);
 
+  const logout = useCallback(async () => {
+    setUser(null);
+    try {
+      await adminLogout();
+    } finally {
+      expireSession();
+    }
+  }, [expireSession, setUser]);
+
   const role: AdminRole = user?.role ?? 'USER';
   const isAdmin = role === 'ADMIN';
   const isEditor = role === 'EDITOR' || role === 'ADMIN';
 
-  return { user, role, isAdmin, isEditor, isLoading, login, logout };
+  return { user, role, isAdmin, isEditor, isLoading, login, logout, expireSession };
 }

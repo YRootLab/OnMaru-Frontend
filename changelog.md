@@ -1,5 +1,12 @@
 # changelog.md
 
+## FE-1008 planner collaboration
+
+- Coalesce duplicate revision notices during an in-flight refresh and preserve the confirmed schedule until a current snapshot arrives.
+- Revalidate access on disconnect, clear terminated schedules, and release the active subscription and retries.
+- Complete paged revision-gap reads and narrow the helper's dependency to the change-history port, correcting the PR #591 TypeScript failure.
+- Add offline collaboration, schedule UI and measurement fixtures.
+
 ## 수결첩 지도 인증 대상 연동
 
 - 지도 상세에서 공개 카탈로그 장소 ID로 인증 가능 여부를 조회합니다. 서버가 인증 불가로 응답하면 안내를 표시하고 인증 버튼을 숨깁니다. 인증 가능한 장소는 기존 로그인 보호 체크인 흐름을 사용합니다.
@@ -11,6 +18,8 @@
 Lightweight human-readable summary of meaningful repository changes. This does not replace Git history.
 
 ## [Unreleased]
+
+- Playwright CI waits for the built Next.js app and reports test failures while retaining the browser report.
 
 - 수결첩 화면의 전용 상단 메뉴바를 없애고 `수결첩`·`여행 플래너`(`/planner`)·`여행과 활동`을 전역 헤더, 지도 메뉴, 모바일 하단 탭에서 이동하게 했다.
 
@@ -527,6 +536,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - 데스크톱 내비게이션, 모바일 메뉴, 하단 탭에 수결첩 링크를 복구했습니다. `/stamps`에서도 공통 헤더가 유지됩니다. 데스크톱 내비게이션과 모바일 메뉴에서 플래너 경로로 이동할 수 있습니다.
 
 - 운영 API 기반 여행 플래너 경로를 추가했습니다. 기존 여행 조회, 장소 검색, 방문 미리 보기와 확정, 일정 revision 기반 갱신을 지원합니다.
+
+- FE-1008: Added an administrator-only travel planner status panel to the admin dashboard. It shows server health, database sample time, queue metrics, and process counters, and pauses polling in hidden tabs.
 
 ## Planner error recovery compatibility
 

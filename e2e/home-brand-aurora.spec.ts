@@ -10,17 +10,20 @@ const horizontalTravel = async (page: Page, selector: string) => {
     });
 
     const xPositions = transforms.map((transform) => {
-      const match = transform.match(/translate3d\((-?[\d.]+)%/);
+      const match = transform.match(/translate(?:3d|X)?\((-?[\d.]+)%/);
       return match ? Number(match[1]) : 0;
     });
 
+    expect(xPositions.length).toBeGreaterThanOrEqual(2);
     return Math.max(...xPositions) - Math.min(...xPositions);
   });
 };
 
 test('home brand colors drift far enough to feel like slow-moving clouds', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('onmaru-color-mode', 'light'));
   await page.goto('/');
 
+  await expect(page.getByTestId('home-brand-aurora')).toBeVisible();
   const primaryTravel = await horizontalTravel(page, '[data-aurora-layer="primary"]');
   const warmthTravel = await horizontalTravel(page, '[data-aurora-layer="warmth"]');
 

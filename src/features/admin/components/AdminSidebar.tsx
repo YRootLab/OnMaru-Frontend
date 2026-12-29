@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { palette, meok } from '@/design-system/tokens';
 import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
+import styles from './AdminSidebar.module.css';
 import { useAdminNavigationCounts } from '@/features/admin/hooks/useAdminNavigationCounts';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, ArrowLeftRightIcon, DashboardCircleIcon, Database01Icon, FlameIcon, Logout01Icon, MagicWand01Icon, UsersIcon } from '@hugeicons/core-free-icons'
@@ -71,10 +72,8 @@ export const AdminSidebar: React.FC = () => {
 
   return (
     <aside
+      className={styles.sidebar}
       style={{
-        width: '240px',
-        height: '100vh',
-        position: 'fixed',
         left: 0,
         top: 0,
         backgroundColor: '#FFFFFF',

@@ -1,9 +1,42 @@
 import { expect, test } from '@playwright/test';
+import { fixtureConversationRepository as fixture } from '../src/features/journey-curator/infrastructure/conversationHttpRepository';
 
 test('need-state chip edits submit a new refinement turn', async ({ page }) => {
   const hydrationErrors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error' && message.text().includes('Hydration failed')) hydrationErrors.push(message.text());
+  });
+
+  const explorationId = 'fixture-need-state';
+  const api = '**/api/v1/explorations/' + explorationId;
+  const snapshot = await fixture.getExploration(explorationId);
+  const submitted: string[] = [];
+  await page.route('**/auth/csrf', route => route.fulfill({
+    json: { headerName: 'X-CSRF-Token', token: crypto.randomUUID() },
+  }));
+  await page.route(api, route => route.fulfill({ json: snapshot }));
+  await page.route(api + '/turns**', async route => {
+    const request = route.request();
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON();
+      submitted.push(body.query);
+      const accepted = await fixture.createTurn({
+        ...body, explorationId, idempotencyKey: request.headers()['idempotency-key'],
+      });
+      await route.fulfill({ status: 202, json: accepted });
+      return;
+    }
+    await route.fulfill({ json: await fixture.listTurns({ explorationId }) });
+  });
+  await page.route(api + '/runs/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    const runId = path.split('/runs/')[1].split('/')[0];
+    if (path.endsWith('/events')) {
+      const data = { schemaVersion: '1.3', runId, sequence: 1, status: 'COMPLETED', outcome: 'PROPOSAL' };
+      return route.fulfill({ contentType: 'text/event-stream',
+        body: 'id: 1\nevent: run.terminal\ndata: ' + JSON.stringify(data) + '\n\n' });
+    }
+    return route.fulfill({ json: { ...snapshot.latestRun, runId } });
   });
 
   await page.goto('/ko/journey?exploration=fixture-need-state', { waitUntil: 'domcontentloaded' });
@@ -18,6 +51,7 @@ test('need-state chip edits submit a new refinement turn', async ({ page }) => {
   await composer.fill('사찰 말고 한옥으로 바꿔줘');
   await page.getByRole('button', { name: '보내기' }).click();
 
-  await expect(page.getByText('사찰 말고 한옥으로 바꿔줘', { exact: true })).toBeVisible();
+  await expect.poll(() => submitted).toEqual(['사찰 말고 한옥으로 바꿔줘']);
+  await expect(page.getByText('사찰 말고 한옥으로 바꿔줘', { exact: true }).first()).toBeVisible();
   expect(hydrationErrors).toEqual([]);
 });

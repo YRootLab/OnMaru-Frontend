@@ -9,7 +9,7 @@ export type Page = {
 export type Place = { placeId: string; catalogRevisionId?: string; name: string; address: string };
 export type Command = ReturnType<typeof appendVisit>;
 export type Preview = { opId: string; atRevision: number; days: { dayId: string; visits: { visitKey: string; arrivalMin: number; departureMin: number }[] }[] };
-export type Signal = { type: 'ready' | 'head'; revision: number } | { type: 'closed' };
+export type Signal = { type: 'ready' | 'head'; revision: number } | { type: 'closed' } | { type: 'ended' };
 
 export interface Planner {
   list(cursor?: string, signal?: AbortSignal): Promise<{ items: Trip[]; nextCursor: string | null }>;
@@ -37,7 +37,8 @@ export function appendVisit(page: Page, day: Day, place: Place, stayMin: number,
 }
 
 export async function catchUp(api: Pick<Planner, 'changes'>, id: string, revision: number, target: number, signal: AbortSignal) {
-  while (revision + 1 < target) {
+  if (revision + 1 >= target) return;
+  while (!signal.aborted && revision < target) {
     const changes = await api.changes(id, revision, signal);
     if (!changes.items.every((item, index) => item.revision === revision + index + 1)
       || changes.throughRevision !== revision + changes.items.length

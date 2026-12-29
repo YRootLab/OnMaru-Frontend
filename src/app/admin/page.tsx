@@ -11,6 +11,8 @@ import { meok, palette } from '@/design-system/tokens';
 import { StatCard } from '@/features/admin/components/StatCard';
 import { EmptyState } from '@/features/admin/components/EmptyState';
 import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
+import { AdminPlannerPanel } from '@/features/admin/presentation/AdminPlannerPanel';
+import { readAdminPlannerStatus } from '@/features/admin/infrastructure/adminPlannerStatusRepository';
 import { getDashboardSummary } from '@/features/admin/api/adminApi';
 import type { DashboardSummary } from '@/features/admin/api/adminApi';
 import { getPipelineStatusPresentation } from '@/features/admin/services/adminPipelinePresentation';
@@ -28,7 +30,7 @@ function formatPipelineDate(value: string | null | undefined): string {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const { isAdmin } = useAdminAuth();
+  const { isAdmin, isLoading, user, expireSession } = useAdminAuth();
 
   const [dashboardData, setDashboardData] = useState<DashboardSummary | null>(null);
 
@@ -46,6 +48,9 @@ export default function AdminDashboardPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+      {isAdmin && !isLoading && user && (
+        <AdminPlannerPanel key={user.id} read={readAdminPlannerStatus} reauthenticate={expireSession} />
+      )}
       {}
       <section
         style={{

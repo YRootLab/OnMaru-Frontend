@@ -25,4 +25,13 @@ describe('planner commands', () => {
     await catchUp({ changes }, 'trip', 41, 45, signal);
     expect(changes.mock.calls).toEqual([['trip', 41, signal], ['trip', 42, signal]]);
   });
+
+  it('reads the last history page when the first page ends immediately before the target', async () => {
+    const changes = vi.fn<Planner['changes']>()
+      .mockResolvedValueOnce({ items: [{ revision: 42 }], throughRevision: 42, hasMore: true })
+      .mockResolvedValueOnce({ items: [{ revision: 43 }], throughRevision: 43, hasMore: false });
+    const signal = new AbortController().signal;
+    await catchUp({ changes }, 'trip', 41, 43, signal);
+    expect(changes.mock.calls).toEqual([['trip', 41, signal], ['trip', 42, signal]]);
+  });
 });
