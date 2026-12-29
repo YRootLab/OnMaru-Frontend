@@ -7,9 +7,9 @@ import { buildSeasonsGuide, SEASON_PLACE_IDS } from '@/features/seasons/applicat
 import { getSeasonPlaceDetails } from '@/features/seasons/infrastructure/getSeasonPlaceDetails';
 import { seasonForMonth, SEASON_ORDER } from '@/features/seasons/domain/seasons';
 
-import { OG_IMAGE } from '@/shared/utils/seo';
+import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: '한옥도감 — 실시간 전국 전통 한옥 & 문화유산 도감 | 온마루',
   description:
     'TourAPI 4.0 기반 실시간 한옥 공공건축물, 궁궐, 고택, 서원, 한옥마을 정보를 제공하는 디지털 한옥도감입니다.',
@@ -20,6 +20,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return withLocalizedMetadata(pageMetadata, '/hanok', locale);
+}
 
 export default async function HanokPage({
   searchParams,

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import JourneyHome from '@/features/journey-curator/components/JourneyHome';
 import JsonLd from '@/shared/components/JsonLd';
-import { OG_IMAGE } from '@/shared/utils/seo';
+import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
-export const metadata: Metadata = {
+const pageMetadata: Metadata = {
   title: '온마루 — 한옥의 온기를 잇다',
   description:
     '온마루는 한옥과 한국 문화유산을 탐색하고, 장소 이야기와 오디오 도슨트, 여행 여정을 연결하는 문화관광 플랫폼입니다.',
@@ -14,6 +14,11 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return withLocalizedMetadata(pageMetadata, '', locale);
+}
 
 const websiteJsonLd = {
   '@context': 'https://schema.org',
