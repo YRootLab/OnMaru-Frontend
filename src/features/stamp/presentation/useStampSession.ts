@@ -2,20 +2,27 @@
 
 import { useCallback, useEffect } from 'react';
 import { loadPersonalStampBook } from '../application/loadStampBook';
-import type { StampCatalogResponse } from '../domain/models';
+import type { StampBookResponse, StampCatalogResponse } from '../domain/models';
 import { browserLegacyStampStorage } from '../infrastructure/legacyStampStorage';
-import { stampHttpRepository } from '../infrastructure/stampHttpRepository';
+import { defaultStampRepository } from '../infrastructure/stampRepository';
+import { getStampClientSession, subscribeStampAccountChange } from '../infrastructure/stampClientSession';
 import { useStampStore } from './useStampStore';
+
+subscribeStampAccountChange(() => useStampStore.getState().clearPrivateState());
+const loadingBooks = new WeakMap<AbortSignal, Promise<StampBookResponse | null>>();
+let bookRequest = 0;
 
 interface UseStampSessionOptions {
   authLoading: boolean;
   loggedIn: boolean;
+  accountId?: string | null;
   initialCatalog?: StampCatalogResponse | null;
 }
 
 export function useStampSession({
   authLoading,
   loggedIn,
+  accountId = null,
   initialCatalog = null,
 }: UseStampSessionOptions) {
   const catalog = useStampStore((state) => state.catalog);
@@ -28,7 +35,7 @@ export function useStampSession({
   const refreshCatalog = useCallback(async () => {
     useStampStore.getState().setCatalogLoading(true);
     try {
-      const nextCatalog = await stampHttpRepository.getCatalog();
+      const nextCatalog = await defaultStampRepository.getCatalog();
       useStampStore.getState().setCatalog(nextCatalog);
       return nextCatalog;
     } catch (error) {
@@ -40,21 +47,26 @@ export function useStampSession({
   }, []);
 
   const refreshBook = useCallback(async () => {
+    const signal = getStampClientSession(accountId);
+    if (!signal) return null;
+    const requestVersion = ++bookRequest;
     useStampStore.getState().setBookLoading(true);
     try {
       const nextBook = await loadPersonalStampBook(
-        stampHttpRepository,
+        defaultStampRepository,
         browserLegacyStampStorage,
+        signal,
       );
-      useStampStore.getState().setBook(nextBook);
+      signal.throwIfAborted();
+      if (requestVersion === bookRequest) useStampStore.getState().setBook(nextBook);
       return nextBook;
     } catch (error) {
-      useStampStore.getState().setBookError(error);
+      if (!signal.aborted && requestVersion === bookRequest) useStampStore.getState().setBookError(error);
       throw error;
     } finally {
-      useStampStore.getState().setBookLoading(false);
+      if (!signal.aborted && requestVersion === bookRequest) useStampStore.getState().setBookLoading(false);
     }
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     if (initialCatalog) useStampStore.getState().setCatalog(initialCatalog);
@@ -67,13 +79,12 @@ export function useStampSession({
   }, [initialCatalog, refreshCatalog]);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!loggedIn) {
-      useStampStore.getState().clearPrivateState();
-      return;
-    }
-    void refreshBook().catch(() => undefined);
-  }, [authLoading, loggedIn, refreshBook]);
+    const signal = getStampClientSession(accountId);
+    if (authLoading || !loggedIn || !signal || useStampStore.getState().book || loadingBooks.has(signal)) return;
+    const pending = refreshBook().finally(() => loadingBooks.delete(signal));
+    loadingBooks.set(signal, pending);
+    void pending.catch(() => undefined);
+  }, [accountId, authLoading, loggedIn, refreshBook]);
 
   return {
     catalog,

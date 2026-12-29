@@ -66,7 +66,7 @@ const RadialOverlay = styled.div`
   background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 60%, rgba(255, 244, 235, 0.8) 100%);
 
   [data-theme='dark'] & {
-    background: radial-gradient(circle, rgba(33, 39, 52, 0.4) 0%, transparent 60%, rgba(23, 30, 43, 0.8) 100%);
+    background: radial-gradient(circle, rgba(41, 41, 41, 0.4) 0%, transparent 60%, rgba(32, 32, 32, 0.8) 100%);
   }
 `;
 

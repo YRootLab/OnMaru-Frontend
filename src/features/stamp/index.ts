@@ -6,5 +6,7 @@ export { default as StampLeaderboard } from './components/StampLeaderboard';
 export { useStampStore } from './presentation/useStampStore';
 export { useStampSession } from './presentation/useStampSession';
 export { useStampRanking } from './presentation/useStampRanking';
+export { useStampRewards } from './presentation/useStampRewards';
+export { createStampRewardActions, stampRewardsEnabled } from './application/rewardFeature';
 export * from './types';
 export * from './data/stampDefs';

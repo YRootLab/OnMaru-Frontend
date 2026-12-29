@@ -24,11 +24,11 @@ const PageWrap = styled.div`
   width: min(calc(100% - 32px), 1140px);
   max-width: 1140px;
   margin: 0 auto;
-  padding-top: 64px;
+  padding-top: 8px;
   padding-bottom: 80px;
 
   @media (min-width: 768px) {
-    padding-top: 80px;
+    padding-top: 76px;
   }
 
   @media (max-width: 1024px) {
@@ -42,32 +42,25 @@ const PageWrap = styled.div`
 
 /* ─── hero ─── */
 const Hero = styled.div`
-  padding: 32px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 8px;
+  a { flex-shrink: 0; display: flex; align-items: center; min-height: 44px; }
 `;
 
 const HeroTitle = styled.h1`
   font-family: var(--font-hanok), serif;
-  font-size: clamp(26px, 4vw, 38px);
+  font-size: clamp(21px, 4vw, 34px);
   font-weight: 800;
   color: ${meok[900]};
-  margin: 0 0 10px;
+  margin: 0;
   letter-spacing: -0.04em;
   line-height: 1.2;
 
   [data-theme='dark'] & {
     color: #ffffff;
-  }
-`;
-
-const HeroSub = styled.p`
-  font-size: ${fontSize.sm};
-  color: ${meok[500]};
-  margin: 0;
-  line-height: 1.6;
-  word-break: keep-all;
-
-  [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.45);
   }
 `;
 
@@ -124,7 +117,7 @@ const SearchInput = styled.input`
     box-shadow: ${ringShadow.dark.input};
 
     &::placeholder {
-      color: rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.62);
     }
 
     &:focus {
@@ -159,13 +152,6 @@ const SectionGroupLabel = styled.h3`
 `;
 
 /* ─── actions ─── */
-const ActionsBar = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 8px 0 16px;
-`;
-
 const WorksLink = styled(Link)`
   font-size: ${fontSize.xs};
   font-weight: 600;
@@ -179,7 +165,7 @@ const WorksLink = styled(Link)`
   }
 
   [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.38);
+    color: rgba(255, 255, 255, 0.78);
 
     &:hover {
       color: rgba(255, 255, 255, 0.7);
@@ -218,7 +204,7 @@ const UnavailableSub = styled.p`
   line-height: 1.65;
 
   [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.62);
   }
 `;
 
@@ -238,6 +224,7 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
     topic: activeTopic === 'all' ? undefined : activeTopic,
     workId,
   });
+
 
   const handleTopicChange = (code: TopicCode | 'all') => {
     setActiveTopic(code);
@@ -311,7 +298,7 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
     <PageWrap>
       <Hero>
         <HeroTitle>{t('heroTitle')}</HeroTitle>
-        <HeroSub>{t('heroSub')}</HeroSub>
+        <WorksLink href="/discover/works">{t('worksLink')}</WorksLink>
       </Hero>
 
       {serviceDown ? (
@@ -321,6 +308,9 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
         </UnavailableBox>
       ) : (
         <>
+          {isAllNoFilter && !isLoading && hasSections && (
+            <FeaturedCarousel places={featuredPlaces} onPlaceClick={handlePlaceClick} />
+          )}
           <SearchRow>
             <SearchIconWrap aria-hidden="true">
               <HugeiconsIcon icon={Search01Icon} size={17} strokeWidth={1.8} />
@@ -341,10 +331,6 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
             onChange={handleTopicChange}
           />
 
-          <ActionsBar>
-            <WorksLink href="/discover/works">{t('worksLink')}</WorksLink>
-          </ActionsBar>
-
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeTopic}|${q}|${workId ?? ''}`}
@@ -355,8 +341,6 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
             >
               {isAllNoFilter && !isLoading && featuredPlaces.length > 0 && hasSections ? (
                 <>
-                  <FeaturedCarousel places={featuredPlaces} onPlaceClick={handlePlaceClick} />
-
                   {typeSections.map((s) => (
                     <HorizontalSection
                       key={s.key}

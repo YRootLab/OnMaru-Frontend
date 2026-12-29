@@ -18,6 +18,7 @@ export interface SorimaruStoryDetail extends SorimaruStorySummary {
 }
 
 export interface SorimaruStoryPage {
+  languageStatus?: string;
   items: SorimaruStorySummary[];
   totalCount: number;
   nextCursor: string | null;

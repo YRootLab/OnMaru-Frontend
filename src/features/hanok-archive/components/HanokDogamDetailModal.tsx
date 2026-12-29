@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { mapLink } from '@/features/map/domain/mapLink';
+import { useLocale, useTranslations } from 'next-intl';
 import { AnimatePresence } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -130,6 +131,7 @@ function extractHomepageUrl(homepageHtml?: string | null, fallbackLabel: string 
 
 export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDetailModalProps) {
   const tDogam = useTranslations('hanok.dogam');
+  const locale=useLocale();
   const tCommon = useTranslations('hanok.common');
   const tFilterLabels = useTranslations('hanok.filterLabels');
   const modalRef = useRef<HTMLDivElement>(null);
@@ -248,6 +250,8 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
   const heritageGrade = useMemo(() => extractHeritageGrade(village), [village]);
   const seasonTags = useMemo(() => inferSeasonTags(village), [village]);
 
+  const localMap=village.lat && village.lng ? '/'+locale+mapLink({id:String(village.id),name:village.name,lat:village.lat,lng:village.lng,category:'spot',hanok:true}):null;
+  const mapLabel=localMap ? (locale==='ko'?'지도마루에서 보기':'Onmaru Map'):tCommon('viewOnKakaoMap');
   const kakaoMapUrl = village.lat && village.lng
     ? `https://map.kakao.com/link/map/${encodeURIComponent(village.name)},${village.lat},${village.lng}`
     : `https://map.kakao.com/link/search/${encodeURIComponent(village.name)}`;
@@ -549,10 +553,10 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
 
             {}
             <MapPreviewCard
-              href={kakaoMapUrl}
+              href={localMap || kakaoMapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${village.name} ${tCommon('viewOnKakaoMap')}`}
+              aria-label={`${village.name} ${mapLabel}`}
             >
               <MapDotGrid aria-hidden="true" />
               <MapPreviewContent>
@@ -563,7 +567,7 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
                 <MapPreviewAddr>{village.addr}</MapPreviewAddr>
               </MapPreviewContent>
               <MapPreviewAction>
-                {tCommon('viewOnKakaoMap')} <HugeiconsIcon icon={ChevronRightIcon} size={14} strokeWidth={2.5} />
+                {mapLabel} <HugeiconsIcon icon={ChevronRightIcon} size={14} strokeWidth={2.5} />
               </MapPreviewAction>
             </MapPreviewCard>
 

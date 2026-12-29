@@ -224,8 +224,8 @@ const Stage = styled.section`
     --sim-rail: rgba(255, 255, 255, 0.13);
     --sim-tick: rgba(255, 255, 255, 0.34);
     --sim-ring: ${surface.dark.surface};
-    --sim-pill: rgba(23, 30, 43, 0.82);
-    --sim-pill-strong: rgba(23, 30, 43, 0.92);
+    --sim-pill: rgba(32, 32, 32, 0.82);
+    --sim-pill-strong: rgba(32, 32, 32, 0.92);
     --sim-pill-hover: ${surface.dark.card};
     --sim-pill-border: rgba(255, 255, 255, 0.12);
     --sim-accent-wash: rgba(255, 255, 255, 0.08);
@@ -566,7 +566,7 @@ const HelpCard = styled.div`
   border: 1px solid var(--sim-pill-border);
   border-radius: 16px;
   background: var(--sim-pill-strong);
-  box-shadow: 0 12px 32px rgba(23, 30, 43, 0.13);
+  box-shadow: 0 12px 32px rgba(32, 32, 32, 0.13);
   color: ${INK_SUB};
   font-size: ${typographyRole.label.fontSize};
   line-height: 1.55;

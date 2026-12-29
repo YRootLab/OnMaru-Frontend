@@ -1,19 +1,21 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 import styled from '@emotion/styled';
 import type { CollectedStamp, StampDef } from '../types';
 import { stampAudio } from '../utils/sound';
-import { getStampArtwork, getStampDisplayName } from '../presentation/stampArtwork';
+import { compactStampName, getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
 
 interface StampCardProps {
   stamp: StampDef;
   collected?: CollectedStamp;
   onClick: () => void;
+  personalStateLocked?: boolean;
 }
 
 const CardButton = styled.button`
-  width: 132px;
+  width: 100%;
   min-height: 176px;
   padding: 9px 0 12px;
   display: flex;
@@ -39,10 +41,12 @@ const CardButton = styled.button`
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+    &:hover { transform: none; }
   }
 
-  @media (max-width: 560px) {
-    width: 100%;
+  @media (max-width: 720px) {
+    min-height: 116px;
+    padding: 0 0 4px;
   }
 `;
 
@@ -65,24 +69,29 @@ const SealFrame = styled.span<{ $unlocked: boolean; $challenge: boolean; $color:
     $unlocked ? '#fffaf4' : $challenge ? '#f6f0fb' : '#f7f9f9'};
 `;
 
-const ArtworkWrap = styled.span`
+const ArtworkWrap = styled.span<{ $unlocked: boolean }>`
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
   overflow: hidden;
   border-radius: 50%;
+
+  img {
+    object-fit: contain;
+    user-select: none;
+    opacity: ${({ $unlocked }) => ($unlocked ? 1 : 0.52)};
+  }
 `;
 
-const Artwork = styled(Image)`
-  object-fit: contain;
-  user-select: none;
-`;
-
-const SealFallback = styled.span<{ $unlocked: boolean }>`
+const SealFallback = styled.span<{ $unlocked: boolean; $ink: string }>`
   font-family: var(--font-traditional);
   font-size: 24px;
   font-weight: 700;
-  color: ${({ $unlocked }) => ($unlocked ? '#18262e' : '#8f9998')};
+  color: ${({ $ink }) => $ink};
+  filter: ${({ $unlocked }) => $unlocked ? 'none' : 'grayscale(1)'};
+  opacity: ${({ $unlocked }) => $unlocked ? 1 : 0.65};
 `;
 
 const StampName = styled.span`
@@ -93,6 +102,7 @@ const StampName = styled.span`
   line-height: 23px;
   letter-spacing: -0.03em;
   word-break: keep-all;
+  @media (max-width: 720px) { margin-top: 4px; font-size: 14px; }
 `;
 
 const Status = styled.span<{ $unlocked: boolean }>`
@@ -102,13 +112,16 @@ const Status = styled.span<{ $unlocked: boolean }>`
   font-weight: 500;
   line-height: 20px;
   letter-spacing: -0.03em;
+  @media (max-width: 720px) { display: none; }
 `;
 
-export default function StampCard({ stamp, collected, onClick }: StampCardProps) {
+export default function StampCard({ stamp, collected, onClick, personalStateLocked = false }: StampCardProps) {
   const isUnlocked = Boolean(collected);
   const isChallenge = stamp.id === 'stamp_night_hanok' && !isUnlocked;
-  const artwork = getStampArtwork(stamp.id);
-  const displayName = getStampDisplayName(stamp.id, stamp.name);
+  const artwork = getStampArtwork(stamp.id, isUnlocked);
+  const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
+  const displayName = stamp.name;
+  const color = safeStampColor(stamp.color);
 
   const handleActivate = () => {
     stampAudio.playMapClickSound();
@@ -119,29 +132,32 @@ export default function StampCard({ stamp, collected, onClick }: StampCardProps)
     <CardButton
       type="button"
       onClick={handleActivate}
-      aria-label={`${displayName} — ${isUnlocked ? '획득 완료' : isChallenge ? '도전하기' : '미획득'}`}
+      aria-label={`${displayName} — ${personalStateLocked ? '로그인 후 획득 상태 확인' : isUnlocked ? '획득 완료' : isChallenge ? '도전하기' : '미획득'}`}
     >
       <SealFrame
         $unlocked={isUnlocked}
         $challenge={isChallenge}
-        $color={stamp.color}
+        $color={color}
+        aria-hidden="true"
       >
-        <ArtworkWrap>
-          {artwork ? (
-            <Artwork
-              src={isUnlocked ? artwork.colorSrc : artwork.graySrc}
+        <ArtworkWrap $unlocked={isUnlocked}>
+          {artwork && artwork !== failedArtwork ? (
+            <Image
+              src={artwork}
               alt=""
               fill
-              sizes="76px"
+              sizes="86px"
+              unoptimized
+              onError={() => setFailedArtwork(artwork)}
             />
           ) : (
-            <SealFallback $unlocked={isUnlocked}>{stamp.sealText}</SealFallback>
+            <SealFallback $unlocked={isUnlocked} $ink={color}>{stamp.sealText}</SealFallback>
           )}
         </ArtworkWrap>
       </SealFrame>
-      <StampName>{displayName}</StampName>
+      <StampName>{compactStampName(stamp.id, displayName)}</StampName>
       <Status $unlocked={isUnlocked}>
-        {isUnlocked ? '획득 완료' : isChallenge ? '도전하기  ›' : '미획득'}
+        {personalStateLocked ? '로그인 후 확인' : isUnlocked ? '획득 완료' : isChallenge ? '도전하기  ›' : '미획득'}
       </Status>
     </CardButton>
   );

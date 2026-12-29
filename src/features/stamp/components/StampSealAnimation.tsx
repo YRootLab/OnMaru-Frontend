@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
@@ -10,7 +10,8 @@ import { Cancel01Icon, CheckIcon, Award01Icon } from '@hugeicons/core-free-icons
 import type { StampDef } from '../types';
 import { meok, surface } from '@/design-system/tokens';
 import { stampAudio } from '../utils/sound';
-import { getStampArtwork } from '../presentation/stampArtwork';
+import { compactStampName, getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
+import { Link } from '@/i18n/navigation';
 
 
 gsap.registerPlugin(useGSAP);
@@ -102,7 +103,7 @@ const SealPulseWave = styled.div<{ $color: string }>`
   opacity: 0;
 `;
 
-const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean }>`
+const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collected: boolean }>`
   position: relative;
   width: 120px;
   height: 120px;
@@ -117,8 +118,14 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean }>`
   background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(255, 255, 255, 0.95)')};
   opacity: 0;
 
+  img {
+    object-fit: contain;
+    opacity: ${({ $collected }) => ($collected ? 1 : 0.52)};
+    user-select: none;
+  }
+
   [data-theme='dark'] & {
-    background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(11, 18, 32, 0.85)')};
+    background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(21, 21, 21, 0.85)')};
     box-shadow: 0 8px 32px rgba(234, 88, 12, 0.4);
   }
 
@@ -131,11 +138,6 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean }>`
     opacity: 0.7;
     display: ${({ $hasArtwork }) => ($hasArtwork ? 'none' : 'block')};
   }
-`;
-
-const SealArtwork = styled(Image)`
-  object-fit: contain;
-  user-select: none;
 `;
 
 const HanziSealText = styled.span`
@@ -250,17 +252,41 @@ const SPARKS_COUNT = 14;
 interface StampSealAnimationProps {
   stamp: StampDef | null;
   collected?: boolean;
+  acquiredAt?: string;
+  triggerPlaceId?: string;
+  celebrate?: boolean;
   onClose: () => void;
 }
 
-export default function StampSealAnimation({ stamp, collected = true, onClose }: StampSealAnimationProps) {
+export default function StampSealAnimation({
+  stamp, collected = true, acquiredAt, triggerPlaceId, celebrate = false, onClose,
+}: StampSealAnimationProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const pulseRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isClosing, setIsClosing] = useState(false);
-  const artwork = stamp ? getStampArtwork(stamp.id) : null;
+  const artwork = stamp ? getStampArtwork(stamp.id, collected) : null;
+  const color = safeStampColor(stamp?.color ?? '');
+  const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
+  const shownArtwork = artwork && failedArtwork !== artwork ? artwork : null;
+  const handleClose = useCallback(() => {
+    if (isClosing || !overlayRef.current || !cardRef.current) return;
+    if (!celebrate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setIsClosing(false);
+        onClose();
+      },
+    });
+    tl.to(cardRef.current, { scale: 0.9, opacity: 0, y: 15, duration: 0.25, ease: 'power2.in' })
+      .to(overlayRef.current, { opacity: 0, duration: 0.2 }, '<0.1');
+  }, [celebrate, isClosing, onClose]);
 
   useEffect(() => {
     if (!stamp) return;
@@ -279,12 +305,18 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, [stamp]);
+  }, [stamp, handleClose]);
 
 
   useGSAP(() => {
     if (!stamp || isClosing || !overlayRef.current || !cardRef.current) return;
 
+    if (!celebrate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(overlayRef.current, { visibility: 'visible', opacity: 1 });
+      gsap.set(cardRef.current, { scale: 1, opacity: 1, y: 0 });
+      gsap.set(ringRef.current, { scale: 1, rotation: 0, opacity: 1 });
+      return;
+    }
 
     const tl = gsap.timeline();
 
@@ -299,7 +331,7 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
 
 
       .add(() => {
-        if (collected) stampAudio.playStampSound();
+        stampAudio.playStampSound();
 
         gsap.to(cardRef.current, { y: 6, duration: 0.05, yoyo: true, repeat: 1, ease: 'power2.inOut' });
       }, '+=0.15')
@@ -328,23 +360,7 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
         ease: 'power3.out',
       }, '<');
 
-  }, { scope: overlayRef, dependencies: [stamp, collected] });
-
-
-  const handleClose = () => {
-    if (isClosing || !overlayRef.current || !cardRef.current) return;
-    setIsClosing(true);
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setIsClosing(false);
-        onClose();
-      }
-    });
-
-    tl.to(cardRef.current, { scale: 0.9, opacity: 0, y: 15, duration: 0.25, ease: 'power2.in' })
-      .to(overlayRef.current, { opacity: 0, duration: 0.2 }, '<0.1');
-  };
+  }, { scope: overlayRef, dependencies: [stamp, celebrate], revertOnUpdate: true });
 
   if (!stamp) return null;
 
@@ -361,6 +377,7 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
         <CloseButton ref={closeButtonRef} onClick={handleClose} aria-label="닫기">
           <HugeiconsIcon icon={Cancel01Icon} size={18} />
         </CloseButton>
+        <StampTitle id="stamp-modal-title">{compactStampName(stamp.id, stamp.name)}</StampTitle>
 
         <RarityTag $rarity={stamp.rarity}>
           <HugeiconsIcon icon={Award01Icon} size={13} />
@@ -377,10 +394,10 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
 
         <SealStage>
           {}
-          <SealPulseWave ref={pulseRef} $color={stamp.color} />
+          <SealPulseWave ref={pulseRef} $color={color} />
 
           {}
-          {Array.from({ length: SPARKS_COUNT }).map((_, i) => {
+          {celebrate && Array.from({ length: SPARKS_COUNT }).map((_, i) => {
             const angle = (i * (360 / SPARKS_COUNT) * Math.PI) / 180;
             const dist = 55 + (i % 3) * 16;
             const targetX = Math.cos(angle) * dist;
@@ -390,7 +407,7 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
               <SparkParticle
                 key={i}
                 className="spark-particle"
-                $color={i % 2 === 0 ? stamp.color : '#f59e0b'}
+                $color={i % 2 === 0 ? color : '#f59e0b'}
                 data-tx={targetX}
                 data-ty={targetY}
               />
@@ -398,14 +415,16 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
           })}
 
           {}
-          <SealStampRing ref={ringRef} $color={stamp.color} $hasArtwork={Boolean(artwork)}>
-            {artwork ? (
-              <SealArtwork
-                src={collected ? artwork.colorSrc : artwork.graySrc}
+          <SealStampRing ref={ringRef} $color={color} $hasArtwork={Boolean(shownArtwork)} $collected={collected}>
+            {shownArtwork ? (
+              <Image
+                src={shownArtwork}
                 alt=""
                 fill
                 sizes="120px"
+                unoptimized
                 priority
+                onError={() => setFailedArtwork(shownArtwork)}
               />
             ) : (
               <HanziSealText>{stamp.sealText}</HanziSealText>
@@ -413,12 +432,15 @@ export default function StampSealAnimation({ stamp, collected = true, onClose }:
           </SealStampRing>
         </SealStage>
 
-        <StampTitle id="stamp-modal-title">{stamp.name}</StampTitle>
-        <StampDesc>{collected ? stamp.description : stamp.condition}</StampDesc>
+        <StampDesc>{stamp.condition || stamp.description}</StampDesc>
+        {stamp.requiredCount && <StampDesc>필요 권역 {stamp.requiredCount}곳</StampDesc>}
+        {acquiredAt && <StampDesc>획득일 {new Date(acquiredAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}</StampDesc>}
+        {triggerPlaceId && <StampDesc><Link href={`/map?stampPlace=${encodeURIComponent(triggerPlaceId)}`}>첫 방문 장소 보기</Link></StampDesc>}
+        {!collected && stamp.id === 'stamp_night_hanok' && <StampDesc><Link href="/map">지도에서 인증 장소 찾기</Link></StampDesc>}
 
-        <ConfirmBtn $color={stamp.color} onClick={handleClose}>
+        <ConfirmBtn $color={color} onClick={handleClose}>
           <HugeiconsIcon icon={CheckIcon} size={16} strokeWidth={2.5} />
-          <span>{collected ? '인장첩에 담았어요' : '확인했어요'}</span>
+          <span>{celebrate ? '인장첩에 담았어요' : '확인했어요'}</span>
         </ConfirmBtn>
       </SealCard>
     </Overlay>

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
-import { keyframes } from '@emotion/react';
+import PlaceListSkeleton from './PlaceListSkeleton';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MapIcon, RotateCcwIcon, AlertCircleIcon, SparklesIcon, ListIcon, Bookmark01Icon, GridViewIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, surface, typographyRole, ringShadow } from '@/design-system/tokens';
@@ -259,65 +259,6 @@ const PageNumberBtn = styled.button<{ $active: boolean }>`
   }
 `;
 
-const shimmer = keyframes`
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-`;
-
-
-const SkeletonWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 24px;
-`;
-
-const SkeletonItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 14px;
-  box-sizing: border-box;
-  width: 100%;
-`;
-
-const SkeletonThumb = styled.div`
-  width: 88px;
-  height: 88px;
-  border-radius: 11.2px;
-  background: linear-gradient(90deg, #f2f2f0 25%, #e6e6e3 50%, #f2f2f0 75%);
-  background-size: 200% 100%;
-  animation: ${shimmer} 1.6s ease-in-out infinite;
-  flex-shrink: 0;
-
-  @media (max-width: 1023px) {
-    width: 80px;
-    height: 80px;
-    border-radius: 10.2px;
-  }
-`;
-
-const SkeletonContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  padding: 2px 36px 2px 0;
-`;
-
-const SkeletonBar = styled.div<{ $w: string; $h: string; $radius?: string }>`
-  width: ${({ $w }) => $w};
-  height: ${({ $h }) => $h};
-  border-radius: ${({ $radius }) => $radius || '4px'};
-  background: linear-gradient(90deg, #f2f2f0 25%, #e6e6e3 50%, #f2f2f0 75%);
-  background-size: 200% 100%;
-  animation: ${shimmer} 1.6s ease-in-out infinite;
-`;
 
 
 const EmptyStateBox = styled.div`
@@ -603,21 +544,7 @@ export default function PlaceList() {
 
       {}
       {loading && items.length === 0 ? (
-        <SkeletonWrapper aria-busy="true" aria-label="장소 목록을 불러오는 중이에요">
-          {[1, 2, 3, 4, 5, 6].map((key) => (
-            <SkeletonItem key={key}>
-              <SkeletonThumb />
-              <SkeletonContent>
-                <SkeletonBar $w="64%" $h="19px" $radius="4px" />
-                <div style={{ display: 'flex', gap: '5px' }}>
-                  <SkeletonBar $w="50px" $h="20px" $radius="6px" />
-                  <SkeletonBar $w="62px" $h="20px" $radius="6px" />
-                </div>
-                <SkeletonBar $w="48%" $h="15px" $radius="4px" />
-              </SkeletonContent>
-            </SkeletonItem>
-          ))}
-        </SkeletonWrapper>
+        <PlaceListSkeleton />
       ) : placeLoadError && items.length === 0 && requestErrorCopy ? (
         <OniSearchEmpty
           size="md"

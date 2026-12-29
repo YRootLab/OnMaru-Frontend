@@ -1,6 +1,7 @@
 'use client';
 
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useEffect, useState } from 'react';
+import { placeRowPadding, placeRowGap, placeThumbnail } from './placeRowStyles';
 import Image from 'next/image';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
@@ -12,7 +13,6 @@ import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorima
 import { matchSorimaruStory } from '@/features/sorimaru-audio/hooks/useSorimaruPlaceStory';
 import { calculateTravelEstimate } from '@/features/map/utils/geo';
 import { isHanok } from '@/features/map/utils/isHanok';
-import { EmphasisBadge } from './EmphasisBadge';
 import { CATEGORY_STYLES } from './PlaceMarkers';
 import type { Item, PlaceCategory } from '@/features/map/types';
 import SavePlaceButton from '@/features/saved-resources/components/SavePlaceButton';
@@ -30,7 +30,7 @@ interface PlaceListItemProps {
 
 const ItemContainer = styled(motion.li)`
   position: relative;
-  padding: 8px 14px;
+  padding: ${placeRowPadding};
   box-sizing: border-box;
   width: 100%;
   border-radius: 14px;
@@ -47,7 +47,7 @@ const ItemButton = styled.button<{ $isSelected: boolean; $category?: PlaceCatego
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: ${placeRowGap};
   width: 100%;
   box-sizing: border-box;
   padding: 0;
@@ -90,16 +90,14 @@ const SaveButtonSlot = styled.div`
 
 const ThumbnailBox = styled.div<{ $isSelected?: boolean; $src?: string | null; $category?: PlaceCategory }>`
   position: relative;
-  width: 88px;
-  height: 88px;
-  aspect-ratio: 1 / 1;
-  flex-shrink: 0;
-  border-radius: 11.2px;
+  ${placeThumbnail}
+  background-color: var(--photo-placeholder, #efefef);
+  [data-theme=dark] & { --photo-placeholder: #383838; }
   overflow: hidden;
   ${({ $src }) =>
     $src
       ? `background-image: url("${$src}"); background-size: cover; background-position: center;`
-      : `background: ${meok[200]};`}
+      : ''}
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,11 +113,6 @@ const ThumbnailBox = styled.div<{ $isSelected?: boolean; $src?: string | null; $
     will-change: transform;
   }
 
-  @media (max-width: 1023px) {
-    width: 80px;
-    height: 80px;
-    border-radius: 10.2px;
-  }
 `;
 
 const FallbackIconWrapper = styled.div<{ $category?: PlaceCategory }>`
@@ -325,11 +318,25 @@ function PlaceListItemComponent({
     return Boolean(matchSorimaruStory(item, availableStories));
   }, [item, availableStories]);
 
-  const placeIsHanok = useMemo(() => isHanok(item), [item]);
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const [archive, setArchive] = useState<{ id: string; url: string }>();
+  const original = item.image && !failedUrls.includes(item.image) ? item.image : null;
+  const image = original || (archive?.id === item.id && !failedUrls.includes(archive.url) ? archive.url : null);
+  useEffect(() => {
+    if (original || !item.id.startsWith('p-tourapi-')) return;
+    let active = true;
+    void import('../services/archiveThumbnails').then(({ archiveThumbnails }) => {
+      const url = archiveThumbnails.get(item.id);
+      if (active && url) setArchive({ id: item.id, url });
+    }).catch(() => { /* Keep the category icon if the archive is unavailable. */ });
+    return () => { active = false; };
+  }, [original, item.id]);
+
+  const placeIsHanok = useMemo(() => item.isTraditional || isHanok(item), [item]);
 
   const cleanCatLabel = useMemo(() => {
     if (item.category === 'stay') return placeIsHanok ? '한옥 숙소' : '주변 숙소';
-    if (item.category === 'cafe') return placeIsHanok ? '한옥 카페' : '일반 카페';
+    if (item.category === 'cafe') return placeIsHanok ? '한옥 카페' : '카페';
     if (item.category === 'food') return placeIsHanok ? '전통 맛집' : '일반 음식점';
     if (item.category === 'spot') return '고택';
     if (item.category === 'market') return '전통 시장';
@@ -357,10 +364,11 @@ function PlaceListItemComponent({
         aria-current={isSelected ? 'true' : undefined}
         aria-expanded={isSelected}
       >
-        <ThumbnailBox $isSelected={isSelected} $src={item.image} $category={item.category}>
-          {item.image ? (
+        <ThumbnailBox $isSelected={isSelected} $src={image} $category={item.category}>
+          {image ? (
             <Image
-              src={item.image}
+              src={image}
+              onError={() => setFailedUrls(urls => [...urls, image])}
               alt={item.name}
               fill
               sizes="88px"
@@ -380,10 +388,7 @@ function PlaceListItemComponent({
           </Row1>
 
           <BadgeRow>
-            <CategoryTag $category={item.category}>{cleanCatLabel}</CategoryTag>
-            {placeIsHanok && (
-              <EmphasisBadge size="sm" showIcon title="한옥 인증 및 전통 건축" />
-            )}
+            <CategoryTag $category={item.category}>{item.cuisineLabel ?? cleanCatLabel}</CategoryTag>
             {hasSorimaru && (
               <SorimaruBadge title="소리마루 오디오 해설 지원 장소">
                 <HugeiconsIcon icon={HeadphonesIcon} size={10.5} />

@@ -1,30 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { STAMP_DEFINITIONS } from '../data/stampDefs';
+import fixtures from '../infrastructure/__fixtures__/stampContract.json';
 import {
   getStampArtwork,
-  getStampDisplayName,
+  getStampRewardArtwork,
+  compactStampName,
   getStampDisplayOrder,
-  STAMP_ARTWORK_BY_ID,
+  REWARD_CODES,
+  STAMP_ASSET_MANIFEST,
+  STAMP_CODES,
   STAMP_DISPLAY_ORDER,
 } from './stampArtwork';
 
-describe('stamp artwork', () => {
-  it('maps all twelve catalog fallback stamps to color and gray artwork', () => {
-    expect(Object.keys(STAMP_ARTWORK_BY_ID)).toHaveLength(12);
+describe('stamp asset manifest', () => {
+  it('covers exactly the delivered 12 stamp codes and three separate reward codes', () => {
+    expect(new Set(STAMP_CODES)).toEqual(new Set(fixtures.catalog.stamps.map((stamp) => stamp.code)));
+    expect(new Set(STAMP_CODES)).toEqual(new Set(fixtures.book.stamps.map((stamp) => stamp.code)));
+    expect(REWARD_CODES).toEqual(['smile_profile', 'hanok_cover', 'travel_postcard']);
+    expect(Object.keys(STAMP_ASSET_MANIFEST)).toHaveLength(15);
+    expect(new Set(Object.keys(STAMP_ASSET_MANIFEST))).toEqual(
+      new Set([...STAMP_CODES, ...REWARD_CODES]),
+    );
+  });
 
-    for (const stamp of STAMP_DEFINITIONS) {
-      expect(getStampArtwork(stamp.id)).toEqual({
-        colorSrc: `/images/stamps/${stamp.id}-color.webp`,
-        graySrc: `/images/stamps/${stamp.id}-gray.webp`,
-      });
+  it('selects the canonical color SVG or its derived gray SVG by collection state for all 12 codes', () => {
+    for (const code of STAMP_CODES) {
+      expect(getStampArtwork(code, true)).toBe(`/images/stamps/${code}.svg`);
+      expect(getStampArtwork(code, false)).toBe(`/images/stamps/gray/${code}.svg`);
     }
+    expect(getStampArtwork('stamp_future', false)).toBeNull();
+    expect(getStampArtwork('stamp_future', true)).toBeNull();
+    for (const code of REWARD_CODES) expect(getStampRewardArtwork(code)).toBeNull();
   });
 
-  it('returns null for a future stamp without bundled artwork', () => {
-    expect(getStampArtwork('stamp_future')).toBeNull();
-  });
-
-  it('uses the Figma grid order and concise labels', () => {
+  it('keeps the Figma collection order and short stamp labels', () => {
     expect(STAMP_DISPLAY_ORDER).toEqual([
       'stamp_bukchon',
       'stamp_eunpyeong',
@@ -39,7 +47,7 @@ describe('stamp artwork', () => {
       'stamp_jeju_seongup',
       'stamp_national_master',
     ]);
-    expect(getStampDisplayName('stamp_night_hanok', 'fallback')).toBe('달빛 야행인');
+    expect(compactStampName('stamp_night_hanok', 'fallback')).toBe('달빛 야행인');
     expect(getStampDisplayOrder('stamp_bukchon')).toBe(0);
     expect(getStampDisplayOrder('stamp_future')).toBe(Number.MAX_SAFE_INTEGER);
   });

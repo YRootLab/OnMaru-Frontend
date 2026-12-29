@@ -3,6 +3,26 @@
     "siteTitle": "OnMaru — Warmth of Hanok",
     "siteDescription": "A platform connecting the warmth and stories of traditional Korean hanok houses"
   },
+  "homeFaq": {
+    "title": "Frequently asked questions about OnMaru",
+    "summary": "OnMaru connects hanok and Korean cultural heritage with place stories, audio guides, and travel itineraries.",
+    "service": {
+      "question": "What is OnMaru?",
+      "answer": "OnMaru is a cultural tourism platform for exploring hanok and Korean cultural heritage, with connected place stories, audio guides, and travel itineraries."
+    },
+    "places": {
+      "question": "What can I explore on OnMaru?",
+      "answer": "Browse traditional hanok and cultural heritage in Hanok Archive, and discover traditional spaces and K-culture locations in Discover."
+    },
+    "map": {
+      "question": "What can I do with the OnMaru map?",
+      "answer": "Browse hanok villages and historic homes across Korea on the map, then explore nearby places."
+    },
+    "audio": {
+      "question": "What is SoriMaru?",
+      "answer": "SoriMaru is OnMaru's audio guide service for stories about Korean cultural heritage and hanok."
+    }
+  },
   "nav": {
     "home": "Home",
     "map": "Map",
@@ -733,12 +753,17 @@
       "useMyLocation": "Use my location",
       "archiveTitle": "Korea through sound",
       "archiveDesc": "From the wind at the eaves to the breath of ancient cities — story tracks that stay with you.",
-      "locationDefault": "Allow location access to find audio within 3 km.",
+      "locationTimeout": "Location check timed out. Select “Use my location” again.",
+      "locationUnavailable": "Turn on location services and select “Use my location” again.",
+      "nearbyLoading": "Finding stories…",
+      "nearbyFailed": "Could not load nearby stories. Try again shortly.",
+      "browseAll": "Browse all stories",
+      "locationDefault": "Select “Use my location” to find stories within 3 km.",
       "locationUnsupported": "Location-based stories are not available in this browser.",
-      "locationSearching": "Checking your location and finding nearby stories.",
+      "locationSearching": "Choose Allow if your browser asks for your location.",
       "locationFound": "Found {count} stories. Playing from the nearest place.",
-      "locationEmpty": "No stories within 3 km yet. Showing nationwide curation.",
-      "locationDenied": "Go to browser settings → Location → Allow to hear nearby stories."
+      "locationEmpty": "No stories within 3 km yet.",
+      "locationDenied": "Allow location access in your site settings, then select “Use my location” again."
     },
     "saved": {
       "openLabel": "Open {count} saved sounds",
@@ -1256,7 +1281,7 @@
       "next": "Next ›"
     },
     "intro": {
-      "kicker": "Documenting before it fades · {total} places nationwide",
+      "description": "Each season, explore a palace, a historic home, a Confucian academy, a traditional village or a hanok where you can spend the night.",
       "titleMain": "Hanok Today",
       "titleSuffix": " — where are they still standing?"
     },

@@ -1,21 +1,30 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isOnmaruApiError } from '@/lib/api/errors';
 import { useMapStore } from './useMapStore';
 import { listInfoPlaces, loadMapViewport } from '@/features/map/services/infoMap.service';
-import { mergePlaceViewportItems } from '../application/mergePlaceViewportItems';
+import { useCatalog } from './useCatalogSearch';
 import { resolveViewportRenderMode } from '@/features/map/domain/viewportRenderMode';
-import type { KakaoMap, ViewportItem, ViewportItemBounds } from '@/features/map/types';
+import { boundsKey } from './mapCell';
+import { mapBrowseCache } from './mapBrowseCache';
+import type { InfoPlacePage, MapViewportResponse, KakaoMap, ViewportItemBounds } from '@/features/map/types';
 
 // ponytail: removed second debounce layer; idle settle in useKakaoMap (~150ms) is the single gate
 const VIEWPORT_DEBOUNCE_MS = 0;
-const LIST_AUTO_RETRY_LIMIT = 2;
-const LIST_AUTO_RETRY_BASE_MS = 1_000;
-const BBOX_EXPAND_RATIO = 0.25;
-const BBOX_EDGE_THRESHOLD = 0.20;
+const LIST_AUTO_RETRY_LIMIT = 1;
+const LIST_AUTO_RETRY_BASE_MS = 400;
+const BBOX_EXPAND_RATIO = 0.10;
+const BBOX_EDGE_THRESHOLD = 0.04;
 
-function getBboxFromMap(map: KakaoMap): string {
+function isTransient(error: unknown) {
+  return isOnmaruApiError(error) && (
+    [404, 408, 502, 503, 504].includes(error.status) ||
+    error.code === 'NETWORK_ERROR' || error.code === 'REQUEST_TIMEOUT'
+  );
+}
+
+function getBboxFromMap(map: KakaoMap, margin = BBOX_EXPAND_RATIO): string {
   const bounds = map.getBounds?.();
   if (!bounds) return '';
   const sw = bounds.getSouthWest();
@@ -25,9 +34,9 @@ function getBboxFromMap(map: KakaoMap): string {
   const maxLng = ne.getLng();
   const maxLat = ne.getLat();
 
-  // Expand by 25% each direction for cache headroom
-  const dLat = (maxLat - minLat) * BBOX_EXPAND_RATIO;
-  const dLng = (maxLng - minLng) * BBOX_EXPAND_RATIO;
+  // Only broad aggregates use a small buffer for panning
+  const dLat = (maxLat - minLat) * margin;
+  const dLng = (maxLng - minLng) * margin;
   const requestedMinLng = minLng - dLng;
   const requestedMaxLng = maxLng + dLng;
   if (requestedMaxLng <= 120 || requestedMinLng >= 132) return '';
@@ -62,7 +71,9 @@ function isInsideServedBbox(map: KakaoMap, servedBbox: ViewportItemBounds): bool
   return withinLat && withinLng;
 }
 
-export function useInfoMapData(enabled = true) {
+export function useInfoMapData(hydrated = true) {
+  const searching = useCatalog(s => !!s.request);
+  const enabled = hydrated && !searching;
   const map = useMapStore((s) => s.map);
   const mode = useMapStore((s) => s.mode);
   const infoCategory = useMapStore((s) => s.infoCategory);
@@ -71,6 +82,24 @@ export function useInfoMapData(enabled = true) {
   const committedViewport = useMapStore((s) => s.committedViewport);
   const infoListReloadNonce = useMapStore((s) => s.infoListReloadNonce);
   const infoViewportReloadNonce = useMapStore((s) => s.infoViewportReloadNonce);
+
+  const activePage = useRef<InfoPlacePage | null>(null);
+  const [pages] = useState(() => mapBrowseCache<InfoPlacePage & { bounds?: string }>());
+  const [pins] = useState(() => mapBrowseCache<MapViewportResponse>());
+  useEffect(() => {
+    function reset() {
+      activePage.current = null;
+      pages.clear();
+      pins.clear();
+    }
+    reset();
+    window.addEventListener('onmaru:session-changed', reset);
+    window.addEventListener('onmaru:saved-place-changed', pages.clear);
+    return () => {
+      window.removeEventListener('onmaru:session-changed', reset);
+      window.removeEventListener('onmaru:saved-place-changed', pages.clear);
+    };
+  }, [pages, pins, map, infoListReloadNonce, infoViewportReloadNonce]);
 
   // Track last issued viewport request key to dedupe cluster click + idle
   const lastViewportKeyRef = useRef<string>('');
@@ -81,7 +110,18 @@ export function useInfoMapData(enabled = true) {
   const lastViewportReloadNonceRef = useRef(infoViewportReloadNonce);
   const viewportControllerRef = useRef<AbortController | null>(null);
   const viewportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const placeCacheRef = useRef<{ scope: string; items: ViewportItem[] }>({ scope: '', items: [] });
+  const [mapDelayed, setMapDelayed] = useState(false);
+  useEffect(() => {
+    if (map || !enabled) return;
+    const timer = setTimeout(() => setMapDelayed(true), 1500);
+    return () => clearTimeout(timer);
+  }, [map, enabled]);
+
+  // Snapshot the bounds only after the map has settled. A region filter owns its own scope.
+  const listBbox = useMemo(() => {
+    if (!map || infoRegionCode || !committedViewport) return undefined;
+    return getBboxFromMap(map, 0) || undefined;
+  }, [map, infoRegionCode, committedViewport]);
   // Generation counter: each new request gets a unique gen; stale responses
   // (from rapid zoom sequences that abort mid-flight) are blocked even if
   // AbortController races or signal check happens after .then() starts.
@@ -89,15 +129,51 @@ export function useInfoMapData(enabled = true) {
   // 딥링크 진입 직후 목록 서비스가 일시적으로 503을 내면 사용자가 새로고침하지 않아도 다시 시도한다.
   const listAutoRetryRef = useRef(0);
 
+  useEffect(() => {
+    listAutoRetryRef.current = 0;
+  }, [enabled, mode, infoCategory, infoRegionCode, listBbox, userLocation?.lat, userLocation?.lng]);
+
   // ── Places list ────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!enabled || mode !== 'info') return;
+    if (!enabled || mode !== 'info' || (!map && !mapDelayed && !infoRegionCode)) return;
 
     const ctrl = new AbortController();
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const store = useMapStore.getState();
-    store.setIsListLoading(true);
+    const area = listBbox && boundsKey(listBbox, committedViewport.level);
+    const key = JSON.stringify([infoCategory, infoRegionCode, area, userLocation?.lat, userLocation?.lng, document.documentElement.lang]);
+    const cached = pages.get(key);
+    // Pagination must use the exact bounds that issued the cursor.
+    const bounds = cached?.bounds ?? listBbox;
+    if (store.listBbox !== bounds) {
+      useMapStore.setState({ listBbox: bounds, listNextCursor: null, listSnapshotId: null, listItems: [], listTotalCount: 0 });
+    }
+    const unsubscribe = useMapStore.subscribe((next, prev) => {
+      if (next.listItems.length <= prev.listItems.length || next.listItems.length <= 20 ||
+          next.listBbox !== bounds || next.listSnapshotId !== prev.listSnapshotId) return;
+      const first = pages.get(key);
+      if (first && first.snapshot.id === next.listSnapshotId) {
+        first.items = next.listItems;
+        first.nextCursor = next.listNextCursor;
+      }
+    });
     store.setListError(null);
+    if (cached) {
+      if (infoRegionCode && !store.infoRegionName && cached.items[0]?.region?.name) {
+        store.setInfoRegionCode(infoRegionCode, cached.items[0].region.name);
+      }
+      // Returning from warmth may already have several pages and a later cursor.
+      if (store.listBbox !== bounds || activePage.current !== cached || store.listSnapshotId !== cached.snapshot.id) {
+        store.setListItems(cached.items, cached.totalCount, cached.nextCursor, cached.snapshot.id);
+      }
+      activePage.current = cached;
+      store.setIsListLoading(false);
+      return unsubscribe;
+    }
+    store.setIsListLoading(true);
     listInfoPlaces({
+      limit: 20,
+      bbox: listBbox,
       category: infoCategory,
       regionCode: infoRegionCode,
       ...(userLocation ? { sort: 'DISTANCE', lat: userLocation.lat, lng: userLocation.lng } : {}),
@@ -107,6 +183,9 @@ export function useInfoMapData(enabled = true) {
         if (ctrl.signal.aborted) return;
         listSnapshotRecoveryScopeRef.current = '';
         listAutoRetryRef.current = 0;
+        const entry = { ...page, bounds };
+        activePage.current = entry;
+        pages.put(key, entry);
         const regionName = page.items[0]?.region?.name;
         if (infoRegionCode && regionName && !useMapStore.getState().infoRegionName) {
           store.setInfoRegionCode(infoRegionCode, regionName);
@@ -130,12 +209,12 @@ export function useInfoMapData(enabled = true) {
           store.setListError('목록 요청 조건을 확인해 주세요');
           return;
         }
-        if (isOnmaruApiError(err) && err.status === 503) {
+        if (isTransient(err)) {
           if (listAutoRetryRef.current < LIST_AUTO_RETRY_LIMIT) {
             listAutoRetryRef.current += 1;
             const attempt = listAutoRetryRef.current;
             // 로딩 상태를 유지한 채 잠시 뒤 자동 재요청한다(retryInfoList는 목록 effect를 다시 실행).
-            setTimeout(() => useMapStore.getState().retryInfoList(), LIST_AUTO_RETRY_BASE_MS * attempt);
+            retryTimer = setTimeout(() => useMapStore.getState().retryInfoList(), LIST_AUTO_RETRY_BASE_MS * attempt);
             return;
           }
           store.setListError('목록 서비스 연결이 원활하지 않아요. 다시 시도해 주세요');
@@ -144,17 +223,26 @@ export function useInfoMapData(enabled = true) {
         store.setListError('장소 목록을 불러오지 못했어요');
       })
       .finally(() => {
-        if (!ctrl.signal.aborted) {
+        if (!ctrl.signal.aborted && retryTimer === undefined) {
           store.setIsListLoading(false);
         }
       });
 
-    return () => ctrl.abort();
-  }, [enabled, mode, infoCategory, infoRegionCode, userLocation?.lat, userLocation?.lng, infoListReloadNonce]);
+    return () => {
+      unsubscribe();
+      clearTimeout(retryTimer);
+      ctrl.abort();
+    };
+  }, [enabled, mode, infoCategory, infoRegionCode, listBbox, userLocation?.lat, userLocation?.lng, infoListReloadNonce, map, mapDelayed, pages, committedViewport.level]);
 
   // ── Viewport ───────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!enabled || mode !== 'info' || !map) return;
+    if (!enabled || mode !== 'info' || !map) {
+      lastViewportKeyRef.current = '';
+      lastViewportScopeRef.current = '';
+      useMapStore.getState().setIsViewportLoading(false);
+      return;
+    }
 
     // Explicit viewport retry forces a fresh fetch even if bbox/bucket didn't change.
     if (lastViewportReloadNonceRef.current !== infoViewportReloadNonce) {
@@ -172,38 +260,60 @@ export function useInfoMapData(enabled = true) {
     const isSameBucket = cacheKey === lastViewportScopeRef.current;
 
     // Skip if viewport is still inside servedBbox with same bucket
-    if (isSameBucket && currentServedBbox && isInsideServedBbox(map, currentServedBbox)) {
+    if (committedViewport.level > 5 && isSameBucket && currentServedBbox && isInsideServedBbox(map, currentServedBbox)) {
       store.setIsViewportLoading(false);
       return;
     }
 
-    const committedBbox = getBboxFromMap(map);
-    if (!committedBbox) return;
+    const committedBbox = getBboxFromMap(map, committedViewport.level <= 5 ? 0 : BBOX_EXPAND_RATIO);
+    if (!committedBbox) {
+      store.setIsViewportLoading(false);
+      return;
+    }
 
     // Clear previous pending request
     if (viewportTimerRef.current) clearTimeout(viewportTimerRef.current);
     viewportControllerRef.current?.abort();
 
     viewportTimerRef.current = setTimeout(() => {
-      const requestKey = `${committedBbox}__${infoCategory}__${infoRegionCode ?? ''}__${bucket}__${committedViewport.level}`;
-      if (requestKey === lastViewportKeyRef.current) return;
-      lastViewportKeyRef.current = requestKey;
+      const requestKey = `${boundsKey(committedBbox, committedViewport.level)}__${infoCategory}__${infoRegionCode ?? ''}__${bucket}__${committedViewport.level}`;
+      if (requestKey === lastViewportKeyRef.current && lastViewportScopeRef.current === cacheKey) {
+        store.setIsViewportLoading(false);
+        return;
+      }
 
       const ctrl = new AbortController();
       viewportControllerRef.current = ctrl;
       const gen = ++requestGenRef.current;
 
-      store.setIsViewportLoading(true);
+      const key = JSON.stringify([requestKey, window.innerWidth, window.innerHeight, document.documentElement.lang]);
+      const cached = pins.get(key);
       store.setViewportError(null);
+      if (cached) {
+        lastViewportKeyRef.current = requestKey;
+        const scope = `${infoCategory}__${infoRegionCode ?? ''}__${bucket}__${committedViewport.level}`;
+        lastSuccessfulViewportScopeRef.current = scope;
+        lastViewportScopeRef.current = `${cached.snapshotId}__${scope}`;
+        store.setViewportResponse(cached);
+        store.setIsViewportLoading(false);
+        return;
+      }
+      store.setIsViewportLoading(true);
 
-      loadMapViewport({
+      const request = () => loadMapViewport({
         bbox: committedBbox,
         zoomLevel: committedViewport.level,
         category: infoCategory,
-        preferPlaces: bucket === 'PLACE',
         ...(infoRegionCode ? { regionCode: infoRegionCode } : {}),
         signal: ctrl.signal,
-      })
+      });
+      request()
+        .catch(async (error: unknown) => {
+          if (!isTransient(error) || ctrl.signal.aborted) throw error;
+          await new Promise(resolve => setTimeout(resolve, LIST_AUTO_RETRY_BASE_MS));
+          if (ctrl.signal.aborted) throw error;
+          return request();
+        })
         .then((res) => {
           if (ctrl.signal.aborted) return;
           // Block stale responses from rapid zoom sequences
@@ -222,16 +332,10 @@ export function useInfoMapData(enabled = true) {
             store.setViewportError('이 축척의 지도 집계를 준비하고 있어요');
             return;
           }
+          pins.put(key, res);
           viewportSnapshotRecoveryScopeRef.current = '';
-          if (res.renderMode === 'PLACE') {
-            const scope = `${infoCategory}__${infoRegionCode ?? ''}__${res.snapshotId ?? ''}`;
-            const previous = placeCacheRef.current.scope === scope ? placeCacheRef.current.items : [];
-            const items = mergePlaceViewportItems(previous, res.items);
-            placeCacheRef.current = { scope, items };
-            store.setViewportResponse({ ...res, items });
-          } else {
-            store.setViewportResponse(res);
-          }
+          lastViewportKeyRef.current = requestKey;
+          store.setViewportResponse(res);
           lastSuccessfulViewportScopeRef.current = responseScope;
           lastViewportScopeRef.current = `${res.snapshotId}__${infoCategory}__${infoRegionCode ?? ''}__${bucket}__${committedViewport.level}`;
         })
@@ -256,7 +360,7 @@ export function useInfoMapData(enabled = true) {
             store.setViewportError('지도 요청 조건을 확인해 주세요');
             return;
           }
-          if (isOnmaruApiError(err) && err.status === 503) {
+          if (isTransient(err)) {
             store.setViewportError('지도 서비스 연결이 원활하지 않아요. 다시 시도해 주세요');
             return;
           }
@@ -284,5 +388,6 @@ export function useInfoMapData(enabled = true) {
     committedViewport.level,
     committedViewport.radius,
     infoViewportReloadNonce,
+    pins,
   ]);
 }

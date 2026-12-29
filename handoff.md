@@ -1,12 +1,27 @@
-# 2026-12-28 · 피그마 수결첩 화면 및 인장 12종 적용
+# Current work: PR #576 stamp-book conflict resolution
 
-- `C:\Users\light\Downloads\oni-sugyeol-badges.zip`의 컬러 12종과 그레이 12종을 512px 투명 WebP로 최적화해 `public/images/stamps`에 추가.
-- 수결 ID별 공용 이미지 매핑을 `src/features/stamp/presentation/stampArtwork.ts`에 두고, 수결첩 카드에서는 미획득 시 그레이·획득 시 컬러 도안을 표시하도록 변경.
-- 피그마 `400:2649`를 기준으로 전용 헤더, 진행률/다음 목표, 방문 선물, 야간 한옥 히어로, 6×2 인장 그리드 구조를 구현하고 모바일에서는 2열로 반응하도록 구성.
-- 피그마 원본의 야간 한옥 배경과 온이 이미지를 적용하고, 달빛 야행인 카드·히어로 버튼에서 획득 조건 모달을 열도록 연결. 모달에는 키보드 Escape, 대화상자 ARIA, 스크롤 잠금을 포함.
-- 획득 완료/상세 모달에서도 같은 컬러 도안을 사용하며, 향후 서버에 새 인장이 추가되어 이미지가 없을 때는 기존 한자 도장으로 안전하게 폴백.
-- 원본 모티브 매핑: 북촌=한옥마을, 은평=전통정원, 수원=성곽, 강릉=정자, 아산=향교, 전주=전통시장, 구례=고택, 안동=서원, 경주=돌다리, 제주=공방, 달빛 야행인=야간문화유산, 팔도어보=궁궐.
-- 검증: Storybook에서 1320px 데스크톱 및 390px 모바일 시각 비교, 이미지 누락·가로 오버플로 없음 확인. 관련 Vitest 12개와 수정 파일 ESLint 통과, 24개 WebP의 512×512·알파 채널 확인. 전체 TypeScript/로컬 페이지는 기존 미완료 변경(`mypage/page.tsx`의 미정의 `t`, `messages/zh.json`의 스마트 따옴표 JSON 오류) 때문에 중단됨.
+- Branch: `feature/stamp-book-figma` (`f326b63f`), based on the earlier `develop` revision `50e7993c`.
+- Merged current `origin/develop` (`4e1a54ff`) to bring the branch current with the merged SEO work. The Figma layout remains, while stamp cards use the current server-code color/gray SVG manifest and retain login, eligibility, reward, and ranking flows.
+- The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed.
+- Verification: 69 tests across 20 stamp test files, touched-file ESLint, TypeScript `--noEmit`, and `npm run build` passed. No unresolved merge paths or conflict markers remain. Next step is to commit and push this merge to `feature/stamp-book-figma`, then confirm PR #576 reports no conflicts and check its CI.
+
+# Completed work: PR #574 SEO review follow-up
+
+- Updated `yshls/seoaeo` with latest `origin/develop` (merge commit `58f3f27b`).
+- Added locale-aware canonical and Open Graph URLs to public route metadata, including localized homepage, discover, hanok, journey, map, seasons, SoriMaru, stamps, works and detail routes. Robots now disallows only `/api`, leaving middleware `X-Robots-Tag` available for private routes.
+- `seo.test.ts`, touched-file ESLint, TypeScript and production build passed. Local HTTP checks confirmed canonical and `og:url` on `/ja/discover`, `/en/sorimaru` and `/ko/stamps`; robots.txt lists only `/api` as disallowed.
+- The new CodeRabbit FAQ finding was valid: translated the FAQ content for all four locales and made the WebPage JSON-LD language follow the route locale. JSON parse checks passed for all locale message files; targeted lint, SEO/middleware tests (5), TypeScript and production build passed. HTTP checks returned 200 and the correct FAQ title for `/ko`, `/en`, `/ja` and `/zh`.
+- Pushed commit `1ed174dd` to PR #574, resolved all four inline review conversations, and confirmed the PR merged to `develop` as `4e1a54ff` on 2026-12-29.
+
+# Stamp book #1009 integration
+
+- `feature/stamp-book-1009-integrated` starts at `origin/develop` `50e7993c`. It applies the focused frontend changes from `ddc8de1c`, `82d20482`, `e680e0ec` and `4946f3d9`. The twelve canonical files and validator match artwork commit `6f0f02da` byte for byte. Frontend PR #576 supplied reviewed layout and illustrations.
+- Existing check-in and ranking consume server results. Eligibility gates check-in in the map, journey recommendations and K-Maru. The application distinguishes first visit (201) and replay (200), deduplicates awards, and handles CSRF, rate limit, missing place and location errors. Account changes cancel pending stamp work and clear private stamp, reward and CSRF state.
+- Rewards use a separate feature flag, `NEXT_PUBLIC_STAMP_REWARDS_ENABLED`, which defaults OFF. The gated paths cover reads, claims, equipment and listening, with refresh after check-in, a public visit review or completed listening. The 30-, 90- and 120-day entries each render an independent fallback thumbnail and label.
+- The asset manifest keeps twelve authored transparent color SVGs with embedded PNGs and derives twelve gray SVG URLs from those originals at build time. Figma session `72006ff2-da2e-49ce-8230-b6383649d23d` updated the component set `373:2562` in file `WgsJrK8b9gKsEUJ5W1EmkH`. Dependency screenshots for guide, desktop `400:2649` and mobile `400:3004` are in `%LOCALAPPDATA%/Temp/onmaru-stamp-source-f2f0abd7`. The supplied source is a closest match for the Hahoe mask, Silla pattern, Jeju thatch and royal seal/cloud motifs.
+- Verification uses a loopback-only fixture upstream. Vitest passes 152 tests in 27 files. `verify.py` passes OpenAPI 1.4, embedded examples, seven fixtures and fifteen asset keys. TypeScript, ESLint for changed source files, `git diff --check`, the SVG validator and the production build pass. The advisory default Prettier check reports style differences in 60 files.
+- Edge fixture screenshots and the runner are in `%LOCALAPPDATA%/Temp/stamp1009-integrated-evidence`. Desktop has six columns and twelve gray guest SVGs. Mobile has four columns, three color and nine gray member SVGs, and no horizontal overflow. The suite covers login, night conditions, collected detail, ranking, private-book failure, and the flag-off default with zero reward calls. With the flag on, it verifies gift fallbacks, claim, equipment restoration and logout.
+- Live eligibility remains tracked in [backend #1013](https://github.com/YRootLab/OnMaru-backend/issues/1013), which records the 404. Authenticated staging verification, V079, and the planner-export/diary completion triggers remain pending with [backend #1008](https://github.com/YRootLab/OnMaru-backend/issues/1008), [backend #1009](https://github.com/YRootLab/OnMaru-backend/issues/1009) and [backend PR #1014](https://github.com/YRootLab/OnMaru-backend/pull/1014). A frontend merge alone does not satisfy these backend acceptance criteria.
 
 # 2026-12-07 · 여정 검색 대기 UX 조정
 

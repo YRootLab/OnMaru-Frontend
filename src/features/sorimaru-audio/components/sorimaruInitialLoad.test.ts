@@ -48,7 +48,7 @@ function repositoryWith(listStories: SorimaruRepository['listStories']): Sorimar
 }
 
 describe('loadSorimaruInitialData', () => {
-  it('uses one first page for archive, hero, and coordinate-free nearby content', async () => {
+  it('never treats the first archive page as nearby without coordinates', async () => {
     const repository = repositoryWith(vi.fn().mockResolvedValue(firstPage));
 
     const result = await loadSorimaruInitialData(repository);
@@ -58,7 +58,7 @@ describe('loadSorimaruInitialData', () => {
     expect(repository.getStoryDetail).not.toHaveBeenCalled();
     expect(result.archive).toBe(firstPage);
     expect(result.heroStories).toEqual(stories.slice(0, 7));
-    expect(result.nearbyStories).toBe(stories);
+    expect(result.nearbyStories).toEqual([]);
     expect(result.archiveError).toBeNull();
   });
 

@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styled from '@emotion/styled';
@@ -569,18 +570,20 @@ export default function BentoJourneyGrid() {
           </CardBadge>
 
           {hasMultipleDays && (
-            <DayTabsWrap>
-              {days.map((day, idx) => (
-                <DayTabBtn
-                  key={day.dayNumber}
-                  type="button"
-                  $active={selectedDayIdx === idx}
-                  onClick={() => setSelectedDayIdx(idx)}
-                >
-                  {day.dayNumber}일차
-                </DayTabBtn>
-              ))}
-            </DayTabsWrap>
+            <RailNavigation label="여행 일차" compact>
+              <DayTabsWrap data-rail-viewport>
+                {days.map((day, idx) => (
+                  <DayTabBtn
+                    key={day.dayNumber}
+                    type="button"
+                    $active={selectedDayIdx === idx}
+                    onClick={() => setSelectedDayIdx(idx)}
+                  >
+                    {day.dayNumber}일차
+                  </DayTabBtn>
+                ))}
+              </DayTabsWrap>
+            </RailNavigation>
           )}
 
           {activeDay?.dayTitle && <DayTitleBadge>{activeDay.dayTitle}</DayTitleBadge>}

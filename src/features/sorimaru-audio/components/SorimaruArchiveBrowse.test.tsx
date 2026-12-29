@@ -86,6 +86,20 @@ describe('SorimaruArchiveBrowse typography', () => {
     expect(getComputedStyle(article!).minHeight).toBe('6.5rem');
   });
 
+  it('keeps the selected dark tab legible and shows grouped placeholders while loading', () => {
+    document.documentElement.dataset.theme = 'dark';
+    try {
+      renderWithIntl(<SorimaruArchiveBrowse stories={[]} isLoading />);
+      const places = screen.getByRole('tab', { name: '장소별' });
+      fireEvent.click(places);
+      expect(places.getAttribute('aria-selected')).toBe('true');
+      expect(getComputedStyle(places).backgroundColor).not.toBe('rgb(255, 255, 255)');
+      expect(document.querySelector('[data-skeleton-archive-card]')?.previousElementSibling?.tagName).toBe('HEADER');
+    } finally {
+      delete document.documentElement.dataset.theme;
+    }
+  });
+
   it('reserves the loaded card height and two title rows in its skeleton', () => {
     renderWithIntl(<SorimaruArchiveBrowse stories={[]} isLoading />);
 

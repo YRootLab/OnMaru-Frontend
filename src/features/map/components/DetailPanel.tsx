@@ -1,13 +1,16 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+
 import { useEffect } from 'react';
 import styled from '@emotion/styled';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { surface, ringShadow } from '@/design-system/tokens';
 import { livelyModalSpring } from '@/shared/motion/modalMotion';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
-import PlaceDetail from './PlaceDetail';
-import PopularPlacesPanel from '@/private/core-ui/map-warmth/PopularPlacesPanel';
+
+const PlaceDetail = dynamic(() => import('./PlaceDetail'));
+const PopularPlacesPanel = dynamic(() => import('@/private/core-ui/map-warmth/PopularPlacesPanel'));
 
 const PANEL_WIDTH = 380;
 const PANEL_WIDTH_COMPACT = 360;
@@ -18,7 +21,7 @@ const PANEL_WIDTH_COMPACT = 360;
 
 
 
-const DetailAside = styled(motion.aside)<{ $open: boolean }>`
+const DetailAside = styled(motion.aside, { shouldForwardProp: (prop) => prop !== '$open' })<{ $open: boolean }>`
   position: relative;
   flex: none;
   width: ${({ $open }) => ($open ? `${PANEL_WIDTH}px` : '0px')};

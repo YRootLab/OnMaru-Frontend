@@ -57,8 +57,8 @@ const EdgeGradientFade = styled.div<{ $top?: boolean }>`
 
   [data-theme='dark'] & {
     background: ${({ $top }) => $top
-      ? `linear-gradient(to bottom, ${surface.dark.app} 0%, rgba(11, 18, 32, 0) 100%)`
-      : `linear-gradient(to top, ${surface.dark.app} 0%, rgba(11, 18, 32, 0) 100%)`};
+      ? `linear-gradient(to bottom, ${surface.dark.app} 0%, rgba(21, 21, 21, 0) 100%)`
+      : `linear-gradient(to top, ${surface.dark.app} 0%, rgba(21, 21, 21, 0) 100%)`};
   }
 `;
 

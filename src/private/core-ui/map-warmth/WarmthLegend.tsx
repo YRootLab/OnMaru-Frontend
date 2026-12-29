@@ -35,7 +35,7 @@ const Root = styled.div<{ $isDark: boolean }>`
   max-width: calc(100vw - 32px);
 
   border-radius: 18px;
-  background: ${({ $isDark }) => ($isDark ? 'rgba(11, 18, 32, 0.94)' : 'rgba(255, 255, 255, 0.95)')};
+  background: ${({ $isDark }) => ($isDark ? 'rgba(21, 21, 21, 0.94)' : 'rgba(255, 255, 255, 0.95)')};
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: none;
@@ -45,7 +45,7 @@ const Root = styled.div<{ $isDark: boolean }>`
   transition: all 0.2s ease;
 
   [data-theme='dark'] & {
-    background: rgba(11, 18, 32, 0.94);
+    background: rgba(21, 21, 21, 0.94);
     border: none;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   }

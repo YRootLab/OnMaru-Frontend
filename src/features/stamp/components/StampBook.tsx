@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -9,12 +10,17 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import OniSearchEmpty from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
 import { useStampStore } from '../presentation/useStampStore';
 import { useStampSession } from '../presentation/useStampSession';
+import { useStampRewards } from '../presentation/useStampRewards';
+import { useStampRanking } from '../presentation/useStampRanking';
 import { mergeStampCatalog, resolveStampBookViewState } from '../domain/stampRules';
-import { getStampDisplayOrder } from '../presentation/stampArtwork';
-import type { StampCatalogResponse, StampCollectionView, StampDef } from '../domain/models';
-import StampBookSkeleton from './StampBookSkeleton';
+import type { StampCatalogResponse, StampCollectionView, StampDef, StampRewardProgress } from '../domain/models';
+import { StampSkeleton } from './StampBookSkeleton';
+import { getStampDisplayOrder, STAMP_CODES } from '../presentation/stampArtwork';
+import { StampRewardDialog } from './StampRewardDialog';
+import StampLeaderboard from './StampLeaderboard';
 import StampCard from './StampCard';
 import StampSealAnimation from './StampSealAnimation';
+import { StampGuestLoginDialog } from './StampGuestLoginDialog';
 
 const GREEN = '#008747';
 const BRIGHT_GREEN = '#03ca60';
@@ -24,11 +30,72 @@ const DIVIDER = '#e4e9e8';
 
 const Root = styled.main`
   width: 100%;
-  min-height: 940px;
-  overflow-x: hidden;
+  min-height: 100dvh;
+  overflow-x: clip;
   background: #ffffff;
   color: ${TEXT};
   font-family: var(--font-ui);
+  .stamp-card-skeleton {
+    width: 100%;
+    min-height: 176px;
+    padding-top: 9px;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .stamp-card-skeleton { min-height: 116px; padding-top: 0; gap: 4px; }
+    [data-stamp-nav] { height: 58px; }
+    [data-stamp-nav-inner] { gap: 0; padding: 0 16px; }
+    [data-stamp-nav-links] { display: flex; flex: 1; justify-content: center; }
+    [data-stamp-nav-links] > :not(:first-child), [data-stamp-profile] { display: none; }
+    [data-stamp-nav-links] > :first-child { min-width: 0; padding: 0 6px; }
+    [data-stamp-activity] { display: inline-flex; min-width: 0; padding: 0 12px; }
+    [data-stamp-layout] {
+      min-height: 0;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+      padding: 16px 16px 40px;
+    }
+    [data-stamp-sidebar], [data-stamp-main] { display: contents; }
+    [data-stamp-intro] {
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 8px;
+    }
+    h1 { font-size: 26px; }
+    [data-stamp-subtitle], [data-stamp-goal], [data-stamp-gift-detail], [data-stamp-divider] { display: none; }
+    [data-stamp-count] { min-height: 44px; margin: 0; gap: 4px; align-self: center; align-items: center; white-space: nowrap; }
+    [data-stamp-count] > * { font-size: 15px; color: #008747; }
+    [data-stamp-count] > :last-child:not(:first-child) { margin-left: 5px; }
+    [data-stamp-segments] { grid-column: 1 / -1; margin: 4px 0 10px; }
+    [data-stamp-segments] > * { height: 5px; }
+    [data-stamp-hero] { grid-row: 2; min-height: 163px; aspect-ratio: 358 / 163; border-radius: 17px; }
+    [data-stamp-hero-oni] { right: -8px; bottom: -5px; width: min(48%, 280px); opacity: 1; }
+    [data-stamp-hero-copy] { width: 68%; padding: 16px 0 16px 15px; }
+    [data-stamp-hero-copy] h2 { font-size: 21px; }
+    [data-stamp-hero-copy] p { font-size: 14px; line-height: 21px; }
+    [data-stamp-hero-copy] [data-stamp-hero-desktop] { display: none; }
+    [data-stamp-hero-copy] [data-stamp-hero-mobile] { display: inline; }
+    [data-stamp-hero-copy] button { width: 164px; height: 45px; margin-top: 16px; font-size: 15px; }
+    [data-stamp-gift] { grid-row: 3; min-height: 64px; margin: 0; padding: 8px 16px; }
+    [data-stamp-gift] strong { font-size: 15px; line-height: 22px; }
+    [data-stamp-gift] img { top: 2px; right: 12px; }
+    [data-stamp-gift] [data-stamp-gift-track] { margin-top: 8px; }
+    [data-stamp-collection] { grid-row: 4; }
+    [data-stamp-collection] header { margin: 4px 0 0; padding: 0; border-bottom: 0; }
+    [data-stamp-collection] h2 { font-size: 20px; }
+    [data-stamp-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 0; padding-top: 8px; }
+    [data-stamp-condition] { grid-row: 5; margin-top: 7px; }
+  }
+
+  @media (max-width: 560px) {
+    [data-stamp-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 `;
 
 const TopNav = styled.nav`
@@ -80,7 +147,7 @@ const NavLinks = styled.div`
   }
 `;
 
-const NavLink = styled(Link)<{ $active?: boolean }>`
+const NavLink = styled(Link)`
   position: relative;
   min-width: 100px;
   padding: 0 14px;
@@ -98,9 +165,11 @@ const NavLink = styled(Link)<{ $active?: boolean }>`
     right: 14px;
     bottom: 0;
     left: 14px;
-    height: ${({ $active }) => ($active ? '4px' : '0')};
+    height: 0;
     background: ${BRIGHT_GREEN};
   }
+
+  &[aria-current='page']::after { height: 4px; }
 
   &:hover {
     background: #f8f8f7;
@@ -184,6 +253,7 @@ const Subtitle = styled.p`
 
 const CountRow = styled.div`
   margin-top: 48px;
+  min-height: 56px;
   display: flex;
   align-items: baseline;
   gap: 14px;
@@ -254,6 +324,7 @@ const GoalProgress = styled.strong`
 
 const GoalDescription = styled.p`
   margin: 11px 0 0;
+  min-height: 46px;
   color: ${TEXT_SUBTLE};
   font-size: 16px;
   font-weight: 500;
@@ -272,9 +343,14 @@ const SidebarDivider = styled.div`
   }
 `;
 
-const GiftCard = styled(Link)`
+const GiftCard = styled.button`
   position: relative;
   min-height: 190px;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   margin-top: 27px;
   padding: 18px 16px;
   display: block;
@@ -293,7 +369,7 @@ const GiftLead = styled.strong`
   line-height: 29px;
 `;
 
-const GiftProgressTrack = styled.span`
+const GiftProgressTrack = styled.span<{ $ratio: number }>`
   position: relative;
   display: block;
   width: calc(100% - 78px);
@@ -307,7 +383,7 @@ const GiftProgressTrack = styled.span`
     content: '';
     position: absolute;
     inset: 0 auto 0 0;
-    width: 72%;
+    width: ${({ $ratio }) => $ratio * 100}%;
     border-radius: inherit;
     background: ${GREEN};
   }
@@ -435,6 +511,7 @@ const HeroDescription = styled.p`
   font-weight: 500;
   line-height: 25px;
   letter-spacing: -0.03em;
+  [data-stamp-hero-mobile] { display: none; }
 `;
 
 const HeroButton = styled.button`
@@ -460,7 +537,7 @@ const HeroButton = styled.button`
   }
 `;
 
-const CollectionHeader = styled.div`
+const CollectionHeader = styled.header`
   margin-top: 35px;
   padding-bottom: 20px;
   border-bottom: 1px solid ${DIVIDER};
@@ -477,7 +554,7 @@ const CollectionTitle = styled.h2`
 
 const StampsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(6, minmax(112px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   justify-items: center;
   gap: 17px 2px;
   padding-top: 15px;
@@ -513,22 +590,25 @@ const RetryButton = styled.button`
   cursor: pointer;
 `;
 
-function StampBookNav() {
+function StampBookNav({ onOpenRewards }: { onOpenRewards?: () => void }) {
   return (
-    <TopNav aria-label="수결첩 내비게이션">
-      <NavInner>
+    <TopNav data-stamp-nav aria-label="수결첩 내비게이션">
+      <NavInner data-stamp-nav-inner>
         <BrandLink href="/" aria-label="온마루 홈">
           <BrandMark src="/logo.png" alt="" width={54} height={54} priority />
           <span>온마루</span>
         </BrandLink>
-        <NavLinks>
-          <NavLink href="/stamps" $active>수결첩</NavLink>
+        <NavLinks data-stamp-nav-links>
+          <NavLink href="/stamps" aria-current="page">수결첩</NavLink>
           <NavLink href="/journey">여행 플래너</NavLink>
-          <NavLink href="/mypage">방문 선물함</NavLink>
+          {onOpenRewards && <NavLink href="#stamp-rewards" onClick={(event) => {
+            event.preventDefault();
+            onOpenRewards();
+          }}>방문 선물함</NavLink>}
         </NavLinks>
         <NavActions>
-          <ActivityLink href="/mypage">여행과 활동</ActivityLink>
-          <ProfileLink href="/mypage" aria-label="마이페이지">
+          <ActivityLink data-stamp-activity href="/mypage">여행과 활동</ActivityLink>
+          <ProfileLink data-stamp-profile href="/mypage" aria-label="마이페이지">
             <Image src="/images/stamps/lantern-oni.png" alt="" fill sizes="42px" />
           </ProfileLink>
         </NavActions>
@@ -542,6 +622,13 @@ interface StampBookViewProps {
   activeModalStamp: StampDef | null;
   onOpenStamp: (stamp: StampDef) => void;
   onCloseStamp: () => void;
+  rewardProgress?: StampRewardProgress | null;
+  onOpenRewards?: () => void;
+  onRequestLogin?: () => void;
+  loading?: boolean;
+  ranking?: React.ReactNode;
+  celebrate?: boolean;
+  personalStateLocked?: boolean;
 }
 
 export function StampBookView({
@@ -549,6 +636,13 @@ export function StampBookView({
   activeModalStamp,
   onOpenStamp,
   onCloseStamp,
+  rewardProgress = null,
+  onOpenRewards,
+  onRequestLogin,
+  loading = false,
+  ranking,
+  celebrate = false,
+  personalStateLocked = false,
 }: StampBookViewProps) {
   const totalCount = collection.summary.totalCount;
   const unlockedCount = collection.summary.collectedCount;
@@ -561,59 +655,79 @@ export function StampBookView({
     .sort((left, right) => getStampDisplayOrder(left.id) - getStampDisplayOrder(right.id));
   const nightStamp = stamps.find((stamp) => stamp.id === 'stamp_night_hanok') ?? null;
   const activeModalCollected = activeModalStamp
-    ? Boolean(stamps.find((stamp) => stamp.id === activeModalStamp.id)?.collected)
-    : false;
+    ? stamps.find((stamp) => stamp.id === activeModalStamp.id)?.collected ?? null
+    : null;
+  const nextGift = rewardProgress?.rewards.find((reward) => reward.state !== 'CLAIMED');
+  const remainingDays = nextGift && rewardProgress ? Math.max(0, nextGift.requiredDays - rewardProgress.visitDays) : 0;
+  const giftRatio = nextGift && rewardProgress ? Math.min(1, rewardProgress.visitDays / nextGift.requiredDays) : Number(Boolean(rewardProgress));
 
   const openNightConditions = () => {
     if (nightStamp) onOpenStamp(nightStamp);
   };
 
   return (
-    <Root>
-      <StampBookNav />
-      <Layout>
-        <Sidebar>
+    <Root aria-busy={loading || undefined}>
+      <StampBookNav onOpenRewards={onOpenRewards} />
+      <Layout data-stamp-layout>
+        <Sidebar data-stamp-sidebar>
+          <div data-stamp-intro>
           <Title>나의 수결첩</Title>
-          <Subtitle>한옥을 찾아가 찍은 나만의 여행 기록</Subtitle>
+          <Subtitle data-stamp-subtitle>한옥을 찾아가 찍은 나만의 여행 기록</Subtitle>
 
-          <CountRow>
-            <Count>{String(unlockedCount).padStart(2, '0')}</Count>
-            <CountTotal>/ {totalCount}개</CountTotal>
-            <ProgressPercent>{progressPercent}%</ProgressPercent>
+          <CountRow data-stamp-count>
+            {loading ? <StampSkeleton $width={132} $height={32} /> : personalStateLocked ? (
+              <RetryButton type="button" onClick={onRequestLogin}>로그인</RetryButton>
+            ) : (
+              <>
+                <Count>{String(unlockedCount).padStart(2, '0')}</Count>
+                <CountTotal>/ {totalCount}개</CountTotal>
+                <ProgressPercent>{progressPercent}%</ProgressPercent>
+              </>
+            )}
           </CountRow>
-          <ProgressSegments aria-label={`인장 ${totalCount}개 중 ${unlockedCount}개 획득`}>
+          <ProgressSegments data-stamp-segments aria-hidden={loading || personalStateLocked || undefined}
+            aria-label={loading || personalStateLocked ? undefined : `인장 ${totalCount}개 중 ${unlockedCount}개 획득`}>
             {Array.from({ length: totalCount }, (_, index) => (
-              <ProgressSegment key={index} $active={index < unlockedCount} />
+              <ProgressSegment key={index} $active={!loading && !personalStateLocked && index < unlockedCount} />
             ))}
           </ProgressSegments>
+          </div>
 
+          <div data-stamp-goal>
           <SidebarSectionTitle>다음 목표</SidebarSectionTitle>
           <GoalRow>
             <GoalName>팔도 유람 팔도어보</GoalName>
-            <GoalProgress>{visitedRegionCount} / {requiredRegionCount} 권역</GoalProgress>
+            {!personalStateLocked && !loading && <GoalProgress>{visitedRegionCount} / {requiredRegionCount} 권역</GoalProgress>}
           </GoalRow>
           <GoalDescription>
-            {remainingRegions > 0
+            {loading ? <StampSkeleton $width={200} $height={46} /> : personalStateLocked
+              ? '로그인하고 나의 방문 권역을 확인해 보세요.'
+              : remainingRegions > 0
               ? `서로 다른 권역의 한옥을 찾아보세요.\n새 권역 ${remainingRegions}곳을 더 방문하면 돼요.`
               : '다섯 권역 방문을 모두 달성했어요.\n팔도어보 획득 여부를 확인해 보세요.'}
           </GoalDescription>
+          </div>
 
-          <SidebarDivider />
-          <GiftCard href="/mypage">
-            <GiftLead>누적 방문 선물 확인하기 ›</GiftLead>
-            <GiftProgressTrack aria-hidden="true" />
+          <SidebarDivider data-stamp-divider />
+          {onOpenRewards && <GiftCard id="stamp-rewards" data-stamp-gift type="button" onClick={onOpenRewards}>
+            <GiftLead>
+              {rewardProgress
+                ? `누적 ${rewardProgress.visitDays}일 · ${remainingDays ? `다음 선물까지 ${remainingDays}일` : '방문 선물 확인하기'} ›`
+                : '누적 방문 선물 확인하기 ›'}
+            </GiftLead>
+            <GiftProgressTrack data-stamp-gift-track $ratio={giftRatio} aria-hidden="true" />
             <GiftOni src="/images/stamps/smile-oni.png" alt="" width={60} height={60} />
-            <GiftPrimary>30일　눈웃음온이 프로필</GiftPrimary>
-            <GiftSecondary>90일　한옥마을 표지　·　120일　풍류 엽서</GiftSecondary>
-          </GiftCard>
+            <GiftPrimary data-stamp-gift-detail>30일　눈웃음온이 프로필</GiftPrimary>
+            <GiftSecondary data-stamp-gift-detail>90일　한옥마을 표지　·　120일　풍류 엽서</GiftSecondary>
+          </GiftCard>}
 
-          <ConditionButton type="button" onClick={openNightConditions} disabled={!nightStamp}>
+          <ConditionButton data-stamp-condition type="button" onClick={openNightConditions} disabled={!nightStamp}>
             달빛 야행인 획득 조건 보기
           </ConditionButton>
         </Sidebar>
 
-        <MainContent>
-          <Hero>
+        <MainContent data-stamp-main>
+          <Hero data-stamp-hero>
             <HeroBackground
               src="/images/stamps/night-hanok-hero.png"
               alt="달빛 아래 전주 한옥마을"
@@ -623,43 +737,84 @@ export function StampBookView({
             />
             <HeroShade />
             <HeroOni
+              data-stamp-hero-oni
               src="/images/stamps/lantern-oni.png"
               alt="청사초롱을 든 온이"
               width={540}
               height={540}
               priority
             />
-            <HeroCopy>
+            <HeroCopy data-stamp-hero-copy>
               <HeroTitle>전주에 달이 뜨면</HeroTitle>
-              <HeroDescription>청사초롱온이와 달빛 야행인을 모아 보세요.</HeroDescription>
+              <HeroDescription>
+                <span data-stamp-hero-desktop>청사초롱온이와 달빛 야행인을 모아 보세요.</span>
+                <span data-stamp-hero-mobile>청사초롱온이와 밤 산책</span>
+              </HeroDescription>
               <HeroButton type="button" onClick={openNightConditions} disabled={!nightStamp}>
                 획득 조건 보기
               </HeroButton>
             </HeroCopy>
           </Hero>
 
+          <div data-stamp-collection>
           <CollectionHeader>
             <CollectionTitle>인장 모음</CollectionTitle>
           </CollectionHeader>
-          <StampsGrid>
-            {stamps.map((stamp) => (
+          <StampsGrid data-stamp-grid>
+            {loading ? STAMP_CODES.map((code) => (
+              <div key={code} className="stamp-card-skeleton" aria-hidden="true">
+                <StampSkeleton $width={86} $height={86} $round />
+                <StampSkeleton $width={54} $height={16} />
+              </div>
+            )) : stamps.map((stamp) => (
               <StampCard
                 key={stamp.id}
                 stamp={stamp}
                 collected={stamp.collected ?? undefined}
                 onClick={() => onOpenStamp(stamp)}
+                personalStateLocked={personalStateLocked}
               />
             ))}
           </StampsGrid>
+          {ranking}
+          </div>
         </MainContent>
       </Layout>
 
       <StampSealAnimation
         stamp={activeModalStamp}
-        collected={activeModalCollected}
+        collected={celebrate || Boolean(activeModalCollected)}
+        celebrate={celebrate}
+        acquiredAt={activeModalCollected?.collectedAt ?? undefined}
+        triggerPlaceId={activeModalCollected?.placeId}
         onClose={onCloseStamp}
       />
     </Root>
+  );
+}
+
+function StampRankings({ loggedIn, login }: { loggedIn: boolean; login: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ranking = useStampRanking({ enabled: open, loggedIn });
+  return (
+    <section aria-label="탐방 랭킹">
+      <RetryButton type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        탐방 랭킹
+      </RetryButton>
+      {open && <StampLeaderboard
+        entries={ranking.leaderboard?.entries ?? []}
+        myRanking={ranking.myRanking}
+        isLoggedIn={loggedIn}
+        loading={ranking.loading}
+        hasError={Boolean(ranking.error)}
+        mutationPending={ranking.mutationPending}
+        retryAfterSeconds={ranking.retryAfterSeconds}
+        onLogin={login}
+        onJoin={() => void ranking.join().catch(() => undefined)}
+        onWithdraw={() => void ranking.withdraw().catch(() => undefined)}
+        onRetry={() => void ranking.reload()}
+      />}
+    </section>
   );
 }
 
@@ -668,8 +823,12 @@ interface StampBookProps {
 }
 
 export default function StampBook({ initialCatalog }: StampBookProps) {
-  const { isLoading: authLoading, isLoggedIn } = useAuth();
+  const { user, isLoading: authLoading, isLoggedIn, loginWithKakao } = useAuth();
+  const [showGuestLogin, setShowGuestLogin] = useState(false);
+  const [showRewards, setShowRewards] = useState(false);
+  const rewards = useStampRewards(user?.id ?? null);
   const activeModalStamp = useStampStore((state) => state.activeStampModal);
+  const activeModalIsAward = useStampStore((state) => state.activeModalIsAward);
   const openStampModal = useStampStore((state) => state.openStampModal);
   const closeStampModal = useStampStore((state) => state.closeStampModal);
   const {
@@ -679,7 +838,7 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
     bookError,
     refreshCatalog,
     refreshBook,
-  } = useStampSession({ authLoading, loggedIn: isLoggedIn, initialCatalog });
+  } = useStampSession({ authLoading, loggedIn: isLoggedIn, accountId: user?.id, initialCatalog });
 
   const effectiveCatalog = catalog ?? initialCatalog;
   const viewState = resolveStampBookViewState({
@@ -691,7 +850,13 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
     bookError: Boolean(bookError),
   });
 
-  if (viewState === 'loading') return <StampBookSkeleton />;
+  if (viewState === 'loading') return (
+    <StampBookView loading collection={{
+      stamps: [],
+      summary: { collectedCount: 0, totalCount: STAMP_CODES.length, completionRate: 0, visitedRegionCount: 0, requiredRegionCount: 5 },
+    }} activeModalStamp={null} onOpenStamp={() => undefined} onCloseStamp={() => undefined}
+      onOpenRewards={rewards.enabled ? () => undefined : undefined} />
+  );
 
   if (!effectiveCatalog || viewState === 'catalog-error') {
     return (
@@ -736,11 +901,28 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
   const collection = mergeStampCatalog(effectiveCatalog, isLoggedIn ? book : null);
 
   return (
+    <>
     <StampBookView
       collection={collection}
       activeModalStamp={activeModalStamp}
+      celebrate={activeModalIsAward}
       onOpenStamp={openStampModal}
       onCloseStamp={closeStampModal}
+      rewardProgress={rewards.progress}
+      onOpenRewards={rewards.enabled ? () => isLoggedIn ? setShowRewards(true) : setShowGuestLogin(true) : undefined}
+      onRequestLogin={() => setShowGuestLogin(true)}
+      ranking={<StampRankings key={user?.id ?? 'guest'} loggedIn={isLoggedIn} login={loginWithKakao} />}
+      personalStateLocked={!isLoggedIn}
     />
+    {rewards.enabled && isLoggedIn && (showRewards || rewards.pendingGift) && (
+      <StampRewardDialog rewards={rewards} onClose={() => {
+        setShowRewards(false);
+        rewards.dismissGift();
+      }} />
+    )}
+    {showGuestLogin && !isLoggedIn ? (
+      <StampGuestLoginDialog onLogin={loginWithKakao} onDismiss={() => setShowGuestLogin(false)} />
+    ) : null}
+    </>
   );
 }

@@ -1,9 +1,15 @@
-export interface StampArtwork {
-  colorSrc: string;
-  graySrc: string;
-}
+import type { StampRewardCode } from '../domain/models';
 
-export const STAMP_DISPLAY_ORDER = [
+export const STAMP_CODES = [
+  'stamp_bukchon', 'stamp_eunpyeong', 'stamp_hwaseong', 'stamp_gangneung',
+  'stamp_oeam', 'stamp_jeonju', 'stamp_unjoru', 'stamp_andong',
+  'stamp_yangdong', 'stamp_jeju_seongup', 'stamp_night_hanok',
+  'stamp_national_master',
+] as const;
+
+export type StampCode = (typeof STAMP_CODES)[number];
+
+export const STAMP_DISPLAY_ORDER: readonly StampCode[] = [
   'stamp_bukchon',
   'stamp_eunpyeong',
   'stamp_jeonju',
@@ -16,83 +22,81 @@ export const STAMP_DISPLAY_ORDER = [
   'stamp_yangdong',
   'stamp_jeju_seongup',
   'stamp_national_master',
-] as const;
+];
 
-const STAMP_DISPLAY_NAMES: Readonly<Record<string, string>> = {
+export const REWARD_CODES = [
+  'smile_profile', 'hanok_cover', 'travel_postcard',
+] as const satisfies readonly StampRewardCode[];
+
+export type StampAssetCode = StampCode | StampRewardCode;
+
+interface StampArtworkVariants {
+  color: string;
+  gray: string;
+}
+
+function stampAssets(code: StampCode): StampArtworkVariants {
+  return {
+    color: `/images/stamps/${code}.svg`,
+    gray: `/images/stamps/gray/${code}.svg`,
+  };
+}
+
+/** API code is the only lookup key. Missing or invalid files fall back in presentation. */
+type StampAssetManifest = Record<StampCode, StampArtworkVariants | null> & Record<StampRewardCode, string | null>;
+
+export const STAMP_ASSET_MANIFEST: Readonly<StampAssetManifest> = Object.freeze({
+  stamp_bukchon: stampAssets('stamp_bukchon'),
+  stamp_eunpyeong: stampAssets('stamp_eunpyeong'),
+  stamp_hwaseong: stampAssets('stamp_hwaseong'),
+  stamp_gangneung: stampAssets('stamp_gangneung'),
+  stamp_oeam: stampAssets('stamp_oeam'),
+  stamp_jeonju: stampAssets('stamp_jeonju'),
+  stamp_unjoru: stampAssets('stamp_unjoru'),
+  stamp_andong: stampAssets('stamp_andong'),
+  stamp_yangdong: stampAssets('stamp_yangdong'),
+  stamp_jeju_seongup: stampAssets('stamp_jeju_seongup'),
+  stamp_night_hanok: stampAssets('stamp_night_hanok'),
+  stamp_national_master: stampAssets('stamp_national_master'),
+  smile_profile: null,
+  hanok_cover: null,
+  travel_postcard: null,
+});
+
+export function getStampArtwork(stampCode: string, collected: boolean): string | null {
+  if (!STAMP_CODES.includes(stampCode as StampCode)) return null;
+  const artwork = STAMP_ASSET_MANIFEST[stampCode as StampCode];
+  return artwork?.[collected ? 'color' : 'gray'] ?? null;
+}
+
+export function getStampRewardArtwork(code: StampRewardCode): string | null {
+  return STAMP_ASSET_MANIFEST[code];
+}
+
+export function safeStampColor(color: string): string {
+  return /^#[\da-f]{6}$/i.test(color) ? color : '#505e66';
+}
+
+const STAMP_LABELS: Record<StampCode, string> = {
   stamp_bukchon: '북촌',
   stamp_eunpyeong: '은평',
-  stamp_jeonju: '전주',
-  stamp_night_hanok: '달빛 야행인',
   stamp_hwaseong: '수원',
   stamp_gangneung: '강릉',
   stamp_oeam: '아산',
+  stamp_jeonju: '전주',
   stamp_unjoru: '구례',
   stamp_andong: '안동',
   stamp_yangdong: '경주',
   stamp_jeju_seongup: '제주',
+  stamp_night_hanok: '달빛 야행인',
   stamp_national_master: '팔도어보',
 };
 
-export const STAMP_ARTWORK_BY_ID: Readonly<Record<string, StampArtwork>> = {
-  stamp_bukchon: {
-    colorSrc: '/images/stamps/stamp_bukchon-color.webp',
-    graySrc: '/images/stamps/stamp_bukchon-gray.webp',
-  },
-  stamp_eunpyeong: {
-    colorSrc: '/images/stamps/stamp_eunpyeong-color.webp',
-    graySrc: '/images/stamps/stamp_eunpyeong-gray.webp',
-  },
-  stamp_hwaseong: {
-    colorSrc: '/images/stamps/stamp_hwaseong-color.webp',
-    graySrc: '/images/stamps/stamp_hwaseong-gray.webp',
-  },
-  stamp_gangneung: {
-    colorSrc: '/images/stamps/stamp_gangneung-color.webp',
-    graySrc: '/images/stamps/stamp_gangneung-gray.webp',
-  },
-  stamp_oeam: {
-    colorSrc: '/images/stamps/stamp_oeam-color.webp',
-    graySrc: '/images/stamps/stamp_oeam-gray.webp',
-  },
-  stamp_jeonju: {
-    colorSrc: '/images/stamps/stamp_jeonju-color.webp',
-    graySrc: '/images/stamps/stamp_jeonju-gray.webp',
-  },
-  stamp_unjoru: {
-    colorSrc: '/images/stamps/stamp_unjoru-color.webp',
-    graySrc: '/images/stamps/stamp_unjoru-gray.webp',
-  },
-  stamp_andong: {
-    colorSrc: '/images/stamps/stamp_andong-color.webp',
-    graySrc: '/images/stamps/stamp_andong-gray.webp',
-  },
-  stamp_yangdong: {
-    colorSrc: '/images/stamps/stamp_yangdong-color.webp',
-    graySrc: '/images/stamps/stamp_yangdong-gray.webp',
-  },
-  stamp_jeju_seongup: {
-    colorSrc: '/images/stamps/stamp_jeju_seongup-color.webp',
-    graySrc: '/images/stamps/stamp_jeju_seongup-gray.webp',
-  },
-  stamp_night_hanok: {
-    colorSrc: '/images/stamps/stamp_night_hanok-color.webp',
-    graySrc: '/images/stamps/stamp_night_hanok-gray.webp',
-  },
-  stamp_national_master: {
-    colorSrc: '/images/stamps/stamp_national_master-color.webp',
-    graySrc: '/images/stamps/stamp_national_master-gray.webp',
-  },
-};
-
-export function getStampArtwork(stampId: string): StampArtwork | null {
-  return STAMP_ARTWORK_BY_ID[stampId] ?? null;
+export function compactStampName(code: string, serverName: string): string {
+  return STAMP_CODES.includes(code as StampCode) ? STAMP_LABELS[code as StampCode] : serverName;
 }
 
-export function getStampDisplayName(stampId: string, fallback: string): string {
-  return STAMP_DISPLAY_NAMES[stampId] ?? fallback;
-}
-
-export function getStampDisplayOrder(stampId: string): number {
-  const index = STAMP_DISPLAY_ORDER.indexOf(stampId as (typeof STAMP_DISPLAY_ORDER)[number]);
+export function getStampDisplayOrder(code: string): number {
+  const index = STAMP_DISPLAY_ORDER.indexOf(code as StampCode);
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 }

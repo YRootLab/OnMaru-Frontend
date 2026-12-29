@@ -1,30 +1,77 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { usePlanMap } from '../hooks/usePlanMap';
+import styled from '@emotion/styled';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMapStore } from '../hooks/useMapStore';
 import { distanceInMeters } from '../utils/geo';
 
-type JourneyPlace = { id: string; name: string; lat: number; lng: number };
-
-// ponytail: O(n²) nearest-neighbor — fine for ≤10 stops
-function nearestNeighborOrder(places: JourneyPlace[], origin: { lat: number; lng: number } | null): JourneyPlace[] {
-  if (places.length <= 1) return [...places];
-  const unvisited = [...places];
-  const result: JourneyPlace[] = [];
-  let current: { lat: number; lng: number } = origin ?? unvisited[0];
-  if (!origin) result.push(unvisited.shift()!), (current = result[0]);
-  while (unvisited.length > 0) {
-    let minDist = Infinity, minIdx = 0;
-    unvisited.forEach((p, i) => {
-      const d = distanceInMeters(current, p);
-      if (d < minDist) { minDist = d; minIdx = i; }
-    });
-    result.push(unvisited.splice(minIdx, 1)[0]);
-    current = result[result.length - 1];
+const Bar = styled.div`
+  position: absolute;
+  z-index: 50;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 138px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(390px, 100vw - 28px);
+  @media (min-width: 1024px) {
+    left: calc(50% + 230px);
+    bottom: 40px;
   }
-  return result;
-}
+  background: white;
+  color: #232323;
+  border: 1px solid #8884;
+  box-shadow: 0 6px 24px #0002;
+  border-radius: 18px;
+  [data-theme='dark'] & {
+    background: #242424;
+    color: #fff;
+  }
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  button,
+  a {
+    border: none;
+    color: inherit;
+    background: none;
+    min-width: 34px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 21px;
+  }
+  button:disabled {
+    opacity: 0.3;
+  }
+  a {
+    font-size: 13px;
+    background: #ae4000;
+    color: white;
+    border-radius: 12px;
+    padding: 0 9px;
+    font-weight: 700;
+  }
+  div {
+    flex: 1;
+    min-width: 0;
+  }
+  small,
+  strong {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  small {
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+`;
 
 function buildNumberEl(n: number): HTMLDivElement {
   const el = document.createElement('div');
@@ -41,156 +88,147 @@ function buildNumberEl(n: number): HTMLDivElement {
   return el;
 }
 
-function buildNaviLinks(ordered: JourneyPlace[]): { app: string; web: string } {
-  if (ordered.length === 0) return { app: '#', web: '#' };
-  const last = ordered[ordered.length - 1];
-  const vias = ordered.slice(0, -1);
-  const web = `https://map.kakao.com/link/to/${encodeURIComponent(last.name)},${last.lat},${last.lng}`;
-  if (vias.length === 0) {
-    return { app: `kakaonavi://navigate?name=${encodeURIComponent(last.name)}&x=${last.lng}&y=${last.lat}`, web };
-  }
-  const viaName = vias.map((p) => encodeURIComponent(p.name)).join(';');
-  const viaX = vias.map((p) => p.lng).join(';');
-  const viaY = vias.map((p) => p.lat).join(';');
-  return {
-    app: `kakaonavi://navigate?name=${encodeURIComponent(last.name)}&x=${last.lng}&y=${last.lat}&via_name=${viaName}&via_x=${viaX}&via_y=${viaY}`,
-    web,
-  };
-}
-
 export default function JourneyOverlay() {
   const t = useTranslations('map.journey');
   const map = useMapStore((s) => s.map);
   const journeyPlaces = useMapStore((s) => s.journeyPlaces);
-  const userLocation = useMapStore((s) => s.userLocation);
+  const plan = usePlanMap((s) => s.plan);
+  const detail = useMapStore((s) => s.detailId);
   const clearJourney = useMapStore((s) => s.clearJourney);
 
   const overlaysRef = useRef<any[]>([]);
 
-  const ordered = useMemo(
-    () => nearestNeighborOrder(journeyPlaces, userLocation),
-    [journeyPlaces, userLocation],
-  );
+  const walk = useMapStore((s) => s.walkPreview);
+  const ordered = walk ?? journeyPlaces;
+  const [selected, setSelected] = useState(0);
+  const index = Math.min(selected, ordered.length - 1);
+  const stop = ordered[index];
 
   useEffect(() => {
     overlaysRef.current.forEach((o) => o.setMap(null));
     overlaysRef.current = [];
     if (!map || !window.kakao?.maps || ordered.length === 0) return;
+    const maps = window.kakao.maps;
+    if (ordered.length > 1) {
+      overlaysRef.current.push(
+        new maps.Polyline({
+          map,
+          path: ordered.map((p) => new maps.LatLng(p.lat, p.lng)),
+          strokeColor: '#b73f00',
+          strokeWeight: 3,
+          strokeOpacity: 0.8,
+          strokeStyle: 'dash',
+        }),
+      );
+    }
     ordered.forEach((place, i) => {
+      const pin = buildNumberEl(i + 1);
+      pin.style.background = i === index ? '#b73f00' : '#183c36';
+      pin.style.pointerEvents = 'auto';
+      pin.style.cursor = 'pointer';
+      pin.setAttribute('role', 'button');
+      pin.tabIndex = 0;
+      pin.setAttribute('aria-label', place.name + ' 선택');
+      pin.onclick = () => setSelected(i);
+      pin.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pin.click();
+        }
+      };
+      if (place.story) {
+        const story = place.story;
+        pin.style.cssText += 'pointer-events:auto;cursor:pointer;width:46px;border-radius:16px;gap:4px;';
+        pin.innerHTML +=
+          ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h5v7H5a2 2 0 0 1-2-2zM21 14h-5v7h3a2 2 0 0 0 2-2z"/></svg>';
+        pin.setAttribute('aria-label', place.name + ' 해설 듣기');
+        pin.onclick = () => {
+          setSelected(i);
+          void useSorimaruAudioStore.getState().selectAndLoadStory(story, 'play');
+        };
+        pin.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pin.click();
+          }
+        };
+      }
       const overlay = new window.kakao.maps.CustomOverlay({
         position: new window.kakao.maps.LatLng(place.lat, place.lng),
-        content: buildNumberEl(i + 1),
+        content: pin,
+        clickable: true,
         zIndex: 200,
       });
       overlay.setMap(map);
       overlaysRef.current.push(overlay);
     });
-  }, [map, ordered]);
+  }, [map, ordered, index]);
 
-  useEffect(() => () => { overlaysRef.current.forEach((o) => o.setMap(null)); }, []);
+  useEffect(
+    () => () => {
+      overlaysRef.current.forEach((o) => o.setMap(null));
+    },
+    [],
+  );
 
-  if (ordered.length === 0) return null;
+  if (!stop || detail) return null;
 
   const totalMeters = ordered.reduce((acc, p, i) => {
-    if (i === 0) return userLocation ? acc + distanceInMeters(userLocation, p) : acc;
+    if (i === 0) return acc;
     return acc + distanceInMeters(ordered[i - 1], p);
   }, 0);
   const totalKm = (totalMeters / 1000).toFixed(1);
-  const { app, web } = buildNaviLinks(ordered);
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (typeof window === 'undefined') return;
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (isMobile) {
-      e.preventDefault();
-      const t0 = Date.now();
-      window.location.href = app;
-      setTimeout(() => { if (Date.now() - t0 < 1500) window.open(web, '_blank'); }, 1000);
-    }
-  };
-
+  function focus(i: number) {
+    const point = ordered[i];
+    if (!map || !point) return;
+    setSelected(i);
+    map.panTo(new window.kakao.maps.LatLng(point.lat, point.lng));
+  }
   return (
-    <div
-      style={{
-        position: 'absolute',
-        bottom: 'calc(env(safe-area-inset-bottom, 0px) + 150px)',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 50,
-        background: 'rgba(255,255,255,0.97)',
-        backdropFilter: 'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
-        border: '1px solid rgba(47,104,255,0.18)',
-        borderRadius: 18,
-        padding: '10px 14px',
-        boxShadow: '0 6px 28px rgba(25,31,40,0.18)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        maxWidth: 'calc(100vw - 40px)',
-      }}
-    >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 11, color: '#4e5968', marginBottom: 2 }}>
-          {t('summary', { count: ordered.length, distance: totalKm })}
-        </div>
-        <div
-          style={{
-            fontSize: 12,
-            fontWeight: 700,
-            color: '#191f28',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            maxWidth: '200px',
-          }}
-        >
-          {ordered.map((p) => p.name).join(' → ')}
-        </div>
+    <Bar>
+      <button
+        type="button"
+        aria-label="이전 장소"
+        disabled={index === 0}
+        onClick={() => focus(index - 1)}
+      >
+        ‹
+      </button>
+      <div aria-live="polite">
+        <small>
+          {plan && !walk ? plan.days[0].date + ' · ' : ''}
+          <span>{t('summary', { count: ordered.length, distance: totalKm })}</span> · 직선
+        </small>
+        <strong title={stop.name}>
+          {index + 1}. {stop.name}
+        </strong>
       </div>
+      <button
+        type="button"
+        aria-label="다음 장소"
+        disabled={index === ordered.length - 1}
+        onClick={() => focus(index + 1)}
+      >
+        ›
+      </button>
       <a
-        href={web}
+        href={`https://map.kakao.com/link/to/${encodeURIComponent(stop.name)},${stop.lat},${stop.lng}`}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={handleNavClick}
-        style={{
-          flexShrink: 0,
-          display: 'inline-flex',
-          alignItems: 'center',
-          padding: '6px 13px',
-          background: '#2F68FF',
-          color: '#fff',
-          borderRadius: 9999,
-          fontSize: 12,
-          fontWeight: 700,
-          textDecoration: 'none',
-          whiteSpace: 'nowrap',
-        }}
       >
         {t('navigate')}
       </a>
       <button
         type="button"
-        onClick={clearJourney}
-        aria-label={t('reset')}
-        style={{
-          flexShrink: 0,
-          width: 26,
-          height: 26,
-          border: 0,
-          borderRadius: '50%',
-          background: 'rgba(78,89,104,0.1)',
-          color: '#4e5968',
-          fontSize: 13,
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 0,
+        aria-label={walk ? '산책 지도 닫기' : t('reset')}
+        onClick={() => {
+          setSelected(0);
+          if (walk) useMapStore.setState({ walkPreview: null });
+          else clearJourney();
         }}
       >
-        ✕
+        ×
       </button>
-    </div>
+    </Bar>
   );
 }

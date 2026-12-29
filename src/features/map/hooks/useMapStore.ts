@@ -21,8 +21,9 @@ import type { WarmthPeriod } from '@/features/map/warmth/heatScale';
 import type { MapLoadError } from '@/features/map/application/mapLoadError';
 
 
-export const DEFAULT_CENTER: LatLng = { lat: 36.35, lng: 127.75 };
-export const DEFAULT_LEVEL = 9;
+// 위치 정보나 지정한 목적지가 없으면 전주한옥마을에서 탐색을 시작한다.
+export const DEFAULT_CENTER: LatLng = { lat: 35.81453, lng: 127.15237 };
+export const DEFAULT_LEVEL = 4;
 
 
 export const MODE_COLOR: Record<MapMode, string> = {
@@ -88,6 +89,9 @@ interface MapState {
   reloadNonce: number;
   panelOpen: boolean;
   sheetSnap: SheetSnap;
+  warmthSheetSnap: SheetSnap;
+  warmthVisited: boolean;
+  infoSheetSnap: SheetSnap;
   isWarmthWriteOpen: boolean;
 
   // ── Info list state ──────────────────────────────────────────────────────
@@ -98,6 +102,7 @@ interface MapState {
   listTotalCount: number;
   listNextCursor: string | null;
   listSnapshotId: string | null;
+  listBbox?: string;
   isListLoading: boolean;
   listError: string | null;
   infoListReloadNonce: number;
@@ -174,7 +179,8 @@ interface MapState {
   isLocating: boolean;
   setIsLocating: (v: boolean) => void;
 
-  journeyPlaces: Array<{ id: string; name: string; lat: number; lng: number }>;
+  walkPreview: import('../domain/walk').Stop[] | null;
+  journeyPlaces: import('../domain/walk').Stop[];
   addToJourney: (place: { id: string; name: string; lat: number; lng: number }) => void;
   removeFromJourney: (id: string) => void;
   clearJourney: () => void;
@@ -350,30 +356,20 @@ export const useMapStore = create<MapState>((set, get) => ({
   reloadNonce: 0,
   panelOpen: true,
   sheetSnap: 'half',
+  warmthSheetSnap: 'peek',
+  warmthVisited: false,
+  infoSheetSnap: 'half',
 
   setMap: (map) => set({ map }),
 
   setMode: (mode) =>
     set((state) => ({
       mode,
-      // 온기 모드: Sheet를 peek으로 내려 지도+컨트롤이 가려지지 않게
-      sheetSnap: mode === 'warmth' ? 'peek' : state.sheetSnap,
-      warmthCongestionFilter: mode === 'warmth' ? 'all' : state.warmthCongestionFilter,
-      ...(mode === 'info' && state.mode !== 'info' ? {
-        infoCategory: 'hanok' as const,
-        infoRegionCode: null,
-        infoRegionName: null,
-        listItems: [],
-        listTotalCount: 0,
-        listNextCursor: null,
-        listSnapshotId: null,
-        listError: null,
-        viewportItems: [],
-        viewportRenderMode: null,
-        viewportSnapshotId: null,
-        servedBbox: null,
-        viewportError: null,
-      } : {}),
+      // Keep the info layers mounted in state while warmth owns the map.
+      infoSheetSnap: state.mode === 'info' ? state.sheetSnap : state.infoSheetSnap,
+      sheetSnap: mode === state.mode ? state.sheetSnap : mode === 'warmth' ? state.warmthSheetSnap : state.infoSheetSnap,
+      warmthVisited: state.warmthVisited || mode === 'warmth' || state.mode === 'warmth',
+      warmthSheetSnap: state.mode === 'warmth' ? state.sheetSnap : state.warmthSheetSnap,
       category: null,
       selectedId: null,
       hoveredId: null,
@@ -459,6 +455,7 @@ export const useMapStore = create<MapState>((set, get) => ({
   isLocating: false,
   setIsLocating: (isLocating) => set({ isLocating }),
 
+  walkPreview: null,
   journeyPlaces: [],
   addToJourney: (place) =>
     set((s) => ({
