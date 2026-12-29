@@ -1,5 +1,9 @@
 # changelog.md
 
+## 수결첩 지도 인증 대상 연동
+
+- 지도 상세에서 공개 카탈로그 장소 ID로 인증 가능 여부를 조회합니다. 서버가 인증 불가로 응답하면 안내를 표시하고 인증 버튼을 숨깁니다. 인증 가능한 장소는 기존 로그인 보호 체크인 흐름을 사용합니다.
+
 ## PR #575 review follow-up
 
 - Hardened SEO and GraphQL BFF review fixes: detail metadata failures use the existing recovery UI, list resolvers honor bounded pagination and backend counts, and journey stream recovery is invalidated on conversation switch/unmount.
@@ -8,6 +12,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- 한옥 아카이브 섹션 순서를 바꿨다. 「한옥은 왜 이렇게 생겼을까」를 전국 한옥 지도 위로, 「한옥의 사계」를 그 바로 아래로 옮기고 사이드 목차 순서도 맞췄다.
 - Ignore stale mock-login session flags whenever the real API is configured, preventing a development-only mock identity from turning a 401 personal stamp-book response into a full-page failure. The public catalog remains visible, and a regression test covers the stale-session case.
 - Prevented the stamp modal keyboard handler from intercepting keys originating in an open native reward dialog, and kept the 1121–1319px stamp grid within its available width.
 - Resolved PR #576 against current `develop` while retaining the Figma stamp-book layout and ordered cards with the shared server-code SVG manifest, reward, ranking, and eligibility behavior.
@@ -513,6 +518,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - AI 여정 홈 검색창의 글자 크기와 추천 태그 간격을 조정했습니다.
 - 여정 대기 장면에서 온이가 한옥 골목과 전통시장 사이를 걷고 살피도록 분리 애니메이션을 적용하고, 질문 전송 직후 중복 전송을 막았습니다.
 
-# 2026-12-29
+# 2026-12-30
 
-- Restored the stamp-book link in the desktop navigation, mobile menu, and mobile tab bar. The shared header now remains visible on `/stamps`.
+- 데스크톱 내비게이션, 모바일 메뉴, 하단 탭에 수결첩 링크를 복구했습니다. `/stamps`에서도 공통 헤더가 유지됩니다. 데스크톱 내비게이션과 모바일 메뉴에서 플래너 경로로 이동할 수 있습니다.
+
+- 운영 API 기반 여행 플래너 경로를 추가했습니다. 기존 여행 조회, 장소 검색, 방문 미리 보기와 확정, 일정 revision 기반 갱신을 지원합니다.
