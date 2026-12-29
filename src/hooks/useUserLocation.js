@@ -14,40 +14,17 @@ export function cityOf(latitude) {
 }
 
 const DEFAULT_LAT = 37.5665;
-const STORAGE_KEY = 'onmaru_lat';
-
-
-
-
-
-
-
-function readCachedLat() {
-  try {
-    const cached = typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_KEY);
-    const parsed = cached ? parseFloat(cached) : NaN;
-    if (!Number.isNaN(parsed)) return parsed;
-  } catch {
-
-  }
-
-  return null;
-}
 
 export default function useUserLocation() {
-  const [cachedLat] = useState(readCachedLat);
+  const [latitude, setLatitude] = useState(DEFAULT_LAT);
 
-  const [latitude, setLatitude] = useState(cachedLat ?? DEFAULT_LAT);
-
-  const [locationState, setLocationState] = useState(cachedLat === null ? 'idle' : 'granted');
+  const [locationState, setLocationState] = useState('idle');
 
 
   const [isSecure] = useState(() => typeof window === 'undefined' || window.isSecureContext);
 
 
   useEffect(() => {
-    if (cachedLat !== null) return;
-
     if (navigator.permissions && navigator.permissions.query) {
       navigator.permissions
         .query({ name: 'geolocation' })
@@ -56,7 +33,6 @@ export default function useUserLocation() {
             navigator.geolocation.getCurrentPosition(
               (pos) => {
                 const lat = pos.coords.latitude;
-                sessionStorage.setItem(STORAGE_KEY, lat.toString());
                 setLatitude(lat);
                 setLocationState('granted');
               },
@@ -74,7 +50,7 @@ export default function useUserLocation() {
 
         });
     }
-  }, [cachedLat]);
+  }, []);
 
 
   const requestLocation = useCallback(() => {
@@ -85,7 +61,6 @@ export default function useUserLocation() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = pos.coords.latitude;
-        sessionStorage.setItem(STORAGE_KEY, lat.toString());
         setLatitude(lat);
         setLocationState('granted');
       },
