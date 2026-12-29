@@ -5,18 +5,24 @@ import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
 import { lightPalette, meok, typographyRole } from '@/design-system/tokens';
 
-const Kicker = styled.p`
-  margin: 0 0 16px;
-  color: ${meok[500]};
-  font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
-  letter-spacing: 0.02em;
+const Lead = styled.p`
+  font-size: clamp(0.875rem, 1.25vw, 1.05rem);
+  font-weight: 400;
+  line-height: 1.7;
+  color: ${meok[600]};
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
 
   [data-theme='dark'] & {
     color: ${meok[400]};
   }
-`;
 
+  @media (max-width: 860px) {
+    white-space: normal;
+    word-break: keep-all;
+  }
+`;
 
 const Title = styled.h1`
   /* ponytail: 예외 — Dohyun 폰트 아카이브 인트로 타이틀, 브랜드 감성 의도적 크기 */
@@ -50,19 +56,15 @@ const Accent = styled.span`
   }
 `;
 
-interface HanokArchiveIntroHeadingProps {
-  total: number;
-}
-
-export default function HanokArchiveIntroHeading({ total }: HanokArchiveIntroHeadingProps) {
+export default function HanokArchiveIntroHeading() {
   const t = useTranslations('hanok.intro');
   return (
     <>
-      <Kicker>{t('kicker', { total })}</Kicker>
       <Title>
         <Accent>{t('titleMain')}</Accent>
         {t('titleSuffix')}
       </Title>
+      <Lead>{t('description')}</Lead>
     </>
   );
 }

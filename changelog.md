@@ -4,6 +4,18 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- Prevented the stamp modal keyboard handler from intercepting keys originating in an open native reward dialog, and kept the 1121–1319px stamp grid within its available width.
+- Resolved PR #576 against current `develop` while retaining the Figma stamp-book layout and ordered cards with the shared server-code SVG manifest, reward, ranking, and eligibility behavior.
+- Made the region-goal completion copy follow the server requirement and added a focus trap plus duplicate-close guard to the stamp detail modal.
+- Updated PR #574 SEO metadata so public routes publish locale-specific canonical and Open Graph URLs, and robots.txt allows crawlers to read noindex headers for private routes.
+- Localized the homepage FAQ title, summary, questions, answers, and WebPage language metadata for Korean, English, Japanese, and Chinese routes.
+
+- 수결첩 계약 (OnMaru-backend #1009)
+  - 기존 인증 체크인과 랭킹을 유지하고, 서버의 장소 인증 가능 여부와 체크인 결과로 화면을 갱신한다. 최초 방문과 중복 응답을 구분하고 위치·거리·정확도·재시도 오류를 안내한다.
+  - 피그마 수결첩 레이아웃과 서버 코드별 컬러 SVG 12종을 반영한다. 미획득 인장은 원본에서 생성한 별도 회색 SVG URL을 사용하며, 비회원은 공개 목록과 획득 조건을 확인할 수 있다.
+  - 방문 선물 조회·수령·장착과 소리마루 청취 적립은 `NEXT_PUBLIC_STAMP_REWARDS_ENABLED`로 제어한다. 기본값은 OFF이며, 기능을 켠 회원에게 30·90·120일 선물별 기본 썸네일을 표시한다. 로그아웃 및 계정 변경 시 사적 수결 정보를 정리한다.
+  - OpenAPI 1.4와 로컬 픽스처로 검증했다. 실제 인증 가능 장소, 플래너·여행일기 적립 및 선물 연동은 백엔드 #1013, #1008 및 PR #1014의 적용과 검증이 필요하다.
+
 - FE #844 (미병합·미배포): 온보딩 완료를 서버 `onboardingCompleted`로 판정한다. 다른 브라우저의 완료 회원은 재설정을 건너뛰고, 서버 미완료 회원은 과거 localStorage 기록이나 pending save로 우회하지 않는다. 구 BE가 필드를 생략할 때만 기존 기록으로 한시 호환하며 저장 실패/명시 false 응답을 완료로 꾸미지 않는다.
 
 - 홈 "이번 주 추천 코스" 수정 및 카테고리 하드코딩 제거:

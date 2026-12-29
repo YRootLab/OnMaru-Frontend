@@ -9,6 +9,7 @@
 
 
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import { useState } from 'react';
 import styled from '@emotion/styled';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -219,30 +220,32 @@ export default function JourneyFlowRailSection() {
             <SectionTitle>{pendingProposal.board.title}</SectionTitle>
             <QuerySummary>{pendingProposal.board.querySummary}</QuerySummary>
 
-            <DiffRow>
-              {[...keptAndRemoved, ...added].map(({ order, candidate, place, state }, i) => (
-                <motion.div
-                  key={place.ref.id}
-                  layout
-                  initial={
-                    reduceMotion
-                      ? false
-                      : { opacity: 0, scale: state === 'added' ? 0.88 : 1, y: state === 'added' ? 0 : -6 }
-                  }
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: reduceMotion ? 0 : i * 0.04, ease: 'easeOut' }}
-                >
-                  <JourneyPlaceCard
-                    order={order}
-                    candidate={candidate}
-                    place={place}
-                    regionTitle={regionTitle}
-                    state={state}
-                    isPinned={state === 'pinned'}
-                  />
-                </motion.div>
-              ))}
-            </DiffRow>
+            <RailNavigation label="여정 변경 사항">
+              <DiffRow data-rail-viewport>
+                {[...keptAndRemoved, ...added].map(({ order, candidate, place, state }, i) => (
+                  <motion.div
+                    key={place.ref.id}
+                    layout
+                    initial={
+                      reduceMotion
+                        ? false
+                        : { opacity: 0, scale: state === 'added' ? 0.88 : 1, y: state === 'added' ? 0 : -6 }
+                    }
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: reduceMotion ? 0 : i * 0.04, ease: 'easeOut' }}
+                  >
+                    <JourneyPlaceCard
+                      order={order}
+                      candidate={candidate}
+                      place={place}
+                      regionTitle={regionTitle}
+                      state={state}
+                      isPinned={state === 'pinned'}
+                    />
+                  </motion.div>
+                ))}
+              </DiffRow>
+            </RailNavigation>
 
             <ProposalActions>
               <ApplyButton type="button" onClick={applyProposal}>

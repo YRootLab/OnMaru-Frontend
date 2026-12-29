@@ -1,4 +1,5 @@
 .stage {
+  --sorimaru-bg-canvas: var(--sorimaru-bg-canvas-light);
   --sorimaru-bg-stage-strength: 1;
   --sorimaru-bg-light-left: 50%;
   --sorimaru-bg-light-top: 8%;
@@ -519,15 +520,7 @@
 
 
 :global([data-theme='dark']) .stage {
-  background: var(--sorimaru-bg-canvas) !important;
-  background-color: var(--sorimaru-bg-canvas) !important;
-}
-
-:global([data-theme='dark']) .stage[data-variant='hanji-journey'],
-:global([data-theme='dark']) .stage[data-stage='archive'],
-:global([data-theme='dark']) .stage[data-stage='closing'] {
-  background: var(--sorimaru-bg-canvas) !important;
-  background-color: var(--sorimaru-bg-canvas) !important;
+  --sorimaru-bg-canvas: var(--sorimaru-bg-canvas-dark);
 }
 
 :global([data-theme='dark']) .hospitalityLight {
@@ -536,7 +529,7 @@
 
 :global([data-theme='dark']) .paperSheet {
   border-color: rgba(255, 255, 255, 0.08);
-  background: linear-gradient(135deg, rgba(23, 30, 43, 0.96), rgba(11, 18, 32, 0.9));
+  background: linear-gradient(135deg, rgba(32, 32, 32, 0.96), rgba(21, 21, 21, 0.9));
   box-shadow: -14px 18px 42px rgba(0, 0, 0, 0.6);
 }
 
@@ -617,7 +610,7 @@
   background: linear-gradient(
     to right,
     rgba(14, 12, 10, 0.72) 0%,
-    rgba(11, 18, 32, 0.28) 50%,
+    rgba(21, 21, 21, 0.28) 50%,
     transparent 100%
   );
 }

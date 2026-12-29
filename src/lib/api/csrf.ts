@@ -43,11 +43,18 @@ export function createCsrfTokenProvider(fetcher: typeof fetch, baseUrl: string) 
     async getToken(): Promise<CsrfToken> {
       if (cachedToken) return cachedToken;
       if (!pending) {
-        pending = load().then((token) => {
-          cachedToken = token;
-          pending = null;
-          return token;
-        });
+        const request = load();
+        pending = request;
+        void request.then(
+          (token) => {
+            if (pending !== request) return;
+            cachedToken = token;
+            pending = null;
+          },
+          () => {
+            if (pending === request) pending = null;
+          },
+        );
       }
       return pending;
     },

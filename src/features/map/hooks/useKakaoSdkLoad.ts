@@ -26,10 +26,14 @@ export function useKakaoSdkLoad({
     const timeoutId = window.setTimeout(() => {
       invalidAttemptsRef.current.add(attempt);
       resetMapInitialization();
+      if (attempt === 0) {
+        setSdkAttempt(1);
+        return;
+      }
       setMapLoadError(
         new MapLoadError('timeout', 408, 'Kakao Maps SDK initialization timed out'),
       );
-    }, MAP_LOAD_TIMEOUT_MS);
+    }, attempt === 0 ? 10_000 : attempt === 1 ? MAP_LOAD_TIMEOUT_MS - 10_000 : MAP_LOAD_TIMEOUT_MS);
     return () => window.clearTimeout(timeoutId);
   }, [map, mapLoadError, resetMapInitialization, sdkAttempt]);
 

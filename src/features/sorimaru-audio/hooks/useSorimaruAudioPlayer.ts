@@ -1,16 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import { recordOdiiPlay } from '@/features/sorimaru-audio/api/odiiEngagementApi';
+import { useStampListening } from '@/features/stamp/presentation/useStampListening';
 
 const hasMediaSession = () => typeof navigator !== 'undefined' && 'mediaSession' in navigator;
 
-export function useSorimaruAudioPlayer() {
+export function useSorimaruAudioPlayer(trackStampRewards = false) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recordedStoryRef = useRef<string | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
 
   const currentStory = useSorimaruAudioStore((s) => s.currentStory);
+  const listening = useStampListening(currentStory?.storyId, trackStampRewards);
   const isPlaying = useSorimaruAudioStore((s) => s.isPlaying);
   const setIsPlaying = useSorimaruAudioStore((s) => s.setIsPlaying);
   const setCurrentTime = useSorimaruAudioStore((s) => s.setCurrentTime);
@@ -28,6 +30,7 @@ export function useSorimaruAudioPlayer() {
 
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
+      if (!audio.paused && !audio.ended) void listening.current?.report(audio.currentTime);
       if (hasMediaSession() && audio.duration && !isNaN(audio.duration)) {
         try {
           navigator.mediaSession.setPositionState({
@@ -48,6 +51,7 @@ export function useSorimaruAudioPlayer() {
     };
 
     const handleEnded = () => {
+      void listening.current?.report(audio.currentTime, true);
       setIsPlaying(false);
       setCurrentTime(0);
     };
@@ -68,21 +72,23 @@ export function useSorimaruAudioPlayer() {
       audioContextRef.current = null;
       analyserRef.current = null;
     };
-  }, [setCurrentTime, setDuration, setIsPlaying]);
+  }, [listening, setCurrentTime, setDuration, setIsPlaying]);
 
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !currentStory?.audioUrl) return;
+    if (!audio) return;
+    if (!currentStory?.audioUrl) {
+      audio.pause();
+      audio.removeAttribute('src');
+      return;
+    }
 
     if (audio.src !== currentStory.audioUrl) {
       audio.src = currentStory.audioUrl;
       audio.load();
-      if (isPlaying) {
-        audio.play().catch(() => setIsPlaying(false));
-      }
     }
-  }, [currentStory, isPlaying, setIsPlaying]);
+  }, [currentStory?.audioUrl]);
 
   useEffect(() => {
     const storyId = currentStory?.storyId;
@@ -96,13 +102,20 @@ export function useSorimaruAudioPlayer() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (isPlaying) {
+    let cancelled = false;
+    if (isPlaying && currentStory?.audioUrl) {
       audioContextRef.current?.resume().catch(() => undefined);
-      audio.play().catch(() => setIsPlaying(false));
+      const start = async () => {
+        if (audio.ended) audio.currentTime = 0;
+        await listening.current?.prepare(currentStory.storyId, audio.currentTime);
+        if (!cancelled) await audio.play();
+      };
+      void start().catch(() => { if (!cancelled) setIsPlaying(false); });
     } else {
       audio.pause();
     }
-  }, [isPlaying, setIsPlaying]);
+    return () => { cancelled = true; };
+  }, [currentStory?.audioUrl, currentStory?.storyId, isPlaying, listening, setIsPlaying]);
 
 
   const playbackRate = useSorimaruAudioStore((s) => s.playbackRate);

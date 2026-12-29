@@ -115,6 +115,25 @@ describe('stamp domain rules', () => {
     });
   });
 
+  it('renders API-provided count/order and a future code without component changes', () => {
+    const future = {
+      ...catalog.stamps[0],
+      code: 'stamp_future_server_defined',
+      name: '서버가 추가한 미래 인장',
+      sealText: '新',
+      sortOrder: 0,
+    };
+    const result = mergeStampCatalog({
+      schemaVersion: '1.3',
+      stamps: [catalog.stamps[1], catalog.stamps[0], future],
+    }, null);
+    expect(result.summary.totalCount).toBe(3);
+    expect(result.stamps.map((stamp) => stamp.id)).toEqual([
+      'stamp_future_server_defined', 'stamp_bukchon', 'stamp_national_master',
+    ]);
+    expect(result.stamps[0]).toMatchObject({ name: '서버가 추가한 미래 인장', sealText: '新' });
+  });
+
   it('resolves every awarded code in response order from the server catalog', () => {
     const awards = resolveAwardStamps(catalog, [
       {

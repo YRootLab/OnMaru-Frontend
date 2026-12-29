@@ -8,6 +8,8 @@ interface ExecuteStampCheckInOptions {
   refreshBook: () => Promise<unknown>;
   resolveAwards: (response: CheckInResponse) => StampDef[];
   enqueueAwards: (stamps: StampDef[]) => void;
+  claimCelebration: (checkInId: string) => boolean;
+  signal?: AbortSignal;
 }
 
 export type StampCheckInOutcome =
@@ -22,6 +24,7 @@ export async function executeStampCheckIn(
   if (!options.loggedIn) return { kind: 'login-required' };
 
   const response = await options.runCheckIn(options.placeId);
+  options.signal?.throwIfAborted();
   options.recordSuccess(options.placeId, response.summary);
 
   if (response.checkIn.alreadyCheckedIn) {
@@ -29,7 +32,9 @@ export async function executeStampCheckIn(
     return { kind: 'duplicate', response };
   }
 
-  const awards = options.resolveAwards(response);
+  const awards = options.claimCelebration(response.checkIn.id)
+    ? options.resolveAwards(response)
+    : [];
   if (awards.length > 0) options.enqueueAwards(awards);
   await options.refreshBook().catch(() => undefined);
 

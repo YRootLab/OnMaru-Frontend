@@ -1,3 +1,31 @@
+# Current work: PR #576 stamp-book conflict resolution
+
+- Follow-up review verification: ranking withdrawal, server-driven region goal copy, `overflow-x: clip`, and the close ref guard are already present. The medium desktop grid now uses four columns from 1121–1319px; loading cards share the same `StampsGrid`. Native reward dialog key events bypass the stamp modal keyboard handler, with focused coverage added.
+- Re-run stamp tests, TypeScript, touched-file ESLint, and production build; then push the reviewed follow-up and resolve the new open PR thread after validation.
+- Branch: `feature/stamp-book-figma` (`f326b63f`), based on the earlier `develop` revision `50e7993c`.
+- Merged current `origin/develop` (`4e1a54ff`) to bring the branch current with the merged SEO work. The Figma layout remains, while stamp cards use the current server-code color/gray SVG manifest and retain login, eligibility, reward, and ranking flows.
+- The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed. Merge commit `213e8516` is pushed, and GitHub reports no branch conflicts.
+- Follow-up review fixes: the completed region-goal copy now uses `requiredRegionCount`; the stamp detail modal traps Tab focus and uses a shared ref guard against duplicate close callbacks. The reward dialog and ranking withdrawal path were already present after the develop merge. Added focused tests for the goal copy and focus wrapping.
+- Verification: 74 tests across 22 stamp test files, touched-file ESLint, TypeScript `--noEmit`, and `npm run build` passed. Push these follow-up fixes, resolve verified review threads, and check the updated PR CI and approval status.
+
+# Completed work: PR #574 SEO review follow-up
+
+- Updated `yshls/seoaeo` with latest `origin/develop` (merge commit `58f3f27b`).
+- Added locale-aware canonical and Open Graph URLs to public route metadata, including localized homepage, discover, hanok, journey, map, seasons, SoriMaru, stamps, works and detail routes. Robots now disallows only `/api`, leaving middleware `X-Robots-Tag` available for private routes.
+- `seo.test.ts`, touched-file ESLint, TypeScript and production build passed. Local HTTP checks confirmed canonical and `og:url` on `/ja/discover`, `/en/sorimaru` and `/ko/stamps`; robots.txt lists only `/api` as disallowed.
+- The new CodeRabbit FAQ finding was valid: translated the FAQ content for all four locales and made the WebPage JSON-LD language follow the route locale. JSON parse checks passed for all locale message files; targeted lint, SEO/middleware tests (5), TypeScript and production build passed. HTTP checks returned 200 and the correct FAQ title for `/ko`, `/en`, `/ja` and `/zh`.
+- Pushed commit `1ed174dd` to PR #574, resolved all four inline review conversations, and confirmed the PR merged to `develop` as `4e1a54ff` on 2026-12-29.
+
+# Stamp book #1009 integration
+
+- `feature/stamp-book-1009-integrated` starts at `origin/develop` `50e7993c`. It applies the focused frontend changes from `ddc8de1c`, `82d20482`, `e680e0ec` and `4946f3d9`. The twelve canonical files and validator match artwork commit `6f0f02da` byte for byte. Frontend PR #576 supplied reviewed layout and illustrations.
+- Existing check-in and ranking consume server results. Eligibility gates check-in in the map, journey recommendations and K-Maru. The application distinguishes first visit (201) and replay (200), deduplicates awards, and handles CSRF, rate limit, missing place and location errors. Account changes cancel pending stamp work and clear private stamp, reward and CSRF state.
+- Rewards use a separate feature flag, `NEXT_PUBLIC_STAMP_REWARDS_ENABLED`, which defaults OFF. The gated paths cover reads, claims, equipment and listening, with refresh after check-in, a public visit review or completed listening. The 30-, 90- and 120-day entries each render an independent fallback thumbnail and label.
+- The asset manifest keeps twelve authored transparent color SVGs with embedded PNGs and derives twelve gray SVG URLs from those originals at build time. Figma session `72006ff2-da2e-49ce-8230-b6383649d23d` updated the component set `373:2562` in file `WgsJrK8b9gKsEUJ5W1EmkH`. Dependency screenshots for guide, desktop `400:2649` and mobile `400:3004` are in `%LOCALAPPDATA%/Temp/onmaru-stamp-source-f2f0abd7`. The supplied source is a closest match for the Hahoe mask, Silla pattern, Jeju thatch and royal seal/cloud motifs.
+- Verification uses a loopback-only fixture upstream. Vitest passes 152 tests in 27 files. `verify.py` passes OpenAPI 1.4, embedded examples, seven fixtures and fifteen asset keys. TypeScript, ESLint for changed source files, `git diff --check`, the SVG validator and the production build pass. The advisory default Prettier check reports style differences in 60 files.
+- Edge fixture screenshots and the runner are in `%LOCALAPPDATA%/Temp/stamp1009-integrated-evidence`. Desktop has six columns and twelve gray guest SVGs. Mobile has four columns, three color and nine gray member SVGs, and no horizontal overflow. The suite covers login, night conditions, collected detail, ranking, private-book failure, and the flag-off default with zero reward calls. With the flag on, it verifies gift fallbacks, claim, equipment restoration and logout.
+- Live eligibility remains tracked in [backend #1013](https://github.com/YRootLab/OnMaru-backend/issues/1013), which records the 404. Authenticated staging verification, V079, and the planner-export/diary completion triggers remain pending with [backend #1008](https://github.com/YRootLab/OnMaru-backend/issues/1008), [backend #1009](https://github.com/YRootLab/OnMaru-backend/issues/1009) and [backend PR #1014](https://github.com/YRootLab/OnMaru-backend/pull/1014). A frontend merge alone does not satisfy these backend acceptance criteria.
+
 # 2026-12-07 · 여정 검색 대기 UX 조정
 
 - Branch: `hotfix/journey-waiting-ux` (`origin/master` `f4df8438` 기반, 로컬 worktree `/tmp/onmaru-fe-waiting`).

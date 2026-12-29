@@ -66,12 +66,70 @@ describe('useInfoMapData', () => {
       infoCategory: 'hanok',
       map: createMap(),
       level: 9,
+      committedViewport: { ...useMapStore.getInitialState().committedViewport, level: 9 },
     }, true);
   });
 
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  it('keeps stay results, pagination and sheet height across warmth without refetching', async () => {
+    const store = useMapStore.getState();
+    store.setInfoCategory('stay');
+    store.setSheetSnap('full');
+    renderHook(() => useInfoMapData());
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    act(() => {
+      store.appendListItems([], 'page-three');
+      store.setMode('warmth');
+    });
+    expect(useMapStore.getState().sheetSnap).toBe('peek');
+    act(() => store.setMode('info'));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(useMapStore.getState()).toMatchObject({
+      infoCategory: 'stay', sheetSnap: 'full', listNextCursor: 'page-three', viewportSnapshotId: 'snap-1',
+    });
+    expect(listInfoPlaces).toHaveBeenCalledTimes(1);
+    expect(loadMapViewport).toHaveBeenCalledTimes(1);
+  });
+
+  it('reuses both layers after a zoom round trip with subpixel drift', async () => {
+    renderHook(() => useInfoMapData());
+    const settle = () => act(() => vi.advanceTimersByTimeAsync(100));
+    await settle();
+    const { map, committedViewport } = useMapStore.getState();
+    const zoom = (level: number, west: number) => act(() => {
+      (map as unknown as ReturnType<typeof createMap>).setBounds({ west, south: 36, east: 128, north: 38 });
+      useMapStore.setState({ committedViewport: { ...committedViewport, level } });
+    });
+    zoom(10, 125);
+    await settle();
+    zoom(9, 126.00001);
+    await settle();
+    expect(listInfoPlaces).toHaveBeenCalledTimes(2);
+    expect(loadMapViewport).toHaveBeenCalledTimes(2);
+    expect(useMapStore.getState().listBbox).toContain('126.00000,');
+  });
+
+  it('restores both layers on return and expires the cached response', async () => {
+    renderHook(() => useInfoMapData());
+    const settle = () => act(() => vi.advanceTimersByTimeAsync(100));
+    await settle();
+    for (const category of ['stay', 'hanok'] as const) {
+      act(() => useMapStore.getState().setInfoCategory(category));
+      await settle();
+    }
+    expect(listInfoPlaces).toHaveBeenCalledTimes(2);
+    expect(loadMapViewport).toHaveBeenCalledTimes(2);
+    expect(useMapStore.getState().listTotalCount).toBe(23675);
+    expect(useMapStore.getState().viewportSnapshotId).toBe('snap-1');
+    await act(() => vi.advanceTimersByTimeAsync(90001));
+    act(() => useMapStore.getState().setInfoCategory('stay'));
+    await settle();
+    expect(listInfoPlaces).toHaveBeenCalledTimes(3);
+    expect(loadMapViewport).toHaveBeenCalledTimes(3);
   });
 
   it('requests the settled viewport within 100ms while keeping the list separate', async () => {
@@ -103,6 +161,30 @@ describe('useInfoMapData', () => {
     await act(async () => Promise.resolve());
 
     expect(listInfoPlaces).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([404, 502])('recovers the list and pins once after HTTP %i', async (status) => {
+    const interrupted = { status, code: status === 404 ? 'NOT_FOUND' : 'BAD_GATEWAY' };
+    listInfoPlaces.mockRejectedValueOnce(interrupted);
+    loadMapViewport.mockRejectedValueOnce(interrupted);
+    renderHook(() => useInfoMapData());
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(listInfoPlaces).toHaveBeenCalledTimes(2);
+    expect(loadMapViewport).toHaveBeenCalledTimes(2);
+    expect(useMapStore.getState()).toMatchObject({ listTotalCount: 23675, viewportSnapshotId: 'snap-1' });
+  });
+
+  it('keeps loading during a 503 backoff and drops the retry after a filter change', async () => {
+    listInfoPlaces.mockRejectedValueOnce({ status: 503, code: 'SERVICE_UNAVAILABLE', message: 'busy' });
+    renderHook(() => useInfoMapData());
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(useMapStore.getState().isListLoading).toBe(true);
+    act(() => useMapStore.getState().setInfoRegionCode('11', '서울'));
+    await act(() => vi.advanceTimersByTimeAsync(2_000));
+    expect(listInfoPlaces).toHaveBeenCalledTimes(2);
+    expect(listInfoPlaces).toHaveBeenLastCalledWith(expect.objectContaining({ regionCode: '11' }));
+    expect(useMapStore.getState().isListLoading).toBe(false);
   });
 
   it('restarts the first page when the snapshot expires', async () => {
@@ -192,12 +274,12 @@ describe('useInfoMapData', () => {
     expect(loadMapViewport).toHaveBeenLastCalledWith(expect.objectContaining({ zoomLevel: 10 }));
   });
 
-  it('requests individual places at Kakao level 6', async () => {
+  it('requests individual places at Kakao level 3', async () => {
     loadMapViewport.mockResolvedValue(viewport({ renderMode: 'PLACE' }));
     useMapStore.setState({
       committedViewport: {
         center: { lat: 37, lng: 127 },
-        level: 6,
+        level: 3,
         radius: 3_000,
       },
     });
@@ -206,7 +288,7 @@ describe('useInfoMapData', () => {
     await act(() => vi.advanceTimersByTimeAsync(100));
     await act(async () => Promise.resolve());
 
-    expect(loadMapViewport).toHaveBeenCalledWith(expect.objectContaining({ zoomLevel: 6 }));
+    expect(loadMapViewport).toHaveBeenCalledWith(expect.objectContaining({ zoomLevel: 3 }));
     expect(useMapStore.getState().viewportRenderMode).toBe('PLACE');
   });
 
@@ -233,7 +315,10 @@ describe('useInfoMapData', () => {
     await act(() => vi.advanceTimersByTimeAsync(700));
 
     expect(loadMapViewport).toHaveBeenCalledTimes(2);
-    expect(listInfoPlaces).toHaveBeenCalledTimes(1);
+    expect(listInfoPlaces).toHaveBeenCalledTimes(2);
+    expect(listInfoPlaces).toHaveBeenLastCalledWith(expect.objectContaining({
+      limit: 20, bbox: '129.00000,32.00000,131.00000,34.00000',
+    }));
   });
 
   it('keeps the committed bbox stable during the viewport debounce', async () => {
@@ -245,7 +330,7 @@ describe('useInfoMapData', () => {
     await act(() => vi.advanceTimersByTimeAsync(700));
 
     expect(loadMapViewport).toHaveBeenCalledWith(expect.objectContaining({
-      bbox: '125.50000,35.50000,128.50000,38.50000',
+      bbox: '125.80000,35.80000,128.20000,38.20000',
       zoomLevel: 9,
     }));
   });

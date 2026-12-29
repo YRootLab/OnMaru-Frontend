@@ -1,3 +1,4 @@
+import { mapCell } from '../hooks/mapCell';
 import { logger } from '@/lib/log';
 import { isOnmaruApiError } from '@/lib/api/errors';
 import {
@@ -37,6 +38,7 @@ interface CacheEntry {
   result: WarmthFetchResult;
 }
 
+let accessRetryAt = 0;
 const clientMemoryCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<WarmthFetchResult>>();
 
@@ -44,10 +46,13 @@ export function getWarmthCacheKey(params: WarmthFetchParams): string {
   const dateStr = params.date || 'TODAY';
   const regionStr = params.regionCode || 'ALL';
   const metricStr = params.metric || 'VISIT_COUNT';
-  return `heatmap:${dateStr}:${regionStr}:${metricStr}`;
+  const cell = params.lat != null && params.lng != null
+    ? mapCell(params.lat, params.lng, params.level ?? 6) : 'all';
+  return `heatmap:${dateStr}:${regionStr}:${metricStr}:${cell}:${params.level}:${params.radius}`;
 }
 
 export function clearWarmthCache(): void {
+  accessRetryAt = 0;
   clientMemoryCache.clear();
   inFlightRequests.clear();
 }
@@ -120,6 +125,8 @@ export async function fetchWarmthData(
   const promise = executeWarmthFetchFlow(params, options)
     .then((res) => {
       if (res.spots.length > 0 || res.coverageStatus === 'COMPLETE') {
+        clientMemoryCache.delete(cacheKey);
+        if (clientMemoryCache.size >= 12) clientMemoryCache.delete(clientMemoryCache.keys().next().value!);
         clientMemoryCache.set(cacheKey, {
           expiresAt: Date.now() + CLIENT_CACHE_TTL,
           result: res,
@@ -150,7 +157,9 @@ async function executeWarmthFetchFlow(
   const retryIntervals = [3000, 7000];
   let lastError: unknown = null;
 
-  for (let attempt = 0; attempt <= retryIntervals.length; attempt++) {
+  // The primary endpoint is nationwide. Keep fallback queries location-specific.
+  const attempts = Date.now() < accessRetryAt ? 0 : retryIntervals.length + 1;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     if (attempt > 0) {
       const waitMs = retryIntervals[attempt - 1];
       log.warn(`[warmthService] Spring API attempt ${attempt} failed. Retrying in ${waitMs}ms...`);
@@ -238,12 +247,16 @@ async function executeWarmthFetchFlow(
         throw err;
       }
       lastError = err;
+      if (isOnmaruApiError(err) && (err.status === 401 || err.status === 403)) {
+        accessRetryAt = Date.now() + 15_000;
+        break;
+      }
       const errorType = isWakingOrUnavailableError(err);
       log.warn(`[warmthService] Spring API call failed (attempt ${attempt + 1}/${retryIntervals.length + 1}), errorType: ${errorType}`);
     }
   }
 
-  log.warn('[warmthService] Spring API failed after 2 retries. Switching to Tour API/DataLab fallback.');
+  log.warn('[warmthService] Spring API unavailable. Switching to Tour API/DataLab fallback.');
   try {
     const fallbackResult = await fallbackFetcher({
       lat: params.lat,

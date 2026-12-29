@@ -3,6 +3,26 @@
     "siteTitle": "온마루 — 한옥의 온기를 잇다",
     "siteDescription": "전국 한옥의 온기와 이야기를 연결하는 플랫폼"
   },
+  "homeFaq": {
+    "title": "온마루 자주 묻는 질문",
+    "summary": "온마루는 한옥과 한국 문화유산, 장소 이야기, 오디오 도슨트, 여행 여정을 연결하는 문화관광 플랫폼입니다.",
+    "service": {
+      "question": "온마루는 어떤 서비스인가요?",
+      "answer": "온마루는 한옥과 한국 문화유산을 탐색하고, 장소 이야기와 오디오 도슨트, 여행 여정을 연결하는 문화관광 플랫폼입니다."
+    },
+    "places": {
+      "question": "온마루에서 무엇을 탐색할 수 있나요?",
+      "answer": "한옥도감에서 전통 한옥과 문화유산 정보를 살펴보고, 탐색마루에서 전통 공간과 K-Culture 장소를 찾을 수 있습니다."
+    },
+    "map": {
+      "question": "온마루 지도에서는 무엇을 할 수 있나요?",
+      "answer": "온마루 지도에서 전국의 한옥마을과 고택을 지도 기반으로 확인하고 주변 장소를 탐색할 수 있습니다."
+    },
+    "audio": {
+      "question": "소리마루는 어떤 서비스인가요?",
+      "answer": "소리마루는 한국 문화유산과 한옥의 이야기를 오디오 도슨트 형태로 들을 수 있는 온마루의 오디오 서비스입니다."
+    }
+  },
   "nav": {
     "home": "홈",
     "map": "지도마루",
@@ -728,17 +748,22 @@
       "retry": "다시 시도",
       "editorialTitle": "장면을 따라 걷는 소리",
       "nearbyTitle": "오늘, 여기에서",
-      "nearbyCount": "내 주변 오디오 {count}개",
+      "nearbyCount": "가까운 이야기 {count}편",
       "locating": "위치 확인 중…",
       "useMyLocation": "내 위치 사용",
       "archiveTitle": "소리로 만나는 한국",
       "archiveDesc": "처마 끝 바람 소리부터 천년 고도의 숨결까지, 마음에 머무는 이야기 트랙.",
-      "locationDefault": "내 위치를 허용하면 반경 3km의 실제 오디오를 찾아드려요.",
+      "locationTimeout": "위치를 확인하는 데 시간이 걸리네요. ‘내 위치 사용’을 다시 눌러 주세요.",
+      "locationUnavailable": "지금은 위치를 알 수 없어요. 기기의 위치 서비스를 켜고 ‘내 위치 사용’을 다시 눌러 주세요.",
+      "nearbyLoading": "주변 이야기 찾는 중…",
+      "nearbyFailed": "주변 이야기를 불러오지 못했어요. 잠시 후 ‘내 위치 사용’을 다시 눌러 주세요.",
+      "browseAll": "전체 이야기 보기",
+      "locationDefault": "‘내 위치 사용’을 눌러 주세요. 반경 3km 안의 이야기를 찾아드릴게요.",
       "locationUnsupported": "이 브라우저에서는 위치 기반 이야기를 사용할 수 없어요.",
-      "locationSearching": "현재 위치를 확인하고 주변 이야기를 찾는 중이에요.",
-      "locationFound": "{count}개의 이야기를 찾았어요. 가까운 장소부터 들려드릴게요.",
-      "locationEmpty": "반경 3km 안에는 아직 등록된 이야기가 없어요. 전국 큐레이션을 보여드릴게요.",
-      "locationDenied": "브라우저 설정 → 위치 → 허용으로 바꾸면 주변 이야기를 들을 수 있어요."
+      "locationSearching": "위치 권한 창이 뜨면 ‘허용’을 눌러 주세요.",
+      "locationFound": "{count}편의 이야기를 찾았어요. 가까운 장소부터 들려드릴게요.",
+      "locationEmpty": "반경 3km 안에는 아직 등록된 이야기가 없어요.",
+      "locationDenied": "위치 접근이 차단됐어요. 브라우저의 사이트 설정에서 위치를 허용한 뒤 ‘내 위치 사용’을 눌러 주세요."
     },
     "saved": {
       "openLabel": "마음 담아둔 소리 {count}개 열기",
@@ -758,7 +783,7 @@
     "metaBar": {
       "allStories": "전체 이야기",
       "searchResult": "\"{query}\" 검색 결과",
-      "countSuffix": "{count}개",
+      "countSuffix": "{count}편",
       "searchLabel": "오디오 이야기 검색",
       "searchPlaceholder": "장소 또는 키워드 검색",
       "clearSearch": "검색어 지우기",
@@ -843,9 +868,9 @@
     }
   },
   "kCulture": {
-    "heroTitle": "공간이 된 문화의 기록",
+    "heroTitle": "장면 속으로",
     "heroSub": "드라마·영화·K-팝의 실제 공간을 탐색하세요.",
-    "searchPlaceholder": "장소 이름으로 검색",
+    "searchPlaceholder": "작품명 또는 장소로 검색",
     "searchLabel": "장소 검색",
     "serviceTitle": "탐색 서비스 준비 중입니다",
     "serviceSub": "콘텐츠 검수 완료 후 공개 예정입니다.",
@@ -950,7 +975,7 @@
       "jeju": "제주"
     },
     "carousel": {
-      "editorialLabel": "큐레이션 픽",
+      "editorialLabel": "오늘의 촬영지",
       "carouselLabel": "추천 K-Culture 촬영지 캐러셀",
       "prevSlide": "이전 추천 장소",
       "nextSlide": "다음 추천 장소",
@@ -1256,7 +1281,7 @@
       "next": "다음 ›"
     },
     "intro": {
-      "kicker": "사라지기 전에 기록한다 · 전국 {total}곳",
+      "description": "궁궐과 고택, 서원과 전통마을, 하룻밤 머물 수 있는 집까지. 계절마다 한 곳씩 들여다봅니다.",
       "titleMain": "지금 한옥",
       "titleSuffix": "은 어디에 남아\u00a0있을까?"
     },

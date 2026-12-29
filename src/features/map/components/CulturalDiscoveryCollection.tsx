@@ -30,22 +30,20 @@ function placeCategoryLabel(place: Item): string {
   }
 }
 
-const PATH_STYLE: Record<string, { icon: typeof Home01Icon; fg: string; bg: string; darkFg: string; darkBg: string }> = {
-  stay:       { icon: Home01Icon,       fg: '#8B6914', bg: '#FDF6E3', darkFg: '#F5D778', darkBg: 'rgba(245,215,120,0.12)' },
-  food:       { icon: Restaurant01Icon, fg: '#B84233', bg: '#FDF0EE', darkFg: '#F5A898', darkBg: 'rgba(245,168,152,0.12)' },
-  experience: { icon: PaintBrush01Icon, fg: '#4A7C59', bg: '#EEF5F0', darkFg: '#8DC7A0', darkBg: 'rgba(141,199,160,0.12)' },
-  market:     { icon: Store01Icon,      fg: '#5B6AAD', bg: '#EEF0F8', darkFg: '#A8B4E0', darkBg: 'rgba(168,180,224,0.12)' },
+const PATH_ICONS: Record<string, typeof Home01Icon> = {
+  stay: Home01Icon,
+  food: Restaurant01Icon,
+  experience: PaintBrush01Icon,
+  market: Store01Icon,
 };
 
 const Section = styled.section`
-  margin: 16px 14px 20px;
-  padding: 0 0 18px;
-  border-bottom: 1px solid #e5e5e3;
+  padding: 0 16px 14px;
 `;
 
 const Title = styled.h2`
   margin: 0;
-  color: #1f2937;
+  color: inherit;
   font-size: 1.0625rem;
   font-weight: 750;
   letter-spacing: -0.025em;
@@ -54,7 +52,7 @@ const Title = styled.h2`
 
 const Subtitle = styled.p`
   margin: 7px 0 14px;
-  color: #656565;
+  color: inherit;
   font-size: 0.875rem;
   line-height: 1.55;
 `;
@@ -62,61 +60,31 @@ const Subtitle = styled.p`
 const Paths = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 14px;
-`;
-
-const PathButton = styled.button<{ $fg: string; $bg: string; $darkFg: string; $darkBg: string }>`
-  display: flex;
-  align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  background: ${({ $bg }) => $bg};
-  color: ${({ $fg }) => $fg};
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-
-  &:hover {
-    box-shadow: 0 2px 8px ${({ $fg }) => $fg}14;
-  }
-
-  [data-theme='dark'] & {
-    background: ${({ $darkBg }) => $darkBg};
-    color: ${({ $darkFg }) => $darkFg};
-
-    &:hover {
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${({ $fg }) => $fg};
-    outline-offset: 2px;
-  }
 `;
 
-const PathIconWrap = styled.span<{ $fg: string; $darkFg: string }>`
+const PathButton = styled.button`
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: ${({ $fg }) => $fg}18;
-  color: ${({ $fg }) => $fg};
-
-  [data-theme='dark'] & {
-    background: ${({ $darkFg }) => $darkFg}18;
-    color: ${({ $darkFg }) => $darkFg};
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(80, 78, 70, .06);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  cursor: pointer;
+  svg { flex: none; opacity: .8; }
+  [data-theme='dark'] & { background: #ffffff0e; }
+  &&:hover, &&:focus-visible { background: #ff73141a; color: var(--accent, inherit); }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background .15s, color .15s, transform .15s;
+    &:active { transform: scale(.98); }
   }
 `;
 
@@ -147,7 +115,7 @@ const PlaceRow = styled.button`
 
   &:hover {
     background: #ededeb;
-    color: #1f2937;
+    color: inherit;
   }
 
   [data-theme='dark'] & {
@@ -234,32 +202,21 @@ export default function CulturalDiscoveryCollection({
 
   return (
     <Section aria-busy={loading} aria-label={t('ariaLabel')}>
-      <Title>{collection.title.ko}</Title>
-      <Subtitle>{collection.subtitle.ko}</Subtitle>
+      {maxPlaces > 0 && <>
+        <Title>{collection.title.ko}</Title>
+        <Subtitle>{collection.subtitle.ko}</Subtitle>
+      </>}
       {collection.paths && collection.paths.length > 0 && (
         <Paths aria-label="한국 생활문화 탐색">
-          {collection.paths.map((path) => {
-            const style = PATH_STYLE[path.category] ?? PATH_STYLE.stay;
-            return (
-              <PathButton
-                key={path.id}
-                type="button"
-                $fg={style.fg}
-                $bg={style.bg}
-                $darkFg={style.darkFg}
-                $darkBg={style.darkBg}
-                onClick={() => onPathSelect(path)}
-              >
-                <PathIconWrap $fg={style.fg} $darkFg={style.darkFg}>
-                  <HugeiconsIcon icon={style.icon} size={14} />
-                </PathIconWrap>
-                {path.label}
-              </PathButton>
-            );
-          })}
+          {collection.paths.map((path) => (
+            <PathButton key={path.id} type="button" onClick={() => onPathSelect(path)}>
+              <HugeiconsIcon icon={PATH_ICONS[path.category] ?? Home01Icon} size={18} aria-hidden />
+              {path.label}
+            </PathButton>
+          ))}
         </Paths>
       )}
-      <Places>
+      {referenced.length > 0 && <Places>
         {referenced.map((place) => (
           <PlaceRow key={place.id} type="button" aria-label={place.name} onClick={() => onPlaceSelect(place)}>
             <PlaceCategoryTag $category={place.category}>
@@ -271,7 +228,7 @@ export default function CulturalDiscoveryCollection({
             </PlaceSaveSlot>
           </PlaceRow>
         ))}
-      </Places>
+      </Places>}
     </Section>
   );
 }

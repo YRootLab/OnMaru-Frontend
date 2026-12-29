@@ -54,7 +54,7 @@ test('dark-mode page canvas stays on the shared dark app surface', async ({ page
 
   const backgroundStage = page.locator('[data-variant="hanji-journey"]');
   await expect(backgroundStage).toBeVisible();
-  await expect(backgroundStage).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+  await expect(backgroundStage).toHaveCSS('background-color', 'rgb(21, 21, 21)');
 });
 
 test('light-mode rail arrows change only icon color on hover', async ({ page }) => {
@@ -219,8 +219,8 @@ test('dark-mode active card clips one opaque surface without a bright rounded fr
   expect(styles.edgeMaskDisplay).toBe('block');
   expect(railSurface.navigationBackground).toBe('none');
   expect(railSurface.stageBackgroundColor).toBe('rgba(0, 0, 0, 0)');
-  expect(styles.edgeMaskBorderColor).toBe('rgb(11, 18, 32)');
+  expect(styles.edgeMaskBorderColor).toBe('rgb(21, 21, 21)');
   expect(styles.edgeMaskBorderWidth).toBe('3px');
   expect(styles.edgeMaskBorderRadius).toBe('21px');
-  expect(compositeContrast(inactiveIndicatorColor, [11, 18, 32])).toBeGreaterThanOrEqual(2);
+  expect(compositeContrast(inactiveIndicatorColor, [21, 21, 21])).toBeGreaterThanOrEqual(2);
 });

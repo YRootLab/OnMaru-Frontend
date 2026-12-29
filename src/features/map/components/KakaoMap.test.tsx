@@ -71,7 +71,9 @@ describe('KakaoMap SDK failure state', () => {
     render(<KakaoMap />);
     expect(screen.queryByText('지도를 지금 불러올 수 없어요')).toBeNull();
 
-    act(() => { vi.advanceTimersByTime(24_999); });
+    act(() => { vi.advanceTimersByTime(10_000); });
+    expect(screen.getByTestId('kakao-sdk').getAttribute('data-src')).toContain('omRetry=1');
+    act(() => { vi.advanceTimersByTime(14_999); });
     expect(screen.queryByText('지도를 지금 불러올 수 없어요')).toBeNull();
     act(() => { vi.advanceTimersByTime(1); });
     expect(screen.getByText('지도를 지금 불러올 수 없어요')).toBeTruthy();

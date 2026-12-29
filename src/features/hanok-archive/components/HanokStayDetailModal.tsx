@@ -1,7 +1,9 @@
 'use client';
 
+import TripPocket from '@/features/trip-pocket/presentation/TripPocket';
 import React, { useMemo, useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { mapLink } from '@/features/map/domain/mapLink';
+import { useLocale, useTranslations } from 'next-intl';
 import { AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Bookmark01Icon, Cancel01Icon, Car01Icon, ChevronLeftIcon, ChevronRightIcon, Clock01Icon, Coffee01Icon, ExternalLinkIcon, Flower01Icon, GlobeIcon, Home01Icon, Image02Icon, Layers01Icon, Leaf01Icon, MapPinIcon, Navigation01Icon, PhoneIcon, SnowflakeIcon, SparklesIcon, SproutIcon, WindIcon, ZoomInIcon } from '@hugeicons/core-free-icons'
@@ -117,6 +119,7 @@ function getBookingUrl(item: Village): string {
 
 export default function HanokStayDetailModal({ stay, onClose }: HanokStayDetailModalProps) {
   const tStay = useTranslations('hanok.stay');
+  const locale=useLocale();
   const tCommon = useTranslations('hanok.common');
   const detailData = useStayDetail(stay.id);
   const [activeImageIdx, setActiveImageIdx] = useState<number | null>(null);
@@ -174,6 +177,8 @@ export default function HanokStayDetailModal({ stay, onClose }: HanokStayDetailM
   );
   const seasonTags = useMemo(() => inferSeasonTags(stay), [stay]);
 
+  const localMap=stay.lat && stay.lng ? '/'+locale+mapLink({id:String(stay.id),name:stay.name,lat:stay.lat,lng:stay.lng,category:'stay',hanok:true}):null;
+  const mapLabel=localMap ? (locale==='ko'?'지도마루에서 보기':'Onmaru Map'):tCommon('viewOnKakaoMap');
   const kakaoMapUrl = stay.lat && stay.lng
     ? `https://map.kakao.com/link/map/${encodeURIComponent(stay.name)},${stay.lat},${stay.lng}`
     : `https://map.kakao.com/link/search/${encodeURIComponent(stay.name)}`;
@@ -227,6 +232,7 @@ export default function HanokStayDetailModal({ stay, onClose }: HanokStayDetailM
                 {stay.addr}
               </AddrText>
             </MetaRow>
+            <TripPocket item={{ name: stay.name, address: stay.addr }} />
 
             {}
             <ContentTagChips tags={detailData?.contentTags} />
@@ -268,10 +274,10 @@ export default function HanokStayDetailModal({ stay, onClose }: HanokStayDetailM
 
             {}
             <MapPreviewCard
-              href={kakaoMapUrl}
+              href={localMap || kakaoMapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${stay.name} ${tCommon('viewOnKakaoMap')}`}
+              aria-label={`${stay.name} ${mapLabel}`}
             >
               <MapDotGrid aria-hidden="true" />
               <MapPreviewContent>
@@ -282,7 +288,7 @@ export default function HanokStayDetailModal({ stay, onClose }: HanokStayDetailM
                 <MapPreviewAddr>{stay.addr}</MapPreviewAddr>
               </MapPreviewContent>
               <MapPreviewAction>
-                {tCommon('viewOnKakaoMap')} <HugeiconsIcon icon={ChevronRightIcon} size={14} strokeWidth={2.5} />
+                {mapLabel} <HugeiconsIcon icon={ChevronRightIcon} size={14} strokeWidth={2.5} />
               </MapPreviewAction>
             </MapPreviewCard>
 

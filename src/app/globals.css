@@ -74,7 +74,7 @@ html {
 html[data-theme='dark'],
 html[data-theme='dark'] body,
 [data-theme='dark'] body {
-  background-color: #0B1220;
+  background-color: #151515;
   color: #f8f9fa;
   color-scheme: dark;
 }
@@ -221,4 +221,25 @@ html.lenis body {
   transition-property: overflow;
   transition-duration: 1ms;
   transition-behavior: allow-discrete;
+}
+
+.onmaru-seo-summary {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  color: var(--foreground, #252525);
+}
+
+.onmaru-seo-summary h1,
+.onmaru-seo-summary h2 {
+  margin: 0 0 1rem;
+}
+
+.onmaru-seo-summary h3 {
+  margin: 1.25rem 0 0.35rem;
+}
+
+.onmaru-seo-summary p {
+  margin: 0;
+  line-height: 1.7;
 }

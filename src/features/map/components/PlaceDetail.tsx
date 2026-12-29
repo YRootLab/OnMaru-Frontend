@@ -1,5 +1,7 @@
 'use client';
 
+import { usePlanMap } from '../hooks/usePlanMap';
+import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, PlayIcon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
@@ -17,6 +19,7 @@ import {
 } from '@/features/map/services/infoMarker.service';
 import { useStampStore } from '@/features/stamp/presentation/useStampStore';
 import { useStampCheckIn } from '@/features/stamp/presentation/useStampCheckIn';
+import { useStampEligibility } from '@/features/stamp/presentation/useStampEligibility';
 import { calculateTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';
@@ -97,15 +100,22 @@ export default function PlaceDetail() {
 
   const [isRoadviewOpen, setIsRoadviewOpen] = useState(false);
 
-  const selectedItem = useMemo(() => {
+  const currentItem = useMemo(() => {
     if (mode === 'info') {
       const listItem = listItems.find((item) => item.placeId === detailId);
       if (listItem) return mapInfoPlaceToItem(listItem);
       return selectInfoMarkerItems(viewportRenderMode, viewportItems)
-        .find((item) => item.id === detailId);
+        .find((item) => item.id === detailId) ?? items.find(item=>item.id===detailId);
     }
     return items.find((item) => item.id === detailId);
   }, [mode, listItems, viewportItems, viewportRenderMode, items, detailId]);
+
+  // Panning to a selection can replace the current list page while its detail is open.
+  const [lastItem, remember] = useState(currentItem);
+  useEffect(() => {
+    if (currentItem || !detailId) remember(currentItem);
+  }, [currentItem, detailId]);
+  const selectedItem = currentItem ?? (lastItem?.id === detailId ? lastItem : undefined);
 
   const { data, loading, error, reload } = usePlaceDetail(
     detailId,
@@ -180,7 +190,7 @@ export default function PlaceDetail() {
   const tel = data?.tel || selectedItem?.tel;
 
   const placeIsHanok = useMemo(() => {
-    return isHanok(selectedItem || data);
+    return selectedItem?.isTraditional || isHanok(selectedItem || data);
   }, [selectedItem, data]);
 
   const bldStructure =
@@ -253,12 +263,15 @@ export default function PlaceDetail() {
 
   const navLinks = createKakaoNavigationLinks(title, lat, lng);
 
-  const { story: matchedSorimaruStory } = useSorimaruPlaceStory(
+  const linkedStory = useSorimaruAudioStore(s => s.availableStories.find(story => !!detailId && story.linkedPlaceId === detailId));
+  const { story: suggestedStory } = useSorimaruPlaceStory(
     title,
     hasValidCoords ? lat : undefined,
     hasValidCoords ? lng : undefined,
   );
 
+  const matchedSorimaruStory = linkedStory ?? suggestedStory;
+  const planId = usePlanMap(s => s.id);
   const smartFeatures = useMemo(() => {
     const list: { label: string; type: 'free' | 'parking' | 'audio' | 'general' }[] = [];
     if (matchedSorimaruStory) {
@@ -350,7 +363,8 @@ export default function PlaceDetail() {
   const isInJourney = journeyPlaces.some((p) => p.id === detailId);
 
   const isPlaceVisited = useStampStore((s) => s.isPlaceVisited(detailId || ''));
-  const { checkIn, checkingIn, isUnavailable } = useStampCheckIn();
+  const { checkIn, checkingIn, retryAt, isUnavailable } = useStampCheckIn();
+  const stampEligibility = useStampEligibility(detailId || null);
 
   const handleToggleBookmark = () => {
     if (!detailId) return;
@@ -449,6 +463,7 @@ export default function PlaceDetail() {
                 {title}
               </PlaceTitle>
               {addr && <PlaceAddress>{addr}</PlaceAddress>}
+
               {badges.length > 0 && (
                 <BadgeRow>
                   {placeIsHanok && (
@@ -477,6 +492,9 @@ export default function PlaceDetail() {
               )}
             </TitleSection>
 
+            {detailId && hasValidCoords && mode==='info' && (
+              <WalkPanel key={detailId} start={{id:detailId,name:title,lat,lng}} />
+            )}
             {/* 실시간 체감 온기도 */}
             <LiveWarmthMeter>
               <LiveWarmthStatus>
@@ -546,8 +564,10 @@ export default function PlaceDetail() {
               </HeroActionTile>
             </HeroActionGrid>
 
-            {/* [TEMP] 도장첩 체크인 배너 — 준비 중, 복원 시 주석 해제
-            {isRealTraditional && detailId && !isUnavailable(detailId) && (
+            {stampEligibility.error && isRealTraditional && (
+              <StampBannerSub role="status">방문 인증 가능 여부를 확인할 수 없어요.</StampBannerSub>
+            )}
+            {stampEligibility.item?.eligible && detailId && !isUnavailable(detailId) && (
               <StampCheckInBanner $isVisited={isPlaceVisited}>
                 <StampBannerLeft>
                   <HugeiconsIcon icon={Award01Icon} size={18} color={isPlaceVisited ? '#059669' : palette.juhong[500]} />
@@ -557,18 +577,24 @@ export default function PlaceDetail() {
                     </StampBannerTitle>
                     <StampBannerSub>
                       {isPlaceVisited
-                        ? '도장첩에 도장을 남겼어요 · 눌러서 확인하기'
-                        : '이곳을 다녀오셨다면 방문 도장을 남겨보세요'}
+                        ? '이 한옥의 방문 기록이 있어요'
+                        : '현장에서 위치를 확인하고 도장을 남겨요'}
                     </StampBannerSub>
                   </StampBannerText>
                 </StampBannerLeft>
                 <StampActionBtn
                   type="button"
                   $isVisited={isPlaceVisited}
-                  disabled={checkingIn}
-                  onClick={() => void checkIn(detailId)}
+                  disabled={checkingIn || Boolean(retryAt)}
+                  onClick={() => void checkIn(detailId, () => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('stampPlace', detailId);
+                    window.history.replaceState(null, '', url);
+                  })}
                 >
-                  {checkingIn ? (
+                  {retryAt ? (
+                    <span>{new Date(retryAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} 이후 가능</span>
+                  ) : checkingIn ? (
                     <span>위치 확인 중...</span>
                   ) : isPlaceVisited ? (
                     <>
@@ -584,7 +610,6 @@ export default function PlaceDetail() {
                 </StampActionBtn>
               </StampCheckInBanner>
             )}
-            */}
 
             <CoreInfoBox>
               <CoreRow>
@@ -741,7 +766,7 @@ export default function PlaceDetail() {
           <span>{isBookmarked ? '저장됨' : '저장'}</span>
         </BookmarkButton>
 
-        {hasValidCoords && (
+        {hasValidCoords && !planId && (
           <BookmarkButton
             type="button"
             $active={isInJourney}

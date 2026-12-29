@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { isOnmaruApiError } from '@/lib/api/errors';
 import { swrFetch, tabCache } from '@/lib/cache/tabMemoryCache';
 import { CK, TTL_MS } from '@/lib/cache/cacheKeys';
@@ -13,6 +13,7 @@ import {
   type TrendingSound,
   type PopularSound,
 } from '../api/homeApi';
+import { loadHanokSounds } from '../services/hanokSounds';
 import { PlaceService } from '@/features/map/services/place.service';
 import type { Item } from '@/features/map/types';
 
@@ -37,39 +38,37 @@ function useHomeList<T>(
     failed: false,
     unavailable: false,
   });
-  const cancelledRef = useRef(false);
 
   useEffect(() => {
-    cancelledRef.current = false;
+    let cancelled = false;
     setState((s) => ({ ...s, loading: true, failed: false, unavailable: false }));
 
     swrFetch(key, fetcher, ttlMs, {
       onRevalidate: (fresh) => {
-        if (!cancelledRef.current) {
+        if (!cancelled) {
           if (!Array.isArray((fresh as { items: T[] }).items)) return;
           setState({ data: (fresh as { items: T[] }).items, loading: false, revalidating: false, failed: false, unavailable: false });
         }
       },
       onRevalidateError: () => {
-        if (!cancelledRef.current) setState((s) => ({ ...s, revalidating: false }));
+        if (!cancelled) setState((s) => ({ ...s, revalidating: false }));
       },
     })
       .then((result) => {
-        if (cancelledRef.current) return;
+        if (cancelled) return;
         const page = result.value;
         if (!Array.isArray(page.items)) throw new Error('홈 목록 응답에 items 배열이 없습니다.');
         setState({ data: page.items, loading: false, revalidating: result.wasStale, failed: false, unavailable: false });
       })
       .catch((error: unknown) => {
-        if (!cancelledRef.current) {
+        if (!cancelled) {
           setState({ data: [], loading: false, revalidating: false, failed: true, unavailable: isOnmaruApiError(error) && error.status === 503 });
         }
       });
 
     return () => {
-      cancelledRef.current = true;
+      cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ttlMs, requestNumber]);
 
   return {
@@ -106,8 +105,8 @@ export function useTrendingSounds() {
 
 export function usePopularSounds() {
   return useHomeList<PopularSound>(
-    CK.homePopularSounds(),
-    () => homeRepository.listPopularSounds({ limit: 7 }),
+    CK.homePopularSounds() + ':hanok',
+    () => loadHanokSounds(),
     TTL_MS.HOME_POPULAR,
   );
 }
@@ -127,8 +126,8 @@ export function usePopularRegions() {
 
 export function useLatestReviews() {
   return useHomeList<HomeReview>(
-    CK.homeLatestReviews(),
-    () => homeRepository.listLatestReviews(6),
+    CK.homeLatestReviews() + ':letters:30',
+    () => homeRepository.listLatestReviews(30),
     TTL_MS.HOME_POPULAR,
   );
 }
