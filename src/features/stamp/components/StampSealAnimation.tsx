@@ -10,7 +10,8 @@ import { Cancel01Icon, CheckIcon, Award01Icon } from '@hugeicons/core-free-icons
 import type { StampDef } from '../types';
 import { meok, surface } from '@/design-system/tokens';
 import { stampAudio } from '../utils/sound';
-import { getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
+import { compactStampName, getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
+import { originatedInsideOpenNativeDialog, trapDialogTab } from '../presentation/trapDialogTab';
 import { Link } from '@/i18n/navigation';
 
 
@@ -105,8 +106,8 @@ const SealPulseWave = styled.div<{ $color: string }>`
 
 const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collected: boolean }>`
   position: relative;
-  width: 86px;
-  height: 86px;
+  width: 120px;
+  height: 120px;
   border-radius: ${({ $hasArtwork }) => ($hasArtwork ? '50%' : '26px')};
   border: ${({ $hasArtwork, $color }) => ($hasArtwork ? 'none' : `4.5px solid ${$color}`)};
   display: flex;
@@ -266,27 +267,31 @@ export default function StampSealAnimation({
   const ringRef = useRef<HTMLDivElement>(null);
   const pulseRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const closingRef = useRef(false);
   const [isClosing, setIsClosing] = useState(false);
   const artwork = stamp ? getStampArtwork(stamp.id, collected) : null;
   const color = safeStampColor(stamp?.color ?? '');
   const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
   const shownArtwork = artwork && failedArtwork !== artwork ? artwork : null;
   const handleClose = useCallback(() => {
-    if (isClosing || !overlayRef.current || !cardRef.current) return;
+    if (closingRef.current || !overlayRef.current || !cardRef.current) return;
     if (!celebrate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      closingRef.current = true;
       onClose();
       return;
     }
+    closingRef.current = true;
     setIsClosing(true);
     const tl = gsap.timeline({
       onComplete: () => {
+        closingRef.current = false;
         setIsClosing(false);
         onClose();
       },
     });
     tl.to(cardRef.current, { scale: 0.9, opacity: 0, y: 15, duration: 0.25, ease: 'power2.in' })
       .to(overlayRef.current, { opacity: 0, duration: 0.2 }, '<0.1');
-  }, [celebrate, isClosing, onClose]);
+  }, [celebrate, onClose]);
 
   useEffect(() => {
     if (!stamp) return;
@@ -296,12 +301,19 @@ export default function StampSealAnimation({
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') handleClose();
+      if (originatedInsideOpenNativeDialog(event)) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleClose();
+        return;
+      }
+      trapDialogTab(event, cardRef.current);
     };
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      closingRef.current = false;
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
@@ -377,7 +389,7 @@ export default function StampSealAnimation({
         <CloseButton ref={closeButtonRef} onClick={handleClose} aria-label="닫기">
           <HugeiconsIcon icon={Cancel01Icon} size={18} />
         </CloseButton>
-        <StampTitle id="stamp-modal-title">{stamp.name}</StampTitle>
+        <StampTitle id="stamp-modal-title">{compactStampName(stamp.id, stamp.name)}</StampTitle>
 
         <RarityTag $rarity={stamp.rarity}>
           <HugeiconsIcon icon={Award01Icon} size={13} />
@@ -421,7 +433,7 @@ export default function StampSealAnimation({
                 src={shownArtwork}
                 alt=""
                 fill
-                sizes="86px"
+                sizes="120px"
                 unoptimized
                 priority
                 onError={() => setFailedArtwork(shownArtwork)}

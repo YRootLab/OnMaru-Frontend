@@ -9,6 +9,21 @@ export const STAMP_CODES = [
 
 export type StampCode = (typeof STAMP_CODES)[number];
 
+export const STAMP_DISPLAY_ORDER: readonly StampCode[] = [
+  'stamp_bukchon',
+  'stamp_eunpyeong',
+  'stamp_jeonju',
+  'stamp_night_hanok',
+  'stamp_hwaseong',
+  'stamp_gangneung',
+  'stamp_oeam',
+  'stamp_unjoru',
+  'stamp_andong',
+  'stamp_yangdong',
+  'stamp_jeju_seongup',
+  'stamp_national_master',
+];
+
 export const REWARD_CODES = [
   'smile_profile', 'hanok_cover', 'travel_postcard',
 ] as const satisfies readonly StampRewardCode[];
@@ -79,4 +94,9 @@ const STAMP_LABELS: Record<StampCode, string> = {
 
 export function compactStampName(code: string, serverName: string): string {
   return STAMP_CODES.includes(code as StampCode) ? STAMP_LABELS[code as StampCode] : serverName;
+}
+
+export function getStampDisplayOrder(code: string): number {
+  const index = STAMP_DISPLAY_ORDER.indexOf(code as StampCode);
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 }
