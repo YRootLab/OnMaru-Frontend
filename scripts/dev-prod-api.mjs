@@ -13,6 +13,7 @@ const child = spawn(process.execPath, [nextBin, ...nextArgs], {
     ...process.env,
     NEXT_PUBLIC_API_URL: 'http://localhost:3000/api/proxy',
     NEXT_PUBLIC_API_URL_INTERNAL: 'https://api.onmaru.site',
+    NEXT_PUBLIC_PLANNER_WS_API_URL: 'https://api.onmaru.site',
   },
   stdio: 'inherit',
 });

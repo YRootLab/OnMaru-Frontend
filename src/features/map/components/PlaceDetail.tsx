@@ -363,7 +363,9 @@ export default function PlaceDetail() {
 
   const isPlaceVisited = useStampStore((s) => s.isPlaceVisited(detailId || ''));
   const { checkIn, checkingIn, retryAt, isUnavailable } = useStampCheckIn();
-  const stampEligibility = useStampEligibility(detailId || null);
+  const stampPlaceId = mode === 'info' ? detailId : null;
+  const stampEligibility = useStampEligibility(stampPlaceId);
+  const stampUnavailable = stampPlaceId !== null && isUnavailable(stampPlaceId);
 
   const handleToggleBookmark = () => {
     if (!detailId) return;
@@ -563,10 +565,13 @@ export default function PlaceDetail() {
               </HeroActionTile>
             </HeroActionGrid>
 
-            {stampEligibility.error && isRealTraditional && (
+            {stampEligibility.error && (
               <StampBannerSub role="status">방문 인증 가능 여부를 확인할 수 없어요.</StampBannerSub>
             )}
-            {stampEligibility.item?.eligible && detailId && !isUnavailable(detailId) && (
+            {(stampEligibility.item?.eligible === false || stampUnavailable) && (
+              <StampBannerSub role="status">해당 장소는 인증 대상이 아니에요</StampBannerSub>
+            )}
+            {stampEligibility.item?.eligible === true && stampPlaceId && !stampUnavailable && (
               <StampCheckInBanner $isVisited={isPlaceVisited}>
                 <StampBannerLeft>
                   <HugeiconsIcon icon={Award01Icon} size={18} color={isPlaceVisited ? '#059669' : palette.juhong[500]} />
@@ -585,9 +590,9 @@ export default function PlaceDetail() {
                   type="button"
                   $isVisited={isPlaceVisited}
                   disabled={checkingIn || Boolean(retryAt)}
-                  onClick={() => void checkIn(detailId, () => {
+                  onClick={() => void checkIn(stampPlaceId, () => {
                     const url = new URL(window.location.href);
-                    url.searchParams.set('stampPlace', detailId);
+                    url.searchParams.set('stampPlace', stampPlaceId);
                     window.history.replaceState(null, '', url);
                   })}
                 >

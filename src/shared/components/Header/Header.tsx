@@ -786,6 +786,12 @@ export default function Header() {
               active: pathname.startsWith("/map"),
             },
             {
+              href: "/planner",
+              label: "여행 플래너",
+              icon: MapIcon,
+              active: pathname.startsWith("/planner"),
+            },
+            {
               href: "/discover",
               label: "K-마루",
               icon: Film01Icon,
@@ -998,6 +1004,21 @@ export default function Header() {
                     }}
                   >
                     <HugeiconsIcon icon={MapIcon} size={15} /> 지도마루
+                  </span>
+                </MobileMenuLink>
+                <MobileMenuLink
+                  href="/planner"
+                  $isLanding={usesDarkSurface}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <HugeiconsIcon icon={MapIcon} size={15} /> 여행 플래너
                   </span>
                 </MobileMenuLink>
                 <MobileMenuLink
