@@ -550,44 +550,36 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   -webkit-backdrop-filter: blur(20px);
   border-radius: 9999px;
   padding: ${({ $compact }) => ($compact ? "6px 8px 6px 20px" : "8px 10px 8px 24px")};
-  border: 1.5px solid rgba(255, 85, 0, 0.32);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow:
-    0 0 0 1px rgba(255, 85, 0, 0.12),
-    0 4px 20px -2px rgba(255, 85, 0, 0.14),
-    0 12px 36px -4px rgba(255, 136, 64, 0.18);
+    0 2px 12px -2px rgba(0, 0, 0, 0.06),
+    0 8px 28px -4px rgba(0, 0, 0, 0.08);
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    border-color: rgba(255, 85, 0, 0.5);
+    border-color: rgba(0, 0, 0, 0.18);
   }
 
   [data-theme="dark"] & {
     background: rgba(32, 32, 32, 0.82);
-    border: 1.5px solid rgba(255, 106, 16, 0.4);
-    box-shadow:
-      0 0 0 1px rgba(255, 106, 16, 0.2),
-      0 8px 32px 0 rgba(0, 0, 0, 0.45),
-      0 0 24px rgba(255, 106, 16, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
 
     &:hover {
-      border-color: rgba(255, 106, 16, 0.6);
+      border-color: rgba(255, 255, 255, 0.24);
     }
   }
 
   &:focus-within {
     transform: translateY(-2px);
-    border-color: #ff5500;
+    border-color: rgba(0, 0, 0, 0.28);
     box-shadow:
-      0 0 0 2px rgba(255, 85, 0, 0.3),
-      0 0 16px rgba(255, 85, 0, 0.1),
-      0 8px 24px rgba(255, 136, 64, 0.08);
+      0 4px 16px -2px rgba(0, 0, 0, 0.08),
+      0 12px 32px -4px rgba(0, 0, 0, 0.1);
 
     [data-theme="dark"] & {
-      border-color: #ff6a10;
-      box-shadow:
-        0 0 0 2px rgba(255, 106, 16, 0.4),
-        0 0 16px rgba(255, 106, 16, 0.12),
-        0 14px 44px rgba(0, 0, 0, 0.6);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6);
     }
   }
 

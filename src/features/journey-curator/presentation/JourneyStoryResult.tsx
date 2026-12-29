@@ -193,16 +193,21 @@ const Story = styled.div`
   display: grid;
   gap: 28px;
   width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 `;
 
 const PlaceSteps = styled.div`
   display: grid;
   gap: 0;
+  min-width: 0;
 `;
 
 const PlaceStep = styled.div`
   position: relative;
+  width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   padding-left: 54px;
 
   &::before {
@@ -244,10 +249,12 @@ const Chapter = styled(motion.article, {
   shouldForwardProp: (prop) => prop !== "$flip" && prop !== "$hasImage",
 })<{ $flip: boolean; $hasImage: boolean }>`
   display: grid;
-  grid-template-columns: ${({ $hasImage }) => ($hasImage ? "minmax(0, 1.05fr) minmax(0, 1fr)" : "1fr")};
-  column-gap: 40px;
+  grid-template-columns: ${({ $hasImage }) => ($hasImage ? "minmax(0, 1.05fr) minmax(0, 1fr)" : "minmax(0, 1fr)")};
+  column-gap: clamp(20px, 3vw, 40px);
   row-gap: 28px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 0 0 36px;
   scroll-margin-top: 96px;
@@ -296,8 +303,8 @@ const Chapter = styled(motion.article, {
     color: rgba(240, 236, 228, 0.7);
   }
 
-  @media (max-width: 760px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 18px;
     padding-bottom: 48px;
     & > [data-gallery],
@@ -352,10 +359,12 @@ const Figure = styled(motion.figure)<{ $fallback: boolean }>`
 const Gallery = styled.div`
   display: grid;
   gap: 8px;
+  min-width: 0;
 `;
 
 const GalleryThumbnails = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   button {
     width: 54px;
@@ -434,12 +443,11 @@ const DeepAside = styled(motion.aside)`
 
 const AsideCard = styled.div`
   padding: 18px 20px;
-  border: 1px solid rgba(31, 29, 26, 0.1);
+  border: none;
   border-radius: 16px;
-  background: #fcfaf7;
+  background: #f8f8f7;
   [data-theme="dark"] & {
     background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
   }
 `;
 
@@ -450,10 +458,14 @@ const NearbyRow = styled.div`
   span {
     padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(31, 29, 26, 0.12);
+    border: none;
     background: #fff;
     color: #2b2925;
     font-size: 14px;
+  }
+  [data-theme="dark"] & span {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(240, 236, 228, 0.9);
   }
 `;
 
@@ -494,6 +506,7 @@ const WhyBlock = styled.div`
   display: grid;
   gap: 6px;
   margin-top: 6px;
+  min-width: 0;
   max-width: 72ch;
 `;
 
@@ -705,11 +718,15 @@ const VibeRow = styled.div`
 
 const Note = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 16px;
+  min-width: 0;
   max-width: 88ch;
   padding: 16px 0 0;
   border-top: 1px solid #e9e2da;
+  & > div {
+    min-width: 0;
+  }
   strong {
     display: block;
     margin-bottom: 4px;

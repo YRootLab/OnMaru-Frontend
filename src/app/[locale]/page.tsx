@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import JourneyHome from '@/features/journey-curator/components/JourneyHome';
+import HomeFaqSection from '@/features/journey-curator/components/HomeFaqSection';
 import JsonLd from '@/shared/components/JsonLd';
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
@@ -74,16 +75,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <JourneyHome />
-      <section aria-labelledby="onmaru-faq-title" className="onmaru-seo-summary">
-        <h2 id="onmaru-faq-title">{t('title')}</h2>
-        <p>{t('summary')}</p>
-        {faqItems.map(({ question, answer }) => (
-          <article key={question}>
-            <h3>{question}</h3>
-            <p>{answer}</p>
-          </article>
-        ))}
-      </section>
+      <HomeFaqSection title={t('title')} summary={t('summary')} items={faqItems} />
       <JsonLd data={localizedJsonLd} />
     </>
   );
