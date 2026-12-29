@@ -13,6 +13,7 @@ export interface ListInfoPlacesInput {
   regionCode?: string | null;
   cursor?: string | null;
   limit?: number;
+  bbox?: string;
   sort?: 'REGION_NAME' | 'NAME' | 'DISTANCE';
   lat?: number | null;
   lng?: number | null;
@@ -57,8 +58,9 @@ function parseMapViewportResponse(value: unknown): MapViewportResponse {
 export async function listInfoPlaces(input: ListInfoPlacesInput): Promise<InfoPlacePage> {
   const params: Record<string, string> = {
     category: normalizeInfoCategory(input.category).toUpperCase(),
-    limit: String(input.limit ?? 30),
+    limit: String(input.limit ?? 20),
   };
+  if (input.bbox) params.bbox = input.bbox;
   if (input.regionCode) params.regionCode = input.regionCode;
   if (input.cursor) params.cursor = input.cursor;
   if (input.sort === 'DISTANCE' && input.lat != null && input.lng != null) {
@@ -71,8 +73,8 @@ export async function listInfoPlaces(input: ListInfoPlacesInput): Promise<InfoPl
     method: 'GET',
     params,
     signal: input.signal,
-    timeoutMs: input.timeoutMs,
-    retry: true,
+    timeoutMs: input.timeoutMs ?? 4000,
+    retry: false,
   });
   return {
     ...page,
@@ -83,56 +85,16 @@ export async function listInfoPlaces(input: ListInfoPlacesInput): Promise<InfoPl
   };
 }
 
-export async function loadMapViewport(
-  params: ViewportRequestParams & { signal?: AbortSignal; preferPlaces?: boolean },
-): Promise<MapViewportResponse> {
-  const { signal, bbox, zoomLevel, category, regionCode, preferPlaces } = params;
-  const requestLevel = preferPlaces && zoomLevel <= 6 ? Math.min(4, zoomLevel) : zoomLevel;
-  const response = await requestViewport({ bbox, zoomLevel: requestLevel, category, regionCode, signal });
-  if (!preferPlaces || zoomLevel > 6 || response.renderMode === 'PLACE') return response;
-
-  const bounds = bbox.split(',').map(Number);
-  if (bounds.length !== 4 || bounds.some((value) => !Number.isFinite(value))) return response;
-
-  const expand = async (tile: MapViewportResponse, tileBounds: number[], depth: number): Promise<ViewportItem[] | null> => {
-    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    if (tile.snapshotId !== response.snapshotId) return null;
-    if (tile.renderMode === 'PLACE') return tile.items;
-    if (depth >= 2) return null;
-
-    const [west, south, east, north] = tileBounds;
-    const middleLng = (west + east) / 2;
-    const middleLat = (south + north) / 2;
-    const quarters = [
-      [west, south, middleLng, middleLat],
-      [middleLng, south, east, middleLat],
-      [west, middleLat, middleLng, north],
-      [middleLng, middleLat, east, north],
-    ];
-    const pieces = await Promise.all(quarters.map(async (quarter) => {
-      const part = await requestViewport({
-        bbox: quarter.join(','), zoomLevel: requestLevel, category, regionCode, signal,
-      });
-      return expand(part, quarter, depth + 1);
-    }));
-    if (pieces.some((piece) => piece === null)) return null;
-    return pieces.flatMap((piece) => piece ?? []);
-  };
-
-  const places = await expand(response, bounds, 0);
-  if (!places) return response;
-  const unique = new Map(places.filter((item) => item.type === 'PLACE' && item.placeId)
-    .map((item) => [item.placeId, item]));
-  return {
-    ...response,
-    renderMode: 'PLACE',
-    servedBbox: { west: bounds[0], south: bounds[1], east: bounds[2], north: bounds[3] },
-    items: [...unique.values()],
-    totalCountInViewport: unique.size,
-  };
+// Marker density is independent of the cursor page size.
+export function viewportLimit(level: number, width: number, height: number) {
+  const mobile = width < 1024;
+  const area = Math.max(1, width - (mobile ? 0 : 450)) * height;
+  if (level > 3) return Math.min(60, Math.max(24, Math.round(area / 16000)));
+  const pixelsPerPin = level === 3 ? 9000 : level === 2 ? 7000 : 5000;
+  return Math.min(mobile ? 80 : 120, Math.max(32, Math.round(area / pixelsPerPin)));
 }
 
-async function requestViewport(
+export async function loadMapViewport(
   params: ViewportRequestParams & { signal?: AbortSignal },
 ): Promise<MapViewportResponse> {
   const { signal, bbox, zoomLevel, category, regionCode } = params;
@@ -140,7 +102,9 @@ async function requestViewport(
     bbox,
     zoomLevel: String(zoomLevel),
     category: normalizeInfoCategory(category).toUpperCase(),
-    limit: '60',
+    limit: String(viewportLimit(zoomLevel,
+      typeof window === 'undefined' ? 1440 : window.innerWidth,
+      typeof window === 'undefined' ? 900 : window.innerHeight)),
   };
   if (regionCode) queryParams.regionCode = regionCode;
 
@@ -148,7 +112,8 @@ async function requestViewport(
     method: 'GET',
     params: queryParams,
     signal,
-    retry: true,
+    timeoutMs: 4000,
+    retry: false,
   });
   return parseMapViewportResponse(response);
 }

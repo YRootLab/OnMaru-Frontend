@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { SkeletonBlock as SkeletonShimmer } from '@/shared/components/SkeletonBlock';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { getSorimaruFallbackImage } from '@/features/sorimaru-audio/hooks/useSorimaruImage';
@@ -43,10 +44,6 @@ const spinKeyframe = keyframes`
   to { transform: rotate(360deg); }
 `;
 
-const shimmerKeyframe = keyframes`
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-`;
 
 const SectionWrapper = styled(motion.section)`
   width: 100%;
@@ -156,7 +153,7 @@ const LayoutGrid = styled(motion.div)`
 
 const MapStage = styled.div`
   position: relative;
-  min-height: 480px;
+  min-height: 0;
   padding: 1rem;
 
   @media (min-width: 640px) {
@@ -181,7 +178,7 @@ const MapHintPill = styled.div`
   backdrop-filter: blur(4px);
 
   [data-theme='dark'] & {
-    background-color: rgba(23, 30, 43, 0.9);
+    background-color: rgba(32, 32, 32, 0.9);
     color: ${meok[200]};
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
@@ -220,8 +217,13 @@ const StyledSvg = styled.svg`
   overflow: visible;
 
   [data-theme='dark'] & path {
-    stroke: rgba(255, 255, 255, 0.25);
+    stroke: #151515;
+    stroke-opacity: .78;
+    fill: #424242 !important;
+    filter: none !important;
   }
+  [data-theme='dark'] & path[data-hovered=true] {fill: #5b5550 !important;}
+  [data-theme='dark'] & path[data-selected=true] {fill: #985232 !important;}
 `;
 
 const RegionPin = styled.div`
@@ -230,50 +232,28 @@ const RegionPin = styled.div`
   transform: translate(-50%, -50%);
 `;
 
-const RegionPinButton = styled.button<{ isActive: boolean }>`
-  border: none;
-  border-radius: 9999px;
-  padding: 0.375rem 0.65rem;
-  font-size: ${typographyRole.caption.fontSize};
-  font-weight: ${(props) => (props.isActive ? 700 : 600)};
-  backdrop-filter: blur(12px);
-  outline: none;
+const RegionPinButton = styled.button`
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  background: ${(props) => (props.isActive ? palette.juhong[500] : '#ffffff')};
-  color: ${(props) => (props.isActive ? '#ffffff' : meok[900])};
-  box-shadow: ${(props) =>
-    props.isActive
-      ? '0 4px 16px rgba(255, 85, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.12)'
-      : '0 2px 10px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06)'};
-  transform: ${(props) => (props.isActive ? 'scale(1.08)' : 'scale(1)')};
-
+  background: #fff;
+  color: ${meok[900]};
+  box-shadow: 0 2px 8px #0002;
   [data-theme='dark'] & {
-    background: ${(props) => (props.isActive ? palette.juhong[500] : '#ffffff')};
-    color: ${(props) => (props.isActive ? '#ffffff' : '#171513')};
-    box-shadow: ${(props) =>
-      props.isActive
-        ? '0 4px 20px rgba(255, 85, 0, 0.55), 0 0 12px rgba(255, 85, 0, 0.35)'
-        : '0 3px 14px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(0, 0, 0, 0.3)'};
+    background: #252525;
+    color: #f6f4f0;
+    border-color: #ffffff30;
+    box-shadow: 0 2px 6px #0004;
   }
-
-  &:hover {
-    transform: scale(1.1);
-    background: ${(props) => (props.isActive ? palette.juhong[600] : '#ffffff')};
-    color: ${(props) => (props.isActive ? '#ffffff' : palette.juhong[500])};
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
-
-    [data-theme='dark'] & {
-      background: ${(props) => (props.isActive ? palette.juhong[600] : '#ffffff')};
-      color: ${(props) => (props.isActive ? '#ffffff' : palette.juhong[500])};
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
-    }
-  }
-
-  @media (min-width: 640px) {
-    padding: 0.4rem 0.8rem;
-    font-size: ${typographyRole.label.fontSize};
-  }
+  &:hover, &:focus-visible { border-color: #ff995b; }
+  &:focus-visible { outline: 2px solid #ff995b; outline-offset: 2px; }
+  &&[aria-pressed=true] { background: #ff994f; color: #261608; font-weight: 700; }
+  @media (max-width: 480px) { padding: 0 7px; font-size: 12px; }
 `;
 
 const AsidePanel = styled.aside`
@@ -289,7 +269,7 @@ const AsidePanel = styled.aside`
   backdrop-filter: blur(12px);
 
   [data-theme='dark'] & {
-    background-color: rgba(23, 30, 43, 0.88);
+    background-color: rgba(32, 32, 32, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: none;
   }
@@ -336,7 +316,9 @@ const StoriesCount = styled.span`
   font-variant-numeric: tabular-nums;
   font-size: ${typographyRole.label.fontSize};
   font-weight: 700;
-  color: ${palette.juhong[500]};
+  color: ${meok[600]};
+  white-space: nowrap;
+  [data-theme='dark'] & {color: #c3c3c3;}
 `;
 
 const ScrollWrapper = styled.div`
@@ -359,7 +341,7 @@ const TopGradientFade = styled.div`
   background: linear-gradient(to bottom, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 0));
 
   [data-theme='dark'] & {
-    background: linear-gradient(to bottom, rgba(23, 30, 43, 1) 40%, rgba(23, 30, 43, 0));
+    background: linear-gradient(to bottom, rgba(32, 32, 32, 1) 40%, rgba(32, 32, 32, 0));
   }
 `;
 
@@ -374,7 +356,7 @@ const BottomGradientFade = styled.div`
   background: linear-gradient(to top, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 0));
 
   [data-theme='dark'] & {
-    background: linear-gradient(to top, rgba(23, 30, 43, 1) 40%, rgba(23, 30, 43, 0));
+    background: linear-gradient(to top, rgba(32, 32, 32, 1) 40%, rgba(32, 32, 32, 0));
   }
 `;
 
@@ -526,11 +508,6 @@ const LoadingSpinnerWrapper = styled.div`
   }
 `;
 
-const SkeletonShimmer = styled.div`
-  background: linear-gradient(90deg, #e4e4e2 25%, #ecece9 50%, #e4e4e2 75%);
-  background-size: 200% 100%;
-  animation: ${shimmerKeyframe} 1.5s infinite;
-`;
 
 const RegionStoryListSkeleton: React.FC = () => (
   <div style={{ marginTop: '0.25rem', flex: 1, overflowY: 'auto', paddingRight: '0.25rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }} aria-busy="true" aria-label="지역 오디오 이야기 로딩 중">
@@ -739,6 +716,7 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
   const regionStories = regionStoriesState.items;
   const apiRegionGroup = regionGroups?.groups.find((group) => group.label === selectedRegion.label);
 
+  const storyCount = regionStoriesState.totalCount ?? apiRegionGroup?.storyCount ?? regionStories.length;
   const totalCount = regionStories.length;
   const totalHeight = totalCount * VIRTUAL_ITEM_HEIGHT;
   const scrollContentHeight = totalHeight + 34;
@@ -759,7 +737,7 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
   );
 
   return (
-    <SectionWrapper
+    <SectionWrapper id="sound-map" style={{ scrollMarginTop: 84 }}
       variants={sectionVariants}
       initial="hidden"
       whileInView="visible"
@@ -841,6 +819,8 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                   return (
                     <motion.path
                       key={region.id}
+                      data-selected={active}
+                      data-hovered={hovered}
                       d={region.d}
                       onClick={() => selectRegion(region.id)}
                       onHoverStart={() => setHoveredRegionId(region.id)}
@@ -861,27 +841,21 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
 
               {KOREA_REGION_PATHS.map((region) => {
                 const active = region.id === selectedRegionId;
-                const apiGroup = regionGroups?.groups.find((group) => group.label === region.label);
-                const count = apiGroup?.storyCount ?? (
-                  groupsState.status === 'idle' || groupsState.status === 'loading'
-                    ? '…'
-                    : groupsState.status === 'error' ? '–' : 0
-                );
+                // Offset close centroids so neighbouring buttons remain separate on phones.
+                const dx = region.id === 'chungnam' ? -55 : region.id === 'seoul' ? -24 : region.id === 'gangwon' ? 28 : region.id === 'gyeongbuk' ? 18 : 0;
+                const dy = region.id === 'seoul' ? -16 : region.id === 'chungbuk' ? -10 : region.id === 'gyeongbuk' ? 37 : 0;
                 return (
                   <RegionPin
                     key={region.id}
-                    style={{ left: `${(region.centroid.x / VB_WIDTH) * 100}%`, top: `${(region.centroid.y / VB_HEIGHT) * 100}%` }}
+                    style={{ left: `${((region.centroid.x + dx) / VB_WIDTH) * 100}%`, top: `${((region.centroid.y + dy) / VB_HEIGHT) * 100}%` }}
                   >
                     <RegionPinButton
                       type="button"
-                      isActive={active}
+                      aria-label={region.label}
                       onClick={() => selectRegion(region.id)}
                       aria-pressed={active}
                     >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                        {region.shortLabel}
-                        <span style={{ color: active ? 'rgba(255, 255, 255, 0.8)' : meok[500] }}>{count}</span>
-                      </span>
+                      {region.id === 'seoul' ? '수도권' : region.shortLabel}
                     </RegionPinButton>
                   </RegionPin>
                 );
@@ -895,7 +869,7 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
               <StoriesCount>
                 {isRegionLoading
                   ? '조회 중…'
-                  : regionError ? '불러오지 못함' : `${apiRegionGroup?.storyCount ?? regionStories.length}개 이야기`}
+                  : regionError ? '불러오지 못함' : `${storyCount.toLocaleString('ko-KR')}편의 이야기`}
               </StoriesCount>
             </AsideHeader>
 

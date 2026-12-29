@@ -98,7 +98,7 @@ const PageBtn = styled.button<{ $active?: boolean }>`
   }
 
   [data-theme='dark'] & {
-    background: ${({ $active }) => ($active ? '#ffffff' : '#161c28')};
+    background: ${({ $active }) => ($active ? '#ffffff' : '#202020')};
     color: ${({ $active }) => ($active ? meok[900] : 'rgba(255, 255, 255, 0.75)')};
     box-shadow: ${({ $active }) => ($active ? ringShadow.dark.button : ringShadow.dark.card)};
 
@@ -139,7 +139,7 @@ const ArrowBtn = styled.button`
   }
 
   [data-theme='dark'] & {
-    background: #161c28;
+    background: #202020;
     color: rgba(255, 255, 255, 0.75);
     box-shadow: ${ringShadow.dark.card};
 

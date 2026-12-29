@@ -1,81 +1,95 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { isOnmaruApiError } from '@/lib/api/errors';
 import { runHanokCheckIn } from '../application/checkInHanok';
-import { resolveAwardStamps, stampErrorMessage } from '../domain/stampRules';
-import type { StampErrorLike } from '../domain/models';
+import { resolveAwardStamps, stampErrorMessage, stampRetryAfter } from '../domain/stampRules';
 import { browserPositionProvider, GeolocationClientError } from '../infrastructure/browserGeolocation';
-import { stampHttpRepository } from '../infrastructure/stampHttpRepository';
+import { getStampClientSession } from '../infrastructure/stampClientSession';
+import { defaultStampRepository } from '../infrastructure/stampRepository';
+import { executeStampCheckIn } from './stampCheckInController';
+import { refreshStampRewardsAfterActivity } from './useStampRewards';
 import { useStampSession } from './useStampSession';
 import { useStampStore } from './useStampStore';
-import { executeStampCheckIn } from './stampCheckInController';
-
-function toStampError(error: unknown): StampErrorLike {
-  if (isOnmaruApiError(error)) return error;
-  if (error instanceof GeolocationClientError) return error;
-  return { code: 'SERVICE_UNAVAILABLE', requestId: null };
-}
 
 export function useStampCheckIn() {
-  const { isLoading: authLoading, isLoggedIn, loginWithKakao } = useAuth();
-  const { refreshBook, refreshCatalog } = useStampSession({
-    authLoading,
-    loggedIn: isLoggedIn,
-  });
+  const { user, isLoading: authLoading, isLoggedIn, loginWithKakao } = useAuth();
+  const accountId = user?.id;
+  const { refreshBook } = useStampSession({ authLoading, loggedIn: isLoggedIn, accountId });
+  const pending = useRef(false);
   const [checkingIn, setCheckingIn] = useState(false);
   const [unavailablePlaceId, setUnavailablePlaceId] = useState<string | null>(null);
+  const [retryAt, setRetryAt] = useState<number | null>(null);
 
-  const checkIn = useCallback(async (placeId: string) => {
-    if (checkingIn || authLoading) return;
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = window.setTimeout(() => setRetryAt(null), Math.max(0, retryAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [retryAt]);
+  useEffect(() => { setRetryAt(null); }, [accountId]);
+
+  const checkIn = useCallback(async (placeId: string, beforeLogin?: () => void) => {
+    if (pending.current || authLoading || (retryAt && Date.now() < retryAt)) return;
+    const signal = getStampClientSession(accountId);
+    if (isLoggedIn && !signal) return;
+    pending.current = true;
     setCheckingIn(true);
     try {
-      if (isLoggedIn && !useStampStore.getState().catalog) {
-        await refreshCatalog();
-      }
       const outcome = await executeStampCheckIn({
         loggedIn: isLoggedIn,
         placeId,
+        signal: signal ?? undefined,
         runCheckIn: (targetPlaceId) => runHanokCheckIn(targetPlaceId, {
-          repository: stampHttpRepository,
+          repository: defaultStampRepository,
           positionProvider: browserPositionProvider,
           createId: () => crypto.randomUUID(),
+          signal: signal ?? undefined,
         }),
-        recordSuccess: (targetPlaceId, summary) => (
-          useStampStore.getState().recordSuccessfulCheckIn(targetPlaceId, summary)
-        ),
+        recordSuccess: (targetPlaceId, summary) => useStampStore.getState().recordSuccessfulCheckIn(targetPlaceId, summary),
         refreshBook,
-        resolveAwards: (response) => {
-          const catalog = useStampStore.getState().catalog;
-          return catalog ? resolveAwardStamps(catalog, response.newAwards) : [];
-        },
+        resolveAwards: (response) => resolveAwardStamps(useStampStore.getState().catalog, response.newAwards),
         enqueueAwards: (awards) => useStampStore.getState().enqueueAwards(awards),
+        claimCelebration: (checkInId) => useStampStore.getState().claimCelebration(checkInId),
       });
 
-      if (outcome.kind === 'login-required') {
-        toast.info('로그인 후 현장에서 방문 도장을 남길 수 있어요.');
-        loginWithKakao();
-      } else if (outcome.kind === 'duplicate') {
-        toast.success('이미 이번 방문이 기록되었어요.');
-      } else if (outcome.kind === 'awarded') {
-        toast.success(`새로운 수결 ${outcome.awardCount}개를 획득했어요.`);
-      } else {
-        toast.success('방문 도장이 기록되었어요.');
+      if (signal?.aborted) return;
+      switch (outcome.kind) {
+        case 'login-required':
+          beforeLogin?.();
+          loginWithKakao();
+          break;
+        case 'duplicate':
+          toast.success('이미 이번 방문을 기록했어요.');
+          break;
+        case 'awarded':
+          toast.success(`새로운 수결 ${outcome.awardCount}개를 획득했어요!`);
+          void refreshStampRewardsAfterActivity(accountId);
+          break;
+        case 'recorded':
+          toast.success('방문을 기록했어요.');
+          void refreshStampRewardsAfterActivity(accountId);
+          break;
       }
     } catch (error) {
-      const stampError = toStampError(error);
+      if (signal?.aborted) return;
+      const stampError = isOnmaruApiError(error) || error instanceof GeolocationClientError
+        ? error
+        : { code: 'SERVICE_UNAVAILABLE', requestId: null };
       if (stampError.code === 'NOT_FOUND') setUnavailablePlaceId(placeId);
+      if (stampError.code === 'IDEMPOTENCY_CONFLICT') void refreshBook().catch(() => undefined);
+      setRetryAt(stampRetryAfter(stampError, Date.now()));
       toast.error(stampErrorMessage(stampError));
+      if (isOnmaruApiError(error) && error.status === 401) {
+        beforeLogin?.();
+        loginWithKakao();
+      }
     } finally {
+      pending.current = false;
       setCheckingIn(false);
     }
-  }, [authLoading, checkingIn, isLoggedIn, loginWithKakao, refreshBook, refreshCatalog]);
+  }, [accountId, authLoading, isLoggedIn, loginWithKakao, refreshBook, retryAt]);
 
-  return {
-    checkIn,
-    checkingIn,
-    isUnavailable: (placeId: string) => unavailablePlaceId === placeId,
-  };
+  return { checkIn, checkingIn, retryAt, isUnavailable: (placeId: string) => unavailablePlaceId === placeId };
 }

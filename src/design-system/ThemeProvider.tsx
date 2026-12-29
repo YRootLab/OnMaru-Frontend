@@ -11,7 +11,7 @@ import React, {
   useState,
   useCallback,
   useEffect,
-  useRef,
+  useLayoutEffect,
   type ReactNode,
 } from 'react'
 import { ThemeProvider as EmotionThemeProvider, Global, css } from '@emotion/react'
@@ -270,20 +270,14 @@ export function OnmaruThemeProvider({
   const [preference, setPreferenceState] = useState<ThemePreference>(defaultMode)
   const [isSystemDark, setIsSystemDark] = useState(false)
   const [hour, setHour] = useState(12)
-  const hasResolvedClientTheme = useRef(false)
+  const [resolved, setResolved] = useState(false)
 
-
-
-  useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      hasResolvedClientTheme.current = true
-      setPreferenceState(readStoredPreference(defaultMode))
-      setIsSystemDark(systemPrefersDark())
-      setHour(localHour())
-    })
-    return () => window.cancelAnimationFrame(frameId)
+  useLayoutEffect(() => {
+    setPreferenceState(readStoredPreference(defaultMode))
+    setIsSystemDark(systemPrefersDark())
+    setHour(localHour())
+    setResolved(true)
   }, [defaultMode])
-
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -316,12 +310,11 @@ export function OnmaruThemeProvider({
   }, [preference, setMode])
 
 
-  useEffect(() => {
-
-
-    if (!hasResolvedClientTheme.current) return
-    document.documentElement.setAttribute('data-theme', mode)
-  }, [mode])
+  useLayoutEffect(() => {
+    if (resolved && document.documentElement.dataset.theme !== mode) {
+      document.documentElement.dataset.theme = mode
+    }
+  }, [mode, resolved])
 
   return (
     <OnmaruThemeContext.Provider value={{ theme, mode, preference, toggleMode, setMode }}>

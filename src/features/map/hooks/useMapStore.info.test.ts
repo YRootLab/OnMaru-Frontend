@@ -23,7 +23,7 @@ describe('useMapStore info list state', () => {
     expect(useMapStore.getState().infoCategory).toBe('hanok');
   });
 
-  it('resets information mode to HANOK when returning from warmth mode', () => {
+  it('preserves the category, list and pins when returning from warmth mode', () => {
     useMapStore.setState({
       mode: 'warmth',
       infoCategory: 'stay',
@@ -37,9 +37,9 @@ describe('useMapStore info list state', () => {
 
     useMapStore.getState().setMode('info');
 
-    expect(useMapStore.getState().infoCategory).toBe('hanok');
-    expect(useMapStore.getState().listItems).toEqual([]);
-    expect(useMapStore.getState().viewportItems).toEqual([]);
+    expect(useMapStore.getState().infoCategory).toBe('stay');
+    expect(useMapStore.getState().listItems).toEqual([place('festival-1')]);
+    expect(useMapStore.getState().viewportItems).toMatchObject([{ type: 'DISTRICT', name: '서울' }]);
   });
 
   it('preserves a valid information selection when the active mode is selected again', () => {

@@ -123,6 +123,14 @@ describe('K-Maru enhancements & localization', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Next featured place' }));
     expect(screen.getByText('2 / 2')).toBeTruthy();
+    const frame = screen.getByRole('button', { pressed: true });
+    expect(frame.title).toBe('Jumunjin Breakwater');
+    fireEvent.keyDown(frame, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { pressed: true }).title).toBe('Bukchon Hanok Village');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/discover/works/w-goblin');
+    fireEvent.click(screen.getByRole('button', { pressed: false }));
+    fireEvent.click(screen.getByText('Jumunjin Breakwater'));
+    expect(onPlaceClick).toHaveBeenCalledWith(samplePlaces[1]);
   });
 
   it('renders enhanced KContentRelationCard with scene context, work link, and expandable evidence', () => {

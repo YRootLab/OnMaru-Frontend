@@ -80,6 +80,7 @@ export function mapStoryPage(payload: unknown): SorimaruStoryPage {
   }
 
   return {
+    ...(typeof payload.languageStatus === 'string' ? { languageStatus: payload.languageStatus } : {}),
     items: payload.items.map(mapSummary),
     totalCount: payload.totalCount as number,
     nextCursor: payload.nextCursor,

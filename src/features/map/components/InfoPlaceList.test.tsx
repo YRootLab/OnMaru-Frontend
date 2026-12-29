@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InfoPlaceItem } from '../types';
 import { useMapStore } from '../hooks/useMapStore';
 
-const { listInfoPlaces } = vi.hoisted(() => ({ listInfoPlaces: vi.fn() }));
+const { listInfoPlaces, loadMapViewport } = vi.hoisted(() => ({ listInfoPlaces: vi.fn(), loadMapViewport: vi.fn() }));
 
-vi.mock('../services/infoMap.service', () => ({ listInfoPlaces }));
+vi.mock('../services/infoMap.service', () => ({ listInfoPlaces, loadMapViewport }));
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -65,6 +65,34 @@ describe('InfoPlaceList', () => {
     vi.unstubAllGlobals();
   });
 
+  it('keeps sparse stay results until the visitor expands the map', () => {
+    const setLevel = vi.fn();
+    useMapStore.setState({
+      infoCategory: 'stay', listTotalCount: 1, level: 7,
+      map: { getLevel: () => 7, setLevel },
+    });
+    render(<InfoPlaceList />);
+    expect(setLevel).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '지도 넓혀서 숙소 더 찾기' }));
+    expect(setLevel).toHaveBeenCalledWith(9, { animate: true });
+    expect(useMapStore.getState().infoCategory).toBe('stay');
+  });
+
+  it('shares area counts and only recommends verified hanok stays for empty results', async () => {
+    useMapStore.setState({
+      infoCategory: 'stay', listTotalCount: 0, listItems: [], map: {},
+      committedViewport: { ...useMapStore.getState().committedViewport, center: { lat: 36.322, lng: 127.38 } },
+    });
+    loadMapViewport.mockResolvedValue({
+      snapshotId: 'snap-1', totalCountInViewport: 20,
+      items: [{ count: 20, categoryCounts: { HANOK_STAY: 7, STAY: 13 } }],
+    });
+    render(<><InfoPlaceList /><InfoPlaceList /></>);
+    await waitFor(() => expect(screen.getAllByText('7곳')).toHaveLength(6), { timeout: 4000 });
+    expect(loadMapViewport).toHaveBeenCalledTimes(3);
+    expect(screen.queryByText('20곳')).toBeNull();
+  });
+
   it('shows the server totalCount instead of the loaded item count', () => {
     useMapStore.setState({ infoCategory: 'stay' });
     render(<InfoPlaceList />);
@@ -76,21 +104,27 @@ describe('InfoPlaceList', () => {
   it('shows the cultural discovery panel above the canonical HANOK list', () => {
     render(<InfoPlaceList />);
 
-    expect(screen.getByRole('heading', { name: '한옥에서 시작하는 한국의 하루' })).toBeTruthy();
-    expect(screen.getByText('한옥의 마당에서 시작해 지역의 맛과 손으로 만드는 경험까지 이어가 보세요.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '어디부터 걸어볼까요?' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '테마' }));
+    expect(screen.getByRole('button', { name: '한옥스테이' })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('button', { name: '향토음식' }), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: '향토음식' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '테마' }));
+    fireEvent.click(screen.getByRole('button', { name: '테마' }));
     expect(screen.queryByText('HANOK CULTURE WALK')).toBeNull();
-    expect(screen.getByText('전통 문화 공간')).toBeTruthy();
-    expect(screen.getAllByText('유지되는 한옥')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: '지역을 맛보다' }));
+    expect(screen.getByText('지도에서 찾은 곳')).toBeTruthy();
+    expect(screen.getAllByText('유지되는 한옥')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: '향토음식' }));
     expect(useMapStore.getState()).toMatchObject({ infoCategory: 'food', searchQuery: '향토음식' });
   });
 
   it('places the count heading immediately before the actual place list', () => {
     render(<InfoPlaceList />);
 
-    const editorial = screen.getByRole('heading', { name: '한옥에서 시작하는 한국의 하루' });
-    const countHeading = screen.getByText('전통 문화 공간');
-    const firstPlace = screen.getAllByText('유지되는 한옥')[1];
+    const editorial = screen.getByRole('button', { name: '지역 이동' });
+    const countHeading = screen.getByText('지도에서 찾은 곳');
+    expect(countHeading.parentElement?.textContent).toBe('지도에서 찾은 곳');
+    const firstPlace = screen.getByText('유지되는 한옥');
 
     expect(editorial.compareDocumentPosition(countHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(countHeading.compareDocumentPosition(firstPlace) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -132,7 +166,7 @@ describe('InfoPlaceList', () => {
 
     render(<InfoPlaceList />);
 
-    expect(screen.getAllByText('유지되는 한옥')).toHaveLength(2);
+    expect(screen.getAllByText('유지되는 한옥')).toHaveLength(1);
     expect(screen.getByRole('button', { name: '다시 시도' })).toBeTruthy();
   });
 

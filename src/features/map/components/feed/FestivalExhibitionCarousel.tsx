@@ -23,7 +23,7 @@ const SkeletonFestivalCard = styled.div`
   overflow: hidden;
 
   [data-theme='dark'] & {
-    background: #1f2125;
+    background: #242424;
     border-color: rgba(255, 255, 255, 0.1);
   }
 `;
@@ -61,11 +61,9 @@ const SkeletonBar = styled.div<{ $w: string; $h: string }>`
   }
 `;
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar01Icon, ChevronLeftIcon, ChevronRightIcon, SparklesIcon } from '@hugeicons/core-free-icons'
-import { lightPalette, darkPalette, meok, typographyRole } from '@/design-system/tokens';
+import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
+import { meok, typographyRole } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { isHanok } from '@/features/map/utils/isHanok';
-import { EmphasisBadge } from '@/features/map/components/EmphasisBadge';
 import type { Item } from '@/features/map/types';
 
 interface FestivalExhibitionCarouselProps {
@@ -110,16 +108,6 @@ const SectionTitle = styled.h3`
   }
 `;
 
-const BadgeTitle = styled.span`
-  font-size: ${typographyRole.caption.fontSize};
-  font-weight: 500;
-  color: ${lightPalette.jaha[600]};
-
-  [data-theme='dark'] & {
-    color: ${darkPalette.jaha[400]};
-  }
-`;
-
 const MoreBtn = styled.button`
   display: flex;
   align-items: center;
@@ -128,20 +116,20 @@ const MoreBtn = styled.button`
   background: transparent;
   font-size: ${typographyRole.label.fontSize};
   font-weight: 500;
-  color: ${lightPalette.jaha[600]};
+  color: ${meok[600]};
   cursor: pointer;
   padding: 2px 4px;
   border: none;
 
   &:hover {
-    color: ${lightPalette.jaha[700]};
+    color: ${meok[700]};
   }
 
   [data-theme='dark'] & {
-    color: ${darkPalette.jaha[400]};
+    color: ${meok[400]};
 
     &:hover {
-      color: ${darkPalette.jaha[300]};
+      color: ${meok[300]};
     }
   }
 `;
@@ -244,7 +232,7 @@ const FestivalCard = styled.button`
   }
 
   [data-theme='dark'] & {
-    background: #1f2125;
+    background: #242424;
     border-color: rgba(255, 255, 255, 0.1);
   }
 
@@ -268,33 +256,6 @@ const ThumbBox = styled.div<{ $src: string | null }>`
   }
 `;
 
-const BadgeOverlay = styled.div`
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-`;
-
-const CardBadge = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2.5px 7.5px;
-  border-radius: 9999px;
-  font-size: ${typographyRole.caption.fontSize};
-  font-weight: 700;
-  color: #ffffff;
-  background: ${lightPalette.jaha[600]};
-  box-shadow: 0 1px 3px rgba(110, 0, 230, 0.25);
-
-  [data-theme='dark'] & {
-    background: ${darkPalette.jaha[500]};
-  }
-`;
-
 const CardBody = styled.div`
   padding: 10px 12px;
 `;
@@ -314,19 +275,6 @@ const CardTitle = styled.h4`
   }
 `;
 
-const CardDateRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: ${typographyRole.caption.fontSize};
-  color: ${lightPalette.jaha[600]};
-  font-weight: 500;
-
-  [data-theme='dark'] & {
-    color: ${darkPalette.jaha[400]};
-  }
-`;
-
 const CardAddr = styled.div`
   margin-top: 3px;
   font-size: ${typographyRole.caption.fontSize};
@@ -337,53 +285,6 @@ const CardAddr = styled.div`
   text-overflow: ellipsis;
 `;
 
-
-const FALLBACK_FESTIVALS: Item[] = [
-  {
-    id: '2941014',
-    name: '2026 전주 한옥마을 문화재 야행',
-    category: 'festival',
-    lat: 35.815,
-    lng: 127.153,
-    addr: '전북 전주시 완산구 태조로 44',
-    image: 'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=800&q=80',
-    tel: '063-281-2114',
-    dist: 120,
-  },
-  {
-    id: '2684898',
-    name: '경복궁 별빛야행 & 달빛기행',
-    category: 'festival',
-    lat: 37.58,
-    lng: 126.98,
-    addr: '서울 종로구 사직로 161 경복궁 일원',
-    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80',
-    tel: '02-3700-3900',
-    dist: 230,
-  },
-  {
-    id: '139433',
-    name: '안동 하회마을 선유줄불놀이',
-    category: 'festival',
-    lat: 36.54,
-    lng: 128.80,
-    addr: '경북 안동시 풍천면 하회리 만송정 일원',
-    image: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=800&q=80',
-    tel: '054-853-0103',
-    dist: 450,
-  },
-  {
-    id: '141364',
-    name: '수원화성 문화제 & 미디어아트',
-    category: 'festival',
-    lat: 37.287,
-    lng: 127.015,
-    addr: '경기 수원시 팔달구 정조로 825',
-    image: 'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=800&q=80',
-    tel: '031-290-3600',
-    dist: 310,
-  },
-];
 
 export default function FestivalExhibitionCarousel({
   festivals,
@@ -398,7 +299,7 @@ export default function FestivalExhibitionCarousel({
   const items = useMapStore((s) => s.items);
   const showSkeleton = loadingOverride ?? (legacyLoading && items.length === 0);
 
-  const displayList = festivals.length > 0 ? festivals : FALLBACK_FESTIVALS;
+  if (!showSkeleton && !festivals.length) return null;
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollerRef.current) {
@@ -419,7 +320,7 @@ export default function FestivalExhibitionCarousel({
       <SectionWrapper aria-busy="true" aria-label="진행 중인 축제 및 기획전 불러오는 중">
         <SectionHeader>
           <TitleGroup>
-            <SectionTitle>진행 중인 축제·기획전</SectionTitle>
+            <SectionTitle>축제·기획전</SectionTitle>
           </TitleGroup>
           <MoreBtn type="button" disabled style={{ opacity: 0.5, cursor: 'default' }}>
             <span>전체보기</span>
@@ -474,7 +375,7 @@ export default function FestivalExhibitionCarousel({
     <SectionWrapper>
       <SectionHeader>
         <TitleGroup>
-          <SectionTitle>진행 중인 축제·기획전</SectionTitle>
+          <SectionTitle>축제·기획전</SectionTitle>
         </TitleGroup>
         <MoreBtn type="button" onClick={onShowAll ?? (() => setCategory('festival'))}>
           <span>전체보기</span>
@@ -504,8 +405,7 @@ export default function FestivalExhibitionCarousel({
         </FloatingNavBtn>
 
         <Scroller ref={scrollerRef} onWheel={handleWheel} role="region" aria-label="진행 중인 축제 및 기획전 목록">
-          {displayList.map((item) => {
-            const placeIsHanok = isHanok(item);
+          {festivals.map((item) => {
             return (
               <FestivalCard key={item.id} type="button" onClick={() => handleClick(item)}>
                 <ThumbBox $src={item.image ?? null}>
@@ -521,26 +421,11 @@ export default function FestivalExhibitionCarousel({
                   ) : (
                     <div style={{ width: '100%', height: '100%', background: '#eae4d9' }} />
                   )}
-                  <BadgeOverlay>
-                    <CardBadge>
-                      <HugeiconsIcon icon={SparklesIcon} size={10} strokeWidth={2} />
-                      <span>축제·기획전</span>
-                    </CardBadge>
-                    {placeIsHanok && (
-                      <EmphasisBadge size="sm" showIcon title="한옥 인증 및 전통 건축">
-                        한옥
-                      </EmphasisBadge>
-                    )}
-                  </BadgeOverlay>
                 </ThumbBox>
 
                 <CardBody>
                   <CardTitle title={item.name}>{item.name}</CardTitle>
-                  <CardDateRow>
-                    <HugeiconsIcon icon={Calendar01Icon} size={12} strokeWidth={2} />
-                    <span>야간 개방 및 특별 행사 진행</span>
-                  </CardDateRow>
-                  <CardAddr>{item.addr || '전통 한옥 명소'}</CardAddr>
+                  <CardAddr>{item.addr}</CardAddr>
                 </CardBody>
               </FestivalCard>
             );

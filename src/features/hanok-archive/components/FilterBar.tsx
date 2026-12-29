@@ -1,5 +1,6 @@
 'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useMemo } from 'react';
 import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
@@ -523,29 +524,31 @@ export default function FilterBar({
       {}
       {availableTypes.length >= MIN_TYPES_TO_SHOW + 1 && (
       <SegmentScrollWrapper>
-        <SegmentScrollContainer>
-          <SegmentControl role="group" aria-label={tFilter('typeSelectAriaLabel')}>
-            {availableTypes.map((t) => {
-              const isActive = activeType === t;
-              return (
-                <Segment
-                  key={t}
-                  $active={isActive}
-                  onClick={() => onTypeChange(t)}
-                  aria-pressed={isActive}
-                >
-                  {isActive && (
-                    <SegmentPill
-                      layoutId="typePill"
-                      transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                    />
-                  )}
-                  <SegmentLabel>{getTypeLabel(t)}</SegmentLabel>
-                </Segment>
-              );
-            })}
-          </SegmentControl>
-        </SegmentScrollContainer>
+        <RailNavigation label={tFilter('typeSelectAriaLabel')} compact>
+          <SegmentScrollContainer data-rail-viewport>
+            <SegmentControl role="group" aria-label={tFilter('typeSelectAriaLabel')}>
+              {availableTypes.map((t) => {
+                const isActive = activeType === t;
+                return (
+                  <Segment
+                    key={t}
+                    $active={isActive}
+                    onClick={() => onTypeChange(t)}
+                    aria-pressed={isActive}
+                  >
+                    {isActive && (
+                      <SegmentPill
+                        layoutId="typePill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                      />
+                    )}
+                    <SegmentLabel>{getTypeLabel(t)}</SegmentLabel>
+                  </Segment>
+                );
+              })}
+            </SegmentControl>
+          </SegmentScrollContainer>
+        </RailNavigation>
       </SegmentScrollWrapper>
       )}
 
@@ -567,7 +570,7 @@ export default function FilterBar({
                   $variant={getBadgeVariant(b)}
                   onClick={() => onBadgeToggle(b)}
                   aria-pressed={isActive}
-                  aria-label={tFilter('badgeAriaLabel', { label, count: badgeCounts.get(b) ?? 0 })}
+                  aria-label={tFilter('badgeAriaLabel', { badge: label, count: badgeCounts.get(b) ?? 0 })}
                 >
                   #{label}
                   <BadgeCount>{badgeCounts.get(b)}</BadgeCount>

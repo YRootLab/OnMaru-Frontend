@@ -37,6 +37,7 @@ export interface Item {
 
   dist: number | null;
 
+  cuisineLabel?: '찻집' | '한식';
   isTraditional?: boolean;
 
   savedByMe?: boolean;

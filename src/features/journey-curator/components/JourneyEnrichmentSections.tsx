@@ -7,6 +7,7 @@
 
 
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import styled from '@emotion/styled';
 import { motion, useReducedMotion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -483,6 +484,7 @@ const FoodRow = styled.div`
   padding: 6px 4px 12px;
   margin: -6px -4px -12px;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
   -webkit-overflow-scrolling: touch;
 
   &::-webkit-scrollbar {
@@ -703,29 +705,31 @@ export default function JourneyEnrichmentSections() {
               <BlockSubtitle>코스 주변에서 편안하게 식사와 차를 즐길 수 있는 곳이에요.</BlockSubtitle>
             </BlockHeader>
           </motion.div>
-          <FoodRow>
-            {nearbyFood.map((food, idx) => (
-              <motion.div
-                key={food.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 22, filter: 'blur(10px)' }}
-                whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.55, delay: reduceMotion ? 0 : idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <FoodCard>
-                  <FoodImage $bg={food.image} />
-                  <FoodTitle>{food.title}</FoodTitle>
-                  {food.addr && (
-                    <FoodAddr>
-                      <HugeiconsIcon icon={MapPinIcon} size={11} strokeWidth={2} />
-                      <span>{shortStreetAddr(food.addr)}</span>
-                    </FoodAddr>
-                  )}
-                  <FoodDistance>약 {food.distanceMeters}m</FoodDistance>
-                </FoodCard>
-              </motion.div>
-            ))}
-          </FoodRow>
+          <RailNavigation label="함께 들르기 좋은 맛집">
+            <FoodRow data-rail-viewport>
+              {nearbyFood.map((food, idx) => (
+                <motion.div
+                  key={food.id}
+                  initial={reduceMotion ? false : { opacity: 0, y: 22, filter: 'blur(10px)' }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  viewport={{ once: true, margin: '-30px' }}
+                  transition={{ duration: 0.55, delay: reduceMotion ? 0 : idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <FoodCard>
+                    <FoodImage $bg={food.image} />
+                    <FoodTitle>{food.title}</FoodTitle>
+                    {food.addr && (
+                      <FoodAddr>
+                        <HugeiconsIcon icon={MapPinIcon} size={11} strokeWidth={2} />
+                        <span>{shortStreetAddr(food.addr)}</span>
+                      </FoodAddr>
+                    )}
+                    <FoodDistance>약 {food.distanceMeters}m</FoodDistance>
+                  </FoodCard>
+                </motion.div>
+              ))}
+            </FoodRow>
+          </RailNavigation>
         </Block>
       )}
     </Wrap>

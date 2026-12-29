@@ -26,7 +26,7 @@ const IndexContainer = styled.nav`
   z-index: 10;
 
   [data-theme='dark'] & {
-    background: rgba(11, 18, 32, 0.85);
+    background: rgba(21, 21, 21, 0.85);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
   }

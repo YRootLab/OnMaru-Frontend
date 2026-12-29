@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { StampBook } from '@/features/stamp';
-import { stampHttpRepository } from '@/features/stamp/infrastructure/stampHttpRepository';
+import { getStampServerRepository } from '@/features/stamp/infrastructure/stampServerRepository';
 
 export const metadata: Metadata = {
   title: '수결첩 — 나의 전국 한옥 탐방 인장첩 | 온마루',
@@ -13,6 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function StampsPage() {
-  const initialCatalog = await stampHttpRepository.getCatalog().catch(() => null);
+  const initialCatalog = await Promise.resolve()
+    .then(() => getStampServerRepository().getCatalog())
+    .catch(() => null);
   return <StampBook initialCatalog={initialCatalog} />;
 }

@@ -22,8 +22,8 @@ describe('Sorimaru background scene model', () => {
   });
 
   it('provides valid dark surface colors to the rendered background stage', () => {
-    expect(SORIMARU_BACKGROUND_DARK_PALETTE.canvas).toBe('#0B1220');
-    expect(SORIMARU_BACKGROUND_DARK_PALETTE.paper).toBe('#171E2B');
+    expect(SORIMARU_BACKGROUND_DARK_PALETTE.canvas).toBe('#151515');
+    expect(SORIMARU_BACKGROUND_DARK_PALETTE.paper).toBe('#202020');
   });
 
   it('maps only approved Sorimaru themes to restrained category modifiers', () => {

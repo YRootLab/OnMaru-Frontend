@@ -1,10 +1,10 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styled from '@emotion/styled';
-import { isInfoUrlReconciliationPending, normalizeInfoCategory } from './domain/infoCategory';
-import { mapModeSearch } from './domain/mapModeUrl';
 import type { Item, PlaceCategory } from './types';
 
 import { motion, useReducedMotion } from 'framer-motion';
@@ -12,7 +12,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronLeftIcon, LocateFixedIcon } from '@hugeicons/core-free-icons'
 
 import { transientProps } from '@/design-system/styled';
-import { meok, surface, typographyRole, palette } from '@/design-system/tokens';
+import { meok, typographyRole, palette } from '@/design-system/tokens';
 import {
   FLOATING_ENTER_DELAY_S,
   FLOATING_SPRING_TRANSITION,
@@ -24,22 +24,24 @@ import { useMapStore } from './hooks/useMapStore';
 import { focusMapTarget } from './utils/focusTarget';
 import { snapshotFromMap } from './hooks/useKakaoMap';
 import { useMapData } from './hooks/useMapData';
-import { useInfoMapData } from './hooks/useInfoMapData';
 import { useMapNearbyStories } from './hooks/useMapNearbyStories';
-import { LocalMiniPlayer } from '@/private/core-ui/sorimaru/LocalMiniPlayer';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import BottomSheet from './components/BottomSheet';
 import CategoryChips from './components/CategoryChips';
 import DetailPanel from './components/DetailPanel';
-import KakaoMap from './components/KakaoMap';
 import ListPanel from './components/ListPanel';
 import HeatmapOverlay from './components/HeatmapOverlay';
+import {usePlanDay,usePlanMap} from './hooks/usePlanMap';
 import JourneyOverlay from './components/JourneyOverlay';
+import CatalogMap from './components/CatalogMap';
+import { MapAction } from './components/CatalogList';
+import { closeSearch, nearby, useCatalog } from './hooks/useCatalogSearch';
+import { StayEdges } from './components/StaySuggestions';
 import PlaceMarkers from './components/PlaceMarkers';
 import ViewportOverlays from './components/ViewportOverlays';
 import WarmthLayer from '@/private/core-ui/map-warmth/WarmthLayer';
 import WarmthNotesLayer from '@/private/core-ui/map-warmth/WarmthNotesLayer';
-import WriteButton from '@/private/core-ui/map-warmth/WriteButton';
-import WarmthLegend from '@/private/core-ui/map-warmth/WarmthLegend';
+import { MapThemeButton } from './components/KakaoMap';
 import MapNavRail, { RAIL_INSET, RAIL_WIDTH } from './components/MapNavRail';
 import { ShareCollabButton } from './collaboration/ShareCollabButton';
 import { CollabSessionBadge } from './collaboration/CollabSessionBadge';
@@ -47,31 +49,12 @@ import { CollabPinsOverlay } from './collaboration/CollabPinsOverlay';
 import { CollabCursorsOverlay } from './collaboration/CollabCursorsOverlay';
 import { CollabParticipants } from './collaboration/CollabParticipants';
 import { useCollabActive } from './collaboration/MapCollabProvider';
-import { StampSealAnimation, useStampStore } from '@/features/stamp';
+import { useStampStore } from '@/features/stamp/presentation/useStampStore';
 
-const FONT = "'Spoqa Han Sans Neo', -apple-system, BlinkMacSystemFont, sans-serif";
-
-const Root = styled.main`
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  background: ${surface.light.card};
-  font-family: ${FONT};
-
-  [data-theme='dark'] & {
-    background: ${surface.dark.app};
-  }
-`;
-
-
-const MapArea = styled.div`
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-`;
-
-
+const WriteButton = dynamic(() => import('@/private/core-ui/map-warmth/WriteButton'), { loading: () => null });
+const WarmthLegend = dynamic(() => import('@/private/core-ui/map-warmth/WarmthLegend'), { loading: () => null });
+const LocalMiniPlayer = dynamic(() => import('@/private/core-ui/sorimaru/LocalMiniPlayer').then(mod => mod.LocalMiniPlayer));
+const StampSealAnimation = dynamic(() => import('@/features/stamp/components/StampSealAnimation'));
 
 const FloatingPanelsContainer = styled(motion.div, transientProps)`
   position: absolute;
@@ -318,7 +301,17 @@ export default function MapPage() {
   const requestMyLocation = useMapStore((s) => s.requestMyLocation);
 
   const isDetailOpen = Boolean(detailId) || popularPanelOpen;
-  const isChipsHidden = isDetailOpen;
+  const request = useCatalog(s => s.request);
+  useEffect(() => () => {
+    if (useCatalog.getState().request) closeSearch();
+  }, [mode]);
+  const searching = mode === 'info' && !!request;
+  const walking=useMapStore(s=>!!s.walkPreview);
+  useEffect(()=>{
+    if(searching || detailId || mode!=='info') useMapStore.setState({walkPreview:null});
+  },[searching,detailId,mode]);
+  useEffect(()=>()=>useMapStore.setState({walkPreview:null}),[]);
+  const isChipsHidden = isDetailOpen || walking;
 
 
 
@@ -360,45 +353,28 @@ export default function MapPage() {
 
 
   const searchParams = useSearchParams();
+  const planId=searchParams?.get('planId') || '';
+  const dayId=searchParams?.get('dayId') || '';
+  const planError=usePlanMap(s=>s.error);
+  const fromHanok=searchParams?.get('hanok')==='1';
   const queryLat = searchParams?.get('lat') || null;
   const queryLng = searchParams?.get('lng') || null;
   const queryId = searchParams?.get('id') || null;
+  const stampPlace = searchParams?.get('stampPlace') || null;
   const queryTitle = searchParams?.get('title') || null;
   const queryAddr = searchParams?.get('addr') || null;
   const queryImage = searchParams?.get('image') || null;
   const queryCategory = searchParams?.get('category') || null;
-  const queryRegionCode = searchParams?.get('regionCode') || null;
-  const queryMode = searchParams?.get('mode') || null;
   const collabActive = useCollabActive();
   const collabRoom = collabActive ? (searchParams?.get('room') || null) : null;
-  const [infoUrlHydrated, setInfoUrlHydrated] = useState(false);
-  const inboundInfoUrlPendingRef = useRef(false);
-
-  // Apply inbound map mode and information filters on mount and history navigation.
   useEffect(() => {
-    if (queryMode === 'info') {
-      const store = useMapStore.getState();
-      const normalizedCategory = normalizeInfoCategory(queryCategory);
-      inboundInfoUrlPendingRef.current = store.mode !== 'info'
-        || normalizedCategory !== store.infoCategory
-        || queryRegionCode !== store.infoRegionCode;
-      if (store.mode !== 'info') store.setMode('info');
-      const current = useMapStore.getState();
-      if (normalizedCategory !== current.infoCategory) {
-        current.setInfoCategory(normalizedCategory);
-      }
-      if (queryRegionCode !== useMapStore.getState().infoRegionCode) {
-        useMapStore.getState().setInfoRegionCode(queryRegionCode);
-      }
-    } else {
-      inboundInfoUrlPendingRef.current = queryMode === 'warmth'
-        && useMapStore.getState().mode !== 'warmth';
-      if (queryMode === 'warmth' && useMapStore.getState().mode !== 'warmth') {
-        useMapStore.getState().setMode('warmth');
-      }
-    }
-    setInfoUrlHydrated(true);
-  }, [queryCategory, queryMode, queryRegionCode]);
+    if (!stampPlace) return;
+    useMapStore.setState({
+      mode: 'info', detailId: stampPlace, selectedId: stampPlace, panelOpen: true, sheetSnap: 'full',
+    });
+  }, [stampPlace]);
+
+
 
   const parsedLat = parseFloat(queryLat || '');
   const parsedLng = parseFloat(queryLng || '');
@@ -417,21 +393,22 @@ export default function MapPage() {
     parsedLng >= 124 &&
     parsedLng <= 132;
 
+  usePlanDay(planId,dayId,!hasTargetLocation);
   useEffect(() => {
     if (!hasTargetLocation) return;
 
     const targetId = queryId || `target_${parsedLat}_${parsedLng}`;
     const targetItem: Item = {
       id: targetId,
-      name: queryTitle || '한옥 장소',
-      category: (queryCategory as PlaceCategory) || 'stay',
+      name: queryTitle || '선택한 위치',
+      category: (queryCategory as PlaceCategory) || 'spot',
       lat: parsedLat,
       lng: parsedLng,
       addr: queryAddr || '',
       image: queryImage || null,
       tel: null,
       dist: 0,
-      isTraditional: true,
+      isTraditional: fromHanok,
     };
 
     const targetCoord = { lat: parsedLat, lng: parsedLng };
@@ -481,6 +458,7 @@ export default function MapPage() {
     parsedLng,
     queryId,
     queryTitle,
+    fromHanok,
     queryAddr,
     queryImage,
     queryCategory,
@@ -488,42 +466,14 @@ export default function MapPage() {
 
 
   useMapData();
-  useInfoMapData(infoUrlHydrated);
-  useMapNearbyStories(infoUrlHydrated);
-
-  const infoCategory = useMapStore((s) => s.infoCategory);
-  const infoRegionCode = useMapStore((s) => s.infoRegionCode);
-  useEffect(() => {
-    if (!infoUrlHydrated) return;
-    if (inboundInfoUrlPendingRef.current && queryMode !== mode) return;
-    if (mode === 'info' && isInfoUrlReconciliationPending({
-      inboundNavigationPending: inboundInfoUrlPendingRef.current,
-      queryMode,
-      queryCategory,
-      queryRegionCode,
-      selectedCategory: infoCategory,
-      selectedRegionCode: infoRegionCode,
-    })) return;
-    inboundInfoUrlPendingRef.current = false;
-    const nextSearch = mapModeSearch(window.location.search, mode, infoCategory, infoRegionCode);
-    if (nextSearch !== window.location.search.slice(1)) {
-      router.replace(`${window.location.pathname}?${nextSearch}`, { scroll: false });
-    }
-  }, [
-    infoCategory,
-    infoRegionCode,
-    infoUrlHydrated,
-    mode,
-    queryCategory,
-    queryMode,
-    queryRegionCode,
-    router,
-  ]);
+  useMapNearbyStories();
 
   const isRouteEntrance = useMapEntranceStore((s) => s.isRouteEntrance);
   const setRouteEntrance = useMapEntranceStore((s) => s.setRouteEntrance);
 
+  const hasStory = useSorimaruAudioStore((s) => Boolean(s.currentStory));
   const activeStampModal = useStampStore((s) => s.activeStampModal);
+  const activeModalIsAward = useStampStore((s) => s.activeModalIsAward);
   const closeStampModal = useStampStore((s) => s.closeStampModal);
 
 
@@ -546,72 +496,62 @@ export default function MapPage() {
   };
 
   return (
-    <Root>
-      {}
-      <MapArea>
-        <KakaoMap />
-        <HeatmapOverlay />
-        <JourneyOverlay />
-        <PlaceMarkers />
-        <ViewportOverlays />
-        <WarmthLayer />
-        <WarmthNotesLayer />
-        <MapChips
-          $interactive={!isChipsHidden}
-          style={{ left: chipsMinLeft }}
-          initial={isRouteEntrance ? { opacity: 0, y: 8 } : false}
-          animate={{ opacity: isChipsHidden ? 0 : 1, y: isChipsHidden ? -6 : 0 }}
-          transition={
-            isRouteEntrance
-              ? { ...CATEGORY_SPRING_TRANSITION, delay: CATEGORY_ENTER_DELAY_S }
-              : { duration: 0.2 }
-          }
-        >
-          {!panelOpen && (
-            <FloatingHomeButton
-              type="button"
-              onClick={handleBack}
-              aria-label="온마루 메인 홈으로 이동"
-              title="온마루 메인 홈으로 이동"
-            >
-              <HugeiconsIcon icon={ChevronLeftIcon} size={16} strokeWidth={2} />
-              <span>온마루 홈</span>
-            </FloatingHomeButton>
-          )}
-          <CategoryChips align="start" />
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-            {collabRoom && <CollabSessionBadge />}
-            <ShareCollabButton />
-          </div>
-        </MapChips>
-
-        {}
-        {mode === 'warmth' && (
-          <WarmthControlsCluster>
-            <WarmthLegend />
-            <MobileWarmthRow>
-              <WriteButton />
-              <MobileLocationBtn
-                type="button"
-                aria-label="내 위치로 이동"
-                $spinning={isLocating}
-                onClick={() => requestMyLocation()}
-              >
-                <HugeiconsIcon icon={LocateFixedIcon} size={22} strokeWidth={1.8} />
-              </MobileLocationBtn>
-            </MobileWarmthRow>
-          </WarmthControlsCluster>
+    <>
+      <HeatmapOverlay />
+      {planError && <div role="alert" style={{position:'fixed',bottom:'25%',right:16,zIndex:120,background:'#222',color:'white',padding:14,borderRadius:12}}>{planError}</div>}
+      <JourneyOverlay />
+      {searching ? <CatalogMap /> : !walking && <><PlaceMarkers /><ViewportOverlays />{mode === 'info' && !isDetailOpen && <StayEdges />}</>}
+      <WarmthLayer />
+      <WarmthNotesLayer />
+      <MapChips
+        $interactive={!isChipsHidden}
+        style={{ left: chipsMinLeft }}
+        initial={isRouteEntrance ? { opacity: 0, y: 8 } : false}
+        animate={{ opacity: isChipsHidden ? 0 : 1, y: isChipsHidden ? -6 : 0 }}
+        transition={
+          isRouteEntrance
+            ? { ...CATEGORY_SPRING_TRANSITION, delay: CATEGORY_ENTER_DELAY_S }
+            : { duration: 0.2 }
+        }
+      >
+        {!panelOpen && (
+          <FloatingHomeButton
+            type="button"
+            onClick={handleBack}
+            aria-label="온마루 메인 홈으로 이동"
+            title="온마루 메인 홈으로 이동"
+          >
+            <HugeiconsIcon icon={ChevronLeftIcon} size={16} strokeWidth={2} />
+            <span>온마루 홈</span>
+          </FloatingHomeButton>
         )}
-      </MapArea>
-
-      {}
+        {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>이 주변 다시 찾기</MapAction> : <CategoryChips align="start" />}
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+          {collabRoom && <CollabSessionBadge />}
+          <ShareCollabButton />
+        </div>
+      </MapChips>
+      {mode === 'warmth' && (
+        <WarmthControlsCluster>
+          <WarmthLegend />
+          <MobileWarmthRow>
+            <WriteButton />
+            <MobileLocationBtn
+              type="button"
+              aria-label="내 위치로 이동"
+              $spinning={isLocating}
+              onClick={() => requestMyLocation()}
+            >
+              <HugeiconsIcon icon={LocateFixedIcon} size={22} strokeWidth={1.8} />
+            </MobileLocationBtn>
+          </MobileWarmthRow>
+        </WarmthControlsCluster>
+      )}
       <MapNavRail />
       {collabRoom && <CollabPinsOverlay />}
       {collabRoom && <CollabCursorsOverlay />}
       {collabRoom && <CollabParticipants />}
 
-      {
-}
       <FloatingPanelsContainer
         ref={floatingPanelsRef}
         data-map-occluder=""
@@ -627,13 +567,11 @@ export default function MapPage() {
         <DetailPanel />
       </FloatingPanelsContainer>
 
-      {
-
-}
       <MobileTopBar $hidden={isChipsHidden}>
         <MobileChipsScroller>
-          <CategoryChips align="start" />
+          {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>이 주변 다시 찾기</MapAction> : <CategoryChips align="start" />}
         </MobileChipsScroller>
+        <MapThemeButton />
         {collabRoom && <CollabSessionBadge />}
         <ShareCollabButton />
       </MobileTopBar>
@@ -643,11 +581,12 @@ export default function MapPage() {
 
       {}
       <StampSealAnimation
-        stamp={activeStampModal}
+        stamp={activeModalIsAward ? activeStampModal : null}
+        celebrate={activeModalIsAward}
         onClose={closeStampModal}
       />
 
-      <LocalMiniPlayer />
-    </Root>
+      {hasStory && <LocalMiniPlayer />}
+    </>
   );
 }

@@ -67,7 +67,7 @@ const SpeechBubble = styled.div`
   gap: 4px;
   padding: 6px 14px;
   border-radius: 9999px;
-  background: #0b1220;
+  background: #151515;
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
@@ -96,7 +96,7 @@ const SpeechBubble = styled.div`
     transform: translateX(-50%);
     border-width: 4px;
     border-style: solid;
-    border-color: #0b1220 transparent transparent transparent;
+    border-color: #151515 transparent transparent transparent;
   }
 
   [data-theme='dark'] & {

@@ -7,7 +7,15 @@ import { createCsrfTokenProvider } from './csrf';
 import { isOnmaruApiError, normalizeApiError } from './errors';
 import { API_RETRY_POLICIES, delay } from './retryPolicy';
 
-const DEFAULT_BASE = process.env.NEXT_PUBLIC_API_URL || '';
+export function resolveBrowserApiBase(configured: string): string {
+  const base = configured.trim().replace(/\/+$/, '');
+  // A local Next proxy is relative to the active worktree's origin and port.
+  return /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\/api\/proxy$/i.test(base)
+    ? '/api/proxy'
+    : base;
+}
+
+const DEFAULT_BASE = resolveBrowserApiBase(process.env.NEXT_PUBLIC_API_URL || '');
 export const USE_MOCK = !DEFAULT_BASE;
 
 function sanitizeForLog(value: unknown): string {
@@ -26,10 +34,13 @@ export type ApiRequestOptions = {
   idempotencyKey?: string;
   signal?: AbortSignal;
   cache?: RequestCache;
+  credentials?: RequestCredentials;
   headers?: Record<string, string>;
   auth?: boolean;
   rootPath?: boolean;
   retry?: boolean | { maxRetries?: number };
+  retryResponseLoss?: boolean;
+  validateResponse?: (status: number, payload: unknown) => void;
   onWaking?: (attempt: number, delayMs: number) => void;
   timeoutMs?: number;
 };
@@ -48,6 +59,10 @@ let apiClientConfig: ApiClientConfig = {
 
 
 let csrfProvider = createCsrfTokenProvider(apiClientConfig.fetcher, apiClientConfig.baseUrl.replace(/\/+$/, ''));
+
+export function resetApiCsrfToken(): void {
+  csrfProvider.reset();
+}
 
 function trimSlashes(value: string): string {
   return value.replace(/^\/+|\/+$/g, '');
@@ -235,6 +250,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const allowRetry = options.retry !== false;
   let attempt = 0;
   let csrfRecoveryAttempted = false;
+  let responseLossRetried = false;
   const startedAt = Date.now();
   const timeoutError = () => normalizeApiError(408, {
     code: 'REQUEST_TIMEOUT', message: '요청 시간이 초과되었습니다.', details: {},
@@ -262,29 +278,31 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     if (options.idempotencyKey) {
       headers['Idempotency-Key'] = options.idempotencyKey;
     }
-    if (options.csrf) {
-      const csrf = await csrfProvider.getToken();
-      headers[csrf.headerName] = csrf.token;
-    }
-    const token = options.auth === false ? null : getAccessToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
     try {
+      if (options.csrf) {
+        const csrf = await csrfProvider.getToken().catch(() => {
+          throw normalizeApiError(503, { code: 'CSRF_TOKEN_UNAVAILABLE' });
+        });
+        headers[csrf.headerName] = csrf.token;
+      }
+      signal.throwIfAborted();
+      const token = options.auth === false ? null : getAccessToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
       const response = await apiClientConfig.fetcher(buildUrl(path, options.params, options.rootPath), {
         method,
-        credentials: 'include',
+        credentials: options.credentials ?? 'include',
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         signal,
         cache: options.cache,
       });
 
-      clearTimeout(timeoutId);
-
       if (response.status === 204) {
         return undefined as T;
       }
 
       const text = await response.text();
+      clearTimeout(timeoutId);
       let payload: unknown;
       if (text) {
         try {
@@ -296,7 +314,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
       if (!response.ok) {
         const error = normalizeApiError(response.status, payload, response.headers, text);
-        if (error.code === 'CSRF_INVALID' && options.csrf) {
+        if (response.status === 403 && error.code === 'CSRF_INVALID' && options.csrf) {
           csrfProvider.reset();
           if (!csrfRecoveryAttempted) {
             csrfRecoveryAttempted = true;
@@ -341,12 +359,19 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
         throw error;
       }
 
+      options.validateResponse?.(response.status, payload);
       return payload as T;
     } catch (error: any) {
       clearTimeout(timeoutId);
 
+      if (options.signal?.aborted) throw options.signal.reason;
       if (isOnmaruApiError(error)) throw error;
 
+      if (options.retryResponseLoss && !responseLossRetried
+        && (error instanceof TypeError || error.name === 'AbortError')) {
+        responseLossRetried = true;
+        continue;
+      }
       if (error.name === 'AbortError') {
         throw timeoutError();
       }
@@ -364,6 +389,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       }
 
       throw netError;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 }
