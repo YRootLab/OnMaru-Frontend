@@ -119,7 +119,6 @@ export default function JourneyFlowRail({ board }: JourneyFlowRailProps) {
         {board.candidates.map((candidate, idx) => {
           const place = findPlace(board, candidate.placeRef);
           if (!place) return null;
-          const isPinned = false;
           const leg = board.legs.find((l) => l.order === idx + 1 && l.fromRef.id === place.ref.id);
 
           return (
