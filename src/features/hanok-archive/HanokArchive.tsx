@@ -19,7 +19,6 @@ import { useArchiveData } from '@/features/hanok-archive/hooks/useArchiveData';
 import { useHanokSection1 } from '@/features/hanok-archive/hooks/useHanokSection1';
 import { HANOK_REVEAL_SECTIONS } from '@/features/hanok-archive/hanokSectionReveal';
 import type { HanokFilterState } from '@/features/hanok-archive/sections/hanokFilterQuery';
-import { VesselReveal } from '@/shared/components/animation/VesselReveal';
 import { HanokAtmosphereBackground } from '@/shared/components/HanokBackground';
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty';
 import HanokArchiveIntroHeading from '@/features/hanok-archive/components/HanokArchiveIntroHeading';
@@ -84,7 +83,7 @@ const SectionContainer = styled.div`
   }
 `;
 
-const StyledVesselReveal = styled(VesselReveal)`
+const HanokSectionFrame = styled.div`
   width: 100%;
 `;
 
@@ -161,25 +160,6 @@ const Intro = styled.header`
 const HeroClothesline = styled.div`
   width: 100%;
   margin: 22px 0;
-`;
-
-const Lead = styled.p`
-  font-size: clamp(0.875rem, 1.25vw, 1.05rem);
-  font-weight: 400;
-  line-height: 1.7;
-  color: ${meok[600]};
-  margin: 0;
-  text-align: left;
-  white-space: nowrap;
-
-  [data-theme='dark'] & {
-    color: ${meok[400]};
-  }
-
-  @media (max-width: 860px) {
-    white-space: normal;
-    word-break: keep-all;
-  }
 `;
 
 interface HanokArchiveProps {
@@ -283,11 +263,11 @@ export default function HanokArchive({
       <HanokSideIndex />
       <PageInner>
         {}
-        <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.intro}>
+        <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.intro}>
           <IntroStage>
             <IntroContent>
               <Intro>
-                <HanokArchiveIntroHeading total={archiveData.meta.total} />
+                <HanokArchiveIntroHeading />
                 <HeroClothesline>
                   {section1Villages ? (
                     <HanokPolaroidClothesline
@@ -302,30 +282,26 @@ export default function HanokArchive({
                     />
                   )}
                 </HeroClothesline>
-                <Lead>
-                  궁궐과 고택, 서원과 전통마을, 하룻밤 머물 수 있는 집까지.
-                  계절마다 한 곳씩 들여다봅니다.
-                </Lead>
               </Intro>
             </IntroContent>
           </IntroStage>
-        </StyledVesselReveal>
+        </HanokSectionFrame>
 
         {section1Villages && section1Villages.length >= 2 && (
           <ChapterBreak>
-            <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.hero}>
+            <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.hero}>
               <SectionContainer>
                 <HanokHero
                   villages={section1Villages}
                   onSelectVillage={openDogam}
                 />
               </SectionContainer>
-            </StyledVesselReveal>
+            </HanokSectionFrame>
           </ChapterBreak>
         )}
 
         <ChapterBreak>
-          <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.grid}>
+          <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.grid}>
             <SectionContainer>
               <HanokGrid
                 villages={archiveData.villages}
@@ -333,29 +309,29 @@ export default function HanokArchive({
                 initialFilters={initialFilters}
               />
             </SectionContainer>
-          </StyledVesselReveal>
+          </HanokSectionFrame>
 
           {seasonGateway && (
-            <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.seasons}>
+            <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.seasons}>
               <SeasonGateway season={seasonGateway} />
-            </StyledVesselReveal>
+            </HanokSectionFrame>
           )}
 
           <ArchiveSection>
-            <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.stay}>
+            <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.stay}>
               <SectionContainer>
                 <HanokStayAccordion
                   villages={archiveData.villages}
                   onSelectStay={openStay}
                 />
               </SectionContainer>
-            </StyledVesselReveal>
+            </HanokSectionFrame>
           </ArchiveSection>
         </ChapterBreak>
 
         {}
         <ChapterBreak>
-          <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.map}>
+          <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.map}>
             <SectionContainer>
               <HanokMap
                 villages={archiveData.villages}
@@ -368,20 +344,20 @@ export default function HanokArchive({
                 }}
               />
             </SectionContainer>
-          </StyledVesselReveal>
+          </HanokSectionFrame>
         </ChapterBreak>
 
         <ChapterBreak>
-          <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.structure}>
+          <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.structure}>
             <SectionContainer>
               <HanokStructureCards />
             </SectionContainer>
-          </StyledVesselReveal>
+          </HanokSectionFrame>
         </ChapterBreak>
 
-        <StyledVesselReveal id={HANOK_REVEAL_SECTIONS.manifesto}>
+        <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.manifesto}>
           <HanokManifestoCta />
-        </StyledVesselReveal>
+        </HanokSectionFrame>
       </PageInner>
 
       {}

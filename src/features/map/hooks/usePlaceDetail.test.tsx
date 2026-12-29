@@ -36,4 +36,18 @@ describe('usePlaceDetail information-mode boundary', () => {
     }));
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('shares a pending request across panels and ignores a late result after switching places', async () => {
+    apiRequest.mockClear();
+    let finish!: (value: unknown) => void;
+    apiRequest.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+      .mockResolvedValueOnce({ placeId: 'new', name: '새 장소', images: [] });
+    const first = renderHook(id => usePlaceDetail(id, undefined, 'canonical'), { initialProps: 'old' });
+    const second = renderHook(() => usePlaceDetail('old', undefined, 'canonical'));
+    expect(apiRequest).toHaveBeenCalledTimes(1);
+    first.rerender('new');
+    await act(async () => { finish({ placeId: 'old', name: '이전 장소', images: [] }); });
+    expect(first.result.current.data?.title).toBe('새 장소');
+    expect(second.result.current.data?.title).toBe('이전 장소');
+  });
 });

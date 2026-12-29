@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { mapIconSvg } from '../utils/mapIconSvg';
 import { toast } from 'sonner';
 import { palette } from '@/design-system/tokens';
 import { useMapStore } from '../hooks/useMapStore';
@@ -18,7 +19,7 @@ import {
   type ZoomDir,
 } from '../presentation/overlayTransitionCoordinator';
 
-const MAX_OVERLAYS = 60;
+const MAX_OVERLAYS = 120;
 
 function countBadgeLabel(count: number): string {
   if (count >= 1000) return '999+';
@@ -50,57 +51,83 @@ function getClusterColor(category: string | null): string {
   }
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+const themes = [
+  ['hanok', '한옥', 'hanok', ['HANOK', 'HANOK_VILLAGE']],
+  ['stay', '숙소', 'home', ['HANOK_STAY', 'HANOK_HOTEL', 'STAY']],
+  ['cafe', '카페', 'coffee', ['HANOK_CAFE', 'TEA_HOUSE', 'COFFEE_SHOP', 'CAFE']],
+  ['food', '맛집', 'utensils', ['TRADITIONAL_FOOD', 'KOREAN_RESTAURANT', 'RESTAURANT', 'FOOD']],
+  ['market', '시장', 'shoppingBag', ['TRADITIONAL_MARKET', 'LOCAL_MARKET', 'MARKET']],
+  ['spot', '명소', 'landmark', ['GOTAEK', 'HISTORIC_SITE', 'SPOT']],
+  ['culture', '문화유산', 'bookOpen', ['CULTURE', 'CULTURE_ART', 'CULTURAL_HERITAGE']],
+  ['experience', '체험', 'sparkles', ['HANOK_EXPERIENCE', 'LOCAL_SCENE', 'EXPERIENCE']],
+  ['festival', '축제', 'calendar', ['FESTIVAL', 'EVENT']],
+] as const;
+
+function clusterThemes(counts: ViewportItem['categoryCounts'], fallback?: string | null) {
+  const ranked = themes.map(([key, label, icon, codes]) => ({
+    key, label, icon,
+    total: codes.reduce((sum, code) => sum + (counts?.[code] ?? 0), 0),
+  }));
+  const top = ranked.filter(t => t.total > 0).sort((a,b) => b.total - a.total).slice(0, 3);
+  return top.length ? top : ranked.filter(t => t.key === fallback);
 }
 
 function buildAggregateEl(item: ViewportItem, onZoom: () => void, category?: string | null): HTMLElement {
-  const badgeColor = getClusterColor(category ?? 'hanok');
-  const borderColor = hexToRgba(badgeColor, 0.25);
-  const count = item.count ?? (item.type === 'PLACE' ? 1 : 0);
-  const prominence = Math.min(1, Math.log2(Math.max(1, count)) / Math.log2(100));
-  const verticalPadding = Math.round(5 + prominence * 2);
-  const horizontalPadding = Math.round(10 + prominence * 3);
-  const badgeSize = Math.round(18 + prominence * 8);
+  const accent = getClusterColor(category ?? 'hanok');
+  const count = item.count ?? 0;
+  const named = item.name && item.name !== '주변 장소';
+  const size = 28 + Math.min(6, Math.floor(Math.log2(Math.max(count, 1))));
+  const icons = item.type === 'CLUSTER' ? clusterThemes(item.categoryCounts, category) : [];
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'om-region-overlay';
+  el.setAttribute('aria-label', `${item.name || '주변 장소'} ${count}곳. ${icons.map(t => t.label).join(", ")} 클릭하면 해당 지역으로 이동`);
+  // The visible stack is smaller than the touch target.
   el.style.cssText = `
-    padding:${verticalPadding}px ${horizontalPadding}px;border-radius:9999px;
-    background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);
-    border:1.5px solid ${borderColor};
-    box-shadow:0 4px 14px rgba(25,31,40,0.14);
-    cursor:pointer;transform:translate(-50%,-50%);
-    display:flex;align-items:center;gap:6px;
-    font-size:12px;font-weight:700;color:#191F28;
-    transition:box-shadow .15s ease;
-    white-space:nowrap;
+    --aggregate-badge-size:${size}px;
+    display:grid;place-items:center;min-width:44px;height:44px;
+    cursor:pointer;background:transparent;border:none;padding:0;border-radius:12px;
   `;
-  el.style.setProperty('--aggregate-badge-size', `${badgeSize}px`);
-  const nameSpan = document.createElement('span');
-  nameSpan.style.cssText = 'max-width:96px;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#222;';
-  nameSpan.textContent = item.name;
-  nameSpan.title = item.name;
-
-  const countSpan = document.createElement('span');
-  countSpan.style.cssText =
-    `min-width:var(--aggregate-badge-size);height:var(--aggregate-badge-size);padding:0 5px;border-radius:9999px;background:${badgeColor};color:#fff;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;`;
-  countSpan.textContent = countBadgeLabel(count);
-
-  el.appendChild(nameSpan);
-  el.appendChild(countSpan);
-  el.setAttribute('aria-label', `${item.name} ${count}곳. 클릭하면 해당 지역으로 이동`);
-
-  el.addEventListener('mouseenter', () => {
-    el.style.boxShadow = '0 6px 20px rgba(25,31,40,0.22)';
-  });
-  el.addEventListener('mouseleave', () => {
-    el.style.boxShadow = '0 4px 14px rgba(25,31,40,0.14)';
-  });
+  const face = document.createElement('span');
+  face.style.cssText = `
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-width:var(--aggregate-badge-size);height:var(--aggregate-badge-size);
+    padding:0 9px 0 ${icons.length ? 3 : 9}px;box-sizing:border-box;border-radius:999px;
+    background:#fff;color:#202630;border:1px solid #20263026;
+    line-height:1;font-family:inherit;font-weight:750;font-size:14px;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+    box-shadow:0 1px 3px #17202a22,0 3px 9px #17202a20;
+  `;
+  if (icons.length) {
+    const stack = document.createElement('span');
+    stack.style.display = 'flex';
+    stack.setAttribute('aria-hidden', 'true');
+    icons.forEach(({ key, icon }, index) => {
+      const disc = document.createElement('span');
+      const color = getClusterColor(key);
+      disc.dataset.themeIcon = key;
+      disc.style.cssText = `display:grid;place-items:center;width:23px;height:23px;
+        border-radius:50%;box-shadow:0 0 0 1.5px white;z-index:${3-index};
+        margin-left:${index ? -6 : 0}px;background:color-mix(in srgb, ${color} 13%, white);
+        color:color-mix(in srgb, ${color} 76%, #141820);`;
+      disc.innerHTML = mapIconSvg(icon, 14);
+      stack.appendChild(disc);
+    });
+    face.appendChild(stack);
+  }
+  if (named) {
+    const name = document.createElement('span');
+    name.style.cssText = 'max-width:96px;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:13px;';
+    name.textContent = item.name;
+    face.appendChild(name);
+  }
+  const number = document.createElement('span');
+  number.textContent = countBadgeLabel(count);
+  if (named) number.style.color = `color-mix(in srgb, ${accent} 68%, #121821)`;
+  face.appendChild(number);
+  el.appendChild(face);
+  el.addEventListener('mouseenter', () => { el.style.filter = 'brightness(.94)'; });
+  el.addEventListener('mouseleave', () => { el.style.filter = ''; });
   el.onclick = onZoom;
 
   return el;
@@ -173,7 +200,7 @@ export default function ViewportOverlays() {
     }
 
     const displayed = viewportItems
-      .filter((item) => viewportRenderMode === 'CLUSTER' || item.type !== 'PLACE')
+      .filter((item) => item.type !== 'PLACE')
       .slice(0, MAX_OVERLAYS);
 
     const seenKeys = new Map<string, number>();
@@ -195,22 +222,43 @@ export default function ViewportOverlays() {
 
     keyed.forEach(({ item, key }) => {
       const { lat, lng } = item.center;
-      const signature = `${viewportRenderMode}|${item.name}|${item.count}|${lat}|${lng}|${infoCategory}|${item.targetZoomLevel}|${JSON.stringify(item.bounds)}`;
+      const signature = `${viewportRenderMode}|${item.name}|${item.count}|${JSON.stringify(item.categoryCounts)}|${lat}|${lng}|${infoCategory}|${item.targetZoomLevel}|${JSON.stringify(item.bounds)}`;
       const existing = overlaysRef.current.get(key);
       if (existing?.signature === signature) return;
 
       const zoom = () => {
         if (!window.kakao?.maps) return;
-        if (item.bounds && item.targetZoomLevel != null) {
+        if (item.type !== 'CLUSTER' && item.bounds && item.targetZoomLevel != null) {
           const bounds = new window.kakao.maps.LatLngBounds(
             new window.kakao.maps.LatLng(item.bounds.south, item.bounds.west),
             new window.kakao.maps.LatLng(item.bounds.north, item.bounds.east),
           );
           map.setBounds(bounds);
         } else {
-          const target = item.targetZoomLevel ?? Math.max(1, map.getLevel() - 2);
-          map.setLevel(target, { animate: true });
-          map.panTo(new window.kakao.maps.LatLng(lat, lng));
+          const current = map.getLevel();
+          const target = Math.max(1, Math.min(current - 1, item.targetZoomLevel ?? current - 2));
+          const point = new window.kakao.maps.LatLng(lat, lng);
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          if (target === current) {
+            map.setCenter(point);
+            return;
+          }
+
+          // Solve for the fixed zoom anchor so the cluster lands in the uncovered map.
+          // A separate panTo would interrupt Kakao's zoom animation.
+          const projection = map.getProjection();
+          const pin = projection.containerPointFromCoords(point);
+          const center = projection.containerPointFromCoords(map.getCenter());
+          const { panelOpen, sheetSnap } = useMapStore.getState();
+          const desktop = window.innerWidth >= 1024;
+          const x = desktop && panelOpen ? (window.innerWidth >= 1440 ? 248 : 227) : 0;
+          const y = !desktop && sheetSnap === 'half' ? -window.innerHeight * 0.2 : 0;
+          const scale = 2 ** (current - target);
+          const anchor = projection.coordsFromContainerPoint(new window.kakao.maps.Point(
+            pin.x + (pin.x - center.x - x) / (scale - 1),
+            pin.y + (pin.y - center.y - y) / (scale - 1),
+          ));
+          map.setLevel(target, { anchor, animate: reduced ? false : { duration: 350 } });
         }
 
         if (item.regionCode) {

@@ -1,5 +1,6 @@
 'use client';
 
+import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
@@ -880,25 +881,27 @@ export default function HanokStayAccordion({
       </StayHeaderRow>
 
       <FilterToolbar>
-        <RegionFilterBar aria-label={tStay('regionFilterAriaLabel')}>
-          {regionTabs.map((reg) => {
-            const count = countByRegion[reg] ?? 0;
-            const isActive = selectedRegion === reg;
-            const regLabel = getRegionDisplay(reg);
-            return (
-              <RegionFilterChip
-                key={reg}
-                $active={isActive}
-                $empty={count === 0}
-                onClick={() => handleRegionSelect(reg)}
-                aria-label={tStay('regionChipAriaLabel', { region: regLabel, count })}
-                aria-pressed={isActive}
-              >
-                {regLabel}
-              </RegionFilterChip>
-            );
-          })}
-        </RegionFilterBar>
+        <RailNavigation label={tStay('regionFilterAriaLabel')} compact>
+          <RegionFilterBar data-rail-viewport aria-label={tStay('regionFilterAriaLabel')}>
+            {regionTabs.map((reg) => {
+              const count = countByRegion[reg] ?? 0;
+              const isActive = selectedRegion === reg;
+              const regLabel = getRegionDisplay(reg);
+              return (
+                <RegionFilterChip
+                  key={reg}
+                  $active={isActive}
+                  $empty={count === 0}
+                  onClick={() => handleRegionSelect(reg)}
+                  aria-label={tStay('regionChipAriaLabel', { region: regLabel, count })}
+                  aria-pressed={isActive}
+                >
+                  {regLabel}
+                </RegionFilterChip>
+              );
+            })}
+          </RegionFilterBar>
+        </RailNavigation>
       </FilterToolbar>
 
       {currentBatch.length > 0 ? (

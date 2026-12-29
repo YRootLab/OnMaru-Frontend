@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import styled from '@emotion/styled';
-import { keyframes } from '@emotion/react';
+import { SkeletonBlock } from '@/shared/components/SkeletonBlock';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronLeftIcon, ChevronRightIcon, LandmarkIcon, Home01Icon, UtensilsIcon, Coffee01Icon, ShoppingBag01Icon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
@@ -13,35 +13,18 @@ const ImageContainer = styled.div`
   width: 100%;
   aspect-ratio: 4 / 3;
   background: #f5f5f4;
+  [data-theme='dark'] & { background: #333; }
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 `;
 
-const shimmer = keyframes`
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
-`;
-
-const ImageSkeleton = styled.div`
+const ImageSkeleton = styled(SkeletonBlock)`
   position: absolute;
   inset: 0;
   z-index: 2;
-  overflow: hidden;
-  background: #e5e5e3;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-    animation: ${shimmer} 1.4s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::after { animation: none; }
-  }
+  border-radius: 0;
 `;
 
 const CarouselTrack = styled.div<{ $index: number }>`

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { logger } from '@/lib/log';
-import { fetchWarmthData } from '@/features/map/services/warmth.service';
+import { clearWarmthCache, fetchWarmthData } from '@/features/map/services/warmth.service';
 import type { KakaoMap } from '@/features/map/types';
 import { distanceInMeters } from './useKakaoMap';
 import { useMapStore } from './useMapStore';
@@ -35,15 +35,20 @@ function searchRadius(map: KakaoMap, centerLat: number, centerLng: number): numb
 export function useMapData() {
   const mode = useMapStore((state) => state.mode);
   const map = useMapStore((state) => state.map);
+  const level = useMapStore(state => state.committedViewport.level);
   const searchCenter = useMapStore((state) => state.searchCenter);
+
+  useEffect(() => {
+    window.addEventListener('onmaru:session-changed', clearWarmthCache);
+    return () => window.removeEventListener('onmaru:session-changed', clearWarmthCache);
+  }, []);
 
   useEffect(() => {
     if (mode !== 'warmth') return;
     if (!map) return;
 
     const controller = new AbortController();
-    const initialState = useMapStore.getState();
-    const level = initialState.committedViewport.level;
+
     const radius = searchRadius(map, searchCenter.lat, searchCenter.lng);
 
     fetchWarmthData({
@@ -68,5 +73,5 @@ export function useMapData() {
       });
 
     return () => controller.abort();
-  }, [mode, map, searchCenter.lat, searchCenter.lng]);
+  }, [mode, map, level, searchCenter.lat, searchCenter.lng]);
 }

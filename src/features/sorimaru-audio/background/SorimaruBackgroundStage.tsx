@@ -36,7 +36,8 @@ export function SorimaruBackgroundStage({
   const presentation = resolveSorimaruBackgroundPresentation(variant);
 
   const stageStyle: BackgroundVariables = {
-    '--sorimaru-bg-canvas': palette.canvas,
+    '--sorimaru-bg-canvas-light': SORIMARU_BACKGROUND_PALETTE.canvas,
+    '--sorimaru-bg-canvas-dark': SORIMARU_BACKGROUND_DARK_PALETTE.canvas,
     '--sorimaru-bg-paper-surface': palette.paper,
     '--sorimaru-bg-light-rgb': palette.lightRgb,
     '--sorimaru-bg-fiber-rgb': palette.fiberRgb,

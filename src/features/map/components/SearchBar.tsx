@@ -1,3 +1,4 @@
+import { closeSearch, search } from '../hooks/useCatalogSearch';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -231,6 +232,11 @@ export default function SearchBar({ className }: SearchBarProps) {
 
       const store = useMapStore.getState();
 
+      if (store.mode === 'info') {
+        void search(keyword);
+        return;
+      }
+
       if (typeof window !== 'undefined' && window.kakao?.maps?.services) {
         const ps = new window.kakao.maps.services.Places();
         ps.keywordSearch(keyword, (data: any, status: any) => {
@@ -288,6 +294,7 @@ export default function SearchBar({ className }: SearchBarProps) {
 
 
   const handleResetToNationwide = () => {
+    closeSearch();
     setValue('');
     setSearchQuery('');
     setOpen(false);
@@ -354,7 +361,7 @@ export default function SearchBar({ className }: SearchBarProps) {
         <Input
           type="text"
           value={value}
-          placeholder="지역이나 한옥 이름을 검색해 보세요"
+          maxLength={80} placeholder="지역, 장소 이름 검색"
           aria-label="장소 검색"
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => setOpen(true)}

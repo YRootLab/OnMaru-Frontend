@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { keyframes } from '@emotion/react';
+import { SkeletonBlock as SkeletonBox } from '@/shared/components/SkeletonBlock';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronLeftIcon, ChevronRightIcon, MapIcon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
@@ -192,7 +192,7 @@ const PlayBubble = styled.span<{ $isPlaying: boolean }>`
           color: #ffffff;
         `
         : `
-          background-color: rgba(33, 39, 52, 0.9);
+          background-color: rgba(41, 41, 41, 0.9);
           color: ${meok[100]};
           border: 1px solid rgba(255, 255, 255, 0.1);
         `}
@@ -409,18 +409,6 @@ const NearbyStoryCard: React.FC<NearbyStoryCardProps> = ({ story, isCurrent, isP
   );
 };
 
-const shimmerKeyframe = keyframes`
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-`;
-
-const SkeletonBox = styled.div`
-  background: linear-gradient(90deg, #f0f0f0 25%, #e5e5e3 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: ${shimmerKeyframe} 1.6s ease-in-out infinite;
-  border-radius: 4px;
-`;
-
 const SkeletonStoryCard = styled.div`
   display: grid;
   min-height: 11rem;
@@ -431,6 +419,7 @@ const SkeletonStoryCard = styled.div`
   overflow: hidden;
   border-radius: 1rem;
   background-color: #f8f8f7;
+  [data-theme='dark'] & { background-color: ${surface.dark.surface}; }
   padding: 0.75rem;
 
   @media (min-width: 640px) {
@@ -522,7 +511,7 @@ const EdgeFadeLeft = styled.div`
   background: linear-gradient(to right, #ffffff 0%, rgba(255, 255, 255, 0.95) 42%, rgba(255, 255, 255, 0) 100%);
 
   [data-theme='dark'] & {
-    background: linear-gradient(to right, ${surface.dark.app} 40%, rgba(11, 18, 32, 0));
+    background: linear-gradient(to right, ${surface.dark.app} 40%, rgba(21, 21, 21, 0));
   }
 
   @media (min-width: 640px) {
@@ -541,7 +530,7 @@ const EdgeFadeRight = styled.div`
   background: linear-gradient(to left, #ffffff 0%, rgba(255, 255, 255, 0.95) 42%, rgba(255, 255, 255, 0) 100%);
 
   [data-theme='dark'] & {
-    background: linear-gradient(to left, ${surface.dark.app} 40%, rgba(11, 18, 32, 0));
+    background: linear-gradient(to left, ${surface.dark.app} 40%, rgba(21, 21, 21, 0));
   }
 
   @media (min-width: 640px) {

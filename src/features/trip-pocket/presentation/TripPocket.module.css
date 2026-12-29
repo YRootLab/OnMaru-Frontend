@@ -1,0 +1,20 @@
+.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tools.tools button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:44px;min-height:44px;border-radius:10px;border:1px solid #80808066;padding:9px 14px;font:inherit;font-size:15px;font-weight:650;cursor:pointer;background:transparent;color:inherit}
+.tools.tools>button:first-child,.tools.tools footer button:first-child{background:#185345;color:white;border-color:transparent}
+.tools.tools button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.sheet{margin:auto;box-sizing:border-box;width:min(490px,92vw);max-height:80dvh;background:#fff;color:#162c27;border:0;border-radius:18px;padding:22px;box-shadow:0 20px 80px #10201a40}
+.sheet::backdrop{background:#06191499}
+.sheet header,.sheet footer,.sheet li{display:flex;align-items:center;gap:6px}
+.sheet header{justify-content:space-between}
+.sheet header h2{color:inherit;font-size:22px;margin:0}
+.sheet p,.sheet li small{font-size:14px;color:#505954;display:block;line-height:1.6}
+.sheet ol{padding:0;margin:14px 0}
+.sheet li{border-bottom:1px solid #dde4df;padding:12px 0;text-align:left}
+.sheet li div{flex:1;overflow-wrap:anywhere}
+.sheet textarea{width:100%;min-height:130px}
+@media(prefers-reduced-motion:no-preference){.sheet[open]{animation:arrive .2s ease-out}@keyframes arrive{from{transform:translateY(12px);opacity:.5}}}
+.sheet details{margin-top:18px}
+.sheet summary{cursor:pointer;padding:10px 0;font-weight:650}
+.sheet input{font:inherit;width:100%;padding:12px;border:1px solid #80998e;border-radius:8px;background:white;color:#163f32;box-sizing:border-box;margin-bottom:10px}
+.sheet footer{flex-wrap:wrap;position:static;background:transparent}
+.open{display:inline-block;line-height:44px;color:#185345;text-decoration:underline;text-underline-offset:4px}

@@ -17,8 +17,8 @@ const collection = {
   provenance: 'OnMaru editorial collection',
   placeRefs: [{ placeId: 'p-1' }],
   paths: [
-    { id: 'stay', label: '한옥에 머물다', category: 'stay' as const, searchQuery: '한옥스테이' },
-    { id: 'food', label: '지역을 맛보다', category: 'food' as const, searchQuery: '향토음식' },
+    { id: 'stay', label: '한옥스테이', category: 'stay' as const, searchQuery: '한옥스테이' },
+    { id: 'food', label: '향토음식', category: 'food' as const, searchQuery: '향토음식' },
   ],
 };
 const place = { id: 'p-1', name: '북촌 한옥', category: 'spot' as const, lat: 37.58, lng: 126.98, addr: '서울', image: null, tel: null, dist: null, isTraditional: true };
@@ -43,7 +43,7 @@ describe('CulturalDiscoveryCollection', () => {
     screen.getByRole('button', { name: place.name }).click();
     expect(onPlaceSelect).toHaveBeenCalledWith(place);
     expect(screen.queryByRole('button', { name: unrelatedPlace.name })).toBeNull();
-    screen.getByRole('button', { name: '지역을 맛보다' }).click();
+    screen.getByRole('button', { name: '향토음식' }).click();
     expect(onPathSelect).toHaveBeenCalledWith(collection.paths[1]);
   });
 

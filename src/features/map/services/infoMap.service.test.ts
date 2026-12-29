@@ -7,7 +7,7 @@ vi.mock('@/lib/api/client', () => ({
   apiRequest,
 }));
 
-import { listInfoPlaces, loadMapViewport } from './infoMap.service';
+import { listInfoPlaces, loadMapViewport, viewportLimit } from './infoMap.service';
 
 describe('infoMap.service category contract', () => {
   afterEach(() => {
@@ -30,8 +30,8 @@ describe('infoMap.service category contract', () => {
     await listInfoPlaces({ category: 'hanok' });
 
     expect(apiRequest).toHaveBeenCalledWith('/map/info/places', expect.objectContaining({
-      params: expect.objectContaining({ category: 'HANOK', limit: '30' }),
-      retry: true,
+      params: expect.objectContaining({ category: 'HANOK', limit: '20' }),
+      retry: false,
     }));
   });
 
@@ -43,6 +43,12 @@ describe('infoMap.service category contract', () => {
     }));
   });
 
+  it('separates marker density from cursor pagination', () => {
+    expect(viewportLimit(3, 390, 844)).toBeGreaterThan(20);
+    expect(viewportLimit(3, 390, 844)).toBeLessThan(viewportLimit(3, 1440, 900));
+    expect(viewportLimit(2, 390, 844)).toBeGreaterThan(viewportLimit(3, 390, 844));
+  });
+
   it('normalizes the viewport category to the same server enum', async () => {
     await loadMapViewport({
       bbox: '126,36,128,38',
@@ -51,8 +57,8 @@ describe('infoMap.service category contract', () => {
     });
 
     expect(apiRequest).toHaveBeenCalledWith('/map/info/viewport', expect.objectContaining({
-      params: expect.objectContaining({ category: 'HANOK', limit: '60' }),
-      retry: true,
+      params: expect.objectContaining({ category: 'HANOK', limit: '56' }),
+      retry: false,
     }));
   });
 
@@ -113,34 +119,7 @@ describe('infoMap.service category contract', () => {
     expect(response.items[1]).toMatchObject({ category: 'HANOK_STAY', name: '한옥' });
   });
 
-  it('expands dense close-range clusters into individual places from smaller viewports', async () => {
-    apiRequest.mockImplementation(async (_path, options) => {
-      const bbox = options.params.bbox;
-      const isFull = bbox === '126,36,128,38';
-      return {
-        renderMode: isFull ? 'CLUSTER' : 'PLACE',
-        servedBbox: { west: 126, south: 36, east: 128, north: 38 },
-        snapshotId: 'snap-1',
-        items: isFull
-          ? [{ type: 'CLUSTER', id: 'cluster-1', center: { lat: 37, lng: 127 }, count: 4 }]
-          : [{ type: 'PLACE', id: bbox, placeId: bbox, name: bbox, center: { lat: 37, lng: 127 } }],
-        totalCountInViewport: 4,
-      };
-    });
-
-    const response = await loadMapViewport({
-      bbox: '126,36,128,38', zoomLevel: 6, category: 'hanok', preferPlaces: true,
-    });
-
-    expect(response.renderMode).toBe('PLACE');
-    expect(response.items).toHaveLength(4);
-    expect(apiRequest).toHaveBeenCalledTimes(5);
-    expect(apiRequest).toHaveBeenCalledWith('/map/info/viewport', expect.objectContaining({
-      params: expect.objectContaining({ zoomLevel: '4' }),
-    }));
-  });
-
-  it('retains server clusters if a bounded subdivision cannot return every place', async () => {
+  it('keeps H3 clusters without subdividing the viewport', async () => {
     apiRequest.mockResolvedValue({
       renderMode: 'CLUSTER',
       servedBbox: { west: 126, south: 36, east: 128, north: 38 },
@@ -150,9 +129,11 @@ describe('infoMap.service category contract', () => {
     });
 
     const response = await loadMapViewport({
-      bbox: '126,36,128,38', zoomLevel: 6, category: 'hanok', preferPlaces: true,
+      bbox: '126,36,128,38', zoomLevel: 4, category: 'hanok',
     });
 
+    expect(apiRequest).toHaveBeenCalledTimes(1);
+    expect(apiRequest.mock.calls[0][1].params.zoomLevel).toBe('4');
     expect(response.renderMode).toBe('CLUSTER');
     expect(response.items[0].type).toBe('CLUSTER');
   });

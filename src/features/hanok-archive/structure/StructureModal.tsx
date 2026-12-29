@@ -74,7 +74,7 @@ const CloseButton = styled.button`
 
   [data-theme='dark'] & {
     border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(33, 39, 52, 0.86);
+    background: rgba(41, 41, 41, 0.86);
     color: ${meok[400]};
 
     &:hover {

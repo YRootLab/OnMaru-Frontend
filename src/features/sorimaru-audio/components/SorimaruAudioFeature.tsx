@@ -1,9 +1,11 @@
 'use client';
 
+import { useNearbyLocation } from '../application/useNearbyLocation';
+import { localizedRepository } from '../application/localizedRepository';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import styled from '@emotion/styled';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, RotateCcwIcon } from '@hugeicons/core-free-icons'
@@ -19,19 +21,18 @@ import { SoundConstellationSection } from '@/private/core-ui/sorimaru/SoundConst
 import { LocalMiniPlayer } from '@/private/core-ui/sorimaru/LocalMiniPlayer';
 import { SorimaruAtmosphereBackground } from './SorimaruAtmosphereBackground';
 import type { SorimaruBackgroundVariant } from '@/features/sorimaru-audio/background/sorimaruBackground.types';
-import { VesselReveal } from '@/shared/components/animation/VesselReveal';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import type { SorimaruRepository } from '@/features/sorimaru-audio/application/SorimaruRepository';
 import type { SorimaruStoryPage, SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
 import { SorimaruDependencyProvider, useSorimaruApiService } from '@/features/sorimaru-audio/context/SorimaruDependencyContext';
-import { findNearbySorimaruStories, type SorimaruSelectionIntent } from './sorimaruInitialLoad';
+import { type SorimaruSelectionIntent } from './sorimaruInitialLoad';
 import { useSorimaruCatalog } from '@/features/sorimaru-audio/hooks/useSorimaruCatalog';
 import { useSorimaruDetailSelection } from '@/features/sorimaru-audio/hooks/useSorimaruDetailSelection';
 import { useSorimaruRegionStories } from '@/features/sorimaru-audio/presentation/hooks/useSorimaruRegionStories';
 import { useViewportActivation } from '@/shared/hooks/useViewportActivation';
 import { SOUND_CONSTELLATION_API_ROOT_MARGIN } from '@/private/core-ui/sorimaru/soundConstellationMotion';
-import { palette, meok, surface, typographyRole } from '@/design-system/tokens';
+import { palette, meok, surface } from '@/design-system/tokens';
 import { HanjiDeckleEdge } from '@/shared/components/HanjiDeckleEdge';
 import { NearbyLocationDescription } from '@/features/sorimaru-audio/presentation/NearbyLocationDescription';
 
@@ -69,7 +70,7 @@ const ContentLayer = styled.div`
   min-width: 0;
 `;
 
-const SorimaruSectionReveal = styled(VesselReveal)`
+const AudioSection = styled.div`
   width: 100%;
   padding: 2.5rem 0;
 
@@ -188,24 +189,26 @@ const CenteredContainer = styled.div`
   }
 `;
 
-const NearbyHeader = styled.div`
+const NearbyGuide = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-bottom: 0.25rem;
-
-  @media (min-width: 640px) {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 18px 0;
+  border-block: 1px solid rgba(128,128,128,.24);
+  img { width: 100px; height: 100px; flex: none; }
+  p { margin: 0; font-size: 16px; line-height: 1.6; word-break: keep-all; }
+  > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-left: auto; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 4px; font-size: 14px; line-height: 44px; }
+  @media(max-width: 760px) {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 8px 12px;
+    img { width: 76px; height: 76px; }
+    p { font-size: 15px; }
+    > div { grid-column: 1 / -1; margin: 0; }
   }
 `;
-
-
-
-
-
 
 const SectionDescription = styled.p<{ $notice?: boolean }>`
   margin-top: 6px;
@@ -240,53 +243,21 @@ const SectionSubText = styled.span`
   }
 `;
 
-const SectionStrongText = styled.strong`
-  display: block;
-  font-weight: 600;
-  color: ${meok[700]};
-
-  [data-theme='dark'] & {
-    color: ${meok[200]};
-  }
-`;
-
 const LocationButton = styled.button`
   display: inline-flex;
-  height: 2rem;
-  align-self: flex-end;
+  min-height: 44px;
   align-items: center;
-  gap: 0.375rem;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.55);
-  padding: 0 0.75rem;
-  font-size: ${typographyRole.caption.fontSize};
-  font-weight: 500;
-  color: ${meok[700]};
-  border: 1px solid rgba(33, 30, 25, 0.08);
+  gap: 8px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+  background: #242424;
+  color: white;
   cursor: pointer;
-  transition: all 0.3s ease;
-
-  [data-theme='dark'] & {
-    background-color: rgba(33, 39, 52, 0.7);
-    color: ${meok[200]};
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    background-color: #ffffff;
-    color: ${meok[900]};
-
-    [data-theme='dark'] & {
-      background-color: ${surface.dark.elevated};
-      color: #ffffff;
-    }
-  }
-
-  &:disabled {
-    cursor: wait;
-    opacity: 0.5;
-  }
+  [data-theme='dark'] & { background: #faf8f4; color: #242424; }
+  &:focus-visible { outline: 3px solid #ed692b; outline-offset: 3px; }
+  &:disabled { cursor: wait; opacity: .78; }
 `;
 
 export interface SorimaruAudioFeatureProps {
@@ -313,7 +284,9 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
   const titleParam = searchParams.get('title');
   const stidParam = searchParams.get('stid');
   const autoPlayParam = searchParams.get('autoPlay');
-  const activeApiService = useSorimaruApiService(apiService);
+  const locale = useLocale();
+  const source = useSorimaruApiService(apiService);
+  const activeApiService = React.useMemo(() => localizedRepository(source, locale), [source, locale]);
   const { ref: regionSectionRef, isActive: regionSectionActive } = useViewportActivation<HTMLDivElement>({
     rootMargin: SOUND_CONSTELLATION_API_ROOT_MARGIN,
   });
@@ -327,36 +300,22 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
   const isPlaying = useSorimaruAudioStore((s) => s.isPlaying);
   const selectAndLoadStory = useSorimaruAudioStore((s) => s.selectAndLoadStory);
   const hydrateSavedStories = useSorimaruAudioStore((s) => s.hydrateSavedStories);
+  const korean = locale === 'ko';
   const t = useTranslations('sorimaru.feature');
   const { catalog, initialData, initialError, initialLoading, currentPage, goToPage, retry } = useSorimaruCatalog(
     activeApiService, selectedCategory, undefined, initialPage,
   );
   const selectFromIntent = useSorimaruDetailSelection(activeApiService);
-  const [nearbyOverride, setNearbyOverride] = useState<SorimaruStorySummary[] | null>(null);
-  const nearbyStories = nearbyOverride ?? initialData?.nearbyStories ?? initialNearbyStories ?? initialPage?.items ?? [];
+  const { locate, phase, busy, stories: nearbyStories } = useNearbyLocation(
+    activeApiService, initialNearbyStories, onLocationChange,
+  );
+  const found = phase === 'locationFound' || (phase === 'locationDefault' && nearbyStories.length > 0);
   const heroStorySets = initialData ? { '추천': initialData.heroStories } : initialHeroStorySets ?? {};
-  const [isLocating, setIsLocating] = useState(false);
-  const [, setLocationLabel] = useState('기본 위치');
-  const [locationMessage, setLocationMessage] = useState(() => t('locationDefault'));
-
-  const [locationNotice, setLocationNotice] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     void hydrateSavedStories();
   }, [hydrateSavedStories]);
-
-  const hasAutoLocatedRef = useRef(false);
-  useEffect(() => {
-    if (initialLoading || hasAutoLocatedRef.current || !navigator.geolocation) return;
-    hasAutoLocatedRef.current = true;
-    const tryLocate = () => handleLocate();
-    if (navigator.permissions?.query) {
-      navigator.permissions.query({ name: 'geolocation' }).then(() => tryLocate()).catch(tryLocate);
-    } else {
-      tryLocate();
-    }
-  }, [initialLoading]);
 
   const [selectionError, setSelectionError] = useState<Error | null>(null);
   const pendingSelectionRef = useRef<(SorimaruSelectionIntent & { autoPlay: boolean }) | null>(null);
@@ -433,40 +392,6 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
     }
   };
 
-  const handleLocate = () => {
-    if (!navigator.geolocation) {
-      setLocationMessage(t('locationUnsupported'));
-      setLocationNotice(true);
-      return;
-    }
-
-    setIsLocating(true);
-    setLocationNotice(false);
-    setLocationMessage(t('locationSearching'));
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const stories = findNearbySorimaruStories(initialData?.archive?.items ?? initialPage?.items ?? [], coords.latitude, coords.longitude);
-        if (onLocationChange) onLocationChange(coords.latitude, coords.longitude);
-        if (stories.length > 0) {
-          setNearbyOverride(stories);
-          setLocationLabel('현재 위치 기준, 반경 3km');
-          setLocationMessage(t('locationFound', { count: stories.length }));
-          setLocationNotice(false);
-        } else {
-          setLocationMessage(t('locationEmpty'));
-          setLocationNotice(true);
-        }
-        setIsLocating(false);
-      },
-      () => {
-        setLocationMessage(t('locationDenied'));
-        setLocationNotice(true);
-        setIsLocating(false);
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-    );
-  };
-
   return (
     <SorimaruDependencyProvider apiService={activeApiService}>
       <FeatureContainer>
@@ -494,10 +419,15 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
             {}
             <HeroStageDiv data-sorimaru-stage="featured">
               <SorimaruAutoSliceRail stories={storyList} storySets={heroStorySets} />
+              {initialData?.archive?.languageStatus === 'FALLBACK' && !korean && (
+                <p role="status" style={{ width: 'min(1140px, calc(100% - 32px))', margin: '0 auto' }}>
+                  {locale === 'ja' ? 'この言語の音声がないため、韓国語で再生します。' : locale === 'zh' ? '暂无该语言的音频，将播放韩语原声。' : 'Audio is currently available in Korean. You can still save and share it.'}
+                </p>
+              )}
             </HeroStageDiv>
 
             {}
-            <VesselReveal style={{ minHeight: '660px', paddingBottom: '2.5rem' }}>
+            <div style={{ minHeight: '660px', paddingBottom: '2.5rem' }}>
               <div
                 ref={editorialSectionRef}
                 style={{ marginTop: '1rem', width: '100%' }}
@@ -523,9 +453,9 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
                   </div>
                 </CenteredContainer>
               </div>
-            </VesselReveal>
+            </div>
 
-            <SorimaruSectionReveal style={{ minHeight: '760px' }}>
+            <AudioSection style={{ minHeight: '760px' }}>
               <div ref={regionSectionRef} style={{ width: '100%' }}>
                 <SoundConstellationSection
                   groupsState={regionStories.groupsState}
@@ -537,51 +467,47 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
                   onRetry={retryRegionRequests}
                 />
               </div>
-            </SorimaruSectionReveal>
+            </AudioSection>
 
             {}
-            <SorimaruSectionReveal style={{ minHeight: '440px' }}>
+            <AudioSection style={{ minHeight: nearbyStories.length ? '440px' : 'auto' }}>
               <section
-                aria-labelledby="nearby-stories-heading"
-                style={{ width: '100%' }}
+                id="nearby" aria-labelledby="nearby-stories-heading"
+                style={{ width: '100%', scrollMarginTop: 98 }}
                 data-sorimaru-stage="nearby"
               >
                 <CenteredContainer>
-                  <NearbyHeader>
-                    <div style={{ minWidth: 0 }}>
-                      <SectionGradientTitle
-                        id="nearby-stories-heading"
-                        title={t('nearbyTitle')}
-                      />
-                      <SectionDescription $notice={locationNotice}>
-                        <NearbyLocationDescription message={locationMessage} />
-                      </SectionDescription>
+                  <SectionGradientTitle id="nearby-stories-heading" title={t('nearbyTitle')} />
+                  <NearbyGuide>
+                    {!found && <img src="/images/character/Oni_click.png" width="100" height="100" loading="lazy" alt="" />}
+                    <p role="status" aria-live="polite">
+                      <NearbyLocationDescription message={found
+                        ? t('locationFound', { count: nearbyStories.length }) : t(phase)} />
+                    </p>
+                    <div>
+                      {phase !== 'locationUnsupported' && (
+                        <LocationButton type="button" onClick={locate} disabled={busy}>
+                          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+                            <circle cx="10" cy="10" r="6.6" /><circle cx="10" cy="10" r="2.2" />
+                            <path d="M10 0v4m0 12v4M0 10h4m12 0h4" />
+                          </svg>
+                          {phase === 'nearbyLoading' ? t('nearbyLoading') : busy ? t('locating') : t('useMyLocation')}
+                        </LocationButton>
+                      )}
+                      {!found && <a href="#sorimaru-archive">{t('browseAll')}</a>}
                     </div>
-                    <div style={{ display: 'flex', flexShrink: 0, alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                      <span style={{ textAlign: 'right', fontSize: typographyRole.caption.fontSize, lineHeight: '1rem' }}>
-                        <SectionStrongText>
-                          {t('nearbyCount', { count: nearbyStories.length })}
-                        </SectionStrongText>
-                      </span>
-                      <LocationButton
-                        type="button"
-                        onClick={handleLocate}
-                        disabled={isLocating}
-                      >
-                        {isLocating ? t('locating') : t('useMyLocation')}
-                      </LocationButton>
+                  </NearbyGuide>
+                  {nearbyStories.length > 0 && (
+                    <div style={{ marginTop: '1.25rem' }}>
+                      <StoryCarousel stories={nearbyStories} isLoading={false} />
                     </div>
-                  </NearbyHeader>
-
-                  <div style={{ marginTop: '1.25rem' }}>
-                    <StoryCarousel stories={nearbyStories} isLoading={initialLoading || isLocating} />
-                  </div>
+                  )}
                 </CenteredContainer>
               </section>
-            </SorimaruSectionReveal>
+            </AudioSection>
 
             {}
-            <SorimaruSectionReveal id="sorimaru-archive">
+            <AudioSection id="sorimaru-archive" style={{ scrollMarginTop: 98 }}>
               <section
                 style={{ width: '100%' }}
                 data-sorimaru-stage="archive"
@@ -627,7 +553,7 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
                   </div>
                 </CenteredContainer>
               </section>
-            </SorimaruSectionReveal>
+            </AudioSection>
           </MainSections>
         </ContentLayer>
 

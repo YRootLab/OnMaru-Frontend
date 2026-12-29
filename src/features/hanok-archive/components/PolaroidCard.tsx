@@ -3,7 +3,7 @@
 import React from 'react';
 import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
-import { keyframes } from '@emotion/react';
+import { SkeletonBlock } from '@/shared/components/SkeletonBlock';
 import { motion } from 'framer-motion';
 import { transientProps } from '@/design-system/styled';
 
@@ -77,22 +77,7 @@ const Photo = styled(motion.div, transientProps)<{ $bg: string | null }>`
       : `background: linear-gradient(135deg, #e8ded2 0%, #d4c9bb 100%);`}
 `;
 
-const shimmer = keyframes`
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-`;
-
-const PhotoSkeleton = styled.div`
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, ${lightPalette.juhong[50]} 25%, #fff8f0 50%, ${lightPalette.juhong[50]} 75%);
-  background-size: 800px 100%;
-  animation: ${shimmer} 1.4s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-`;
+const PhotoSkeleton = styled(SkeletonBlock)`position: absolute; inset: 0; border-radius: 0;`;
 
 const NoImageLabel = styled.div`
   position: absolute;

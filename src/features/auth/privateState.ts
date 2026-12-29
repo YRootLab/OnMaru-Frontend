@@ -21,6 +21,7 @@ export function hasAuthenticatedUser(): boolean {
 export function markSessionHint(): void {
   if (typeof window === 'undefined') return;
   try {
+    if (!hasAuthenticatedUser()) window.dispatchEvent?.(new Event('onmaru:session-changed'));
     window.sessionStorage.setItem(SESSION_HINT_KEY, '1');
   } catch {
     // 저장 실패해도 로그인 자체는 막지 않는다.
@@ -54,5 +55,6 @@ export function clearPrivateClientState(storage?: Storage): void {
   if (typeof window !== 'undefined') {
     window.sessionStorage.removeItem('onmaru.pendingSaveIntent.v1');
     window.sessionStorage.removeItem(SESSION_HINT_KEY);
+    window.dispatchEvent?.(new Event('onmaru:session-changed'));
   }
 }

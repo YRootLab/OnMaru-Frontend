@@ -125,7 +125,7 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collec
   }
 
   [data-theme='dark'] & {
-    background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(11, 18, 32, 0.85)')};
+    background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(21, 21, 21, 0.85)')};
     box-shadow: 0 8px 32px rgba(234, 88, 12, 0.4);
   }
 

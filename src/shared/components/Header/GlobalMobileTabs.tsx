@@ -1,5 +1,6 @@
 'use client';
 
+import { prepareMap } from '@/shared/navigation/prepareMap';
 import React from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import styled from '@emotion/styled';
@@ -138,6 +139,9 @@ export default function GlobalMobileTabs({ isLanding }: { isLanding: boolean }) 
           <TabLink
             key={tab.href}
             href={tab.href}
+                onPointerEnter={tab.href === '/map' ? prepareMap : undefined}
+                onFocus={tab.href === '/map' ? prepareMap : undefined}
+                onPointerDown={tab.href === '/map' ? prepareMap : undefined}
             $isLanding={isLanding}
             $isSoriMaru={isSoriMaruPage}$isActive={isSelected}
             onClick={tab.href === '/' ? resetJourney : undefined}

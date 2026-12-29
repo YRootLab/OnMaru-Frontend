@@ -871,7 +871,7 @@ const QuickCircleButton = styled.button`
 
   [data-theme="dark"] & {
     border-color: rgba(255, 255, 255, 0.15);
-    background: rgba(23, 30, 43, 0.85);
+    background: rgba(32, 32, 32, 0.85);
     color: #f5f5f5;
 
     &:hover {
@@ -1416,7 +1416,7 @@ const Composer = styled.form`
   }
 
   [data-theme="dark"] & {
-    background: rgba(22, 28, 40, 0.88);
+    background: rgba(32, 32, 32, 0.88);
     border: 1.5px solid rgba(255, 106, 16, 0.45);
     box-shadow:
       0 0 0 1px rgba(255, 106, 16, 0.2),

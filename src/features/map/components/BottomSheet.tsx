@@ -1,5 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import WarmthFeed from '@/private/core-ui/map-warmth/WarmthFeed';
+
 import { useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { AnimatePresence, animate, motion } from 'framer-motion';
@@ -9,11 +12,11 @@ import type { SheetSnap } from '@/features/map/types';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { LocateFixedIcon } from '@hugeicons/core-free-icons';
 import ModeToggle from './ModeToggle';
-import PlaceDetail from './PlaceDetail';
 import InfoPlaceList from './InfoPlaceList';
-import WarmthFeed from '@/private/core-ui/map-warmth/WarmthFeed';
-import PopularPlacesPanel from '@/private/core-ui/map-warmth/PopularPlacesPanel';
 import { useInfoListScrollRestoration } from '@/features/map/presentation/useInfoListScrollRestoration';
+
+const PlaceDetail = dynamic(() => import('./PlaceDetail'));
+const PopularPlacesPanel = dynamic(() => import('@/private/core-ui/map-warmth/PopularPlacesPanel'));
 
 const SNAPS: SheetSnap[] = ['peek', 'half', 'full'];
 
@@ -192,6 +195,7 @@ const ModeToggleHeader = styled.div`
 `;
 
 const ListArea = styled.div`
+  &[hidden] { display: none; }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -203,6 +207,7 @@ const ListArea = styled.div`
 export default function BottomSheet() {
   const snap = useMapStore((s) => s.sheetSnap);
   const setSheetSnap = useMapStore((s) => s.setSheetSnap);
+  const visited = useMapStore(s => s.warmthVisited);
   const mode = useMapStore((s) => s.mode);
   const detailId = useMapStore((s) => s.detailId);
   const popularPanelOpen = useMapStore((s) => s.popularPanelOpen);
@@ -210,6 +215,7 @@ export default function BottomSheet() {
   const requestMyLocation = useMapStore((s) => s.requestMyLocation);
 
   const sheetRef = useRef<HTMLDivElement>(null);
+  const warmListRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const { onScroll: onInfoListScroll } = useInfoListScrollRestoration('mobile', listRef);
   const drag = useRef<{ startY: number; startH: number; active: boolean } | null>(null);
@@ -224,7 +230,7 @@ export default function BottomSheet() {
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    const list = listRef.current;
+    const list = mode === 'warmth' ? warmListRef.current : listRef.current;
     const fromList = !!list && list.contains(e.target as Node);
 
     if (fromList && list.scrollTop > 0) return;
@@ -381,8 +387,11 @@ export default function BottomSheet() {
                 <ModeToggleHeader>
                   <ModeToggle compact fullWidth />
                 </ModeToggleHeader>
-                <ListArea ref={listRef} onScroll={onInfoListScroll}>
-                  {mode === 'warmth' ? <WarmthFeed /> : <InfoPlaceList />}
+                <ListArea ref={listRef} onScroll={onInfoListScroll} hidden={mode !== 'info'}>
+                  <InfoPlaceList />
+                </ListArea>
+                <ListArea ref={warmListRef} hidden={mode !== 'warmth'}>
+                  {(visited || mode === 'warmth') && <WarmthFeed />}
                 </ListArea>
               </MotionView>
             )}

@@ -1,5 +1,7 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
+import { mapLink } from '@/features/map/domain/mapLink';
 import React, { useEffect, useState, useRef } from 'react';
 import styled from '@emotion/styled';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -83,7 +85,7 @@ const FloatingBarContainer = styled(motion.div)`
   border: 1px solid rgba(0, 0, 0, 0.05);
 
   [data-theme='dark'] & {
-    background-color: rgba(11, 18, 32, 0.95);
+    background-color: rgba(21, 21, 21, 0.95);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
@@ -147,7 +149,7 @@ const FloatingOniBubble = styled.div<{ $show?: boolean }>`
   bottom: 84px;
   left: 50%;
   transform: translateX(-50%) ${({ $show }) => ($show ? 'translateY(0)' : 'translateY(4px)')};
-  background: rgba(11, 18, 32, 0.82);
+  background: rgba(21, 21, 21, 0.82);
   color: #f8f8f7;
   font-size: 11.5px;
   font-weight: 600;
@@ -171,7 +173,7 @@ const FloatingOniBubble = styled.div<{ $show?: boolean }>`
     transform: translateX(-50%);
     border-width: 4px;
     border-style: solid;
-    border-color: rgba(11, 18, 32, 0.82) transparent transparent transparent;
+    border-color: rgba(21, 21, 21, 0.82) transparent transparent transparent;
   }
 
   [data-theme='dark'] & {
@@ -1258,6 +1260,7 @@ export const LocalMiniPlayer: React.FC = () => {
                         <motion.h3 className="main-title">
                           {story.title || '한옥 소리 이야기'}
                         </motion.h3>
+                        {story.coordinates && <Link style={{display:'inline-block',padding:'10px 0',color:'inherit',textDecoration:'underline',textUnderlineOffset:4}} href={mapLink({id:story.linkedPlaceId||undefined,name:story.title,...story.coordinates})}>지도마루에서 보기 ↗</Link>}
                         <motion.p className="sub-info">
                           <span>{story.audioTitle || '조선시대의 생활상을 엿볼 수 있는 한옥마을'}</span>
                         </motion.p>
