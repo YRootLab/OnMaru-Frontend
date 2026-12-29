@@ -83,7 +83,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ items });
   } catch (error) {
 
-    const fallback = fallbackPlaces(lat, lng);
+    // 대체 목록은 모두 일반 장소라서 축제 요청에는 섞지 않는다.
+    const fallback = category === 'festival' ? [] : fallbackPlaces(lat, lng);
     const message = error instanceof Error ? error.message : '장소 목록을 불러오지 못했습니다';
 
     return NextResponse.json({

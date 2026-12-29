@@ -126,6 +126,16 @@ describe('PlaceService.getNearbyPlaces backend-first (FE #90)', () => {
     expect(tourApiGetMock).not.toHaveBeenCalled();
   });
 
+  it('rejects when every festival query fails, without caching the failure', async () => {
+    const { PlaceService } = await import('./place.service');
+    const query = { lat: 36.5, lng: 127.5, radius: 300_000, category: 'festival' as const };
+    await expect(PlaceService.getNearbyPlaces(query)).rejects.toThrow();
+
+    const item = { contentid: '1', title: '전주 야행', mapx: '127.1', mapy: '35.8' };
+    tourApiGetMock.mockResolvedValueOnce({ response: { body: { items: { item } } } });
+    await expect(PlaceService.getNearbyPlaces(query)).resolves.toMatchObject([{ id: '1', category: 'festival' }]);
+  });
+
   it('maps festival, culture, experience, food, and market backend categories accurately', async () => {
     process.env.NEXT_PUBLIC_API_URL = 'https://api.onmaru.test';
     const base = {

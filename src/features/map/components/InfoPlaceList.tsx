@@ -378,7 +378,7 @@ function BrowsePlaces() {
   }, [isDiscovery, listItems]);
 
   // 지도 영역 목록에는 축제가 거의 없어서, 홈과 같은 전국 축제 데이터를 쓴다.
-  const { data: festivalItems, loading: festivalsLoading } = useFestivals();
+  const { data: festivalItems, loading: festivalsLoading, failed: festivalsFailed, retry: retryFestivals } = useFestivals();
 
   return (
     <div>
@@ -427,6 +427,17 @@ function BrowsePlaces() {
             onSelect={handleSelect}
           />
         </FestivalSection>
+      )}
+
+      {isDiscovery && festivalsFailed && (
+        <InlineError role="status">
+          <HugeiconsIcon icon={AlertCircleIcon} size={15} strokeWidth={2} />
+          <span>축제·기획전을 불러오지 못했어요</span>
+          <RetryBtn type="button" onClick={retryFestivals} aria-label="축제·기획전 다시 시도">
+            <HugeiconsIcon icon={RotateCcwIcon} size={14} strokeWidth={2} />
+            다시 시도
+          </RetryBtn>
+        </InlineError>
       )}
 
       <StickyHeader>

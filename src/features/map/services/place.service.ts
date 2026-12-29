@@ -232,6 +232,11 @@ export class PlaceService {
         ),
       ]);
 
+      // TourApiClient는 실패를 null로 돌려준다. 전부 실패면 빈 결과로 캐시하지 않고 알린다.
+      if (festivalQueries.every((res) => res.status === 'rejected' || !res.value)) {
+        throw new Error('관광공사 API 응답을 받지 못했습니다');
+      }
+
       festivalQueries.forEach((res) => {
         if (res.status !== 'fulfilled' || !res.value) return;
         const raw = res.value?.response?.body?.items?.item;
