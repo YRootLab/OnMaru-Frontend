@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ getNearbyPlaces: vi.fn(), seedWarmth: vi.fn() }));
 
 vi.mock('@/features/map/services/place.service', () => ({
-  PLACE_CATEGORIES: [],
+  PLACE_CATEGORIES: ['festival'],
   PlaceService: { getNearbyPlaces: mocks.getNearbyPlaces },
 }));
 vi.mock('@/features/map/warmth/seed', () => ({ seedWarmth: mocks.seedWarmth }));
@@ -59,5 +59,15 @@ describe('GET /api/map/places', () => {
       items: [{ id: 'place-1', name: '테스트 한옥' }],
       error: { code: 'MAP_PLACES_UNAVAILABLE' },
     });
+  });
+
+  it('does not substitute ordinary places for a failed festival request', async () => {
+    mocks.getNearbyPlaces.mockRejectedValue(new Error('upstream down'));
+    mocks.seedWarmth.mockReturnValue([{ id: 'warmth-1', placeId: 'place-1', placeName: '테스트 한옥', lat: 37.5, lng: 127 }]);
+
+    const response = await GET(new Request('http://localhost/api/map/places?lat=37.5&lng=127&category=festival'));
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({ items: [], degraded: true });
   });
 });
