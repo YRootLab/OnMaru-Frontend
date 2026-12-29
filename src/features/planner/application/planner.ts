@@ -36,7 +36,7 @@ export function appendVisit(page: Page, day: Day, place: Place, stayMin: number,
   };
 }
 
-export async function catchUp(api: Planner, id: string, revision: number, target: number, signal: AbortSignal) {
+export async function catchUp(api: Pick<Planner, 'changes'>, id: string, revision: number, target: number, signal: AbortSignal) {
   while (revision + 1 < target) {
     const changes = await api.changes(id, revision, signal);
     if (!changes.items.every((item, index) => item.revision === revision + index + 1)
