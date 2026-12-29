@@ -1,6 +1,26 @@
 # Playwright CI follow-up to #605
 
-- Deployment run 52586578420 succeeded. Run 52583833330 masked 13 failed tests. CI now starts the built app unless an external test URL is supplied. Check the next Linux run for genuine browser failures.
+- Deployment run 52586578420 succeeded. Run 52583833330 masked 13 failed tests. CI now starts the built app unless an external test URL is supplied. Run 52590926721 reached the app (6 passed, 7 failed). Reconcile Korean locale, journey fixture selection and current UI expectations in #607.
+
+# 2026-12-30 · SEO·보안 후속 정리 및 프로덕션 릴리스
+
+## 배포 결과
+
+- #600과 #605로 `develop`을 `master`에 반영했고 프로덕션 배포가 성공했다. #597은 내용이 이미 #600에 포함된 상태로 머지되어 코드 변화가 없다(최종 `master`: `beccf142`).
+- #600: 플래너·수결첩 지도 인증(#591), 한옥 아카이브 섹션 순서 변경(#596), robots.txt 되돌림(#598).
+- #605: 플래너 오류 화면 재시도 수정(#602), 지도 축제 섹션 복구(#603), 수결첩·플래너 메뉴 통합(#604).
+- 운영 사이트의 홈·한옥·지도·플래너·수결첩·여정이 모두 200으로 응답했다. #600 배포 후 한옥 섹션 순서, `/admin/login`의 noindex, GraphQL 응답도 확인했다.
+
+## 결정 사항
+
+- **robots.txt는 `/api`만 차단한다.** #593에서 `/admin/`, `/dev/`를 추가했다가 #598·#599로 되돌렸다. robots.txt로 막으면 크롤러가 미들웨어의 `X-Robots-Tag: noindex`를 읽지 못하므로 다시 추가하지 않는다.
+- **CodeQL 경고 #415·#416·#417은 오탐으로 닫았다.** `scripts/build-data.mjs`와 `scripts/prepare-vercel-metadata.mjs`의 쓰기 경로는 고정값이거나 검증을 거친다. 근거는 #590의 리뷰 대화에 있다.
+- `release/*` 브랜치는 직접 푸시할 수 없고 PR로만 변경할 수 있다. PR 제목에 `revert:`를 쓰면 PR Validation이 실패하므로 `fix:` 등을 사용한다.
+
+## 확인하지 않은 것
+
+- 배포 후 화면은 HTTP 응답과 HTML로만 확인했다. 모바일 하단 탭과 지도 축제 섹션은 육안 확인이 필요하다.
+- 운영 환경에서 로그인 후 플래너를 생성·저장하는 흐름은 검증하지 않았다.
 
 # Current work: PR #575 review follow-up
 
@@ -81,6 +101,43 @@
 - 2026-12-30 백엔드 인계와 develop 코드 기준으로 플래너 API 연동을 시작했습니다. 운영 쓰기와 인증된 WebSocket 검증에는 전용 계정과 사용자가 직접 만든 테스트 방이 필요합니다.
 
 - `npm run dev:prod-api -- --port 3119` 미리 보기에서 공개 삽화는 HTTP 200 PNG를 반환했습니다. 여행 목록, 전체 지도 개요, 지역 커버리지는 모두 `401 LOGIN_REQUIRED`였습니다. 로케일 플래너 경로는 HTTP 200으로 렌더링됐습니다. 운영 변경 요청과 인증된 소켓은 실행하지 않았습니다.
+
+- FE-1008: Implemented admin-only planner monitoring on the PR #591 baseline. The repository contract and polling tests passed all 13 cases using a standalone Vitest configuration.
+
+  - Admin planner implementation is based on a558d0c591ef5c4d92b1d6fb4341dc6b0fb58756. The package prompt is at its root; admin contains the README, OpenAPI and fixtures. Integration needs the API origin, allowed frontend origin, test accounts, and an authorized Grafana URL if available.
+
+## FE-1008 planner collaboration audit
+
+- Baseline is a558d0c591ef5c4d92b1d6fb4341dc6b0fb58756 from origin/feature/prod-planner-stamp-20261230. Work is isolated on fix/fe1008-planner-collaboration.
+- The planner opens saved trips, displays confirmed visits and previews and saves over HTTP. Socket messages invalidate the schedule. The planner has no integrated map POI or planner cursor surface. The legacy map room has its own connection and sequence.
+- Readiness uses the room welcome, matching plan ready and HTTP revision. Gaps page through history before snapshot recovery. Disconnect rechecks access and disables editing pending reconnection. Room closure or loss of access clears the schedule and stops subscriptions and retries.
+- Live verification requires two dedicated accounts, a private test room and an approved integration origin. Local fixtures use synthetic data and stub sockets.
+
+### Local performance fixture
+
+Run with Node 22.20.0 and the lockfile dependencies. The fixture runs in jsdom on Windows with an Intel Core i7-1255U. It sends 100 identical revision notifications per trial, projects one confirmed visit, and repeats 30 times for each 14- and 60-day trip summary. Both summaries load the same seven-day window used by the planner API. React Profiler counts committed projections and the fixture clock measures elapsed time from first notice to the committed list row. The separate map provider fixture sends 100 pointer updates 10 ms apart and delivers 100 independent cursor batches to a consumer that renders only the pin count.
+
+```powershell
+node node_modules/vitest/vitest.mjs run --config vitest.config.mts src/features/planner/presentation/usePlanner.test.ts -t 'measures duplicate notifications' --maxWorkers=1 --disableConsoleIntercept
+node node_modules/vitest/vitest.mjs run --config vitest.config.mts src/features/map/collaboration/cursorFixture.test.ts --maxWorkers=1 --disableConsoleIntercept
+```
+
+For the baseline, run the same fixture files against a separate checkout of a558d0c5. Compare the JSON emitted by each command. jsdom timings cover in-process projection. Browser paint, map POIs, real socket round trips and mobile timing require a live integration environment.
+
+| Trip summary | Notices per run | Snapshot reads before → after | Projected updates before → after | Non-cursor commits before → after | p50 before → after | p95 before → after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 14 days | 3,000 | 60 → 30 | 30 → 30 | 30 → 30 | 14.11 → 13.77 ms | 34.56 → 29.63 ms |
+| 60 days | 3,000 | 60 → 30 | 30 → 30 | 30 → 30 | 16.26 → 14.68 ms | 33.21 → 23.97 ms |
+
+The baseline run used a byte-identical copy of the a558d0c5 schedule hook, Git blob f2eda04007bc707e339bc61532b6564139aa2d37, in the same worktree and dependency tree. The benchmark sends revision 42 signals only, so it does not invoke the change-history helper. Planner cursor sends are inapplicable. The unchanged legacy map code sent 10 cursor frames and caused 100 pin-count consumer commits per 100 input moves and 100 inbound batches on both runs. The consumer counts commits in a layout effect.
+
+TypeScript, Next.js and Vitest were resolved from a lockfile install in an isolated temporary dependency directory. The original workspace install hit ENOTEMPTY and yielded a mixed Vitest dependency tree, so those runs were discarded.
+
+### Verification commands
+
+- `node node_modules/vitest/vitest.mjs run --config vitest.config.mts src/features/planner/presentation/usePlanner.test.ts src/features/planner/application/planner.test.ts src/features/planner/infrastructure/plannerApi.test.ts src/features/map/collaboration --maxWorkers=1` passed 19 tests across five files. The revised map commit counter also passed in both measurement runs.
+- `node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --module esnext --moduleResolution bundler src/features/planner/application/planner.test.ts` exited 0 and verified the PR #591 failure site. The repository-wide `node node_modules/typescript/bin/tsc --noEmit` was stopped after it failed to return a result during the verification window.
+- `npm run build` found a global Next.js 15.0.3 before the local executable shims were available and was stopped. `node node_modules/next/dist/bin/next build` used Next.js 16.4.6 and exited 1 because Turbopack could not resolve Next.js through the temporary junction outside the workspace root.
 
 ## 2026-12-30 Next.js planner error boundary follow-up
 

@@ -11,7 +11,8 @@ on:
       - master
 
 env:
-  NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+  # Use the repository fixtures, including fixture-need-state, in this build only.
+  NEXT_PUBLIC_API_URL: ''
 
 jobs:
   Playwright:

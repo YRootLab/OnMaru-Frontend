@@ -5,7 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InfoPlaceItem } from '../types';
 import { useMapStore } from '../hooks/useMapStore';
 
-const { listInfoPlaces, loadMapViewport } = vi.hoisted(() => ({ listInfoPlaces: vi.fn(), loadMapViewport: vi.fn() }));
+const { listInfoPlaces, loadMapViewport, useFestivals } = vi.hoisted(() => ({
+  listInfoPlaces: vi.fn(),
+  loadMapViewport: vi.fn(),
+  useFestivals: vi.fn(),
+}));
 
 vi.mock('../services/infoMap.service', () => ({ listInfoPlaces, loadMapViewport }));
 
@@ -19,7 +23,7 @@ vi.mock('./PlaceListItem', () => ({
 
 vi.mock('./feed/LiveNoticeBanner', () => ({ default: () => <div>실시간 한옥 소식</div> }));
 vi.mock('./feed/FestivalExhibitionCarousel', () => ({ default: () => <div>축제·기획전</div> }));
-vi.mock('@/features/journey-curator/hooks/useHomeData', () => ({ useFestivals: () => ({ data: [], loading: false }) }));
+vi.mock('@/features/journey-curator/hooks/useHomeData', () => ({ useFestivals }));
 vi.mock('./feed/SorimaruSpotlightBanner', () => ({ default: () => <div>이번 주 소리마루</div> }));
 vi.mock('./feed/SmartAroundFeed', () => ({ default: () => <div>추천 한옥 명소</div> }));
 
@@ -48,6 +52,7 @@ const item: InfoPlaceItem = {
 describe('InfoPlaceList', () => {
   beforeEach(() => {
     listInfoPlaces.mockReset();
+    useFestivals.mockReturnValue({ data: [], loading: false, failed: false, retry: vi.fn() });
     observerCallback = null;
     vi.stubGlobal('IntersectionObserver', IntersectionObserverStub);
     useMapStore.setState({
@@ -64,6 +69,14 @@ describe('InfoPlaceList', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  it('offers a retry when festivals fail to load', () => {
+    const retry = vi.fn();
+    useFestivals.mockReturnValue({ data: [], loading: false, failed: true, retry });
+    render(<InfoPlaceList />);
+    fireEvent.click(screen.getByRole('button', { name: '축제·기획전 다시 시도' }));
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 
   it('keeps sparse stay results until the visitor expands the map', () => {
