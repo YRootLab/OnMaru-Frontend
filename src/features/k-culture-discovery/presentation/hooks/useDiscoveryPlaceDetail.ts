@@ -10,7 +10,7 @@ export interface UseDiscoveryPlaceDetailResult {
 }
 
 export function useDiscoveryPlaceDetail(placeId: string): UseDiscoveryPlaceDetailResult {
-  const { data, loading, error } = useQuery<{ discoveryPlace: { placeId: string; name: string; address: string; description: string; images: string[]; lat: number | null; lng: number | null } | null }>(GET_DISCOVERY_PLACE, {
+  const { data, loading, error } = useQuery<{ discoveryPlace: { placeId: string; name: string; address: string; description: string; images: string[]; lat: number | null; lng: number | null; saveAvailable: boolean; savedByMe: boolean | null } | null }>(GET_DISCOVERY_PLACE, {
     variables: { id: placeId },
     skip: !placeId,
   });
@@ -31,8 +31,8 @@ export function useDiscoveryPlaceDetail(placeId: string): UseDiscoveryPlaceDetai
         odii: { linked: false, storyCount: 0 },
         placeSummaryPoints: [],
         kContents: { relationCount: 0, href: '' },
-        saveAvailable: false,
-        savedByMe: null,
+        saveAvailable: raw.saveAvailable,
+        savedByMe: raw.savedByMe,
       }
     : null;
 

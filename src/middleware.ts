@@ -47,7 +47,12 @@ export function middleware(request: NextRequest) {
 
   // /api/proxy path traversal 방지: /../ 또는 %2f..%2f 패턴 차단
   if (pathname.startsWith('/api/proxy/') || pathname === '/api/proxy') {
-    const decoded = decodeURIComponent(pathname);
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      return NextResponse.json({ error: 'Bad Request' }, { status: 400 });
+    }
     if (decoded.includes('..')) {
       return NextResponse.json({ error: 'Bad Request' }, { status: 400 });
     }
@@ -98,6 +103,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/proxy/:path*',
     {
       source: '/((?!_next/static|_next/image|favicon.ico).*)',
       missing: [

@@ -1,5 +1,9 @@
 # changelog.md
 
+## PR #575 review follow-up
+
+- Hardened SEO and GraphQL BFF review fixes: detail metadata failures use the existing recovery UI, list resolvers honor bounded pagination and backend counts, and journey stream recovery is invalidated on conversation switch/unmount.
+
 Lightweight human-readable summary of meaningful repository changes. This does not replace Git history.
 
 ## [Unreleased]

@@ -42,6 +42,8 @@ export const typeDefs = `#graphql
   type DiscoveryPlacesPage {
     items: [DiscoveryPlace!]!
     totalCount: Int!
+    hasMore: Boolean!
+    nextCursor: String
   }
 
   type DiscoveryPlaceDetail {
@@ -52,6 +54,13 @@ export const typeDefs = `#graphql
     images: [String!]!
     lat: Float
     lng: Float
+    saveAvailable: Boolean!
+    savedByMe: Boolean
+  }
+
+  type Artist {
+    artistId: ID!
+    name: String!
   }
 
   type Work {
@@ -65,6 +74,8 @@ export const typeDefs = `#graphql
   type WorksPage {
     items: [Work!]!
     totalCount: Int!
+    hasMore: Boolean!
+    nextCursor: String
   }
 
   type WorkDetail {
@@ -75,14 +86,18 @@ export const typeDefs = `#graphql
     artwork: String
     summaryPoints: [String!]!
     officialPageUrl: String
+    englishTitle: String
+    artists: [Artist!]!
+    publicPlaceCount: Int!
+    workTags: [String!]!
   }
 
   type Query {
     hanoks(cursor: String, limit: Int): HanokConnection!
     hanok(id: ID!): HanokDetail
-    discoveryPlaces(topicCode: String, regionCode: String, page: Int): DiscoveryPlacesPage!
+    discoveryPlaces(topicCode: String, regionCode: String, placeRole: String, workId: String, type: String, sort: String, cursor: String, limit: Int): DiscoveryPlacesPage!
     discoveryPlace(id: ID!): DiscoveryPlaceDetail
-    works(topicCode: String, page: Int): WorksPage!
+    works(type: String, q: String, releaseYear: Int, sort: String, cursor: String, limit: Int): WorksPage!
     work(id: ID!): WorkDetail
   }
 

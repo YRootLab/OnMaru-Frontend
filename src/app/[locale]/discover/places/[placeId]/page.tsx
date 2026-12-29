@@ -1,8 +1,17 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import PlaceDetailView from '@/features/k-culture-discovery/presentation/components/PlaceDetailView';
 import JsonLd from '@/shared/components/JsonLd';
 import { buildLocalizedUrl, OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 import { fetchDiscoveryPlaceDetail } from '@/features/k-culture-discovery/infrastructure/discoverySource';
+
+const getPlaceDetailSafely = cache(async (placeId: string) => {
+  try {
+    return await fetchDiscoveryPlaceDetail(placeId);
+  } catch {
+    return null;
+  }
+});
 
 export async function generateMetadata({
   params,
@@ -10,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; placeId: string }>;
 }): Promise<Metadata> {
   const { locale, placeId } = await params;
-  const place = await fetchDiscoveryPlaceDetail(decodeURIComponent(placeId));
+  const place = await getPlaceDetailSafely(decodeURIComponent(placeId));
   if (!place) return { title: '장소 상세 — 탐색마루 | 온마루' };
 
   const image = place.images[0] ?? OG_IMAGE.url;
@@ -34,7 +43,7 @@ export default async function PlaceDetailPage({
 }) {
   const { locale, placeId } = await params;
   const decoded = decodeURIComponent(placeId);
-  const place = await fetchDiscoveryPlaceDetail(decoded);
+  const place = await getPlaceDetailSafely(decoded);
 
   const jsonLd = place
     ? {

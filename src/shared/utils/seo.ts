@@ -43,5 +43,7 @@ export function withLocalizedMetadata(
 }
 
 export const OG_IMAGE = {
-  url: `${BASE_URL}/images/logo/onmaru-logo-dark-charcoal.png`,
+  url: `${BASE_URL}/hanok.png`,
+  width: 1000,
+  height: 475,
 };

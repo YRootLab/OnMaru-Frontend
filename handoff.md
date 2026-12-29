@@ -1,3 +1,10 @@
+# Current work: PR #575 review follow-up
+
+- Verified valid findings and fixed detail SEO fallback, page-scoped metadata, GraphQL pagination and response mapping, request field-count limit, rate-map capacity, proxy matcher/decoding, and journey stream cleanup.
+- Verification passed: 25 focused tests, TypeScript `--noEmit`, touched-file ESLint, and `npm run build` (113 static pages; `/api/graphql`, `/robots.txt`, and `/sitemap.xml` emitted). No live upstream/API smoke test was run.
+- Kept `/admin` crawlable so crawlers can read middleware `X-Robots-Tag: noindex`; `robots.txt` still disallows `/api`. Locale-aware `buildAlternates(pathname, locale)` already exists and public route metadata callers pass `params.locale`.
+- PR #575 remains open against `develop`; existing GitHub inline threads were already resolved. Update the PR description template and recheck CI/review state after publishing this follow-up.
+
 # Current work: PR #576 stamp-book conflict resolution
 
 - Follow-up review verification: ranking withdrawal, server-driven region goal copy, `overflow-x: clip`, and the close ref guard are already present. The medium desktop grid now uses four columns from 1121–1319px; loading cards share the same `StampsGrid`. Native reward dialog key events bypass the stamp modal keyboard handler, with focused coverage added.

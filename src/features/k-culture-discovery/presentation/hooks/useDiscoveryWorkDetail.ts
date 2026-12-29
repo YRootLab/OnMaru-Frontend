@@ -1,6 +1,22 @@
 import { useQuery } from '@apollo/client/react';
 import { GET_WORK } from '@/lib/graphql/queries';
-import type { WorkDetail } from '../../domain/types';
+import type { Artist, WorkDetail, WorkType } from '../../domain/types';
+
+interface WorkDetailQueryData {
+  work: {
+    workId: string;
+    title: string;
+    englishTitle: string | null;
+    type: string;
+    releaseYear: number | null;
+    artwork: string | null;
+    artists: Artist[];
+    publicPlaceCount: number;
+    workTags: string[];
+    summaryPoints: string[];
+    officialPageUrl: string | null;
+  } | null;
+}
 
 export interface UseDiscoveryWorkDetailResult {
   work: WorkDetail | null;
@@ -10,7 +26,7 @@ export interface UseDiscoveryWorkDetailResult {
 }
 
 export function useDiscoveryWorkDetail(workId: string): UseDiscoveryWorkDetailResult {
-  const { data, loading, error } = useQuery<{ work: { workId: string; title: string; type: string; releaseYear: number | null; artwork: string | null; summaryPoints: string[]; officialPageUrl: string | null } | null }>(GET_WORK, {
+  const { data, loading, error } = useQuery<WorkDetailQueryData>(GET_WORK, {
     variables: { id: workId },
     skip: !workId,
   });
@@ -20,13 +36,13 @@ export function useDiscoveryWorkDetail(workId: string): UseDiscoveryWorkDetailRe
     ? {
         workId: raw.workId,
         canonicalTitle: raw.title,
-        englishTitle: null,
-        type: raw.type as import('../../domain/types').WorkType,
+        englishTitle: raw.englishTitle,
+        type: raw.type as WorkType,
         releaseYear: raw.releaseYear ?? null,
-        artists: [],
+        artists: raw.artists,
         workArtwork: raw.artwork ?? null,
-        publicPlaceCount: 0,
-        workTags: [],
+        publicPlaceCount: raw.publicPlaceCount,
+        workTags: raw.workTags,
         summaryPoints: raw.summaryPoints ?? [],
         officialPageUrl: raw.officialPageUrl ?? null,
         metadataSources: [],

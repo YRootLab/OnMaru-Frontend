@@ -47,13 +47,15 @@ export const GET_DISCOVERY_PLACE = gql`
       images
       lat
       lng
+      saveAvailable
+      savedByMe
     }
   }
 `;
 
 export const GET_DISCOVERY_PLACES = gql`
-  query GetDiscoveryPlaces($topicCode: String, $regionCode: String, $page: Int) {
-    discoveryPlaces(topicCode: $topicCode, regionCode: $regionCode, page: $page) {
+  query GetDiscoveryPlaces($topicCode: String, $regionCode: String, $placeRole: String, $workId: String, $type: String, $sort: String, $cursor: String, $limit: Int) {
+    discoveryPlaces(topicCode: $topicCode, regionCode: $regionCode, placeRole: $placeRole, workId: $workId, type: $type, sort: $sort, cursor: $cursor, limit: $limit) {
       items {
         placeId
         name
@@ -63,6 +65,8 @@ export const GET_DISCOVERY_PLACES = gql`
         savedByMe
       }
       totalCount
+      hasMore
+      nextCursor
     }
   }
 `;
@@ -77,6 +81,21 @@ export const GET_WORK = gql`
       artwork
       summaryPoints
       officialPageUrl
+      englishTitle
+      artists { artistId name }
+      publicPlaceCount
+      workTags
+    }
+  }
+`;
+
+export const GET_WORKS = gql`
+  query GetWorks($type: String, $q: String, $releaseYear: Int, $sort: String, $cursor: String, $limit: Int) {
+    works(type: $type, q: $q, releaseYear: $releaseYear, sort: $sort, cursor: $cursor, limit: $limit) {
+      items { workId title type releaseYear artwork }
+      totalCount
+      hasMore
+      nextCursor
     }
   }
 `;

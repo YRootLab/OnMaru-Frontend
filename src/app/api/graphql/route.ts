@@ -29,6 +29,7 @@ function isRateLimited(ip: string): boolean {
 
   const entry = rateMap.get(ip);
   if (!entry || now >= entry.resetAt) {
+    if (!entry && rateMap.size >= MAP_MAX) return true;
     rateMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
     return false;
   }
