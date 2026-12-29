@@ -80,10 +80,23 @@ const fallbackImageFor = (story: SorimaruStorySummary) => {
   return imageSet[seed % imageSet.length];
 };
 
-const isTrustedSorimaruImage = (imageUrl: string) =>
-  /^https?:\/\//i.test(imageUrl) &&
-  !imageUrl.includes('unsplash.com') &&
-  !imageUrl.includes('pixabay.com');
+const isTrustedSorimaruImage = (imageUrl: string) => {
+  try {
+    const parsed = new URL(imageUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    const hostname = parsed.hostname.toLowerCase();
+    const isBlockedHost =
+      hostname === 'unsplash.com' ||
+      hostname.endsWith('.unsplash.com') ||
+      hostname === 'pixabay.com' ||
+      hostname.endsWith('.pixabay.com');
+    return !isBlockedHost;
+  } catch {
+    return false;
+  }
+};
 
 const CardMotionButton = styled(motion.button, { shouldForwardProp: prop => prop !== "$isActive" })<{ $isActive: boolean }>`
   position: relative;

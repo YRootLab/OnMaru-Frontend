@@ -423,7 +423,7 @@ export default function MapPage() {
 
     useMapStore.setState((state) => {
       const existingIdx = state.items.findIndex((it) => it.id === targetId);
-      let nextItems = state.items;
+      let nextItems: typeof state.items;
       if (existingIdx === -1) {
         nextItems = [targetItem, ...state.items];
       } else {

@@ -185,250 +185,171 @@ function resolveShots(model, size) {
   const view = SEASON_VIEWS.find((candidate) => size.width >= candidate.minWidth);
 
   return SHOTS.map((shot) => {
-    if (shot.season)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (shot.season) {
+      const center = [0, model.height / 2, 0];
+      const gap = Math.hypot(...center.map((v, i) => v - view.target[i]));
+
+      const spread = Math.hypot(model.radius, model.height / 2) + gap;
+
+      const halfTan = Math.tan(toRad(view.fov) / 2);
+      const aspect = Math.max(size.width / size.height, 0.1);
+
+      const distance = Math.max(
+        spread / Math.sin(Math.atan(halfTan) * view.fit),
+        spread / Math.sin(Math.atan(halfTan * aspect) * view.fit),
+      );
+
+      const length = Math.hypot(...view.dir);
+      const position = view.dir.map((v, i) => view.target[i] + (v / length) * distance);
+
+      return {
+        p: shot.p,
+        position,
+        target: view.target,
+        fov: view.fov,
+        near: Math.max(0.01, distance / 200),
+        far: distance * 6,
+      };
+    }
+
+    const framed = frameCamera(model, size.width / size.height, {
+      fov: CAMERA_FOV,
+      baseScreenY: BASE_SCREEN_Y,
+      roofScreenY: ROOF_SCREEN_Y,
+      widthFill: WIDTH_FILL,
+      azimuthDeg: shot.azimuthDeg,
+      elevationDeg: shot.elevationDeg,
+      dolly: shot.dolly,
+    });
+
+    return { p: shot.p, fov: CAMERA_FOV, ...framed };
+  });
+}
+
+function cameraAt(shots, p) {
+  let a = shots[0];
+  let b = shots[shots.length - 1];
+
+  for (let i = 0; i < shots.length - 1; i += 1) {
+    if (p >= shots[i].p && p <= shots[i + 1].p) {
+      a = shots[i];
+      b = shots[i + 1];
+      break;
+    }
+  }
+
+  const k = easeInOutCubic(progressIn(p, a.p, b.p));
+
+  return {
+    position: a.position.map((v, i) => lerp(v, b.position[i], k)),
+    target: a.target.map((v, i) => lerp(v, b.target[i], k)),
+    fov: lerp(a.fov, b.fov, k),
+    near: lerp(a.near, b.near, k),
+    far: lerp(a.far, b.far, k),
+  };
+}
+
+function FramedCamera({ position, target, fov, near, far, orbit }) {
+  const camera = useThree((state) => state.camera);
+
+  useEffect(() => {
+    if (camera && position && target && !orbit) {
+      camera.position.set(...position);
+      camera.lookAt(target[0], target[1], target[2]);
+      // eslint-disable-next-line react-hooks/immutability
+      camera.near = near;
+      camera.far = far;
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, position, target, fov, near, far, orbit]);
+
+  return (
+    <PerspectiveCamera makeDefault position={position} fov={fov} near={near} far={far} />
+  );
+}
+
+const SHOW_HANOK = true;
+const CANVAS_FADE_IN = [0.06, 0.10];
+const SHADOW_MAP = 2048;
+const SHADOW_BIAS = -0.0004;
+const SHADOW_EXTENT = 45;
+const SHADOW_FAR = 120;
+const KEY_POSITION = [-15, 25, 20];
+const KEY_COLOR = '#FFF4DC';
+const SUN_AZIMUTH = [0.894, 0.447];
+const SUN_DISTANCE = 40;
+
+const REST_TINT = new THREE.Color(KEY_COLOR);
+const SUMMER_TINT = new THREE.Color('#FFF9E8');
+const WINTER_TINT = new THREE.Color('#FFD9A8');
+
+function sunPositionAt(altitude) {
+  const radians = toRad(altitude);
+  const ground = Math.cos(radians) * SUN_DISTANCE;
+
+  return [SUN_AZIMUTH[0] * ground, Math.sin(radians) * SUN_DISTANCE, SUN_AZIMUTH[1] * ground];
+}
+
+function SunDriver({ lightRef }) {
+  useFrame(() => {
+    const light = lightRef.current;
+    if (!light) return;
+
+    if (sunNow.altitude === null) {
+      light.position.set(...KEY_POSITION);
+      light.color.copy(REST_TINT);
+      return;
+    }
+
+    light.position.set(...sunPositionAt(sunNow.altitude));
+    light.color.copy(SUMMER_TINT).lerp(WINTER_TINT, sunNow.value);
+  });
+
+  return null;
+}
+
+function HanokScene({ stage }) {
+  const { scene } = useGLTF(MODEL_URL);
+  const size = useThree((s) => s.size);
+
+  const assembling = useSceneStore((s) => s.assembling);
+  const devTuner = useSceneStore((s) => s.devTuner);
+
+  const keyLight = useRef(null);
+
+  const model = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(scene);
+    const extent = new THREE.Vector3();
+    box.getSize(extent);
+
+    const rawHeight = Math.max(extent.y, 0.001);
+    const normalizedScale = 10 / rawHeight;
+
+    return {
+      height: 10,
+      radius: (Math.hypot(extent.x, extent.z) / 2) * normalizedScale,
+      footprint: Math.max(extent.x, extent.z) * normalizedScale,
+      normalizedScale,
+    };
+  }, [scene]);
+
+  const shots = useMemo(() => resolveShots(model, size), [model, size]);
+  const view = cameraAt(shots, stage.progress);
+
+  const scale = model.height;
+  const footprint = model.footprint;
+
+  return (
+    <>
+      <FramedCamera
+        position={view.position}
+        target={view.target}
+        fov={view.fov}
+        near={view.near}
+        far={view.far}
+        orbit={stage.orbit}
+      />
 
       {stage.orbit && (
         <>

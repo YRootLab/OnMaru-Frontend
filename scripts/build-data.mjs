@@ -2,6 +2,7 @@
 
 
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import path from 'node:path';
 import {
   searchKeyword,
   searchStay,
@@ -25,6 +26,52 @@ const OUT_DIR = 'public/data';
 const CURATION_PATH = 'data/curation.json';
 const ERRORS_PATH = 'data/build-errors.json';
 const FAILURE_ABORT_RATE = 0.3;
+
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function resolveSafePath(baseDir, ...segments) {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, ...segments);
+  if (resolvedTarget !== resolvedBase && !resolvedTarget.startsWith(`${resolvedBase}${path.sep}`)) {
+    throw new Error(`Unsafe output path outside ${baseDir}: ${resolvedTarget}`);
+  }
+  return resolvedTarget;
+}
+
+function sanitizeFileId(id) {
+  const safe = String(id ?? '').trim();
+  if (!/^[A-Za-z0-9_-]+$/.test(safe)) {
+    throw new Error(`Invalid file identifier: ${safe}`);
+  }
+  return safe;
+}
+
+function sanitizeJsonValue(value) {
+  if (value === null || typeof value === 'boolean' || typeof value === 'string') {
+    return value;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeJsonValue(item));
+  }
+  if (typeof value === 'object') {
+    const clean = Object.create(null);
+    for (const [k, v] of Object.entries(value)) {
+      if (FORBIDDEN_KEYS.has(k) || v === undefined) continue;
+      clean[k] = sanitizeJsonValue(v);
+    }
+    return clean;
+  }
+  return undefined;
+}
+
+async function writeSafeJson(baseDir, relativeSegments, data) {
+  const targetPath = resolveSafePath(baseDir, ...relativeSegments);
+  const sanitized = sanitizeJsonValue(data);
+  await writeFile(targetPath, `${JSON.stringify(sanitized, null, 2)}\n`, 'utf8');
+}
 
 const AREA = {
   1: '서울', 2: '인천', 3: '대전', 4: '대구', 5: '광주', 6: '부산', 7: '울산', 8: '세종',
@@ -592,28 +639,28 @@ async function main() {
     return;
   }
 
-  await mkdir(OUT_DIR, { recursive: true });
-  await mkdir(`${OUT_DIR}/village`, { recursive: true });
-  await mkdir(`${OUT_DIR}/stay`, { recursive: true });
-  await mkdir('data', { recursive: true });
+  await mkdir(resolveSafePath(OUT_DIR), { recursive: true });
+  await mkdir(resolveSafePath(OUT_DIR, 'village'), { recursive: true });
+  await mkdir(resolveSafePath(OUT_DIR, 'stay'), { recursive: true });
+  await mkdir(resolveSafePath('data'), { recursive: true });
 
-  await writeFile(`${OUT_DIR}/meta.json`, `${JSON.stringify(meta, null, 2)}\n`);
-  await writeFile(`${OUT_DIR}/villages.json`, `${JSON.stringify(processedVillages, null, 2)}\n`);
-  await writeFile(`${OUT_DIR}/stays.json`, `${JSON.stringify(processedStays, null, 2)}\n`);
-  await writeFile(`${OUT_DIR}/summary.json`, `${JSON.stringify(stats, null, 2)}\n`);
-  await writeFile(`${OUT_DIR}/monthly.json`, `${JSON.stringify(monthlyCurations, null, 2)}\n`);
-  await writeFile(`${OUT_DIR}/festivals.json`, `${JSON.stringify(filteredFestivals, null, 2)}\n`);
-  await writeFile(ERRORS_PATH, `${JSON.stringify(errors, null, 2)}\n`);
+  await writeSafeJson(OUT_DIR, ['meta.json'], meta);
+  await writeSafeJson(OUT_DIR, ['villages.json'], processedVillages);
+  await writeSafeJson(OUT_DIR, ['stays.json'], processedStays);
+  await writeSafeJson(OUT_DIR, ['summary.json'], stats);
+  await writeSafeJson(OUT_DIR, ['monthly.json'], monthlyCurations);
+  await writeSafeJson(OUT_DIR, ['festivals.json'], filteredFestivals);
+  await writeSafeJson('data', [path.basename(ERRORS_PATH)], errors);
 
 
   console.log('개별 상세 파일(village/{id}.json, stay/{id}.json) 저장 중...');
   for (const v of processedVillages) {
     const nearby = await enrichNearby(v);
-    await writeFile(`${OUT_DIR}/village/${v.id}.json`, `${JSON.stringify({ ...v, nearby }, null, 2)}\n`);
+    await writeSafeJson(OUT_DIR, ['village', `${sanitizeFileId(v.id)}.json`], { ...v, nearby });
   }
   for (const s of processedStays) {
     const nearby = await enrichNearby(s);
-    await writeFile(`${OUT_DIR}/stay/${s.id}.json`, `${JSON.stringify({ ...s, nearby }, null, 2)}\n`);
+    await writeSafeJson(OUT_DIR, ['stay', `${sanitizeFileId(s.id)}.json`], { ...s, nearby });
   }
 
   console.log(`\n✅ 성공적으로 ${OUT_DIR}/ 디렉토리에 데이터 생성을 완료했습니다!`);

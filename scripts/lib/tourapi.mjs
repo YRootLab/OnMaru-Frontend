@@ -22,9 +22,14 @@ export function getCallStats() {
 
 
 export function stripTags(s) {
-  return String(s ?? '')
-    .replace(/<\s*(br|\/p|\/div|\/li)[^>]*>/gi, ' ')
-    .replace(/<[^>]*>/g, '')
+  let result = String(s ?? '').replace(/<\s*(br|\/p|\/div|\/li)[^>]*>/gi, ' ');
+  let prev;
+  do {
+    prev = result;
+    result = result.replace(/<[^>]*>/g, '');
+  } while (result !== prev);
+  return result
+    .replace(/[<>]/g, '')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&[a-z]+;/gi, '')
     .replace(/\s+/g, ' ')
