@@ -1,5 +1,7 @@
 # Current work: PR #576 stamp-book conflict resolution
 
+- Follow-up review verification: ranking withdrawal, server-driven region goal copy, `overflow-x: clip`, and the close ref guard are already present. The medium desktop grid now uses four columns from 1121–1319px; loading cards share the same `StampsGrid`. Native reward dialog key events bypass the stamp modal keyboard handler, with focused coverage added.
+- Re-run stamp tests, TypeScript, touched-file ESLint, and production build; then push the reviewed follow-up and resolve the new open PR thread after validation.
 - Branch: `feature/stamp-book-figma` (`f326b63f`), based on the earlier `develop` revision `50e7993c`.
 - Merged current `origin/develop` (`4e1a54ff`) to bring the branch current with the merged SEO work. The Figma layout remains, while stamp cards use the current server-code color/gray SVG manifest and retain login, eligibility, reward, and ranking flows.
 - The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed. Merge commit `213e8516` is pushed, and GitHub reports no branch conflicts.

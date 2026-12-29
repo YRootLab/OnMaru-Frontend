@@ -11,7 +11,7 @@ import type { StampDef } from '../types';
 import { meok, surface } from '@/design-system/tokens';
 import { stampAudio } from '../utils/sound';
 import { compactStampName, getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
-import { trapDialogTab } from '../presentation/trapDialogTab';
+import { originatedInsideOpenNativeDialog, trapDialogTab } from '../presentation/trapDialogTab';
 import { Link } from '@/i18n/navigation';
 
 
@@ -301,6 +301,7 @@ export default function StampSealAnimation({
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (originatedInsideOpenNativeDialog(event)) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         handleClose();

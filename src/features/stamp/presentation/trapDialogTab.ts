@@ -34,3 +34,7 @@ export function trapDialogTab(
 
   return false;
 }
+
+export function originatedInsideOpenNativeDialog(event: KeyboardEvent): boolean {
+  return event.target instanceof Element && event.target.closest('dialog[open]') !== null;
+}

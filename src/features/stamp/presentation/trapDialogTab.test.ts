@@ -1,10 +1,33 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { trapDialogTab } from "./trapDialogTab";
+import { originatedInsideOpenNativeDialog, trapDialogTab } from "./trapDialogTab";
 
 afterEach(() => document.body.replaceChildren());
 
 describe("trapDialogTab", () => {
+  it("does not intercept key events from an open native dialog", () => {
+    const nativeDialog = document.createElement("dialog");
+    nativeDialog.setAttribute("open", "");
+    const button = document.createElement("button");
+    nativeDialog.append(button);
+    document.body.append(nativeDialog);
+
+    const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true });
+    button.dispatchEvent(event);
+
+    expect(originatedInsideOpenNativeDialog(event)).toBe(true);
+  });
+
+  it("does not classify events outside an open native dialog as dialog events", () => {
+    const button = document.createElement("button");
+    document.body.append(button);
+
+    const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true });
+    button.dispatchEvent(event);
+
+    expect(originatedInsideOpenNativeDialog(event)).toBe(false);
+  });
+
   it("wraps Shift+Tab from the first control to the last control", () => {
     const dialog = document.createElement("div");
     const first = document.createElement("button");

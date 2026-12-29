@@ -560,6 +560,10 @@ const StampsGrid = styled.div`
   gap: 17px 2px;
   padding-top: 15px;
 
+  @media (min-width: 1121px) and (max-width: 1319px) {
+    grid-template-columns: repeat(4, minmax(112px, 1fr));
+  }
+
   @media (max-width: 820px) {
     grid-template-columns: repeat(4, minmax(112px, 1fr));
   }
