@@ -40,6 +40,13 @@ export function useSchedule(api: Planner, trip: Trip, anchor?: string) {
     let timer: ReturnType<typeof setTimeout>;
     let close: (() => void) | undefined;
 
+    const stop = () => {
+      controller.abort();
+      clearTimeout(timer);
+      close?.();
+      close = undefined;
+    };
+
     const read = async (minimum = 0) => {
       target = Math.max(target, minimum);
       dirty = true;
@@ -50,15 +57,17 @@ export function useSchedule(api: Planner, trip: Trip, anchor?: string) {
           dirty = false;
           if (revision && target > revision + 1) {
             try { await catchUp(api, trip.planId, revision, target, signal); } catch {
-              if (signal.aborted) return;
+              // A fresh snapshot is authoritative when change history is unavailable.
             }
+            if (signal.aborted) return;
           }
           const next = await api.read(trip.planId, anchor, signal);
           if (signal.aborted) return;
           if (next.roomId !== trip.roomId || next.meta.planId !== trip.planId
             || next.meta.planRevision < revision) throw new Error('Invalid plan snapshot');
+          if (next.meta.planRevision < target) continue;
+          if (next.meta.planRevision !== revision || revision === 0) setPage(next);
           revision = next.meta.planRevision;
-          setPage(next);
           setError('');
           setReady(hasReady && revision >= target);
         }
@@ -68,26 +77,35 @@ export function useSchedule(api: Planner, trip: Trip, anchor?: string) {
         setReady(false);
         const code = (failure as { status?: number } | null)?.status;
         if (code === 401 || code === 403 || code === 404 || code === 410) {
-          controller.abort();
-          clearTimeout(timer);
-          close?.();
+          stop();
           setPage(undefined);
         }
       } finally { reading = false; }
     };
 
     const connect = () => {
+      if (signal.aborted) return;
+      let disconnected = false;
       close = api.subscribe(trip, message => {
-        if (signal.aborted) return;
-        if (message.type === 'closed') {
+        if (signal.aborted || disconnected) return;
+        if (message.type === 'ended') {
+          stop();
+          setPage(undefined);
+          setReady(false);
+          setError('This planner room is no longer available.');
+        } else if (message.type === 'closed') {
+          disconnected = true;
           hasReady = false;
           setReady(false);
+          close?.();
+          close = undefined;
           if (attempts < 5) timer = setTimeout(connect, 1000 * 2 ** attempts++);
+          void read();
         } else if (message.type === 'ready') {
           hasReady = true;
           attempts = 0;
           void read(message.revision);
-        } else if (hasReady && message.revision > revision) {
+        } else if (hasReady && message.revision > revision && (!reading || message.revision > target)) {
           setReady(false);
           void read(message.revision);
         }
@@ -100,11 +118,7 @@ export function useSchedule(api: Planner, trip: Trip, anchor?: string) {
     };
     connect();
     void read();
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-      close?.();
-    };
+    return stop;
   }, [api, trip, anchor]);
   return { page, error, ready, refresh: (revision?: number) => refresh.current(revision) };
 }

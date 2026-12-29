@@ -1,5 +1,11 @@
 # improvements.md
 
+## FE-1008 collaboration follow-up
+
+- Verify two-account list and map parity, event-before-receipt behavior and reconnect in a private integration room. Planner POIs, focus, leases and map cursor integration remain open.
+- The legacy map provider replaces cursor batches and updates all consumers of the shared context. Its throttle can suppress the pointer-leave clear message. Check member-keyed merging, expiry and independent cursor subscriptions before using it for planner cursors.
+- Collect browser and mobile latency, LCP and two-account projection timings with the agreed fixture and network conditions.
+
 Backlog for follow-up improvements that are useful but not required to resume the current session.
 
 ## Open

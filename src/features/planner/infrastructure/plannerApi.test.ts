@@ -45,8 +45,12 @@ describe('production planner adapter', () => {
       socket.sendFrame('PLAN_CHANGED', { planId: 'other-trip', revision: 42 });
       socket.sendFrame('PLAN_HEAD', { planId: 'selected-trip', revision: 43 });
       expect(receive.mock.calls).toEqual([[{ type: 'ready', revision: 41 }], [{ type: 'head', revision: 43 }]]);
+      socket.sendFrame('EVENT', { eventType: 'ROOM_CLOSED', seq: 50 });
+      expect(receive).toHaveBeenLastCalledWith({ type: 'ended' });
       close();
       expect(socket.close).toHaveBeenCalledOnce();
+      socket.sendFrame('PLAN_HEAD', { planId: 'selected-trip', revision: 44 });
+      expect(receive).toHaveBeenCalledTimes(3);
     } finally {
       vi.unstubAllGlobals();
     }
