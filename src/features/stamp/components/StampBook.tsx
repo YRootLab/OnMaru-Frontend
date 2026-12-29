@@ -36,6 +36,10 @@ const Root = styled.main`
   background: #ffffff;
   color: ${TEXT};
   font-family: var(--font-ui);
+
+  /* 전역 헤더(top 14px + 46px) 자리 */
+  @media (min-width: 768px) { padding-top: 66px; }
+
   .stamp-card-skeleton {
     width: 100%;
     min-height: 176px;
@@ -48,12 +52,6 @@ const Root = styled.main`
 
   @media (max-width: 900px) {
     .stamp-card-skeleton { min-height: 116px; padding-top: 0; gap: 4px; }
-    [data-stamp-nav] { height: 58px; }
-    [data-stamp-nav-inner] { gap: 0; padding: 0 16px; }
-    [data-stamp-nav-links] { display: flex; flex: 1; justify-content: center; }
-    [data-stamp-nav-links] > :not(:first-child), [data-stamp-profile] { display: none; }
-    [data-stamp-nav-links] > :first-child { min-width: 0; padding: 0 6px; }
-    [data-stamp-activity] { display: inline-flex; min-width: 0; padding: 0 12px; }
     [data-stamp-layout] {
       min-height: 0;
       grid-template-columns: minmax(0, 1fr);
@@ -97,117 +95,6 @@ const Root = styled.main`
   @media (max-width: 560px) {
     [data-stamp-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-`;
-
-const TopNav = styled.nav`
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  width: 100%;
-  height: 64px;
-  border-bottom: 1px solid ${DIVIDER};
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(14px);
-`;
-
-const NavInner = styled.div`
-  width: min(100%, 1320px);
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 22px;
-  display: flex;
-  align-items: center;
-  gap: 34px;
-`;
-
-const BrandLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: ${TEXT};
-  font-size: 18px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-`;
-
-const BrandMark = styled(Image)`
-  width: 54px;
-  height: 54px;
-  object-fit: contain;
-`;
-
-const NavLinks = styled.div`
-  height: 100%;
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-
-  @media (max-width: 720px) {
-    display: none;
-  }
-`;
-
-const NavLink = styled(Link)`
-  position: relative;
-  min-width: 100px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: ${GREEN};
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-
-  &::after {
-    content: '';
-    position: absolute;
-    right: 14px;
-    bottom: 0;
-    left: 14px;
-    height: 0;
-    background: ${BRIGHT_GREEN};
-  }
-
-  &[aria-current='page']::after { height: 4px; }
-
-  &:hover {
-    background: #f8f8f7;
-  }
-`;
-
-const NavActions = styled.div`
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 52px;
-`;
-
-const ActivityLink = styled(Link)`
-  min-width: 110px;
-  height: 44px;
-  padding: 0 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: #eaf7ef;
-  color: ${GREEN};
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-
-  @media (max-width: 720px) {
-    display: none;
-  }
-`;
-
-const ProfileLink = styled(Link)`
-  position: relative;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
 `;
 
 const Layout = styled.div`
@@ -595,33 +482,6 @@ const RetryButton = styled.button`
   cursor: pointer;
 `;
 
-function StampBookNav({ onOpenRewards }: { onOpenRewards?: () => void }) {
-  return (
-    <TopNav data-stamp-nav aria-label="수결첩 내비게이션">
-      <NavInner data-stamp-nav-inner>
-        <BrandLink href="/" aria-label="온마루 홈">
-          <BrandMark src="/logo.png" alt="" width={54} height={54} priority />
-          <span>온마루</span>
-        </BrandLink>
-        <NavLinks data-stamp-nav-links>
-          <NavLink href="/stamps" aria-current="page">수결첩</NavLink>
-          <NavLink href="/journey">여행 플래너</NavLink>
-          {onOpenRewards && <NavLink href="#stamp-rewards" onClick={(event) => {
-            event.preventDefault();
-            onOpenRewards();
-          }}>방문 선물함</NavLink>}
-        </NavLinks>
-        <NavActions>
-          <ActivityLink data-stamp-activity href="/mypage">여행과 활동</ActivityLink>
-          <ProfileLink data-stamp-profile href="/mypage" aria-label="마이페이지">
-            <Image src="/images/stamps/lantern-oni.png" alt="" fill sizes="42px" />
-          </ProfileLink>
-        </NavActions>
-      </NavInner>
-    </TopNav>
-  );
-}
-
 interface StampBookViewProps {
   collection: StampCollectionView;
   activeModalStamp: StampDef | null;
@@ -672,7 +532,6 @@ export function StampBookView({
 
   return (
     <Root aria-busy={loading || undefined}>
-      <StampBookNav onOpenRewards={onOpenRewards} />
       <Layout data-stamp-layout>
         <Sidebar data-stamp-sidebar>
           <div data-stamp-intro>
@@ -864,7 +723,6 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
   if (!effectiveCatalog || viewState === 'catalog-error') {
     return (
       <Root>
-        <StampBookNav />
         <ErrorShell>
           <OniSearchEmpty
             size="md"
@@ -884,7 +742,6 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
   if (viewState === 'book-error') {
     return (
       <Root>
-        <StampBookNav />
         <ErrorShell>
           <OniSearchEmpty
             size="md"

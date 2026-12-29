@@ -77,3 +77,9 @@
 - 2026-12-30 백엔드 인계와 develop 코드 기준으로 플래너 API 연동을 시작했습니다. 운영 쓰기와 인증된 WebSocket 검증에는 전용 계정과 사용자가 직접 만든 테스트 방이 필요합니다.
 
 - `npm run dev:prod-api -- --port 3119` 미리 보기에서 공개 삽화는 HTTP 200 PNG를 반환했습니다. 여행 목록, 전체 지도 개요, 지역 커버리지는 모두 `401 LOGIN_REQUIRED`였습니다. 로케일 플래너 경로는 HTTP 200으로 렌더링됐습니다. 운영 변경 요청과 인증된 소켓은 실행하지 않았습니다.
+
+## 2026-12-30 Next.js planner error boundary follow-up
+
+- PR #591 has merged to develop. Follow-up review found that the planner error.tsx uses reset, while the installed Next.js 16.4.6 file-convention guide specifies retry.
+- Changed the fallback button to call retry. The full production build passed with the fix; the standalone type check and focused planner, stamp, and header checks also passed before isolating the follow-up branch.
+- Authenticated edits and socket behavior still require dedicated accounts and a user-created room.
