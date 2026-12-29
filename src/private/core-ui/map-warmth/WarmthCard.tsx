@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { LandmarkIcon, Home01Icon, UtensilsIcon, Coffee01Icon, ShoppingBag01Icon, FlameIcon, ChevronRightIcon, ChevronUpIcon, ChevronDownIcon } from '@hugeicons/core-free-icons'
+import { LandmarkIcon, Home01Icon, UtensilsIcon, Coffee01Icon, ShoppingBag01Icon, FlameIcon, ChevronUpIcon, ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, darkPalette, meok, surface, typographyRole } from '@/design-system/tokens';
 import { OniAvatar } from '@/features/profile/OniAvatar';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
@@ -229,76 +229,6 @@ const HelpfulButton = styled.button<{ $active: boolean }>`
   }
 `;
 
-
-const RelatedPlaceBox = styled.div`
-  margin-top: 12px;
-  padding: 10px 12px;
-  background: ${surface.light.card};
-  border-radius: 14px;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  transition: all 0.15s ease;
-
-  &:hover {
-    background: ${surface.light.base};
-    transform: translateY(-1px);
-  }
-
-  [data-theme='dark'] & {
-    background: ${surface.dark.app};
-
-    &:hover {
-      background: ${surface.dark.surface};
-    }
-  }
-`;
-
-const RelatedLeft = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-`;
-
-const RelatedThumb = styled.div`
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: ${meok[200]};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: ${meok[700]};
-  flex-shrink: 0;
-
-  [data-theme='dark'] & {
-    background: ${surface.dark.card};
-    color: ${meok[400]};
-  }
-`;
-
-const RelatedInfo = styled.div`
-  min-width: 0;
-`;
-
-const RelatedName = styled.h5`
-  margin: 0;
-  font-size: ${typographyRole.label.fontSize};
-  font-weight: 500;
-  color: ${meok[900]};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const RelatedMeta = styled.span`
-  font-size: ${typographyRole.label.fontSize};
-  color: ${meok[500]};
-`;
-
 function renderCategoryIcon(type: string) {
   if (type.includes('숙소') || type.includes('스테이') || type.includes('고택')) {
     return <HugeiconsIcon icon={Home01Icon} size={18} strokeWidth={2} />;
@@ -384,7 +314,7 @@ export default function WarmthCard({ review, onHover }: WarmthCardProps) {
       onMouseLeave={() => onHover?.(null)}
     >
       {}
-      <PlaceHeader>
+      <PlaceHeader onClick={handleGoToDetail} role="button" aria-label="장소 상세 정보 보기">
         <CategoryIconBox>{renderCategoryIcon(review.placeType)}</CategoryIconBox>
         <PlaceHeaderInfo>
           <PlaceTitleRow>
@@ -478,18 +408,6 @@ export default function WarmthCard({ review, onHover }: WarmthCardProps) {
           <span>따뜻해요 {helpfulCount > 0 ? helpfulCount : ''}</span>
         </HelpfulButton>
       </FooterMeta>
-
-      {}
-      <RelatedPlaceBox onClick={handleGoToDetail} role="button" aria-label="장소 상세 정보 보기">
-        <RelatedLeft>
-          <RelatedThumb>{renderCategoryIcon(review.placeType)}</RelatedThumb>
-          <RelatedInfo>
-            <RelatedName>{review.placeName}</RelatedName>
-            <RelatedMeta>{review.placeType}</RelatedMeta>
-          </RelatedInfo>
-        </RelatedLeft>
-        <HugeiconsIcon icon={ChevronRightIcon} size={16} strokeWidth={2} color={lightPalette.hwanggeum[400]} />
-      </RelatedPlaceBox>
     </CardWrapper>
   );
 }
