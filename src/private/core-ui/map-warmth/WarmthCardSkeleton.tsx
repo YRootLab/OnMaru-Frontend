@@ -154,13 +154,6 @@ const HelpfulBtnSkeleton = styled(SkeletonBase)`
   border-radius: 9999px;
 `;
 
-const RelatedPlaceSkeleton = styled(SkeletonBase)`
-  margin-top: 12px;
-  height: 56px;
-  border-radius: 14px;
-  width: 100%;
-`;
-
 export function WarmthCardSkeleton() {
   return (
     <CardSkeletonWrapper aria-hidden="true" data-testid="warmth-card-skeleton">
@@ -196,7 +189,6 @@ export function WarmthCardSkeleton() {
         <HelpfulBtnSkeleton />
       </FooterSkeleton>
 
-      <RelatedPlaceSkeleton />
     </CardSkeletonWrapper>
   );
 }

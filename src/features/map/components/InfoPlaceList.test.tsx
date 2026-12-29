@@ -19,6 +19,7 @@ vi.mock('./PlaceListItem', () => ({
 
 vi.mock('./feed/LiveNoticeBanner', () => ({ default: () => <div>실시간 한옥 소식</div> }));
 vi.mock('./feed/FestivalExhibitionCarousel', () => ({ default: () => <div>축제·기획전</div> }));
+vi.mock('@/features/journey-curator/hooks/useHomeData', () => ({ useFestivals: () => ({ data: [], loading: false }) }));
 vi.mock('./feed/SorimaruSpotlightBanner', () => ({ default: () => <div>이번 주 소리마루</div> }));
 vi.mock('./feed/SmartAroundFeed', () => ({ default: () => <div>추천 한옥 명소</div> }));
 
