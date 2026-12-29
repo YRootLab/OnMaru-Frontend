@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('desktop navigation keeps enlarged icons and labels on one visual center', async ({ page }) => {
+test('desktop navigation keeps icons and labels on one visual center', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('onmaru-color-mode', 'dark'));
   await page.goto('/sorimaru');
 
@@ -9,7 +9,7 @@ test('desktop navigation keeps enlarged icons and labels on one visual center', 
 
   const navigationMetrics = await navigationLink.evaluate((node) => {
     const icon = node.querySelector('svg') as SVGElement;
-    const label = node.querySelector('span > span') as HTMLElement;
+    const label = node.querySelector('span > span:last-child') as HTMLElement;
     const iconRect = icon.getBoundingClientRect();
     const labelRect = label.getBoundingClientRect();
     return {
@@ -20,9 +20,9 @@ test('desktop navigation keeps enlarged icons and labels on one visual center', 
     };
   });
 
-  expect(navigationMetrics.fontSize).toBe('14px');
+  expect(navigationMetrics.fontSize).toBe('13px');
   expect(navigationMetrics.iconWidth).toBeGreaterThanOrEqual(15);
-  expect(navigationMetrics.iconCenterOffset).toBeCloseTo(-2, 1);
+  expect(navigationMetrics.iconCenterOffset).toBeCloseTo(0, 1);
 
   const loginButton = page.getByRole('link', { name: '로그인' });
   const loginMetrics = await loginButton.evaluate((node) => {
@@ -60,6 +60,6 @@ test('desktop navigation keeps enlarged icons and labels on one visual center', 
   expect(loginMetrics.arrowWidth).toBeGreaterThanOrEqual(16);
   expect(loginMetrics.leadingSpacing).toBeGreaterThanOrEqual(15);
   expect(Math.abs(loginMetrics.leadingSpacing - loginMetrics.trailingSpacing)).toBeLessThanOrEqual(1.5);
-  expect(loginMetrics.labelCenterOffset).toBeCloseTo(2, 1);
-  expect(loginMetrics.iconCenterOffset).toBeCloseTo(2, 1);
+  expect(loginMetrics.labelCenterOffset).toBeCloseTo(0, 1);
+  expect(loginMetrics.iconCenterOffset).toBeCloseTo(0, 1);
 });

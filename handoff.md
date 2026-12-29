@@ -1,3 +1,7 @@
+# Playwright CI follow-up to #605
+
+- Deployment run 52586578420 succeeded. Run 52583833330 masked 13 failed tests. CI now starts the built app unless an external test URL is supplied. Run 52590926721 reached the app (6 passed, 7 failed). Reconcile Korean locale, journey fixture selection and current UI expectations in #607.
+
 # 2026-12-30 · SEO·보안 후속 정리 및 프로덕션 릴리스
 
 ## 배포 결과

@@ -41,12 +41,14 @@ test('hanok card reveal remains visible in light mode and scales down in dark mo
   ).toBe('none');
 });
 
-test('the archive explanation button stays still when its card is hovered', async ({ page }) => {
+test('the archive card keeps its title in place on hover', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('onmaru-color-mode', 'light'));
   await page.goto('/hanok', { waitUntil: 'domcontentloaded' });
 
   const card = page.locator('[data-reveal-card]').first();
-  const button = card.getByText('도감 해설 보기');
+  await expect(card).toHaveRole('button');
+  const title = card.locator('.luxe-title');
+  await expect(title).toBeVisible();
   await expect(async () => {
     await card.scrollIntoViewIfNeeded();
   }).toPass();
@@ -54,11 +56,11 @@ test('the archive explanation button stays still when its card is hovered', asyn
   await page.waitForTimeout(700);
 
   const beforeCard = await card.boundingBox();
-  const before = await button.boundingBox();
+  const before = await title.boundingBox();
   await card.hover();
   await page.waitForTimeout(250);
   const afterCard = await card.boundingBox();
-  const after = await button.boundingBox();
+  const after = await title.boundingBox();
 
   expect(beforeCard).not.toBeNull();
   expect(afterCard).not.toBeNull();

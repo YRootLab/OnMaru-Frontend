@@ -22,7 +22,7 @@ test('home, Hanokmaru, and Sorimaru share the same section heading treatment', a
     name: '지금 한옥은 어디에 남아 있을까?',
   });
   const introAccent = page.getByText('지금 한옥', { exact: true });
-  const introKicker = page.getByText(/사라지기 전에 기록한다 · 전국 \d+곳/);
+  const introLead = introHeading.locator('xpath=following-sibling::p[1]');
   const [introStyle, archiveStyle] = await Promise.all([
     introHeading.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -34,7 +34,8 @@ test('home, Hanokmaru, and Sorimaru share the same section heading treatment', a
   expect(introStyle.fontSize).toBe(archiveStyle.fontSize);
   expect(introStyle.backgroundImage).toContain('linear-gradient');
   await expect(introAccent).toHaveCSS('color', 'rgb(255, 85, 0)');
-  await expect(introKicker).toHaveCSS('color', 'rgb(139, 149, 161)');
+  await expect(introLead).toBeVisible();
+  await expect(introLead).toHaveCSS('font-weight', '400');
 
   await page.goto('/sorimaru', { waitUntil: 'domcontentloaded' });
   await expect(
