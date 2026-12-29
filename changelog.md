@@ -1,5 +1,9 @@
 # changelog.md
 
+## Production stamp eligibility
+
+- Map details use the public catalog place ID for eligibility and show an unavailable message when the API declines check-in. Eligible places use the existing login-gated check-in flow.
+
 ## PR #575 review follow-up
 
 - Hardened SEO and GraphQL BFF review fixes: detail metadata failures use the existing recovery UI, list resolvers honor bounded pagination and backend counts, and journey stream recovery is invalidated on conversation switch/unmount.

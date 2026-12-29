@@ -62,3 +62,12 @@
 - Changes are in `src/shared/components/Header/Header.tsx` and `src/shared/components/Header/GlobalMobileTabs.tsx` on `fix/stamp-book-stale-mock-session-verify`.
 - Targeted ESLint and TypeScript passed. The production build passed, and Playwright verified visible stamp navigation on `/ko/stamps` at 1280px and 390px against the restarted port 3001 server.
 - The first PR CI run caught the desktop header alignment test's stale five-item expectation after adding the stamp link; the test now expects six items and asserts the stamp navigation entry. Removed the unused `SearchAreaIcon` import identified by CodeQL.
+
+## 2026-12-30 production stamp integration
+
+- Reviewed the supplied README, stamp guide, OpenAPI and examples against develop commit 04df368a. The existing repository already implements the plural eligibility query and the authenticated, CSRF-protected check-in request.
+- Ran the supplied public eligibility probe at 01:33 KST. The production map returned 20 HANOK places each in Jeonju and Seoul. Eligibility returned HTTP 200 with 40 NOT_ELIGIBLE results and zero eligible candidates in those samples. The payload matched the contract. The catalog classification and stamp eligibility differed for the sampled places. The backend cause is unverified.
+- Started npm run dev:prod-api -- --port 3118. The same-origin production proxy returned HTTP 200 for the map sample and stamp catalog. The catalog returned schema 1.3 with 12 stamps.
+- Focused Vitest run passed 77 tests across 23 files. Live check-in and stamp awards remain unverified because no eligible test place or authorized test account and setup were provided. Verification used public GETs only.
+- Chromium confirmed the unavailable message and absent check-in action on two map loads for an ID drawn from the live Jeonju list. The stamp book showed the live catalog stamp with its guest login label. A gray stamp asset returned 500 during the initial Next compilation and returned 200 on retry. Targeted ESLint passed.
+- TypeScript passed on rerun after Next generated its route types.
