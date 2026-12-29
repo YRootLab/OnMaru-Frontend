@@ -169,3 +169,11 @@ Backlog for follow-up improvements that are useful but not required to resume th
 - 플래너 운영 검증에는 전용 테스트 계정 2개와 사용자가 만든 비공개 방이 필요합니다. 편집 순서, 충돌, 응답 유실 재시도, 재접속, revision 복구를 확인해야 합니다. 남은 화면 연동은 방 생성·초대, 임대 기반 이동·메모, 검토·내보내기, AI 대화, 일기입니다.
 
 - FE-1008 integration follow-up: Verify admin planner polling and Bearer reauthentication against the integration API with supplied admin, editor and member accounts. Capture the four service states and sanitized request IDs for failures. Add a Grafana link when an authorized URL is supplied.
+
+## 2026-12-30 릴리스 후속 과제
+
+- 한옥 페이지의 `id="hanok-seasons"` 중복 제거: `HanokArchive.tsx`의 `HanokSectionFrame`과 `SeasonGateway.tsx`가 같은 id를 쓴다. 섹션 순서 변경(#596) 이전부터 있던 문제다.
+- `NEXT_PUBLIC_KAKAO_CLIENT_ID` 정리: 서버 라우트 `src/app/api/sorimaru/image/route.ts`가 사용하므로 바로 삭제하면 안 된다. 서버 전용 `KAKAO_MAP_KEY`가 로컬과 Vercel에 설정됐는지 확인하고 코드를 바꾼 뒤 제거한다.
+- `NEXT_PUBLIC_SORIMARU_API_KEY` 정리: 앱 코드에서는 쓰지 않지만 `scripts/validate-env-contract.mjs`가 Odii 키의 별칭으로 인정한다. `ODII_API_KEY`를 설정한 뒤 제거한다.
+- 카카오 개발자 콘솔에서 지도 키의 허용 도메인이 `onmaru.site`와 `www.onmaru.site`로 제한됐는지 확인한다.
+- `master`에서 계속 실패하는 워크플로 8개를 점검한다: `require-checks`, `performance-regression`, `slack-notification`, `label-manager`, `label-colors`, `env-contract`, `issue-labeler`, `draft-release`.

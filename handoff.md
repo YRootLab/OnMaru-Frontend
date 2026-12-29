@@ -1,3 +1,23 @@
+# 2026-12-30 · SEO·보안 후속 정리 및 프로덕션 릴리스
+
+## 배포 결과
+
+- #600과 #605로 `develop`을 `master`에 반영했고 프로덕션 배포가 성공했다. #597은 내용이 이미 #600에 포함된 상태로 머지되어 코드 변화가 없다(최종 `master`: `beccf142`).
+- #600: 플래너·수결첩 지도 인증(#591), 한옥 아카이브 섹션 순서 변경(#596), robots.txt 되돌림(#598).
+- #605: 플래너 오류 화면 재시도 수정(#602), 지도 축제 섹션 복구(#603), 수결첩·플래너 메뉴 통합(#604).
+- 운영 사이트의 홈·한옥·지도·플래너·수결첩·여정이 모두 200으로 응답했다. #600 배포 후 한옥 섹션 순서, `/admin/login`의 noindex, GraphQL 응답도 확인했다.
+
+## 결정 사항
+
+- **robots.txt는 `/api`만 차단한다.** #593에서 `/admin/`, `/dev/`를 추가했다가 #598·#599로 되돌렸다. robots.txt로 막으면 크롤러가 미들웨어의 `X-Robots-Tag: noindex`를 읽지 못하므로 다시 추가하지 않는다.
+- **CodeQL 경고 #415·#416·#417은 오탐으로 닫았다.** `scripts/build-data.mjs`와 `scripts/prepare-vercel-metadata.mjs`의 쓰기 경로는 고정값이거나 검증을 거친다. 근거는 #590의 리뷰 대화에 있다.
+- `release/*` 브랜치는 직접 푸시할 수 없고 PR로만 변경할 수 있다. PR 제목에 `revert:`를 쓰면 PR Validation이 실패하므로 `fix:` 등을 사용한다.
+
+## 확인하지 않은 것
+
+- 배포 후 화면은 HTTP 응답과 HTML로만 확인했다. 모바일 하단 탭과 지도 축제 섹션은 육안 확인이 필요하다.
+- 운영 환경에서 로그인 후 플래너를 생성·저장하는 흐름은 검증하지 않았다.
+
 # Current work: PR #575 review follow-up
 
 - Verified valid findings and fixed detail SEO fallback, page-scoped metadata, GraphQL pagination and response mapping, request field-count limit, rate-map capacity, proxy matcher/decoding, and journey stream cleanup.
