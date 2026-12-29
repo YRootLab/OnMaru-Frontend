@@ -10,7 +10,6 @@ import { Bookmark01Icon, Cancel01Icon, Car01Icon, ChevronLeftIcon, ChevronRightI
 import { meok, surface, typographyRole } from '@/design-system/tokens';
 import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
 import type { Village } from '@/features/hanok-archive/types';
-import { filterLabel } from '@/features/hanok-archive/filterLabels';
 import { useStayDetail } from '@/features/hanok-archive/hooks/useStayDetail';
 import { inferSeasonTags } from '@/features/hanok-archive/utils/villageInsights';
 import ContentTagChips from '@/shared/components/ContentTagChips';
@@ -44,8 +43,6 @@ import {
   GalleryGrid,
   GalleryThumb,
   ActionRow,
-  MapBtn,
-  BookingModalBtn,
   BookmarkActionBtn,
   HeroZoomBadge,
   LightboxOverlay,

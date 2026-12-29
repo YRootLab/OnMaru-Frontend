@@ -363,8 +363,6 @@ function getMoodReview(name: string, category: string): string {
 export default function SmartAroundFeed({ items }: SmartAroundFeedProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const map = useMapStore((s) => s.map);
-  const setSelectedId = useMapStore((s) => s.setSelectedId);
-  const setDetailId = useMapStore((s) => s.setDetailId);
   const loading = useMapStore((s) => s.loading);
 
 

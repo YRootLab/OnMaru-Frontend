@@ -4,7 +4,7 @@ import { usePlanMap } from '../hooks/usePlanMap';
 import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, PlayIcon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
+import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
 import { logger } from '@/lib/log';
 import { lightPalette, palette, meok } from '@/design-system/tokens';
 import { useSorimaruPlaceStory } from '@/features/sorimaru-audio/hooks/useSorimaruPlaceStory';
@@ -44,7 +44,6 @@ import {
   SmartFeatureChip,
   LiveWarmthMeter,
   LiveWarmthStatus,
-  LiveWarmthPulse,
   LiveWarmthMascot,
   LiveWarmthCount,
   HeroActionGrid,

@@ -292,11 +292,8 @@ export default function PopularPlacesPanel() {
 
   const [region, setRegion] = useState('all');
   const [rankedList, setRankedList] = useState<RankedPlace[]>([]);
-  const [loading, setLoading] = useState(true);
-
 
   useEffect(() => {
-    setLoading(true);
     fetch(`/api/popular-places?region=${encodeURIComponent(region)}`)
       .then((res) => res.json())
       .then((data) => {
@@ -304,8 +301,7 @@ export default function PopularPlacesPanel() {
           setRankedList(data.items);
         }
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(() => {});
   }, [region]);
 
   const handleSelectPlace = (place: RankedPlace) => {

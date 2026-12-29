@@ -371,20 +371,6 @@ const GalleryThumbnails = styled.div`
   img { width: 100%; height: 100%; object-fit: cover; }
 `;
 
-const MissingPhoto = styled.div`
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  box-sizing: border-box;
-  color: #55555a;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.65;
-  font-weight: 600;
-`;
-
 const EditorialLabel = styled.strong`
   display: block;
   margin-bottom: 10px;
@@ -510,14 +496,6 @@ const WhyBlock = styled.div`
   margin-top: 6px;
   max-width: 72ch;
 `;
-
-const NameRow = styled.div`
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-`;
-
-
 
 const ExperienceList = styled.ul`
   display: grid;

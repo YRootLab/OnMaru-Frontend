@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { getHanokYearSnapshot } from '@/features/hanok-year/infrastructure/hanokYearSnapshot';
-import { buildSeasonsGuide, SEASON_PLACE_IDS } from '@/features/seasons/application/buildSeasonsGuide';
-import { getSeasonPlaceDetails } from '@/features/seasons/infrastructure/getSeasonPlaceDetails';
-import { getNearbySeasonPlaces } from '@/features/seasons/infrastructure/getNearbySeasonPlaces';
+import { buildSeasonsGuide } from '@/features/seasons/application/buildSeasonsGuide';
 import SeasonsLanding from '@/features/seasons/presentation/SeasonsLanding';
 
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
