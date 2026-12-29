@@ -1,3 +1,7 @@
+# Playwright CI follow-up to #605
+
+- Deployment run 52586578420 succeeded. Run 52583833330 masked 13 failed tests. CI now starts the built app unless an external test URL is supplied. Check the next Linux run for genuine browser failures.
+
 # Current work: PR #575 review follow-up
 
 - Verified valid findings and fixed detail SEO fallback, page-scoped metadata, GraphQL pagination and response mapping, request field-count limit, rate-map capacity, proxy matcher/decoding, and journey stream cleanup.

@@ -12,6 +12,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- Playwright CI waits for the built Next.js app and reports test failures while retaining the browser report.
+
 - 수결첩 화면의 전용 상단 메뉴바를 없애고 `수결첩`·`여행 플래너`(`/planner`)·`여행과 활동`을 전역 헤더, 지도 메뉴, 모바일 하단 탭에서 이동하게 했다.
 
 - 한옥 아카이브 섹션 순서를 바꿨다. 「한옥은 왜 이렇게 생겼을까」를 전국 한옥 지도 위로, 「한옥의 사계」를 그 바로 아래로 옮기고 사이드 목차 순서도 맞췄다.

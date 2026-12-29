@@ -34,13 +34,13 @@ jobs:
         run: npm ci
 
       - name: Playwright 브라우저 설치
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: 앱 빌드
         run: npm run build
 
       - name: Playwright 테스트 실행
-        run: npm run test:e2e || true
+        run: npm run test:e2e
 
       - name: Playwright 리포트 업로드
         if: always()
@@ -51,7 +51,7 @@ jobs:
           retention-days: 30
 
       - name: 테스트 결과 댓글 등록
-        if: always() && github.event_name == 'pull_request'
+        if: success() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |

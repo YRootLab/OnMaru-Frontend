@@ -1,9 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const e2ePort = process.env.E2E_PORT ?? '3000';
-
-
-
+const externalURL = process.env.PLAYWRIGHT_TEST_BASE_URL;
+const baseURL = externalURL || `http://localhost:${e2ePort}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -20,9 +19,16 @@ export default defineConfig({
 
   reporter: 'html',
 
-  use: {
+  webServer: process.env.CI && !externalURL ? {
+    command: 'npm run start',
+    env: { PORT: e2ePort },
+    url: baseURL,
+    timeout: 120_000,
+    reuseExistingServer: false,
+  } : undefined,
 
-    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL ?? `http://localhost:${e2ePort}`,
+  use: {
+    baseURL,
 
     trace: 'on-first-retry',
   },
