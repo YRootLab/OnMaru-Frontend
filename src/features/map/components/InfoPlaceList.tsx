@@ -21,6 +21,7 @@ import { MAP_INFO_CATEGORY_LABELS as CATEGORY_LABELS } from '@/features/map/type
 import type { Item } from '@/features/map/types';
 import InfoMapEditorialFeed from './InfoMapEditorialFeed';
 import FestivalExhibitionCarousel from './feed/FestivalExhibitionCarousel';
+import { useFestivals } from '@/features/journey-curator/hooks/useHomeData';
 import { focusMapOnPlace } from '@/features/map/presentation/mapPlaceFocus';
 import { useInfoMapHomeNavigation } from '@/features/map/presentation/useInfoMapHomeNavigation';
 import { useInfoMapPresentation } from '@/features/map/presentation/useInfoMapPresentation';
@@ -376,10 +377,8 @@ function BrowsePlaces() {
     return [...counts.values()].sort((a, b) => b.count - a.count);
   }, [isDiscovery, listItems]);
 
-  const festivalItems = useMemo(() => {
-    if (!isDiscovery) return [];
-    return editorialItems.filter((item) => item.category === 'festival');
-  }, [isDiscovery, editorialItems]);
+  // 지도 영역 목록에는 축제가 거의 없어서, 홈과 같은 전국 축제 데이터를 쓴다.
+  const { data: festivalItems, loading: festivalsLoading } = useFestivals();
 
   return (
     <div>
@@ -420,11 +419,11 @@ function BrowsePlaces() {
         onPlaceSelect={handleSelect}
       />} />}
 
-      {isDiscovery && festivalItems.length > 0 && (
+      {isDiscovery && (festivalsLoading || festivalItems.length > 0) && (
         <FestivalSection>
           <FestivalExhibitionCarousel
             festivals={festivalItems}
-            loading={isListLoading && listItems.length === 0}
+            loading={festivalsLoading}
             onSelect={handleSelect}
           />
         </FestivalSection>

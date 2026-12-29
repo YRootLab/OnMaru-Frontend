@@ -114,3 +114,9 @@ TypeScript, Next.js and Vitest were resolved from a lockfile install in an isola
 - `node node_modules/vitest/vitest.mjs run --config vitest.config.mts src/features/planner/presentation/usePlanner.test.ts src/features/planner/application/planner.test.ts src/features/planner/infrastructure/plannerApi.test.ts src/features/map/collaboration --maxWorkers=1` passed 19 tests across five files. The revised map commit counter also passed in both measurement runs.
 - `node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target ES2017 --module esnext --moduleResolution bundler src/features/planner/application/planner.test.ts` exited 0 and verified the PR #591 failure site. The repository-wide `node node_modules/typescript/bin/tsc --noEmit` was stopped after it failed to return a result during the verification window.
 - `npm run build` found a global Next.js 15.0.3 before the local executable shims were available and was stopped. `node node_modules/next/dist/bin/next build` used Next.js 16.4.6 and exited 1 because Turbopack could not resolve Next.js through the temporary junction outside the workspace root.
+
+## 2026-12-30 Next.js planner error boundary follow-up
+
+- PR #591 has merged to develop. Follow-up review found that the planner error.tsx uses reset, while the installed Next.js 16.4.6 file-convention guide specifies retry.
+- Changed the fallback button to call retry. The full production build passed with the fix; the standalone type check and focused planner, stamp, and header checks also passed before isolating the follow-up branch.
+- Authenticated edits and socket behavior still require dedicated accounts and a user-created room.
