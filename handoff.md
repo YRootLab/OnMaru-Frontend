@@ -2,8 +2,9 @@
 
 - Branch: `feature/stamp-book-figma` (`f326b63f`), based on the earlier `develop` revision `50e7993c`.
 - Merged current `origin/develop` (`4e1a54ff`) to bring the branch current with the merged SEO work. The Figma layout remains, while stamp cards use the current server-code color/gray SVG manifest and retain login, eligibility, reward, and ranking flows.
-- The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed.
-- Verification: 69 tests across 20 stamp test files, touched-file ESLint, TypeScript `--noEmit`, and `npm run build` passed. No unresolved merge paths or conflict markers remain. Next step is to commit and push this merge to `feature/stamp-book-figma`, then confirm PR #576 reports no conflicts and check its CI.
+- The merge changed the desktop grid to the Figma 444px/876px split and restores the Figma 12-stamp order and short labels. The server-code SVG manifest and gray-state route remain the sole seal-art sources; redundant WebP seal pairs were removed. Merge commit `213e8516` is pushed, and GitHub reports no branch conflicts.
+- Follow-up review fixes: the completed region-goal copy now uses `requiredRegionCount`; the stamp detail modal traps Tab focus and uses a shared ref guard against duplicate close callbacks. The reward dialog and ranking withdrawal path were already present after the develop merge. Added focused tests for the goal copy and focus wrapping.
+- Verification: 74 tests across 22 stamp test files, touched-file ESLint, TypeScript `--noEmit`, and `npm run build` passed. Push these follow-up fixes, resolve verified review threads, and check the updated PR CI and approval status.
 
 # Completed work: PR #574 SEO review follow-up
 

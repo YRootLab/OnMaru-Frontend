@@ -16,6 +16,7 @@ import { mergeStampCatalog, resolveStampBookViewState } from '../domain/stampRul
 import type { StampCatalogResponse, StampCollectionView, StampDef, StampRewardProgress } from '../domain/models';
 import { StampSkeleton } from './StampBookSkeleton';
 import { getStampDisplayOrder, STAMP_CODES } from '../presentation/stampArtwork';
+import { getRegionGoalDescription } from '../presentation/regionGoalCopy';
 import { StampRewardDialog } from './StampRewardDialog';
 import StampLeaderboard from './StampLeaderboard';
 import StampCard from './StampCard';
@@ -702,9 +703,7 @@ export function StampBookView({
           <GoalDescription>
             {loading ? <StampSkeleton $width={200} $height={46} /> : personalStateLocked
               ? '로그인하고 나의 방문 권역을 확인해 보세요.'
-              : remainingRegions > 0
-              ? `서로 다른 권역의 한옥을 찾아보세요.\n새 권역 ${remainingRegions}곳을 더 방문하면 돼요.`
-              : '다섯 권역 방문을 모두 달성했어요.\n팔도어보 획득 여부를 확인해 보세요.'}
+              : getRegionGoalDescription(remainingRegions, requiredRegionCount)}
           </GoalDescription>
           </div>
 

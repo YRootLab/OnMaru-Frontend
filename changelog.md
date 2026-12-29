@@ -5,6 +5,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 ## [Unreleased]
 
 - Resolved PR #576 against current `develop` while retaining the Figma stamp-book layout and ordered cards with the shared server-code SVG manifest, reward, ranking, and eligibility behavior.
+- Made the region-goal completion copy follow the server requirement and added a focus trap plus duplicate-close guard to the stamp detail modal.
 - Updated PR #574 SEO metadata so public routes publish locale-specific canonical and Open Graph URLs, and robots.txt allows crawlers to read noindex headers for private routes.
 - Localized the homepage FAQ title, summary, questions, answers, and WebPage language metadata for Korean, English, Japanese, and Chinese routes.
 
