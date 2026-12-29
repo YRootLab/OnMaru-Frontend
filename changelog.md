@@ -4,6 +4,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- Ignore stale mock-login session flags whenever the real API is configured, preventing a development-only mock identity from turning a 401 personal stamp-book response into a full-page failure. The public catalog remains visible, and a regression test covers the stale-session case.
+
 - 수결첩 계약 (OnMaru-backend #1009)
   - 기존 인증 체크인과 랭킹을 유지하고, 서버의 장소 인증 가능 여부와 체크인 결과로 화면을 갱신한다. 최초 방문과 중복 응답을 구분하고 위치·거리·정확도·재시도 오류를 안내한다.
   - 피그마 수결첩 레이아웃과 서버 코드별 컬러 SVG 12종을 반영한다. 미획득 인장은 원본에서 생성한 별도 회색 SVG URL을 사용하며, 비회원은 공개 목록과 획득 조건을 확인할 수 있다.

@@ -1,5 +1,12 @@
 # Stamp book #1009 integration
 
+## 2026-12-29 · Stamp 3001 stale mock session fix
+
+- Chrome Network showed `GET /api/proxy/api/v1/me/stamp-book` returning 401 while the public stamp catalog remained available. A stale `onmaru.mock_session` flag was incorrectly treated as a real login in API mode, which caused the personal-book failure screen to hide the catalog.
+- `fix/stamp-book-stale-mock-session` gates mock-session handling on `USE_MOCK` in both auth and member API paths. The regression test proves API mode queries `/members/me` even when the stale flag is present.
+- Verified 22 focused auth/stamp tests, TypeScript, touched-file ESLint, and a 3001 browser probe with the stale flag injected: 12 gray stamp SVGs rendered, no catalog error, only the expected `/members/me` 401, and no `/me/stamp-book` request.
+
+
 - `feature/stamp-book-1009-integrated` starts at `origin/develop` `50e7993c`. It applies the focused frontend changes from `ddc8de1c`, `82d20482`, `e680e0ec` and `4946f3d9`. The twelve canonical files and validator match artwork commit `6f0f02da` byte for byte. Frontend PR #576 supplied reviewed layout and illustrations.
 - Existing check-in and ranking consume server results. Eligibility gates check-in in the map, journey recommendations and K-Maru. The application distinguishes first visit (201) and replay (200), deduplicates awards, and handles CSRF, rate limit, missing place and location errors. Account changes cancel pending stamp work and clear private stamp, reward and CSRF state.
 - Rewards use a separate feature flag, `NEXT_PUBLIC_STAMP_REWARDS_ENABLED`, which defaults OFF. The gated paths cover reads, claims, equipment and listening, with refresh after check-in, a public visit review or completed listening. The 30-, 90- and 120-day entries each render an independent fallback thumbnail and label.

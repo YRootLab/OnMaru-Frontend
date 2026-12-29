@@ -32,7 +32,7 @@ export function useAuth() {
   // 목 모드: 백엔드가 없으니 비로그인으로 시작하고, ?auth=success 복귀 시 흉내로 세션 생성.
   useEffect(() => {
     try {
-      if (typeof window !== 'undefined' && window.sessionStorage.getItem(MOCK_SESSION_KEY)) {
+      if (USE_MOCK && typeof window !== 'undefined' && window.sessionStorage.getItem(MOCK_SESSION_KEY)) {
         if (!useAuthSessionStore.getState().user) {
           applyProfile({
             id: MOCK_USER_ID,
