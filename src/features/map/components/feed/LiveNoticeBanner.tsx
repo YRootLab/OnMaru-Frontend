@@ -82,13 +82,6 @@ const NoticeText = styled.p`
   }
 `;
 
-const ActionGlyph = styled.div`
-  color: ${meok[400]};
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-`;
-
 export default function LiveNoticeBanner() {
   const [index, setIndex] = useState(0);
 

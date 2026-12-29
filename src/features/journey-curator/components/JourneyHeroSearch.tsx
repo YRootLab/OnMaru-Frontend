@@ -7,22 +7,16 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   SparklesIcon,
   Search01Icon,
-  ArrowRight01Icon,
-  Compass01Icon,
   CloudIcon,
   ShoppingBag01Icon,
   HeadphonesIcon,
   CloudRainIcon,
-  Leaf01Icon,
   SproutIcon,
   LoaderCircleIcon,
   Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import {
   palette,
-  lightPalette,
-  meok,
-  surface,
   fontSize,
   ringShadow,
 } from "@/design-system/tokens";
@@ -81,35 +75,6 @@ const Container = styled.div<{ $compact?: boolean }>`
 
   @media (max-width: 640px) {
     padding: ${({ $compact }) => ($compact ? "0 12px 12px" : "40px 12px 10px")};
-  }
-`;
-
-const EyebrowBadge = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: rgba(255, 85, 0, 0.07);
-  border: none;
-  box-shadow: ${ringShadow.light.button};
-  color: ${palette.juhong[600]};
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-bottom: 18px;
-  backdrop-filter: blur(8px);
-
-  [data-theme="dark"] & {
-    background: rgba(255, 110, 30, 0.12);
-    box-shadow: ${ringShadow.dark.button};
-    color: ${palette.juhong[400]};
-  }
-
-  @media (max-width: 640px) {
-    font-size: 12px;
-    padding: 5px 12px;
-    margin-bottom: 14px;
   }
 `;
 
@@ -632,17 +597,6 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   }
 `;
 
-const SearchIconWrap = styled.div`
-  display: flex;
-  align-items: center;
-  color: ${palette.juhong[500]};
-  flex-shrink: 0;
-
-  [data-theme="dark"] & {
-    color: ${palette.juhong[400]};
-  }
-`;
-
 const Input = styled.input`
   flex: 1;
   min-width: 0;
@@ -926,7 +880,6 @@ export default function JourneyHeroSearch({
   const setQuery = useJourneyStore((s) => s.setQuery);
   const activeMood = useJourneyStore((s) => s.activeMood);
   const selectMood = useJourneyStore((s) => s.selectMood);
-  const submitSearch = useJourneyStore((s) => s.submitSearch);
   const refinePlan = useJourneyStore((s) => s.refinePlan);
   const cancelRun = useJourneyStore((s) => s.cancelRun);
   const currentPlan = useJourneyStore((s) => s.currentPlan);

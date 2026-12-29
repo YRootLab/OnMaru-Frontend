@@ -189,7 +189,6 @@ export default function GlobalBackground({ progress }) {
   const hanji = bandOpacity(p, TEXTURES.hanji);
   const grid = bandOpacity(p, TEXTURES.grid);
   const particles = bandOpacity(p, TEXTURES.particles);
-  const light = bandOpacity(p, TEXTURES.light);
 
   return (
     <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }}>

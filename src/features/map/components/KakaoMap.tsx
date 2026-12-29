@@ -6,13 +6,13 @@ import Script from 'next/script';
 import styled from '@emotion/styled';
 import { Global, css } from '@emotion/react';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Cancel01Icon, LocateFixedIcon, MinusSignIcon, Moon01Icon, PlusSignIcon, RotateCcwIcon, Sun01Icon } from '@hugeicons/core-free-icons'
+import { LocateFixedIcon, MinusSignIcon, Moon01Icon, PlusSignIcon, RotateCcwIcon, Sun01Icon } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner';
 import { meok, surface, typographyRole, palette } from '@/design-system/tokens';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
 import { KAKAO_SDK_SRC, snapshotFromMap, useKakaoMap } from '@/features/map/hooks/useKakaoMap';
 import { useKakaoSdkLoad } from '@/features/map/hooks/useKakaoSdkLoad';
-import { DEFAULT_CENTER, useMapStore } from '@/features/map/hooks/useMapStore';
+import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { focusMapTarget } from '@/features/map/utils/focusTarget';
 import type { LatLng } from '@/features/map/types';
 import { isAppleOrSafari } from '@/shared/hooks/useIsAppleDevice';

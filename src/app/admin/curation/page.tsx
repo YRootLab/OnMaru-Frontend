@@ -33,7 +33,6 @@ export default function AdminCurationPage() {
 
   const {
     items: curations,
-    setItems: setCurations,
     isLoading,
     pageNumber,
     totalCount,

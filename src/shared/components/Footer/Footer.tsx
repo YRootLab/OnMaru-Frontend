@@ -84,76 +84,6 @@ const ContentArea = styled.div`
 `;
 
 
-const TopNavGrid = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: clamp(28px, 4.5vw, 64px);
-  margin-bottom: clamp(24px, 3vw, 36px);
-  flex-wrap: wrap;
-
-  @media (max-width: 640px) {
-    justify-content: flex-start;
-    gap: 28px;
-  }
-`;
-
-const NavCol = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const NavColTitle = styled.div`
-  font-size: ${typographyRole.label.fontSize};
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  margin-bottom: 2px;
-  color: ${meok[900]};
-
-  [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.95);
-  }
-`;
-
-const FooterLink = styled(Link)`
-  font-size: ${typographyRole.label.fontSize};
-  text-decoration: none;
-  transition: color 0.18s ease;
-  color: ${meok[600]};
-
-  &:hover {
-    color: ${meok[900]};
-  }
-
-  [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.62);
-
-    &:hover {
-      color: #ffffff;
-    }
-  }
-`;
-
-const ExternalFooterLink = styled.a`
-  font-size: ${typographyRole.label.fontSize};
-  text-decoration: none;
-  transition: color 0.18s ease;
-  color: ${meok[600]};
-
-  &:hover {
-    color: ${meok[900]};
-  }
-
-  [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.62);
-
-    &:hover {
-      color: #ffffff;
-    }
-  }
-`;
-
-
 const BusinessInfo = styled.div`
   font-size: 11.5px;
   line-height: 1.6;
@@ -218,25 +148,6 @@ const Copyright = styled.div`
   [data-theme='dark'] & {
     color: rgba(255, 255, 255, 0.55);
   }
-`;
-
-const FooterTopRow = styled.div`
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-
-  @media (max-width: 640px) {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: 16px;
-  }
-`;
-
-const FooterInfoCol = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex: 1;
 `;
 
 const OniHoldingWrap = styled.div`

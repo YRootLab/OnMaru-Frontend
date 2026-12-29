@@ -182,13 +182,6 @@ const StoryListArea = styled.div`
   gap: 0.75rem;
 `;
 
-const EmptyState = styled.div`
-  padding: 3rem 0;
-  text-align: center;
-  color: ${meok[500]};
-  font-size: ${typographyRole.bodySm.fontSize};
-`;
-
 const StoryCard = styled.div<{ isCurrent: boolean }>`
   display: flex;
   align-items: center;

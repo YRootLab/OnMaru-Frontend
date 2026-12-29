@@ -24,7 +24,6 @@ const LIGHT_OTHER_MIN = 1;
 const LIGHT_OTHER_MAX = 2;
 const LIGHT_FLICKER_W = 0.010;
 const REDUCED_LIFE_MS = 300;
-const MAX_DPR = 2;
 const ME_RATE_LIMIT = 3;
 const ME_RATE_WINDOW_MS = 10_000;
 const OTHER_COALESCE_MS = 1_000;

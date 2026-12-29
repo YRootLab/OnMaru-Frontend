@@ -167,12 +167,10 @@ export default function RoadviewModal({
 }: RoadviewModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!isOpen || !lat || !lng || !containerRef.current || !window.kakao?.maps) return;
 
-    setLoading(true);
     setError(null);
 
     const roadviewContainer = containerRef.current;
@@ -182,7 +180,6 @@ export default function RoadviewModal({
 
 
     roadviewClient.getNearestPanoId(position, 100, (panoId: number | null) => {
-      setLoading(false);
       if (panoId) {
         roadview.setPanoId(panoId, position);
       } else {

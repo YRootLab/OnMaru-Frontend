@@ -14,11 +14,6 @@ interface Props {
   totalCount?: number;
 }
 
-const labelFor = (apiCategory: string) => {
-  if (!apiCategory || apiCategory === '전체') return '전체 이야기';
-  return SORIMARU_THEME_CATEGORIES.find((item) => item.apiCategory === apiCategory)?.label ?? apiCategory;
-};
-
 const BarWrapper = styled.div`
   margin-bottom: 0.75rem;
   display: flex;

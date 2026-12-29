@@ -17,7 +17,7 @@ import { MODEL_URL, BEAT_RANGES } from '../scroll-core/constants';
 useGLTF.preload(MODEL_URL);
 import { assemblyProgress, useSceneStore } from '../scroll-core/sceneStore';
 import { meok } from '@/design-system/tokens';
-import { clamp01, easeOut as easeOutCubic, usePrefersReducedMotion } from './LandingSectionFrame';
+import { clamp01, usePrefersReducedMotion } from './LandingSectionFrame';
 
 const FONT = "'Spoqa Han Sans Neo', -apple-system, BlinkMacSystemFont, sans-serif";
 const EASE = [0.22, 1, 0.36, 1];

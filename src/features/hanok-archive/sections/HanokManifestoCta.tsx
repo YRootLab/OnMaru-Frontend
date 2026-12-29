@@ -147,7 +147,7 @@ export default function HanokManifestoCta() {
   }, []);
 
   // '쉼'의 호흡에 맞추어 사르르 스며드는 극상의 부드러운 딜레이 계산
-  const { linesWithDelays, totalDelay } = useMemo(() => {
+  const { linesWithDelays } = useMemo(() => {
     let globalDelay = 0.35; // 화면 도달 후 잠시 머무는 고요한 여백
     const STAGGER_STEP = 0.075; // 앞글자가 피어나는 도중 다음 글자가 안개처럼 겹쳐 이어지는 간격
     const LINE_PAUSE = 0.55; // 행과 행 사이 깊은 숨고르기 쉼
@@ -173,7 +173,7 @@ export default function HanokManifestoCta() {
       return { line, words };
     });
 
-    return { linesWithDelays: lines, totalDelay: globalDelay };
+    return { linesWithDelays: lines };
   }, [manifestoLines]);
 
   const charVariants = {

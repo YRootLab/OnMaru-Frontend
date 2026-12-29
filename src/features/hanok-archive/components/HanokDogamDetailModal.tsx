@@ -52,7 +52,6 @@ import {
   OverviewSkeleton,
   SkeletonLine,
   ActionRow,
-  MapBtn,
   BookmarkActionBtn,
   HeroZoomBadge,
   LightboxOverlay,
@@ -83,7 +82,6 @@ import {
   CopyBtn,
 } from './VillageDetailModal.styles';
 import styled from '@emotion/styled';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 const SEASON_ICON: Record<string, React.ReactElement> = {
   '봄꽃': <HugeiconsIcon icon={Flower01Icon} size={12} strokeWidth={2} />,
@@ -145,7 +143,6 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
   const tFilterLabels = useTranslations('hanok.filterLabels');
   const modalRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
   const { detailData, isLoadingOverview } = useHanokDetail(village);
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState<number | null>(null);

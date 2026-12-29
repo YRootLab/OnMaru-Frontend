@@ -22,7 +22,6 @@ import {
   Home01Icon,
   MapIcon,
   Menu01Icon,
-  SearchAreaIcon,
 } from "@hugeicons/core-free-icons";
 import { transientProps } from "@/design-system/styled";
 import { meok, ringShadow } from "@/design-system/tokens";
@@ -200,19 +199,6 @@ const LogoLink = styled(Link)`
 
   &:hover {
     opacity: 0.82;
-  }
-`;
-
-const LogoTitle = styled.span<{ $isLanding?: boolean }>`
-  font-family: var(--font-hanok);
-  font-weight: 900;
-  font-size: 0.98rem;
-  letter-spacing: -0.03em;
-  color: ${({ $isLanding }) => ($isLanding ? "#ffffff" : meok[900])};
-  white-space: nowrap;
-
-  [data-theme="dark"] & {
-    color: #ffffff;
   }
 `;
 
@@ -476,16 +462,6 @@ const MobileMenuLink = styled(Link, transientProps)<LandingProps>`
     &:active {
       background: rgba(255, 248, 235, 0.12);
     }
-  }
-`;
-
-const MobileMenuDivider = styled("div", transientProps)<LandingProps>`
-  height: 1px;
-  margin: 4px 6px;
-  background: ${({ $isLanding }) => ($isLanding ? "rgba(255, 248, 235, 0.13)" : "rgba(33, 30, 25, 0.09)")};
-
-  [data-theme="dark"] & {
-    background: rgba(255, 248, 235, 0.13);
   }
 `;
 

@@ -164,7 +164,7 @@ const DEMO_QUERY = '서촌에서 한옥과 역사 이야기를 조용히 만나�
 
 export default function JourneyRailPreviewPage() {
   const [tab, setTab] = useState<'initial' | 'proposal' | 'live'>('live');
-  const [openRef, setOpenRef] = useState<ResourceRef | null>(null);
+  const [openRef] = useState<ResourceRef | null>(null);
 
   const [queryInput, setQueryInput] = useState(DEMO_QUERY);
   const [liveBoard, setLiveBoard] = useState<JourneyBoard | null>(null);

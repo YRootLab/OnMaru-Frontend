@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { meok } from '@/design-system/tokens';
 import { KOREA_MAP_VIEWBOX, KOREA_REGION_PATHS } from '@/shared/data/koreaMapPaths';
 import type { RegionCode } from '../types';
 import { stampAudio } from '../utils/sound';

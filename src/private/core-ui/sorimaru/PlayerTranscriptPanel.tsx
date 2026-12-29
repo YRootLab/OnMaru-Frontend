@@ -17,9 +17,6 @@ interface PlayerTranscriptPanelProps {
   seamless?: boolean;
 }
 
-const DEFAULT_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=800&q=80';
-
 const Panel = styled.section<{ $seamless?: boolean }>`
   position: relative;
   display: flex;
@@ -249,7 +246,6 @@ export function PlayerTranscriptPanel({
   seamless = false,
 }: PlayerTranscriptPanelProps) {
   const { scrollerRef, activeLineRef, onTranscriptScroll, requestSeek } = useTranscriptFollow({ activeLineId, onSeek });
-  const [imgError, setImgError] = useState(false);
   const [scrollEdges, setScrollEdges] = useState({ top: false, bottom: false });
 
   const updateScrollEdges = useCallback(() => {
@@ -276,8 +272,6 @@ export function PlayerTranscriptPanel({
     if (activeLineId === undefined) return -1;
     return lines.findIndex((line) => line.id === activeLineId);
   }, [lines, activeLineId]);
-
-  const effectiveBgImage = imgError || !imageUrl ? DEFAULT_FALLBACK_IMAGE : imageUrl;
 
   if (isLoading) return <TranscriptSkeleton seamless={seamless} />;
 

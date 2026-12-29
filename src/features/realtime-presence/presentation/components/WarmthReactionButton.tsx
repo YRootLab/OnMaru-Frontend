@@ -56,11 +56,9 @@ export function WarmthReactionButton({
   style,
 }: WarmthReactionButtonProps) {
   const [ariaLabel, setAriaLabel] = useState(LABEL_DEFAULT);
-  const [combo, setCombo] = useState(0);
   const [glowing, setGlowing] = useState(false);
   const lastSentRef = useRef(0);
   const labelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const comboTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reducedMotionRef = useRef(false);
 
   useEffect(() => {
@@ -76,13 +74,6 @@ export function WarmthReactionButton({
       const x = (rect.left + rect.width / 2) / window.innerWidth;
       const now = Date.now();
       const reduced = reducedMotionRef.current;
-
-      // 콤보 카운트 업데이트
-      setCombo((prev) => prev + 1);
-      if (comboTimerRef.current) clearTimeout(comboTimerRef.current);
-      comboTimerRef.current = setTimeout(() => {
-        setCombo(0);
-      }, 1800);
 
       // 로컬 이펙트: 항상 (연타 포함)
       if (reduced) {
@@ -115,7 +106,6 @@ export function WarmthReactionButton({
   useEffect(
     () => () => {
       if (labelTimerRef.current) clearTimeout(labelTimerRef.current);
-      if (comboTimerRef.current) clearTimeout(comboTimerRef.current);
     },
     [],
   );
