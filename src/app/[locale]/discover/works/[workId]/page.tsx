@@ -9,7 +9,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string; workId: string }>;
 }): Promise<Metadata> {
   const { locale, workId } = await params;
-  const work = await fetchDiscoveryWorkDetail(decodeURIComponent(workId));
+  let work;
+  try {
+    work = await fetchDiscoveryWorkDetail(decodeURIComponent(workId));
+  } catch {
+    work = null;
+  }
   if (!work) return { title: '작품 상세 — 탐색마루 | 온마루' };
 
   const artists = work.artists.map((a) => a.name).join(', ');

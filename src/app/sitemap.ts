@@ -21,7 +21,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${BASE_URL}/${locale}${path}`,
       priority,
       changeFrequency,
-      lastModified: new Date(),
     }))
   );
 }

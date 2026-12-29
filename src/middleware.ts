@@ -45,6 +45,19 @@ export function middleware(request: NextRequest) {
   const pathnameLocale = pathname.split('/')[1];
   const requestLocale = LOCALES.includes(pathnameLocale) ? pathnameLocale : getLocale(request);
 
+  // /api/proxy path traversal 방지: /../ 또는 %2f..%2f 패턴 차단
+  if (pathname.startsWith('/api/proxy/') || pathname === '/api/proxy') {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      return NextResponse.json({ error: 'Bad Request' }, { status: 400 });
+    }
+    if (decoded.includes('..')) {
+      return NextResponse.json({ error: 'Bad Request' }, { status: 400 });
+    }
+  }
+
   // Public assets (for example `/anchae.glb`) must retain their root URL;
   // locale-rewriting them turns model and media requests into 404s.
   const isPublicAsset = /\/[^/]+\.[^/]+$/.test(pathname);
@@ -90,6 +103,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/proxy/:path*',
     {
       source: '/((?!_next/static|_next/image|favicon.ico).*)',
       missing: [
