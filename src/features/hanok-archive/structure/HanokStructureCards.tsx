@@ -9,7 +9,7 @@
 
 
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
@@ -179,7 +179,16 @@ const MoreLink = styled.div<{ $color: string }>`
 export default function HanokStructureCards() {
   const t = useTranslations('hanok.structure');
   const [open, setOpen] = useState<OpenModal>(null);
-  const close = () => setOpen(null);
+  const close = useCallback(() => setOpen(null), []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(null);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open]);
 
   return (
     <SectionWrapper aria-labelledby="structure-heading">

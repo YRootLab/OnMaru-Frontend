@@ -223,4 +223,17 @@ describe('Sorimaru editorial rail', () => {
     act(() => { vi.advanceTimersByTime(7000); });
     expect(screen.getByRole('button', { name: '한옥 이야기 2 현재 선택됨' })).toBeTruthy();
   });
+
+  it('displays distinct audioTitle when multiple stories share the same place title', () => {
+    const sharedSpotStories: SorimaruStorySummary[] = [
+      { ...stories[0], storyId: 'spot-1', title: '풀빛향기 송정마을', audioTitle: '송정마을의 유래' },
+      { ...stories[1], storyId: 'spot-2', title: '풀빛향기 송정마을', audioTitle: '송정마을 대숲길' },
+    ];
+    renderRail(vi.fn(), sharedSpotStories);
+
+    const activeCard = screen.getByRole('button', { name: '송정마을의 유래 현재 선택됨' });
+    expect(activeCard.querySelector('h3')?.textContent).toBe('송정마을의 유래');
+    expect(activeCard.querySelectorAll('p')[1]?.textContent).toBe('풀빛향기 송정마을 · 서울특별시');
+    expect(screen.getAllByRole('button', { name: '송정마을 대숲길' }).length).toBeGreaterThan(0);
+  });
 });
