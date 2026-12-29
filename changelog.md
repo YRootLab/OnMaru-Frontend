@@ -12,6 +12,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- 수결첩 화면의 전용 상단 메뉴바를 없애고 `수결첩`·`여행 플래너`(`/planner`)·`여행과 활동`을 전역 헤더, 지도 메뉴, 모바일 하단 탭에서 이동하게 했다.
+
 - 한옥 아카이브 섹션 순서를 바꿨다. 「한옥은 왜 이렇게 생겼을까」를 전국 한옥 지도 위로, 「한옥의 사계」를 그 바로 아래로 옮기고 사이드 목차 순서도 맞췄다.
 - Ignore stale mock-login session flags whenever the real API is configured, preventing a development-only mock identity from turning a 401 personal stamp-book response into a full-page failure. The public catalog remains visible, and a regression test covers the stale-session case.
 - Prevented the stamp modal keyboard handler from intercepting keys originating in an open native reward dialog, and kept the 1121–1319px stamp grid within its available width.
@@ -466,6 +468,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - Added ADR-0002 for story-first archive behavior and ADR-0003 for the cited RAG/LangGraph architecture.
 
 ## [Unreleased] 
+
+- 수결첩 화면의 전용 상단 메뉴바를 없애고 `수결첩`·`여행 플래너`(`/planner`)·`여행과 활동`을 전역 헤더, 지도 메뉴, 모바일 하단 탭에서 이동하게 했다.
 ### Changed 
 - 정보지도 viewport 요청이 2초 이상 지속될 때만 `지도 장소를 업데이트하고 있어요`를 표시하도록 지연해 빠른 요청의 안내 깜빡임을 제거했다. 오류 안내는 기존처럼 즉시 표시한다.
 - 정보지도의 다른 카테고리·지역 결과에 `지도 홈으로 가기`를 추가하고 원시 지역 breadcrumb를 제거했다. 복귀하면 한옥 전국 화면과 함께 이탈 전 목록 스크롤, 지도 중심, 줌을 데스크톱·모바일별로 복원한다.

@@ -5,9 +5,8 @@ import React from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, UserIcon } from '@hugeicons/core-free-icons'
+import { Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, Route01Icon, UserIcon } from '@hugeicons/core-free-icons'
 import { transientProps } from '@/design-system/styled';
-import { typographyRole } from '@/design-system/tokens';
 import { HanokIcon } from '@/features/map/components/HanokIcon';
 import { useJourneyStore } from '@/features/journey-curator/store/useJourneyStore';
 import { useAuth } from '@/features/auth';
@@ -61,7 +60,7 @@ const Nav = styled.nav`
   height: 100%;
   display: grid;
 
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: stretch;
 `;
 
@@ -73,7 +72,7 @@ const TabLink = styled(Link, transientProps)<TabProps>`
   justify-content: center;
   gap: 4px;
   min-width: 0;
-  margin: 4px 6px;
+  margin: 4px 1px;
   border-radius: 12px;
   color: ${({ $isLanding, $isActive }) => {
     if ($isActive) return $isLanding ? '#ffffff' : 'rgba(33, 30, 25, 0.9)';
@@ -88,7 +87,7 @@ const TabLink = styled(Link, transientProps)<TabProps>`
     return $isLanding ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.07)';
   }};
   font-family: 'Spoqa Han Sans Neo', sans-serif;
-  font-size: ${typographyRole.caption.fontSize};
+  font-size: 10px; /* 8개 탭이 좁은 폰에 들어가는 크기 */
   font-weight: ${({ $isActive }) => ($isActive ? 700 : 400)};
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -124,6 +123,7 @@ export default function GlobalMobileTabs({ isLanding }: { isLanding: boolean }) 
     { href: '/map', label: '지도마루', icon: MapIcon, active: pathname.startsWith('/map') },
     { href: '/discover', label: 'K-마루', icon: Film01Icon, active: pathname.startsWith('/discover') },
     { href: '/stamps', label: '수결첩', icon: Award01Icon, active: pathname.startsWith('/stamps') },
+    { href: '/planner', label: '플래너', icon: Route01Icon, active: pathname.startsWith('/planner') },
     {
       href: isLoggedIn ? '/mypage' : '/auth/login',
       label: isLoggedIn ? '나의 마루' : '로그인',

@@ -22,6 +22,8 @@ import {
   Home01Icon,
   MapIcon,
   Menu01Icon,
+  Route01Icon,
+  Activity01Icon,
 } from "@hugeicons/core-free-icons";
 import { transientProps } from "@/design-system/styled";
 import { meok, ringShadow } from "@/design-system/tokens";
@@ -237,6 +239,7 @@ const NavLink = styled(Link, transientProps)<LandingProps>`
   align-items: center;
   justify-content: center;
   padding: 4px 11px;
+  white-space: nowrap;
   border-radius: 8px;
   background-color: ${({ $isActive, $isLanding }) => {
     if (!$isActive) return "transparent";
@@ -249,6 +252,10 @@ const NavLink = styled(Link, transientProps)<LandingProps>`
   transition:
     color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (max-width: 1024px) {
+    padding: 4px 6px;
+  }
 
   &:hover {
     color: ${({ $isLanding }) => ($isLanding ? "#ffffff" : meok[900])};
@@ -303,6 +310,10 @@ const NavIconBox = styled.span`
   > svg {
     display: block;
     flex-shrink: 0;
+  }
+
+  @media (max-width: 1024px) {
+    display: none;
   }
 `;
 
@@ -788,7 +799,7 @@ export default function Header() {
             {
               href: "/planner",
               label: "여행 플래너",
-              icon: MapIcon,
+              icon: Route01Icon,
               active: pathname.startsWith("/planner"),
             },
             {
@@ -802,6 +813,12 @@ export default function Header() {
               label: "수결첩",
               icon: Award01Icon,
               active: pathname.startsWith("/stamps"),
+            },
+            {
+              href: "/mypage",
+              label: "여행과 활동",
+              icon: Activity01Icon,
+              active: pathname.startsWith("/mypage"),
             },
           ].map((item) => {
             const isSelected = item.active;
