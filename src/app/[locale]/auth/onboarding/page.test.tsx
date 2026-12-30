@@ -64,4 +64,26 @@ describe('onboarding server authority (#844)', () => {
     expect(useAuthSessionStore.getState().user?.onboardingCompleted).toBe(false);
     expect(localStorage.getItem('onmaru_onboarding_v1_m-1')).toBeNull();
   });
+  it('blocks single-emoji nicknames and prevents duplicate PATCH submissions', async () => {
+    const updateSpy = vi.spyOn(defaultMemberRepository, 'updateMyProfile').mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve({ id: 'm-1', displayName: '온마루', onboardingCompleted: true }), 50)),
+    );
+    render(<OnboardingPage />);
+    const input = screen.getByPlaceholderText('닉네임을 입력해주세요');
+    const submit = screen.getByRole('button', { name: '온마루 시작하기' });
+
+    fireEvent.change(input, { target: { value: '😀' } });
+    expect(submit.hasAttribute('disabled')).toBe(true);
+
+    fireEvent.change(input, { target: { value: '🇰🇷' } });
+    expect(submit.hasAttribute('disabled')).toBe(true);
+
+    fireEvent.change(input, { target: { value: '온마루' } });
+    expect(submit.hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+  });
 });

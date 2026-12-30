@@ -20,22 +20,10 @@ import { defaultMemberRepository } from '@/features/auth/public/member';
 import {
   useAuthSessionStore,
   isOnboardingComplete,
+  isValidOnboardingNickname,
   rememberLegacyOnboarding,
+  sanitizeInternalNextPath,
 } from '@/features/auth/public/session';
-
-
-// open redirect 방지: 같은 오리진 상대 경로만 허용
-function safeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return '/';
-  try {
-    const base = typeof window !== 'undefined' ? window.location.origin : 'https://www.onmaru.site';
-    const u = new URL(raw, base);
-    if (u.origin !== base) return '/';
-    const out = u.pathname + u.search + u.hash;
-    if (!out.startsWith('/') || out.startsWith('//') || out.startsWith('/\\')) return '/';
-    return out;
-  } catch { return '/'; }
-}
 
 const PageWrapper = styled.div`
   display: flex;
@@ -183,7 +171,7 @@ const StartButton = styled.button<{ disabled: boolean }>`
 function OnboardingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextUrl = safeNext(searchParams.get('next'));
+  const nextUrl = sanitizeInternalNextPath(searchParams.get('next'), { stripLocale: true });
   const { user, isLoading, isLoggedIn } = useAuth();
   const { theme } = useOnmaruTheme();
   const applyProfile = useAuthSessionStore((s) => s.applyProfile);
@@ -192,14 +180,16 @@ function OnboardingPageContent() {
   const [bgId, setBgId] = useState<BackgroundId>('BACKGROUND_01');
   const [nickname, setNickname] = useState('');
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const initialized = useRef(false);
 
   // 로그인 체크
   useEffect(() => {
     if (!isLoading && !isLoggedIn) {
-      router.replace('/auth/login');
+      const loginPath = nextUrl !== '/' ? `/auth/login?next=${encodeURIComponent(nextUrl)}` : '/auth/login';
+      router.replace(loginPath);
     }
-  }, [isLoading, isLoggedIn, router]);
+  }, [isLoading, isLoggedIn, nextUrl, router]);
 
   // 기존 프로필 초기값 설정 (이미 온보딩 완료 시 마이페이지로)
   useEffect(() => {
@@ -215,10 +205,11 @@ function OnboardingPageContent() {
     if (user.backgroundId) setBgId(user.backgroundId as BackgroundId);
   }, [user, nextUrl, router]);
 
-  const nicknameValid = nickname.trim().length >= 2 && nickname.trim().length <= 20;
+  const nicknameValid = isValidOnboardingNickname(nickname);
 
   const handleSave = async () => {
-    if (!user || !nicknameValid || saving) return;
+    if (!user || !nicknameValid || saving || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       const updated = await defaultMemberRepository.updateMyProfile({
@@ -237,6 +228,7 @@ function OnboardingPageContent() {
     } catch {
       toast.error('저장에 실패했어요. 다시 시도해주세요.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -263,7 +255,13 @@ function OnboardingPageContent() {
           <Label>온이 캐릭터 선택</Label>
           <CharGrid>
             {CHARACTER_IDS.map((id) => (
-              <CharCell key={id} selected={charId === id} onClick={() => setCharId(id)}>
+              <CharCell
+                key={id}
+                type="button"
+                selected={charId === id}
+                aria-pressed={charId === id}
+                onClick={() => setCharId(id)}
+              >
                 <OniAvatar characterId={id} backgroundId={bgId} size={48} />
                 <CharName>{PROFILE_CHARACTER_NAMES[id]}</CharName>
               </CharCell>
@@ -275,11 +273,14 @@ function OnboardingPageContent() {
         <Section>
           <Label>배경 색상 선택</Label>
           <BgGrid>
-            {BACKGROUND_IDS.map((id) => (
+            {BACKGROUND_IDS.map((id, idx) => (
               <BgCell
                 key={id}
+                type="button"
                 color={PROFILE_BACKGROUNDS[id]}
                 selected={bgId === id}
+                aria-label={`배경 색상 ${idx + 1}`}
+                aria-pressed={bgId === id}
                 onClick={() => setBgId(id)}
               />
             ))}
