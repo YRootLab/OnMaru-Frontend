@@ -87,7 +87,10 @@ type Props = {
 const Page = styled.main`
   min-height: 100dvh;
   padding: 68px 20px 24px;
-  background: #f8f8f7;
+  background-color: #f8f8f7;
+  background-image: linear-gradient(to bottom, transparent, #f8f8f7), linear-gradient(115deg, #e7fbf3, #fffbea 42%, #f5edff);
+  background-size: 100% 330px;
+  background-repeat: no-repeat;
   color: #202124;
 
   [data-theme="dark"] & {
@@ -135,7 +138,7 @@ const Layout = styled.div`
   }
 `;
 
-/** 데스크톱: 얇은 레일 + 호버/클릭 시 미끄러져 나오는 대화 목록 패널. 모바일: 가로 목록. */
+/** 데스크톱: 얇은 레일 + 클릭 시 미끄러져 나오는 대화 목록 패널. 모바일: 가로 목록. */
 const Sidebar = styled.aside`
   position: relative;
   z-index: 5;
@@ -168,12 +171,12 @@ const Sidebar = styled.aside`
       transform: translateX(-10px);
       pointer-events: none;
       transition:
+        visibility 220ms,
         opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
         transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    &[data-open="true"] > [data-drawer],
-    &:hover > [data-drawer],
-    &:focus-within > [data-drawer] {
+    &[data-open="false"] > [data-drawer] { visibility: hidden; }
+    &[data-open="true"] > [data-drawer] {
       opacity: 1;
       transform: none;
       pointer-events: auto;
@@ -499,11 +502,7 @@ const Chat = styled.section`
 const ChatHeader = styled.header`
   padding: 16px 24px 14px;
   border-bottom: 1px solid #ededeb;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 85, 0, 0.03) 0%,
-    transparent 100%
-  );
+  background: linear-gradient(110deg, #f1fcf7, #fffdf2 47%, #f9f5ff);
 
   [data-theme="dark"] & {
     border-color: rgba(255, 255, 255, 0.08);
@@ -601,6 +600,20 @@ const Bubble = styled.div<{ $user?: boolean }>`
   }
 `;
 
+const Trail = styled.svg`
+  width: 112px;
+  color: #c68c66;
+  fill: #d96524;
+  @media (prefers-reduced-motion: no-preference) {
+    g > g { animation: paw-print 3.6s ease-out infinite both; }
+    @keyframes paw-print {
+      0%, 85%, 100% { opacity: 0; transform: scale(.65); }
+      5% { opacity: 1; transform: scale(1.12); }
+      10%, 42% { opacity: 1; transform: scale(1); }
+    }
+  }
+`;
+
 const SearchingCard = styled.div`
   display: grid;
   grid-template-columns: minmax(160px, 208px) minmax(0, 1fr);
@@ -611,7 +624,7 @@ const SearchingCard = styled.div`
 
   .scene {
     min-width: 0;
-    border: 1px solid #ffeadb;
+    border: 1px solid #0000000a;
     border-radius: 15px;
     overflow: hidden;
   }
@@ -1195,6 +1208,7 @@ const QuickChipsRow = styled.div`
   gap: 8px;
   overflow-x: auto;
   padding: 2px 2px 4px;
+  margin-bottom: 12px;
   scrollbar-width: none;
   min-width: 0;
 
@@ -1282,14 +1296,14 @@ const Composer = styled.form`
 
   &:hover { border-color: #c7c5c0; }
   &:focus-within {
-    border-color: #db6126;
-    box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.09);
+    border-color: #95a5b6;
+    box-shadow: 0 4px 18px #22354814, 0 0 0 3px #849bb51a;
   }
   [data-theme="dark"] & {
     background: ${surface.dark.elevated};
     border-color: rgba(255,255,255,.2);
     box-shadow: none;
-    &:focus-within { border-color: #ff995e; }
+    &:focus-within { border-color: #a4b6ca; }
   }
 
   @media (max-width: 640px) {
@@ -1960,6 +1974,28 @@ export default function JourneyChatInterface({
 }: Props) {
   const [draft, setDraft] = useState("");
   const [drawerPinned, setDrawerPinned] = useState(false);
+  const sidebar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!drawerPinned) return;
+    const outside = (event: Event) => {
+      if (!sidebar.current?.contains(event.target as Node)) setDrawerPinned(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerPinned(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [drawerPinned]);
   const inputRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
   const [retrying, setRetrying] = useState(false);
@@ -2015,6 +2051,19 @@ export default function JourneyChatInterface({
           <HanokMarketScene finished={finished} stage={timeline?.steps.find((step) => step.state === "active")?.stage} />
         </div>
         <div className="status">
+          {!finished && (
+            <Trail aria-hidden="true" viewBox="0 0 120 24">
+              <path d="M4 18 Q30 -3 58 12 T111 9" fill="none" stroke="currentColor" strokeDasharray="2 5" strokeLinecap="round" />
+              {[ [13,13], [32,6], [52,9], [71,17], [90,17], [109,10] ].map(([x,y], i) => (
+                <g key={x} transform={`translate(${x} ${y}) rotate(${i % 2 ? 65 : 105})`}>
+                  <g style={{ animationDelay: `${i * 320}ms` }}>
+                    <ellipse rx="3" ry="2.3" cy="1.5" />
+                    <circle cx="-3" cy="-1.6" r="1.1" /><circle cy="-3" r="1.2" /><circle cx="3" cy="-1.6" r="1.1" />
+                  </g>
+                </g>
+              ))}
+            </Trail>
+          )}
           <SearchingTitle>
             <span>{finished ? "온이가 살펴본 여정이에요" : "온이가 골목을 둘러보고 있어요"}</span>
           </SearchingTitle>
@@ -2067,14 +2116,14 @@ export default function JourneyChatInterface({
   return (
     <Page data-chat-surface="conversation">
       <Layout>
-        <Sidebar data-empty={!explorations.length && (guest || !historyFailed)} aria-label="여정 대화 목록" data-open={drawerPinned}>
+        <Sidebar ref={sidebar} data-empty={!explorations.length && (guest || !historyFailed)} aria-label="여정 대화 목록" data-open={drawerPinned}>
           <Rail>
             <button
               type="button"
               data-primary
               aria-label="새 대화"
               title="새 대화"
-              onClick={() => onSelectConversation(null)}
+              onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}
             >
               <svg
                 width="18"
@@ -2093,7 +2142,8 @@ export default function JourneyChatInterface({
             </button>
             <button
               type="button"
-              aria-label="대화 목록 열기"
+              ref={toggle}
+              aria-label={drawerPinned ? "대화 목록 닫기" : "대화 목록 열기"}
               aria-expanded={drawerPinned}
               title="대화 목록"
               onClick={() => setDrawerPinned((v) => !v)}

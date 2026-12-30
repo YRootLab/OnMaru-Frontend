@@ -969,7 +969,7 @@ export default function JourneyDiscoveryFeed() {
           {festivalsFailed ? (
             <HomeFeedFailure compact unavailable={festivalsUnavailable} onRetry={retryFestivals} />
           ) : (
-            <RailNavigation label="지역 축제·기획전">
+            <RailNavigation label="지역 축제·기획전" imageAligned>
               <FestivalScroller data-rail-viewport>
                 {festivalsLoading
                   ? Array.from({ length: 5 }).map((_, i) => (

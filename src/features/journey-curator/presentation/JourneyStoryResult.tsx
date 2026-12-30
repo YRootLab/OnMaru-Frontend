@@ -885,11 +885,23 @@ function withHighlights(text: string, phrases: string[] | undefined): React.Reac
   return out;
 }
 
-const Mark = styled.mark`
+function Mark({ children }: { children: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <Ink initial={reduce ? false : { backgroundSize: "0% 100%" }}
+      whileInView={{ backgroundSize: "100% 100%" }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: reduce ? 0 : 0.55, ease: "easeOut" }}>
+      {children}
+    </Ink>
+  );
+}
+
+const Ink = styled(motion.mark)`
   padding: 0 2px;
   color: inherit;
   font-weight: 650;
-  background: linear-gradient(transparent 68%, rgba(255, 154, 64, 0.24) 68%);
+  background: linear-gradient(transparent 68%, rgba(255, 154, 64, 0.24) 68%) no-repeat;
   text-decoration: none;
   box-decoration-break: clone;
   border-radius: 2px;

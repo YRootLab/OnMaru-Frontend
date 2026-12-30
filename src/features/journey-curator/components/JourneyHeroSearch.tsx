@@ -572,9 +572,9 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   }
 
   &:focus-within {
-    border-color: #d7865c;
+    border-color: #95a5b6;
     box-shadow:
-      0 0 0 3px rgba(236, 129, 65, 0.10),
+      0 0 0 3px rgba(132, 155, 181, 0.10),
       0 12px 32px -4px rgba(0, 0, 0, 0.1);
 
     [data-theme="dark"] & {

@@ -13,6 +13,7 @@ export const RailArrow = styled.button`
   position: absolute;
   z-index: 12;
   top: 50%;
+  [data-image-aligned="true"] & { top: calc(50% - 36px); }
   display: grid;
   place-items: center;
   width: 44px;
@@ -45,8 +46,8 @@ const directions: Record<string, [string, string]> = {
 };
 
 /** The child marked data-rail-viewport keeps its native scroll, snap and drag handlers. */
-export default function RailNavigation({ label, compact = false, children }: {
-  label: string; compact?: boolean; children: ReactElement;
+export default function RailNavigation({ label, compact = false, imageAligned = false, children }: {
+  label: string; compact?: boolean; imageAligned?: boolean; children: ReactElement;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -97,7 +98,7 @@ export default function RailNavigation({ label, compact = false, children }: {
 
   const overflow = !edges.start || !edges.end;
   return (
-    <Stage ref={stage} data-compact={compact} data-overflow={overflow}>
+    <Stage ref={stage} data-image-aligned={imageAligned} data-compact={compact} data-overflow={overflow}>
       {children}
       {overflow && [-1, 1].map((dir, i) => (
         <RailArrow key={dir} type="button" data-direction={dir < 0 ? 'prev' : 'next'}
