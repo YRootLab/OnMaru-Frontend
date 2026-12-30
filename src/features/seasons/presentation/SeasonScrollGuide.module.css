@@ -335,15 +335,24 @@
 
 /* 계절 색: 색 값은 SeasonScrollGuide가 스크롤에 맞춰 이어 주고, 여기서는 화면 모드에 맞는 쪽을 고른다. */
 .story{
-  --season-bg:var(--season-light);--season-glow:var(--season-light-glow);
+  --season-bg:var(--season-light);--season-glow:var(--season-light-glow);--season-lead:var(--season-light-lead);--ring:var(--ring-light);
   --ink:#1f2a2a;--ink-soft:#465352;--line:rgba(31,42,42,.2);--glass:rgba(255,255,255,.5);--focus:#a34a33;
   background:var(--season-bg);color:var(--ink);
 }
 :global(html[data-theme='dark']) .story{
-  --season-bg:var(--season-dark);--season-glow:var(--season-dark-glow);
+  --season-bg:var(--season-dark);--season-glow:var(--season-dark-glow);--season-lead:var(--season-dark-lead);--ring:var(--ring-dark);
   --ink:#f7f8f7;--ink-soft:#d3dbd8;--line:rgba(255,255,255,.25);--glass:rgba(14,16,16,.3);--focus:#f2b39f;
 }
-.stage{background:radial-gradient(ellipse 48% 62% at 8% 88%,var(--season-glow),transparent),radial-gradient(ellipse 40% 45% at 30% 6%,var(--season-glow),transparent),var(--season-bg)}
+/* 빛 두 개가 스크롤과 마우스를 천천히 따라간다. 글자보다 아래에 있고 움직임은 transform만 쓴다. */
+.stage{background:var(--season-bg)}
+.glow{position:absolute;pointer-events:none;will-change:transform}
+.glow::before{position:absolute;inset:0;border-radius:50%;content:'';animation:glowBreathe 16s ease-in-out infinite alternate}
+.glowNear{left:-16vw;bottom:-24vh;width:62vw;height:96vh}
+.glowNear::before{background:radial-gradient(closest-side,var(--season-glow),transparent)}
+.glowFar{top:-30vh;left:2vw;width:58vw;height:78vh}
+.glowFar::before{background:radial-gradient(closest-side,var(--season-lead),transparent);animation-duration:21s;animation-direction:alternate-reverse}
+@keyframes glowBreathe{from{transform:translate3d(-2%,2%,0) scale(1)}to{transform:translate3d(3%,-3%,0) scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.glow::before{animation:none}}
 .sceneLayer::before{border-color:var(--line);opacity:.4}
 .seasonMark{color:#fff}
 /* 사진의 왼쪽 가장자리를 바탕색으로 풀어 준다. */
@@ -355,23 +364,29 @@
 .intro a{background:var(--ink);color:var(--season-bg)}
 .intro a:hover{background:var(--ink-soft)}
 .seasonOniLabel{color:var(--ink);text-shadow:none}
-.fourSeasonsOniImage{width:72px;height:72px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.16))}
+.fourSeasonsOniImage{width:72px;height:72px;filter:drop-shadow(var(--ring))}
 .stepOniImage{width:132px;height:132px}
-.stepOniFigure{margin-bottom:6px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
-.placeList{border-color:var(--line);background:var(--glass)}
+.stepOniFigure{margin-bottom:6px;filter:drop-shadow(var(--ring))}
+.placeList{border:0;background:var(--glass);box-shadow:var(--ring)}
+.seasonNav[data-active-season]{border:0;box-shadow:var(--ring)}
+.seasonNavIndicator{box-shadow:none}
+.nearbyPlaces[data-open=true] .nearbyBody{border-color:transparent;box-shadow:var(--ring)}
 .companionCard,.cardFoot{border-color:var(--line)}
 .nearbyToggle::after{background:var(--ink)}
 .end{background:linear-gradient(180deg,transparent,var(--season-bg) 48%)}
 .end a{border-bottom-color:var(--ink-soft)}
 .story a:focus-visible,.story button:focus-visible{outline-color:var(--focus)}
-:global(html:not([data-theme='dark'])) .seasonNav{background:rgba(255,255,255,.78);border-color:rgba(31,42,42,.12);box-shadow:0 10px 26px rgba(31,42,42,.12)}
+:global(html:not([data-theme='dark'])) .seasonNav{background:rgba(255,255,255,.78)}
 :global(html:not([data-theme='dark'])) .seasonNavItem{color:#465352}
 :global(html:not([data-theme='dark'])) .seasonNavItem:hover,:global(html:not([data-theme='dark'])) .seasonNavItem[aria-current=location]{color:#1f2a2a}
-:global(html:not([data-theme='dark'])) .seasonNavIndicator{background:var(--season-glow);box-shadow:none}
+:global(html:not([data-theme='dark'])) .seasonNavIndicator{background:var(--season-glow)}
 @media(max-width:768px){
   .scenePhoto,.sceneLayer>img,.hoverPhoto{-webkit-mask-image:none;mask-image:none}
   .tint{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--season-bg) 72%,transparent),color-mix(in srgb,var(--season-bg) 86%,transparent) 45%,color-mix(in srgb,var(--season-bg) 94%,transparent))}
   .scenePhoto{height:100%}
+  .glow{z-index:2;opacity:.5}
+  .glowNear{left:-40vw;width:130vw;height:70vh}
+  .glowFar{left:10vw;width:120vw;height:60vh}
   .seasonMark{color:var(--ink)}
   .fourSeasonsOniImage{width:58px;height:58px}
   .stepOniImage{width:100px;height:100px}
