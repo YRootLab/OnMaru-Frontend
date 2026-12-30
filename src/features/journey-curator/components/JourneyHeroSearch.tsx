@@ -1,5 +1,6 @@
 "use client";
 
+import JourneySnow from "../presentation/JourneySnow";
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import styled from "@emotion/styled";
@@ -1103,6 +1104,7 @@ export default function JourneyHeroSearch({
           onSubmit={handleSubmit}
           $compact={hasSearched}
         >
+          <JourneySnow rim />
           <Input
             ref={inputRef}
             type="text"

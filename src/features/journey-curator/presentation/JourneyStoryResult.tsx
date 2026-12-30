@@ -866,9 +866,9 @@ function withHighlights(text: string, phrases: string[] | undefined): React.Reac
   const ranges: Array<[number, number]> = [];
   for (const phrase of phrases) {
     if (!phrase?.trim()) continue;
-    const at = text.indexOf(phrase);
+    const at = text.indexOf(phrase.trim());
     if (at < 0) continue;
-    const end = at + phrase.length;
+    const end = at + phrase.trim().length;
     if (ranges.some(([a, b]) => at < b && end > a)) continue;
     ranges.push([at, end]);
   }
@@ -889,7 +889,11 @@ const Mark = styled.mark`
   padding: 0 2px;
   color: inherit;
   font-weight: 650;
-  background: linear-gradient(transparent 58%, rgba(244, 143, 177, 0.42) 58%);
+  background: linear-gradient(transparent 68%, rgba(255, 154, 64, 0.24) 68%);
+  text-decoration: underline solid #f47830 2px;
+  text-underline-offset: 0.19em;
+  text-decoration-skip-ink: none;
+  box-decoration-break: clone;
   border-radius: 2px;
 `;
 
@@ -932,6 +936,12 @@ function PlaceChapter({
     .filter((value): value is string => typeof value === "string" && Boolean(value.trim()))
     .map(value => value.trim()))];
   const hasDeepStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.narrative);
+  const showOriginal = !hasDeepStory && !curated?.whyForYou && !reason;
+  const phrases = curated?.keyPhrases?.length
+    ? curated.keyPhrases
+    : [curated?.highlight, ...(place.highlights ?? []), ...(curated?.vibeTags ?? [])]
+        .filter((phrase): phrase is string => !!phrase && phrase.length >= 3 && phrase.length <= 40)
+        .slice(0, 4);
   const hasGuide = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length);
   const hasDeepAside = Boolean(hasGuide || reviews?.length || curated?.sources?.length);
 
@@ -995,12 +1005,12 @@ function PlaceChapter({
             </Meta>
           )}
           {place.address && <Address>{place.address}</Address>}
-          {extra && (extra.length <= 90 ? (
-            <Description>{extra}</Description>
+          {extra && (showOriginal || extra.length <= 90 ? (
+            <Description>{withHighlights(extra, phrases)}</Description>
           ) : (
             <PlaceDetails>
               <summary>장소 소개</summary>
-              <Description>{extra}</Description>
+              <Description>{withHighlights(extra, phrases)}</Description>
             </PlaceDetails>
           ))}
         </motion.div>
@@ -1008,7 +1018,7 @@ function PlaceChapter({
           <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
             {curated?.tasteTitle ? (
               <motion.div data-title>
-                <TasteTitle>{curated.tasteTitle}</TasteTitle>
+                <TasteTitle>{withHighlights(curated.tasteTitle, phrases)}</TasteTitle>
                 {curated.vibeTags.length > 0 && (
                   <VibeRow>
                     {curated.vibeTags.map((t) => (
@@ -1021,7 +1031,7 @@ function PlaceChapter({
             {(curated?.whyForYou || reason) && (
               <WhyBlock data-reason>
                 <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
-                <Why>{withHighlights(curated?.whyForYou || reason || "", curated?.keyPhrases)}</Why>
+                <Why>{withHighlights(curated?.whyForYou || reason || "", phrases)}</Why>
               </WhyBlock>
             )}
             {(highlights.length > 0 || curated?.bestFor) && (
@@ -1038,7 +1048,7 @@ function PlaceChapter({
                   {curated?.bestFor && (
                     <div>
                       <strong>이런 분께 추천해요</strong>
-                      <p>{withHighlights(curated.bestFor, curated.keyPhrases)}</p>
+                      <p>{withHighlights(curated.bestFor, phrases)}</p>
                     </div>
                   )}
                 </Note>
@@ -1090,15 +1100,15 @@ function PlaceChapter({
         <Deep data-arrival={!reduce} $split={hasDeepStory && hasDeepAside}>
           {hasDeepStory && <DeepMain>
             {curated?.editorialLead && (
-              <EditorialLead>{withHighlights(curated.editorialLead, curated.keyPhrases)}</EditorialLead>
+              <EditorialLead>{withHighlights(curated.editorialLead, phrases)}</EditorialLead>
             )}
             {curated?.storyParagraphs?.map((paragraph, paragraphIndex) => (
-              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`}>{withHighlights(paragraph, curated.keyPhrases)}</EditorialText>
+              <EditorialText key={`${place.ref.id}-story-${paragraphIndex}`}>{withHighlights(paragraph, phrases)}</EditorialText>
             ))}
             {curated?.narrative && (
               <motion.div>
                 <EditorialLabel>이 장소에서 보내는 시간</EditorialLabel>
-                <EditorialText>{withHighlights(curated.narrative, curated.keyPhrases)}</EditorialText>
+                <EditorialText>{withHighlights(curated.narrative, phrases)}</EditorialText>
               </motion.div>
             )}
           </DeepMain>}
@@ -1112,7 +1122,7 @@ function PlaceChapter({
                 ] as const).map(([label, items]) => items?.length ? (
                   <div key={label}>
                     <EditorialLabel>{label}</EditorialLabel>
-                    <ExperienceList>{items.map((item) => <li key={item}>{withHighlights(item, curated?.keyPhrases)}</li>)}</ExperienceList>
+                    <ExperienceList>{items.map((item) => <li key={item}>{withHighlights(item, phrases)}</li>)}</ExperienceList>
                   </div>
                 ) : null)}
               </VisitGuide>
