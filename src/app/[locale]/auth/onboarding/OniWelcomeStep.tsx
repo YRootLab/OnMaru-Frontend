@@ -30,8 +30,8 @@ const WelcomeShell = styled.section`
   align-items: center;
   padding: 40px 32px 32px;
   border-radius: 20px;
-  border: 1px solid ${({ theme }) => (theme as OnmaruTheme).colors.border.subtle};
-  background: ${({ theme }) => (theme as OnmaruTheme).colors.bg.card};
+  border: 1px solid ${({ theme }) => (theme as OnmaruTheme).colors?.border?.subtle ?? '#f0f0f0'};
+  background: ${({ theme }) => (theme as OnmaruTheme).colors?.bg?.card ?? '#ffffff'};
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 
   @media (max-width: 640px) {
@@ -70,7 +70,7 @@ const Title = styled.h1`
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.025em;
-  color: ${({ theme }) => (theme as OnmaruTheme).colors.text.primary};
+  color: ${({ theme }) => (theme as OnmaruTheme).colors?.text?.primary ?? '#191f28'};
   margin: 0;
   word-break: keep-all;
 `;
@@ -78,7 +78,7 @@ const Title = styled.h1`
 const Description = styled.p`
   font-size: 16px;
   line-height: 1.6;
-  color: ${({ theme }) => (theme as OnmaruTheme).colors.text.secondary};
+  color: ${({ theme }) => (theme as OnmaruTheme).colors?.text?.secondary ?? '#4e5968'};
   margin: 0;
   word-break: keep-all;
 `;
@@ -88,7 +88,7 @@ const AvatarFrame = styled(motion.div)`
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid ${({ theme }) => (theme as OnmaruTheme).colors.border.subtle};
+  border: 1px solid ${({ theme }) => (theme as OnmaruTheme).colors?.border?.subtle ?? '#f0f0f0'};
 `;
 
 const ProgressDots = styled.div`
@@ -106,12 +106,14 @@ const DotButton = styled.button<{ active: boolean }>`
   border: none;
   border-radius: 999px;
   background: ${({ active, theme }) =>
-    active ? (theme as OnmaruTheme).colors.action.primary : (theme as OnmaruTheme).colors.border.default};
+    active
+      ? ((theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500')
+      : ((theme as OnmaruTheme).colors?.border?.default ?? '#b0b8c1')};
   cursor: pointer;
   transition: width 0.2s ease, background 0.2s ease;
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
     outline-offset: 2px;
   }
 `;
@@ -129,7 +131,7 @@ const PrimaryButton = styled.button`
   height: 52px;
   border-radius: 12px;
   border: none;
-  background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+  background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -137,15 +139,15 @@ const PrimaryButton = styled.button`
   transition: background 0.16s ease, transform 0.12s ease;
 
   &:hover {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryHover};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryHover ?? '#FF6A10'};
     transform: translateY(-1px);
   }
   &:active {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryPressed};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryPressed ?? '#CC4300'};
     transform: scale(0.99);
   }
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
     outline-offset: 2px;
   }
 `;
@@ -156,7 +158,7 @@ const SkipButton = styled.button<{ hiddenSlot?: boolean }>`
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: ${({ theme }) => (theme as OnmaruTheme).colors.text.secondary};
+  color: ${({ theme }) => (theme as OnmaruTheme).colors?.text?.secondary ?? '#4e5968'};
   font-size: 14px;
   font-weight: 500;
   cursor: ${({ hiddenSlot }) => (hiddenSlot ? 'default' : 'pointer')};
@@ -164,10 +166,10 @@ const SkipButton = styled.button<{ hiddenSlot?: boolean }>`
   transition: color 0.15s ease;
 
   &:hover {
-    color: ${({ theme }) => (theme as OnmaruTheme).colors.text.primary};
+    color: ${({ theme }) => (theme as OnmaruTheme).colors?.text?.primary ?? '#191f28'};
   }
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
     outline-offset: 2px;
   }
 `;

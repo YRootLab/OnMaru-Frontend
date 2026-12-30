@@ -92,8 +92,8 @@ const CharCell = styled.button<{ selected: boolean }>`
   gap: 5px;
   padding: 8px 4px;
   border-radius: 12px;
-  border: 2px solid ${({ selected, theme }) => (selected ? (theme as OnmaruTheme).colors.action.primary : 'transparent')};
-  background: ${({ selected, theme }) => (selected ? (theme as OnmaruTheme).colors.action.primaryBg : 'transparent')};
+  border: 2px solid ${({ selected, theme }) => (selected ? ((theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500') : 'transparent')};
+  background: ${({ selected, theme }) => (selected ? ((theme as OnmaruTheme).colors?.action?.primaryBg ?? '#FFF1E8') : 'transparent')};
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
   &:hover {
@@ -119,7 +119,7 @@ const BgCell = styled.button<{ color: string; selected: boolean }>`
   height: 36px;
   border-radius: 8px;
   background: ${({ color }) => color};
-  border: 2px solid ${({ selected, theme }) => (selected ? (theme as OnmaruTheme).colors.action.primary : 'transparent')};
+  border: 2px solid ${({ selected, theme }) => (selected ? ((theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500') : 'transparent')};
   cursor: pointer;
   transition: border-color 0.15s;
   &:hover {
@@ -141,10 +141,10 @@ const NicknameInput = styled.input`
   box-sizing: border-box;
   transition: border-color 0.15s;
   &:focus {
-    border-color: ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+    border-color: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
   }
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
     outline-offset: 2px;
   }
 `;
@@ -160,18 +160,18 @@ const StartButton = styled.button<{ disabled: boolean }>`
   height: 52px;
   border-radius: 12px;
   border: none;
-  background: ${({ disabled, theme }) => (disabled ? '#ccc' : (theme as OnmaruTheme).colors.action.primary)};
+  background: ${({ disabled, theme }) => (disabled ? '#ccc' : ((theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'))};
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
   transition: background 0.18s, transform 0.12s;
   &:hover:not(:disabled) {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryHover};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryHover ?? '#FF6A10'};
     transform: translateY(-1px);
   }
   &:active:not(:disabled) {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryPressed};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryPressed ?? '#CC4300'};
     transform: scale(0.98);
   }
 `;
@@ -232,6 +232,7 @@ function OnboardingPageContent() {
         return;
       }
       rememberLegacyOnboarding(updated, { setItem: (key, value) => localStorage.setItem(key, value) });
+      toast.success('프로필이 설정됐어요!');
       setStep('welcome');
     } catch {
       toast.error('저장에 실패했어요. 다시 시도해주세요.');
