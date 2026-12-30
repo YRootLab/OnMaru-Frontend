@@ -18,8 +18,8 @@
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--lift);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--type-body-sm);
+  font-weight: 600;
 }
 .bar .toggle[aria-pressed='true'] {
   color: #ffffff;
@@ -35,12 +35,12 @@
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--card);
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .note button {
   margin-left: 8px;
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 button.chip {
   padding: 3px 9px;
@@ -49,8 +49,8 @@ button.chip {
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--card);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-label);
+  font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
   animation: chip-in 0.2s ease-out;
@@ -86,7 +86,7 @@ button.chip:is(:hover, :focus-visible) {
   padding: 8px 8px 4px 16px;
 }
 .card h3 {
-  font-size: 16px;
+  font-size: var(--type-body);
 }
 .card header button {
   flex: none;
@@ -110,12 +110,12 @@ button.chip:is(:hover, :focus-visible) {
   flex: none;
 }
 .card li p {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   overflow-wrap: anywhere;
 }
 .card li small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 @keyframes chip-in {
   from {
