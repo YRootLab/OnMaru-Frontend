@@ -192,7 +192,7 @@
   background-size: 206.61% 423.73%;
 }
 .diary .hint {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-secondary);
 }
 .start {
@@ -207,3 +207,25 @@
 @media (max-width: 680px) {
   .sampleArt { width: 100%; aspect-ratio: 1.8; }
 }
+.badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 4px 10px;
+  background: #fffcf5f5;
+  color: #30291f;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.sampleArt + .writing h2 { margin-top: 0; }
+.sampleArt + .writing { align-self: center; }
+.pages { display: flex; }
+.pages button { font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.pages button[aria-pressed='true'] {
+  color: var(--color-text-primary);
+  text-decoration: underline 2px #ff893c;
+  text-underline-offset: 6px;
+}
+.pages button:hover { background: #95805914; }
+.pages button:focus-visible, .start:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

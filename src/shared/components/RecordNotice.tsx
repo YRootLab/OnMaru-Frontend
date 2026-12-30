@@ -16,6 +16,25 @@ const Notice = styled.div`
     background: #ff893c; color: #241d18; font-size: 14px; font-weight: 700;
   }
   button:hover { background: #ff9d5c; }
+  &[data-compact="true"] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 16px;
+    text-align: left;
+    padding: 18px 4px;
+    background: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    img { grid-row: span 2; margin: 0; }
+    strong { font-size: 16px; }
+    p { margin: 0; }
+    button { grid-column: 3; grid-row: 1 / 3; }
+    @media (max-width: 560px) {
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      button { grid-area: 3 / 2; justify-self: start; margin-top: 6px; }
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     img { animation: look-around 3.6s ease-in-out 1; }
     @keyframes look-around { 25% { transform: rotate(-6deg); } 65% { transform: rotate(5deg); } }
@@ -24,10 +43,10 @@ const Notice = styled.div`
 
 export function RecordNotice({ labels, retry, compact }: { labels: string[]; retry: () => void; compact: boolean }) {
   return (
-    <Notice role="alert" style={compact ? {paddingBlock: 12} : undefined}>
+    <Notice role="alert" data-compact={compact}>
       <img src="/images/journey/oni-search-cutout.webp" width={compact ? 54 : 90} alt="" />
-      <strong>온이가 기록을 찾지 못했어요</strong>
-      <p>{labels.join(' · ')} 데이터를 불러오지 못했어요.<br />잠시 후 다시 시도해 주세요.</p>
+      <strong>{compact ? "아직 불러오지 못한 기록이 있어요" : "온이가 기록을 찾지 못했어요"}</strong>
+      <p>{labels.join(' · ')}{!compact && <> 데이터를 불러오지 못했어요.<br />잠시 후 다시 시도해 주세요.</>}</p>
       <button type="button" onClick={retry}><HugeiconsIcon icon={RotateCcwIcon} size={16} />다시 시도</button>
     </Notice>
   );

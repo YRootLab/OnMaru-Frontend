@@ -25,23 +25,26 @@ function DiarySample() {
   const page = samplePages[index];
   return (
     <section className={s.diary} aria-label="AI 여행 일기 예시">
-      <div className={s.sampleArt} role="img" aria-label={page.art}>
-        <span style={{ backgroundPosition: index ? '98.45% 0.92%' : '1.55% 0.92%' }} />
+      <div className={s.sampleArt}>
+        <span role="img" aria-label={page.art} style={{ backgroundPosition: index ? '98.45% 0.92%' : '1.55% 0.92%' }} />
+        <small className={s.badge}>AI 여행 일기 예시</small>
       </div>
       <div className={s.writing}>
-        <small>AI 여행 일기 · 예시</small>
         <div aria-live="polite">
           <h2>{page.title}</h2>
           <p>{page.body}</p>
         </div>
         <p className={s.hint}>플래너에 저장한 일정으로 나만의 그림일기를 만들 수 있어요.</p>
         <footer>
-          <Link className={s.start} href="/planner">여행 플래너 열기 →</Link>
-          <span>
-            <button aria-label="이전 장" disabled={index === 0} onClick={() => turn(index - 1)}>←</button>
-            {index + 1} / {samplePages.length}
-            <button aria-label="다음 장" disabled={index === samplePages.length - 1} onClick={() => turn(index + 1)}>→</button>
-          </span>
+          <Link className={s.start} href="/planner">여행 플래너 열기</Link>
+          <div className={s.pages} role="group" aria-label="예시 선택">
+            {samplePages.map((sample, i) => (
+              <button key={sample.title} type="button" aria-label={`예시 ${i + 1}장`}
+                aria-pressed={i === index} onClick={() => turn(i)}>
+                {String(i + 1).padStart(2, '0')}
+              </button>
+            ))}
+          </div>
         </footer>
       </div>
     </section>
@@ -49,26 +52,25 @@ function DiarySample() {
 }
 
 export function DiaryStrip({
-  failures = [], compact = false, loading = false,
+  failures = [], loading = false,
 }: {
   failures?: { label: string; retry: () => void }[];
-  compact?: boolean;
   loading?: boolean;
 }) {
   const { data, error, retry } = useLatestDiary();
   const missing = error ? [...failures, { label: '여행 일기', retry }] : failures;
   return (
     <>
+      {data ? <SavedDiary key={data.jobId} data={data} /> : error || data === null ? (
+        <DiarySample />
+      ) : !loading && <div className={s.note} role="status">여행 일기를 펼치고 있어요.</div>}
       {missing.length > 0 ? (
         <RecordNotice
-          compact={compact}
+          compact
           labels={missing.map(item => item.label)}
           retry={() => missing.forEach(item => { void item.retry(); })}
         />
       ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
-      {data ? <SavedDiary key={data.jobId} data={data} /> : error || data === null ? (
-        <DiarySample />
-      ) : !loading && <div className={s.note} role="status">여행 일기를 펼치고 있어요.</div>}
     </>
   );
 }

@@ -204,7 +204,6 @@ const ActivityContent = memo(function ActivityContent({
       {activeTab === 'ALL' ? (
         <DiaryStrip
           failures={failed.map(item => ({ label: item[2], retry: item[3] }))}
-          compact={!noCollections}
           loading={loading}
         />
       ) : failed.length > 0 ? (
