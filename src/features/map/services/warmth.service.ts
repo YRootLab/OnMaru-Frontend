@@ -1,6 +1,6 @@
 import { mapCell } from '../hooks/mapCell';
 import { logger } from '@/lib/log';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import {
   defaultMapInsightsRepository,
   type MapInsightsRepository,

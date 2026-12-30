@@ -6,7 +6,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, surface, typographyRole } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { SNAP_CSS } from '@/features/map/components/BottomSheet';
+import { SNAP_CSS } from './sheetLayout';
 import type { SheetSnap } from '@/features/map/types';
 
 

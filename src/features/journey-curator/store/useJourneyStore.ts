@@ -5,8 +5,8 @@ import type { HanokDoganEntry, NearbyAudioStory, NearbyFoodPlace } from '../type
 import { JOURNEY_PLANS, MOOD_OPTIONS } from '../data/curatedJourneys';
 import { defaultJourneyRepository, type RunAccepted, type ExplorationSnapshot } from '../api/journeyApi';
 import { fetchExplorationBoard } from '../api/explorationApi';
-import { isOnmaruApiError } from '@/lib/api/errors';
-import { USE_MOCK } from '@/lib/api/client';
+import { isOnmaruApiError } from '@/shared/api/errors';
+import { USE_MOCK } from '@/shared/api';
 import { generateUUID } from '@/lib/uuid';
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));

@@ -744,37 +744,25 @@ const CourseHeading = styled.div`
 `;
 
 export default function JourneyDiscoveryFeed() {
+  return (
+    <FeedContainer>
+      <HomePersonalizedBlocks />
+      <HomeLivePresence />
+      <CourseSection />
+      <SoundSection />
+      <FestivalSection />
+      <ReviewSection />
+      <PopularRegionSection />
+    </FeedContainer>
+  );
+}
+
+function CourseSection() {
   const router = useRouter();
-  const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
-  const [day, setDay] = useState(0);
-  useEffect(() => {
-    const update = () => setDay(koreaDay(Date.now()));
-    update();
-    const timer = window.setInterval(update, 60000);
-    return () => window.clearInterval(timer);
-  }, []);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
   const { data: courseCategories } = useCourseCategories();
   const categoryFilters = courseCategories.filter((c) => c.filterable);
   const { data: courses, loading: coursesLoading, failed: coursesFailed, unavailable: coursesUnavailable, retry: retryCourses } = useCuratedCourses(selectedCategory);
-  const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
-  const { data: popularRegions, loading: regionsLoading, failed: regionsFailed, unavailable: regionsUnavailable, retry: retryRegions } = usePopularRegions();
-  const { data: latestReviews, loading: reviewsLoading, failed: reviewsFailed, unavailable: reviewsUnavailable, retry: retryReviews } = useLatestReviews();
-  const { data: festivals, loading: festivalsLoading, failed: festivalsFailed, unavailable: festivalsUnavailable, retry: retryFestivals } = useFestivals();
-  const reviews = React.useMemo(
-    () => dailySelection(latestReviews.filter(r => r.text.trim().length >= 10), r => r.placeId || r.id, day, 30),
-    [latestReviews, day],
-  );
-  const [savedOverrides, setSavedOverrides] = useState<Record<string, boolean>>({});
-
-  const handleToggleSave = (e: React.MouseEvent, storyId: string, currentlySaved: boolean) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!hasAuthenticatedUser()) { showLoginRequiredToast(); return; }
-    setSavedOverrides((prev) => ({ ...prev, [storyId]: !currentlySaved }));
-    const api = currentlySaved ? unsaveOdiiStory : saveOdiiStory;
-    api(storyId).catch(() => setSavedOverrides((prev) => ({ ...prev, [storyId]: currentlySaved })));
-  };
   const featuredCourses = React.useMemo(() => selectHomeFeaturedCourses(courses).slice(0, 9), [courses]);
   const freshCourseIds = useFreshItemIds('home-courses', featuredCourses.map((c) => c.placeId));
   const courseViewportRef = useRef<HTMLDivElement>(null);
@@ -803,251 +791,281 @@ export default function JourneyDiscoveryFeed() {
   );
 
   return (
-    <FeedContainer>
-      <HomePersonalizedBlocks />
-      <HomeLivePresence />
-      <section id="courses">
-        <CourseHeading>
-          <SharedSectionHeading title="이번 주 추천 코스" />
-          <div role="group" aria-label="추천 코스 보기 방식">
-            {[false,true].map(value => <button type="button" key={String(value)} aria-pressed={cover === value}
-              onClick={() => {
-                setCover(value);
-                try { localStorage.setItem('onmaru:course-view', value ? 'cover' : 'album'); } catch { /* Session only */ }
-              }}>
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="2" y="2" width="14" height={value ? 14 : 10} rx="1.5"/>
-                <path d={value ? 'M5 12h7' : 'M2 16h11'}/>
-              </svg>
-              {value ? '표지형' : '앨범형'}
-            </button>)}
-          </div>
-        </CourseHeading>
+    <section id="courses">
+      <CourseHeading>
+        <SharedSectionHeading title="이번 주 추천 코스" />
+        <div role="group" aria-label="추천 코스 보기 방식">
+          {[false,true].map(value => <button type="button" key={String(value)} aria-pressed={cover === value}
+            onClick={() => {
+              setCover(value);
+              try { localStorage.setItem('onmaru:course-view', value ? 'cover' : 'album'); } catch { /* Session only */ }
+            }}>
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="2" y="2" width="14" height={value ? 14 : 10} rx="1.5"/>
+              <path d={value ? 'M5 12h7' : 'M2 16h11'}/>
+            </svg>
+            {value ? '표지형' : '앨범형'}
+          </button>)}
+        </div>
+      </CourseHeading>
 
-        <RailNavigation label="카테고리 필터" compact>
-          <CategoryFilterRow data-rail-viewport role="group" aria-label="카테고리 필터">
+      <RailNavigation label="카테고리 필터" compact>
+        <CategoryFilterRow data-rail-viewport role="group" aria-label="카테고리 필터">
+          <CategoryChip
+            type="button"
+            aria-pressed={selectedCategory === undefined}
+            $active={selectedCategory === undefined}
+            onClick={() => { setSelectedCategory(undefined); }}
+          >
+            전체
+          </CategoryChip>
+          {categoryFilters.map((cat) => (
             <CategoryChip
+              key={cat.code}
               type="button"
-              aria-pressed={selectedCategory === undefined}
-              $active={selectedCategory === undefined}
-              onClick={() => { setSelectedCategory(undefined); }}
+              $active={selectedCategory === cat.code}
+              aria-pressed={selectedCategory === cat.code}
+              onClick={() => { setSelectedCategory(selectedCategory === cat.code ? undefined : cat.code); }}
             >
-              전체
+              {cat.label}
             </CategoryChip>
-            {categoryFilters.map((cat) => (
-              <CategoryChip
-                key={cat.code}
-                type="button"
-                $active={selectedCategory === cat.code}
-                aria-pressed={selectedCategory === cat.code}
-                onClick={() => { setSelectedCategory(selectedCategory === cat.code ? undefined : cat.code); }}
-              >
-                {cat.label}
-              </CategoryChip>
-            ))}
-          </CategoryFilterRow>
-        </RailNavigation>
+          ))}
+        </CategoryFilterRow>
+      </RailNavigation>
 
-        <CourseGrid>
-          {coursesLoading
-            ? <CourseSkeletonGrid>
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <CourseSkeletonCard key={index} aria-hidden="true">
-                    <CourseSkeletonImage>
-                      <CourseSkeletonBadge />
-                    </CourseSkeletonImage>
-                    <CourseSkeletonBody>
-                      <SkeletonLine $w="68%" $h="20px" />
-                      <SkeletonLine $w="100%" $h="20px" />
-                      <SkeletonLine $w="88%" $h="20px" />
-                      <CourseSkeletonFooter>
-                        <CourseSkeletonTags>
-                          <SkeletonLine $w="58px" $h="20px" />
-                          <SkeletonLine $w="46px" $h="20px" />
-                          <SkeletonLine $w="48px" $h="20px" />
-                        </CourseSkeletonTags>
-                        <SkeletonLine $w="27%" $h="18px" />
-                      </CourseSkeletonFooter>
-                    </CourseSkeletonBody>
-                  </CourseSkeletonCard>
-                ))}
-              </CourseSkeletonGrid>
-            : coursesFailed ? (
-              <HomeFeedFailure unavailable={coursesUnavailable} onRetry={retryCourses} />
-            ) : !featuredCourses.length ? (
-              <FeedState>
-                <span>이번 주에는 이 주제의 추천 장소가 없어요.</span>
-                {selectedCategory && <RetryButton type="button" onClick={() => setSelectedCategory(undefined)}>전체 보기</RetryButton>}
-              </FeedState>
-            ) : (
-              <RailNavigation label="추천 코스">
-                <CourseRail data-rail-viewport ref={courseViewportRef}>
-                  {featuredCourses.map(course => renderCourseCard(course, course.placeId))}
-                </CourseRail>
-              </RailNavigation>
-            )}
-        </CourseGrid>
-      </section>
-
-      {(() => {
-        const soundTitle = (sound: (typeof popularSounds)[number]) =>
-          sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
-        const uniqueSounds = popularSounds;
-        const ranked = uniqueSounds.some(sound => (sound.score ?? 0) > 0);
-        if (!soundsLoading && !soundsFailed && !uniqueSounds.length) return null;
-        return (
-          <section>
-            <SectionHeader
-              title={ranked ? "지난 7일 인기 한옥 해설" : "귀로 듣는 한옥 이야기"}
-              subtitle={ranked ? "최근 7일간의 재생과 저장을 기준으로 골랐어요." : "한옥과 고택에 얽힌 이야기를 해설로 만나보세요."}
-            />
-
-            <SoundGrid>
-              {soundsLoading
-                ? Array.from({ length: 3 }).map((_, i) => (
-                  <SkeletonCard key={i} aria-hidden="true">
-                    <SkeletonCircle />
-                    <SoundInfo>
-                      <SkeletonLine $w="70%" $h="16px" />
-                      <SkeletonLine $w="50%" $h="12px" />
-                    </SoundInfo>
-                  </SkeletonCard>
-                ))
-              : soundsFailed ? (
-                  <HomeFeedFailure compact unavailable={soundsUnavailable} onRetry={retrySounds} />
-                ) : uniqueSounds.map((sound) => {
-                  const story = sound.story;
-                  const storyId = story?.storyId ?? sound.storyId;
-                  const title = soundTitle(sound);
-                  const location = story?.region?.name ?? sound.locationName;
-                  const seconds = story?.durationSeconds;
-                  const duration = seconds && seconds > 0
-                    ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-                    : sound.formattedDuration || sound.playTime;
-                  const rawSaved = story?.savedByMe ?? sound.savedByMe ?? false;
-                  const isSaved = storyId in savedOverrides ? savedOverrides[storyId] : rawSaved;
-                  const playCount = sound.playCount;
-                  const meta = [location, duration, playCount != null && playCount > 0 ? `재생 ${playCount.toLocaleString()}` : undefined].filter(Boolean).join(' · ');
-                  return (
-                  <SoundCard key={storyId} href={`/sorimaru?stid=${encodeURIComponent(storyId)}`}>
-                    <PlayIconWrap>
-                      <HugeiconsIcon icon={VolumeHighIcon} size={20} />
-                    </PlayIconWrap>
-                    <SoundInfo>
-                      <SoundTitle>{title}</SoundTitle>
-                      <SoundMeta>{meta}</SoundMeta>
-                    </SoundInfo>
-                    <SoundSaveBtn
-                      type="button"
-                      data-saved={isSaved}
-                      aria-label={isSaved ? '찜 해제' : '찜하기'}
-                      onClick={(e) => handleToggleSave(e, storyId, isSaved)}
-                    >
-                      <HugeiconsIcon icon={HeartIcon} size={16} fill={isSaved ? '#ef4444' : 'none'} strokeWidth={isSaved ? 0 : 2} />
-                    </SoundSaveBtn>
-                  </SoundCard>
-                );
-              })}
-            </SoundGrid>
-          </section>
-        );
-      })()}
-
-      {(festivalsLoading || festivalsFailed || festivals.length > 0) && (
-        <section id="festivals">
-          <SectionHeader
-            title="지역 축제·기획전"
-            subtitle="여행지 근처에서 열리는 행사를 찾아보세요."
-          />
-
-          {festivalsFailed ? (
-            <HomeFeedFailure compact unavailable={festivalsUnavailable} onRetry={retryFestivals} />
+      <CourseGrid>
+        {coursesLoading
+          ? <CourseSkeletonGrid>
+              {Array.from({ length: 4 }).map((_, index) => (
+                <CourseSkeletonCard key={index} aria-hidden="true">
+                  <CourseSkeletonImage>
+                    <CourseSkeletonBadge />
+                  </CourseSkeletonImage>
+                  <CourseSkeletonBody>
+                    <SkeletonLine $w="68%" $h="20px" />
+                    <SkeletonLine $w="100%" $h="20px" />
+                    <SkeletonLine $w="88%" $h="20px" />
+                    <CourseSkeletonFooter>
+                      <CourseSkeletonTags>
+                        <SkeletonLine $w="58px" $h="20px" />
+                        <SkeletonLine $w="46px" $h="20px" />
+                        <SkeletonLine $w="48px" $h="20px" />
+                      </CourseSkeletonTags>
+                      <SkeletonLine $w="27%" $h="18px" />
+                    </CourseSkeletonFooter>
+                  </CourseSkeletonBody>
+                </CourseSkeletonCard>
+              ))}
+            </CourseSkeletonGrid>
+          : coursesFailed ? (
+            <HomeFeedFailure unavailable={coursesUnavailable} onRetry={retryCourses} />
+          ) : !featuredCourses.length ? (
+            <FeedState>
+              <span>이번 주에는 이 주제의 추천 장소가 없어요.</span>
+              {selectedCategory && <RetryButton type="button" onClick={() => setSelectedCategory(undefined)}>전체 보기</RetryButton>}
+            </FeedState>
           ) : (
-            <RailNavigation label="지역 축제·기획전" imageAligned>
-              <FestivalScroller data-rail-viewport>
-                {festivalsLoading
-                  ? Array.from({ length: 5 }).map((_, i) => (
-                      <FestivalSkeletonCard key={i} aria-hidden="true">
-                        <FestivalSkeletonThumb />
-                        <FestivalBody>
-                          <SkeletonLine $w="72%" $h="22px" />
-                          <SkeletonLine $w="50%" $h="18px" />
-                        </FestivalBody>
-                      </FestivalSkeletonCard>
-                    ))
-                  : [...festivals].sort((a, b) => Number(!!b.image) - Number(!!a.image)).slice(0, 12).map((item) => (
-                      <FestivalCard prefetch={false} key={item.id} href={`/map?lat=${item.lat}&lng=${item.lng}&level=5&cat=festival`}>
-                        <FestivalThumb>
-                          {item.image && (
-                            <FestivalImg
-                              src={item.image}
-                              alt={item.name}
-                              loading="lazy"
-                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                            />
-                          )}
-                        </FestivalThumb>
-                        <FestivalBody>
-                          <FestivalTitle>
-                            {item.name}
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                              <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
-                            </svg>
-                          </FestivalTitle>
-                          {item.addr && <FestivalAddr title={item.addr}>{item.addr.trim().split(/\s+/).slice(0, 2).join(' ')}</FestivalAddr>}
-                        </FestivalBody>
-                      </FestivalCard>
-                    ))}
-              </FestivalScroller>
+            <RailNavigation label="추천 코스">
+              <CourseRail data-rail-viewport ref={courseViewportRef}>
+                {featuredCourses.map(course => renderCourseCard(course, course.placeId))}
+              </CourseRail>
             </RailNavigation>
           )}
-        </section>
-      )}
+      </CourseGrid>
+    </section>
+  );
+}
 
-      {}
-      {(reviewsLoading || reviewsFailed || reviews.length > 0) && (
-        <section id="reviews" style={{ scrollMarginTop: 88 }}>
-          {reviewsLoading ? (
-            <ReviewGrid aria-busy="true">
-              {[0, 1].map(key => <SkeletonCard key={key}><SkeletonLine $w="100%" $h="240px" /></SkeletonCard>)}
-            </ReviewGrid>
-          ) : reviewsFailed ? (
-            <HomeFeedFailure compact unavailable={reviewsUnavailable} onRetry={retryReviews} />
-          ) : (
-            <HomeReviewLetters reviews={reviews} />
-          )}
-        </section>
-      )}
+function SoundSection() {
+  const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
+  const [savedOverrides, setSavedOverrides] = useState<Record<string, boolean>>({});
 
-      {popularRegions.some((r) => r.reviewCount > 0) && (
-        <section>
-          <SectionHeader
-            title="인기 지역"
-            subtitle="후기가 많은 지역을 고르면 온이가 여정을 추천해요."
-          />
+  const handleToggleSave = (e: React.MouseEvent, storyId: string, currentlySaved: boolean) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!hasAuthenticatedUser()) { showLoginRequiredToast(); return; }
+    setSavedOverrides((prev) => ({ ...prev, [storyId]: !currentlySaved }));
+    const api = currentlySaved ? unsaveOdiiStory : saveOdiiStory;
+    api(storyId).catch(() => setSavedOverrides((prev) => ({ ...prev, [storyId]: currentlySaved })));
+  };
 
-          <RegionGrid>
-            {regionsLoading
-              ? Array.from({ length: 6 }).map((_, index) => (
-                  <SkeletonCard key={index} aria-hidden="true">
-                    <SkeletonLine $w="54%" $h="16px" />
-                    <SkeletonLine $w="70%" $h="12px" />
-                  </SkeletonCard>
+  const soundTitle = (sound: (typeof popularSounds)[number]) =>
+    sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
+  const uniqueSounds = popularSounds;
+  const ranked = uniqueSounds.some(sound => (sound.score ?? 0) > 0);
+  if (!soundsLoading && !soundsFailed && !uniqueSounds.length) return null;
+  return (
+    <section>
+      <SectionHeader
+        title={ranked ? "지난 7일 인기 한옥 해설" : "귀로 듣는 한옥 이야기"}
+        subtitle={ranked ? "최근 7일간의 재생과 저장을 기준으로 골랐어요." : "한옥과 고택에 얽힌 이야기를 해설로 만나보세요."}
+      />
+
+      <SoundGrid>
+        {soundsLoading
+          ? Array.from({ length: 3 }).map((_, i) => (
+            <SkeletonCard key={i} aria-hidden="true">
+              <SkeletonCircle />
+              <SoundInfo>
+                <SkeletonLine $w="70%" $h="16px" />
+                <SkeletonLine $w="50%" $h="12px" />
+              </SoundInfo>
+            </SkeletonCard>
+          ))
+        : soundsFailed ? (
+            <HomeFeedFailure compact unavailable={soundsUnavailable} onRetry={retrySounds} />
+          ) : uniqueSounds.map((sound) => {
+            const story = sound.story;
+            const storyId = story?.storyId ?? sound.storyId;
+            const title = soundTitle(sound);
+            const location = story?.region?.name ?? sound.locationName;
+            const seconds = story?.durationSeconds;
+            const duration = seconds && seconds > 0
+              ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+              : sound.formattedDuration || sound.playTime;
+            const rawSaved = story?.savedByMe ?? sound.savedByMe ?? false;
+            const isSaved = storyId in savedOverrides ? savedOverrides[storyId] : rawSaved;
+            const playCount = sound.playCount;
+            const meta = [location, duration, playCount != null && playCount > 0 ? `재생 ${playCount.toLocaleString()}` : undefined].filter(Boolean).join(' · ');
+            return (
+            <SoundCard key={storyId} href={`/sorimaru?stid=${encodeURIComponent(storyId)}`}>
+              <PlayIconWrap>
+                <HugeiconsIcon icon={VolumeHighIcon} size={20} />
+              </PlayIconWrap>
+              <SoundInfo>
+                <SoundTitle>{title}</SoundTitle>
+                <SoundMeta>{meta}</SoundMeta>
+              </SoundInfo>
+              <SoundSaveBtn
+                type="button"
+                data-saved={isSaved}
+                aria-label={isSaved ? '찜 해제' : '찜하기'}
+                onClick={(e) => handleToggleSave(e, storyId, isSaved)}
+              >
+                <HugeiconsIcon icon={HeartIcon} size={16} fill={isSaved ? '#ef4444' : 'none'} strokeWidth={isSaved ? 0 : 2} />
+              </SoundSaveBtn>
+            </SoundCard>
+          );
+        })}
+      </SoundGrid>
+    </section>
+  );
+}
+
+function FestivalSection() {
+  const { data: festivals, loading: festivalsLoading, failed: festivalsFailed, unavailable: festivalsUnavailable, retry: retryFestivals } = useFestivals();
+  if (!festivalsLoading && !festivalsFailed && !festivals.length) return null;
+  return (
+    <section id="festivals">
+      <SectionHeader
+        title="지역 축제·기획전"
+        subtitle="여행지 근처에서 열리는 행사를 찾아보세요."
+      />
+
+      {festivalsFailed ? (
+        <HomeFeedFailure compact unavailable={festivalsUnavailable} onRetry={retryFestivals} />
+      ) : (
+        <RailNavigation label="지역 축제·기획전" imageAligned>
+          <FestivalScroller data-rail-viewport>
+            {festivalsLoading
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <FestivalSkeletonCard key={i} aria-hidden="true">
+                    <FestivalSkeletonThumb />
+                    <FestivalBody>
+                      <SkeletonLine $w="72%" $h="22px" />
+                      <SkeletonLine $w="50%" $h="18px" />
+                    </FestivalBody>
+                  </FestivalSkeletonCard>
                 ))
-              : regionsFailed ? (
-                <HomeFeedFailure compact unavailable={regionsUnavailable} onRetry={retryRegions} />
-              )
-              : popularRegions.map((region) => (
-            <RegionCard key={region.region.regionCode} type="button" disabled={isAuthLoading || isNavigating}
-              onClick={() => openJourney(`${region.region.name}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘`)}>
-              <RegionName>{region.region.name}</RegionName>
-              <RegionSub>후기 {region.reviewCount}개</RegionSub>
-            </RegionCard>
-          ))}
-        </RegionGrid>
-      </section>
+              : [...festivals].sort((a, b) => Number(!!b.image) - Number(!!a.image)).slice(0, 12).map((item) => (
+                  <FestivalCard prefetch={false} key={item.id} href={`/map?lat=${item.lat}&lng=${item.lng}&level=5&cat=festival`}>
+                    <FestivalThumb>
+                      {item.image && (
+                        <FestivalImg
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                        />
+                      )}
+                    </FestivalThumb>
+                    <FestivalBody>
+                      <FestivalTitle>
+                        {item.name}
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
+                        </svg>
+                      </FestivalTitle>
+                      {item.addr && <FestivalAddr title={item.addr}>{item.addr.trim().split(/\s+/).slice(0, 2).join(' ')}</FestivalAddr>}
+                    </FestivalBody>
+                  </FestivalCard>
+                ))}
+          </FestivalScroller>
+        </RailNavigation>
       )}
+    </section>
+  );
+}
 
-    </FeedContainer>
+function ReviewSection() {
+  const [day, setDay] = useState(0);
+  useEffect(() => {
+    const update = () => setDay(koreaDay(Date.now()));
+    update();
+    const timer = window.setInterval(update, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const { data: latestReviews, loading: reviewsLoading, failed: reviewsFailed, unavailable: reviewsUnavailable, retry: retryReviews } = useLatestReviews();
+  const reviews = React.useMemo(
+    () => dailySelection(latestReviews.filter(r => r.text.trim().length >= 10), r => r.placeId || r.id, day, 30),
+    [latestReviews, day],
+  );
+  if (!reviewsLoading && !reviewsFailed && !reviews.length) return null;
+  return (
+    <section id="reviews" style={{ scrollMarginTop: 88 }}>
+      {reviewsLoading ? (
+        <ReviewGrid aria-busy="true">
+          {[0, 1].map(key => <SkeletonCard key={key}><SkeletonLine $w="100%" $h="240px" /></SkeletonCard>)}
+        </ReviewGrid>
+      ) : reviewsFailed ? (
+        <HomeFeedFailure compact unavailable={reviewsUnavailable} onRetry={retryReviews} />
+      ) : (
+        <HomeReviewLetters reviews={reviews} />
+      )}
+    </section>
+  );
+}
+
+function PopularRegionSection() {
+  const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
+  const { data: popularRegions, loading: regionsLoading, failed: regionsFailed, unavailable: regionsUnavailable, retry: retryRegions } = usePopularRegions();
+  if (!popularRegions.some((r) => r.reviewCount > 0)) return null;
+  return (
+    <section>
+      <SectionHeader
+        title="인기 지역"
+        subtitle="후기가 많은 지역을 고르면 온이가 여정을 추천해요."
+      />
+
+      <RegionGrid>
+        {regionsLoading
+          ? Array.from({ length: 6 }).map((_, index) => (
+              <SkeletonCard key={index} aria-hidden="true">
+                <SkeletonLine $w="54%" $h="16px" />
+                <SkeletonLine $w="70%" $h="12px" />
+              </SkeletonCard>
+            ))
+          : regionsFailed ? (
+            <HomeFeedFailure compact unavailable={regionsUnavailable} onRetry={retryRegions} />
+          )
+          : popularRegions.map((region) => (
+        <RegionCard key={region.region.regionCode} type="button" disabled={isAuthLoading || isNavigating}
+          onClick={() => openJourney(`${region.region.name}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘`)}>
+          <RegionName>{region.region.name}</RegionName>
+          <RegionSub>후기 {region.reviewCount}개</RegionSub>
+        </RegionCard>
+      ))}
+    </RegionGrid>
+  </section>
   );
 }

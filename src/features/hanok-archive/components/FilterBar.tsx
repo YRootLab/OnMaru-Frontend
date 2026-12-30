@@ -58,17 +58,24 @@ const FindRow = styled.div`
   }
 `;
 
-const SearchBox = styled.div`
+const FilterControl = styled.div`
   position: relative;
-  display: flex;
   align-items: center;
-  flex: 1;
-  min-width: 200px;
   height: 42px;
-  padding: 0 12px;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 12px;
   background: #ffffff;
+
+  [data-theme='dark'] & {
+    background: ${surface.dark.card};
+  }
+`;
+
+const SearchBox = styled(FilterControl)`
+  display: flex;
+  flex: 1;
+  min-width: 200px;
+  padding: 0 12px;
   color: ${meok[500]};
 
   &:focus-within {
@@ -77,7 +84,6 @@ const SearchBox = styled.div`
 
   [data-theme='dark'] & {
     border-color: rgba(255, 255, 255, 0.14);
-    background: ${surface.dark.card};
     color: ${meok[400]};
   }
 `;
@@ -132,18 +138,12 @@ const ClearButton = styled.button`
   }
 `;
 
-const RegionSelectControl = styled.div`
-  position: relative;
+const RegionSelectControl = styled(FilterControl)`
   display: inline-flex;
   flex: 0 0 auto;
-  align-items: center;
   column-gap: 8px;
   width: max-content;
-  height: 42px;
   padding: 0 16px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  background: #ffffff;
   color: ${meok[900]};
   cursor: pointer;
 
@@ -154,7 +154,6 @@ const RegionSelectControl = styled.div`
 
   [data-theme='dark'] & {
     border-color: rgba(255, 255, 255, 0.14);
-    background: ${surface.dark.card};
     color: ${meok[100]};
   }
 

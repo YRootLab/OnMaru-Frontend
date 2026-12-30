@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ApiRequestOptions } from '@/lib/api/client';
+import type { ApiRequestOptions } from '@/shared/api';
 import { createHomeRepository } from './homeApi';
 
 describe('home repository', () => {

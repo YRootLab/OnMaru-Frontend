@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import JourneyChatInterface from './JourneyChatInterface';
+import JourneyChatInterface, { type ClarificationAnswer } from './JourneyChatInterface';
 import { useJourneyConversation } from './hooks/useJourneyConversation';
 import { useJourneyCredits } from './hooks/useJourneyCredits';
 import { createJourneyReactionReporter } from '../application/journeyReactionReporter';
@@ -74,7 +74,7 @@ export default function JourneyChatPage() {
     if (explorationId) {
       void conversation.loadConversation(explorationId);
     }
-  }, [conversation]);
+  }, [conversation.loadConversation]);
 
   const previousActiveId = useRef<string | null>(null);
   useEffect(() => {
@@ -102,7 +102,7 @@ export default function JourneyChatPage() {
       window.history.pushState({}, '', `${url.pathname}${url.search}`);
       setSelectedExplorationId(null);
     }
-  }, [conversation]);
+  }, [conversation.deleteConversation]);
 
   useEffect(() => {
     if (initialQueryHandledRef.current) return;
@@ -117,6 +117,11 @@ export default function JourneyChatPage() {
     }
   }, [conversation.loading, conversation.startConversation]);
 
+  const send = useCallback(async (query: string, clarificationAnswer?: ClarificationAnswer) => {
+    if (conversation.activeExplorationId) return conversation.sendTurn(query, clarificationAnswer);
+    return Boolean(await conversation.startConversation(query));
+  }, [conversation.activeExplorationId, conversation.sendTurn, conversation.startConversation]);
+
   return (
     <JourneyChatInterface
       explorations={conversation.explorations}
@@ -124,7 +129,7 @@ export default function JourneyChatPage() {
       turns={conversation.turns}
       pendingQuery={conversation.pendingQuery}
       progress={conversation.progress}
-      onToggleProgress={() => conversation.toggleProgress()}
+      onToggleProgress={conversation.toggleProgress}
       loading={conversation.loading}
       loadingOlder={conversation.loadingOlder}
       hasOlderTurns={conversation.hasOlderTurns}
@@ -134,11 +139,8 @@ export default function JourneyChatPage() {
       onSelectConversation={selectConversation}
       onDeleteConversation={deleteConversation}
       onLoadOlder={() => void conversation.loadOlderTurns()}
-      onSend={async (query, clarificationAnswer) => {
-        if (conversation.activeExplorationId) return conversation.sendTurn(query, clarificationAnswer);
-        return Boolean(await conversation.startConversation(query));
-      }}
-      onCancel={() => conversation.cancelRun()}
+      onSend={send}
+      onCancel={conversation.cancelRun}
       onReaction={reportReaction}
       credits={credits.credits}
       creditsLoading={credits.loading}

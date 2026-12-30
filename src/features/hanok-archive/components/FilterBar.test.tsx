@@ -35,6 +35,12 @@ describe('FilterBar region select', () => {
     const control = screen.getByTestId('region-select-control');
     const chevron = screen.getByTestId('region-select-chevron');
 
+    const search = screen.getByRole('searchbox').parentElement!;
+    for (const field of [search, control]) {
+      expect(getComputedStyle(field).height).toBe('42px');
+      expect(getComputedStyle(field).borderRadius).toBe('12px');
+    }
+    expect(getComputedStyle(search).paddingLeft).toBe('12px');
     expect(getComputedStyle(control).flexGrow).toBe('0');
     expect(getComputedStyle(control).width).toBe('max-content');
     expect(getComputedStyle(control).paddingLeft).toBe('16px');

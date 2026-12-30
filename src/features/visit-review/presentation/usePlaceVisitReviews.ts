@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Warmth } from '@/features/map/types';
-import { defaultVisitReviewRepository } from '../infrastructure/visitReviewRepository';
-import { listPlaceReviewWarmths } from '../application/visitReviewUseCases';
+import { visitReviews } from '../composition';
 
 export function usePlaceVisitReviews(placeId: string) {
   const [data, setData] = useState<Warmth[]>([]);
@@ -14,7 +13,7 @@ export function usePlaceVisitReviews(placeId: string) {
     setLoading(true);
     setError(null);
     try {
-      const reviews = await listPlaceReviewWarmths(defaultVisitReviewRepository, placeId);
+      const reviews = await visitReviews.listByPlace(placeId);
       setData(reviews);
     } catch (nextError) {
       setError(nextError);

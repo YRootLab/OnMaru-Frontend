@@ -1,5 +1,5 @@
-import { apiRequest } from '@/lib/api/client';
-import type { Search, Results, Category } from '../hooks/useCatalogSearch';
+import { apiRequest } from '@/shared/api';
+import type { Search, Results, Category } from '../domain/catalogSearch';
 import { distanceInMeters } from '../utils/geo';
 import { listInfoPlaces } from './infoMap.service';
 

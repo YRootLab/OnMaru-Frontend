@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExportPort, ExportRef, Job } from '../application/port';
 
 function failure(error: unknown) {
@@ -18,7 +18,10 @@ export function useResource<T>(key: string, read: (signal: AbortSignal) => Promi
     load.current = read;
   }, [read]);
   useEffect(() => {
-    if (!key) return;
+    if (!key) {
+      set(undefined);
+      return;
+    }
     const ctrl = new AbortController();
     load
       .current(ctrl.signal)
@@ -31,7 +34,13 @@ export function useResource<T>(key: string, read: (signal: AbortSignal) => Promi
     return () => ctrl.abort();
   }, [key, attempt]);
   const current = state?.key === key && state.attempt === attempt ? state : undefined;
-  return { data: current?.data, error: current?.error, retry: () => retry((v) => v + 1) };
+  const reload = useCallback(() => retry((v) => v + 1), []);
+  return { data: current?.data, error: current?.error, retry: reload };
+}
+
+export function useExportDetail(api: Pick<ExportPort, 'getExport'>, entry?: ExportRef) {
+  const key = entry ? JSON.stringify([entry.exportId, entry.version, entry.sourceRevision]) : '';
+  return useResource(key, signal => api.getExport(entry!, signal));
 }
 
 export function useCommand<T>(execute: (opId: string) => Promise<T>) {
@@ -61,7 +70,8 @@ export function useDiaryJob(api: ExportPort, ref: ExportRef, initial?: string) {
   const [jobId, select] = useState(initial);
   const [previous, keep] = useState<Job>();
   const command = useCommand((opId) => api.requestDiary(ref, opId));
-  const query = useResource(jobId ?? '', async (signal) => {
+  const key = jobId ? JSON.stringify([ref.exportId, ref.version, jobId]) : '';
+  const query = useResource(key, async (signal) => {
     const result = await api.getDiary(jobId!, signal);
     if (result.exportId !== ref.exportId || result.version !== ref.version) throw Error('Mismatched diary');
     return result;

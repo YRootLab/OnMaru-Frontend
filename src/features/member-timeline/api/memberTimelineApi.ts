@@ -1,4 +1,4 @@
-import { apiRequest, type ApiRequestOptions, USE_MOCK } from '@/lib/api/client';
+import { apiRequest, type ApiRequestOptions, USE_MOCK } from '@/shared/api';
 import type { MemberTimeline } from './memberTimelineContract';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;

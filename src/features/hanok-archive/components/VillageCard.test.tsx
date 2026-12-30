@@ -55,6 +55,11 @@ describe('VillageCard', () => {
     expect(tagArea.textContent).toContain('소리마루 도슨트');
     expect(getComputedStyle(tagArea.children[0]).fontSize).toBe(typographyRole.label.fontSize);
     expect(getComputedStyle(tagArea.children[1]).fontSize).toBe(typographyRole.label.fontSize);
+    for (const badge of Array.from(tagArea.children)) {
+      expect(getComputedStyle(badge).boxShadow).toBe('0 2px 8px rgba(0, 0, 0, 0.06)');
+    }
+    expect(getComputedStyle(tagArea.children[0]).whiteSpace).toBe('nowrap');
+    expect(getComputedStyle(tagArea.children[1]).gap).toBe('4px');
   });
 
   it('keeps the complete title available while limiting it to two visual lines', () => {

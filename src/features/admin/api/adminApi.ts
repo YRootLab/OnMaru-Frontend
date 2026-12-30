@@ -3,7 +3,7 @@
  * BE 미준비 시 USE_MOCK=true 환경에서 mock 데이터 fallback
  */
 
-import { apiRequest, USE_MOCK } from '@/lib/api/client';
+import { apiRequest, USE_MOCK } from '@/shared/api';
 import { generateUUID } from '@/lib/uuid';
 
 const newIdempotencyKey = generateUUID;

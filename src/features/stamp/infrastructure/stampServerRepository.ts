@@ -1,5 +1,5 @@
 import 'server-only';
-import type { ApiRequestOptions } from '@/lib/api/client';
+import type { ApiRequestOptions } from '@/shared/api';
 import { createStampHttpRepository } from './stampHttpRepository';
 import { normalizeStampApiBase, selectStampServerApiBase } from './stampServerBase';
 

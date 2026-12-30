@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // 이 파일은 HTTP repository 계약을 검증하며 로컬 mock-mode 환경과 독립적이다.
-vi.mock('@/lib/api/client', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/api/client')>(),
+vi.mock('@/shared/api', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/shared/api')>(),
   USE_MOCK: false,
 }));
 import { createMemberRepository } from './memberApi';

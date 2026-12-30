@@ -2,7 +2,7 @@
 
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { normalizeApiError } from '@/lib/api/errors';
+import { normalizeApiError } from '@/shared/api/errors';
 import { useAdminAuth } from './useAdminAuth';
 
 const {

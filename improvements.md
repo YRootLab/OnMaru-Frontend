@@ -188,3 +188,17 @@ Backlog for follow-up improvements that are useful but not required to resume th
 - 지역 검색 범위 조회(`getPlannerRegionCoverage`)의 401 응답이 전달받은 OpenAPI 명세와 다르다. 응답과 명세 중 어느 쪽을 고칠지 백엔드와 정한다.
 - 60일 일정의 목록·지도 동시 반영 p95가 로컬 합성 시험에서 약 1.5초였다. 운영 환경에서 다시 측정하고 주별 조회와 지도 반영 시간을 나눠 확인한다.
 - 자격을 갖춘 실제 계정으로 수결첩 방문 인증, 청취 적립, 보상 수령과 장착을 확인한다. 비로그인 차단 확인만으로 회원 기능이 동작한다고 판단하지 않는다.
+
+- 2026-12-30 모바일 지도 오류 복구. 390×844에서 지도 SDK 로드 실패 시 하단 패널이 지도 재시도 버튼을 덮는다. docs/architecture/performance.md 조건으로 재현하고 버튼 중앙 터치와 키보드 접근을 검증한다.
+- 방문 후기 상태·저장소 중복과 공통 API 이전 후보는 docs/architecture/duplication-report.md 및 api-report.md 순서로 검토한다. 미사용 후보는 동적 로드와 외부 사용처 확인 후 처리한다.
+
+- Phase 2 이후 정적 분석 후보 93개 파일과 512개 export에 대해 공개 진입점·동적 소비자 검토를 계속한다. 화면 첫 캡처의 이미지 로딩과 모션 차이는 docs/architecture/phase2-results.md에서 확인한다.
+
+- Phase 3 모바일 수결첩·마이페이지와 홈의 캡처 차이 및 실제 기기 미디어 제어·위치 인증은 docs/architecture/phase3-results.md 기준으로 후속 검증한다.
+
+## Phase 4 후속 검증
+
+- 정상 API·Kakao SDK 환경에서 홈과 지도 LCP를 다시 측정하고 INP 실사용 자료를 확인한다.
+- 운영 테스트 계정 두 개로 공동 편집과 절전 후 재접속을 확인한다. 실기기 GPS와 미디어 세션도 별도 검증한다.
+
+- 병렬 부하에서 소리마루 자동 재생 테스트가 15초를 초과했다. 반복 DOM 조회 비용을 프로파일링한다.

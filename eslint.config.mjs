@@ -4,6 +4,23 @@ import storybook from "eslint-plugin-storybook";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import { project, findings, readBaseline } from "./scripts/architecture/boundaries.mjs";
+
+const baseline = readBaseline();
+const analyzer = project();
+const boundaries = {
+  meta: { type: "problem", schema: [] },
+  create(context) {
+    return {
+      Program() {
+        const edges = analyzer.inspect(context.filename, context.sourceCode.text);
+        for (const { key, line, column } of findings(edges.values(), baseline)) {
+          context.report({ loc: { line, column }, message: key });
+        }
+      },
+    };
+  },
+};
 
 const eslintConfig = defineConfig([...nextVitals, ...nextTs, {
   rules: {
@@ -24,9 +41,10 @@ const eslintConfig = defineConfig([...nextVitals, ...nextTs, {
     '@next/next/no-location-assign-relative-destination': 'off',
   },
 }, {
-
-
-
+  files: ["src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+  plugins: { architecture: { rules: { boundaries } } },
+  rules: { "architecture/boundaries": "error" },
+}, {
   files: [
     'src/features/hanok-viewer/components/canvas/**',
     'src/features/one-long-scroll/components/canvas/**',

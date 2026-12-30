@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
-vi.mock('@/lib/api/client', () => ({
+vi.mock('@/shared/api', () => ({
   apiRequest,
   USE_MOCK: false,
   getApiV1BaseUrl: () => 'https://planner.invalid/api/v1',

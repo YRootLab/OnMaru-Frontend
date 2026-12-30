@@ -1,4 +1,4 @@
-import type { OnmaruApiError } from '@/lib/api/errors';
+import type { OnmaruApiError } from '@/shared/api/errors';
 import type {
   AdminPipelineRunStatus,
   AdminPipelineSummaryStatus,

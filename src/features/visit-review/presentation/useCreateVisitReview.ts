@@ -3,10 +3,9 @@
 import { useCallback, useState } from 'react';
 import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import { refreshStampRewardsAfterActivity } from '@/features/stamp/presentation/useStampRewards';
-import { defaultVisitReviewRepository } from '../infrastructure/visitReviewRepository';
-import { createVisitReviewWarmth } from '../application/visitReviewUseCases';
+import { visitReviews } from '../composition';
 
-type CreateInput = Parameters<typeof createVisitReviewWarmth>[1];
+type CreateInput = Parameters<typeof visitReviews.create>[0];
 
 export function useCreateVisitReview() {
   const [loading, setLoading] = useState(false);
@@ -17,7 +16,7 @@ export function useCreateVisitReview() {
     setError(null);
     const accountId = useAuthSessionStore.getState().user?.id;
     try {
-      const review = await createVisitReviewWarmth(defaultVisitReviewRepository, input);
+      const review = await visitReviews.create(input);
       void refreshStampRewardsAfterActivity(accountId);
       return review;
     } catch (nextError) {

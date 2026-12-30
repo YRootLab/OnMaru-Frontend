@@ -18,7 +18,11 @@ const initial = {
 };
 
 const useRewardState = create(() => initial);
-subscribeStampAccountChange(() => useRewardState.setState(initial));
+let pendingRead: { signal: AbortSignal; version: number; promise: Promise<void> } | undefined;
+subscribeStampAccountChange(() => {
+  pendingRead = undefined;
+  useRewardState.setState(initial);
+});
 
 export function getStampRewardActions(accountId: string | null | undefined) {
   const signal = getStampClientSession(accountId);
@@ -32,11 +36,27 @@ export function getStampRewardActions(accountId: string | null | undefined) {
 
 let readVersion = 0;
 
-async function refresh(accountId: string | null | undefined, afterActivity = false) {
+function refresh(accountId: string | null | undefined, afterActivity = false): Promise<void> {
   const client = getStampRewardActions(accountId);
-  if (!client) return;
-  const { actions, signal } = client;
+  if (!client) return Promise.resolve();
+  const { signal } = client;
+  // Activity invalidates pre-activity reads. Ordinary consumers can join the newest read.
+  if (!afterActivity && pendingRead?.signal === signal && pendingRead.version === readVersion) {
+    return pendingRead.promise;
+  }
   const version = ++readVersion;
+  const promise = readRewards(client, version, afterActivity).finally(() => {
+    if (pendingRead?.version === version) pendingRead = undefined;
+  });
+  pendingRead = { signal, version, promise };
+  return promise;
+}
+
+async function readRewards(
+  { actions, signal }: NonNullable<ReturnType<typeof getStampRewardActions>>,
+  version: number,
+  afterActivity: boolean,
+) {
   useRewardState.setState({ loading: true, error: false });
   try {
     const progress = await actions.getRewards();

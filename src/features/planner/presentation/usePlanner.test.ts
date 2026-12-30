@@ -68,6 +68,47 @@ describe('visit confirmation', () => {
   });
 });
 describe('plan revision synchronization', () => {
+  it('owns a single subscription and resets the revision floor for a different trip', async () => {
+    const receivers: Parameters<Planner['subscribe']>[1][] = [];
+    let active = 0;
+    const roomMembers = vi.fn().mockResolvedValue([]);
+    const api: Planner = {
+      read: vi.fn(async (id: string) => ({
+        ...page, meta: { ...page.meta, planId: id, planRevision: id === 'trip' ? 10 : 1 },
+      })),
+      roomMembers, changes: vi.fn(), list: vi.fn(), search: vi.fn(), preview: vi.fn(), save: vi.fn(),
+      subscribe: (_, receive) => {
+        expect(active++).toBe(0);
+        receivers.push(receive);
+        return () => { active--; };
+      },
+    };
+    const trip = { ...page.meta, roomId: page.roomId };
+    const hook = renderHook(value => useSchedule(api, value), { initialProps: trip });
+    await act(async () => {
+      receivers[0]({ type: 'welcome', self: 'me' });
+      receivers[0]({ type: 'welcome', self: 'me' });
+      receivers[0]({ type: 'ready', revision: 10, sessionId: 'first' });
+    });
+    expect(roomMembers).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.ready).toBe(true);
+    hook.rerender(trip);
+    expect(receivers).toHaveLength(1);
+    hook.rerender({ ...trip, planId: 'other' });
+    expect(hook.result.current.sessionId).toBeUndefined();
+    expect(hook.result.current.page).toBeUndefined();
+    await act(async () => {
+      receivers[1]({ type: 'ready', revision: 1, sessionId: 'second' });
+      receivers[0]({ type: 'head', revision: 11 });
+      receivers[0]({ type: 'closed' });
+    });
+    expect(hook.result.current.sessionId).toBe('second');
+    expect(hook.result.current.page?.meta.planRevision).toBe(1);
+    expect(api.read).toHaveBeenCalledTimes(2);
+    hook.unmount();
+    expect(active).toBe(0);
+  });
+
   function fixture() {
     let receive!: Parameters<Planner['subscribe']>[1];
     let revision = 10;

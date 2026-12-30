@@ -16,37 +16,26 @@ export function getSorimaruFallbackImage(story: Pick<SorimaruStorySummary, 'stor
 
 export function useSorimaruImage(story: SorimaruStorySummary | null, index: number = 0): string {
   const fallback = getSorimaruFallbackImage(story, index);
-  const [imgSrc, setImgSrc] = useState<string>(story?.imageUrl || fallback);
+  const imageUrl = story?.imageUrl;
+  const keyword = story?.title;
+  const [result, setResult] = useState<{ keyword: string; url: string } | null>(null);
 
   useEffect(() => {
-
-    if (!story) {
-      setImgSrc(fallback);
-      return;
-    }
-    if (story.imageUrl) {
-      setImgSrc(story.imageUrl);
-      return;
-    }
-
-    let isMounted = true;
-
-
-    fetch(`/api/sorimaru/image?keyword=${encodeURIComponent(story.title)}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data.imageUrl) {
-          setImgSrc(data.imageUrl);
+    if (imageUrl || !keyword) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetch(`/api/sorimaru/image?keyword=${encodeURIComponent(keyword)}`, { signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!signal.aborted && typeof data?.imageUrl === 'string' && data.imageUrl) {
+          setResult({ keyword, url: data.imageUrl });
         }
       })
       .catch(() => {
-
+        // Failed and cancelled searches keep the deterministic local image.
       });
+    return () => controller.abort();
+  }, [imageUrl, keyword]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [fallback, story]);
-
-  return imgSrc;
+  return imageUrl || (result && result.keyword === keyword ? result.url : fallback);
 }

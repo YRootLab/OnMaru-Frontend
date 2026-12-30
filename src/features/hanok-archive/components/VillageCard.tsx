@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { transientProps } from '@/design-system/styled';
-import { meok, palette, typographyRole } from '@/design-system/tokens';
+import { meok, palette, ringShadow, typographyRole } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { HeadphonesIcon, MapPinIcon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import type { Village } from '@/features/hanok-archive/types';
@@ -238,7 +238,7 @@ const TopBadgeRow = styled.div`
   }
 `;
 
-const TypeBadge = styled.span`
+const PhotoBadge = styled.span`
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -248,41 +248,26 @@ const TypeBadge = styled.span`
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 9999px;
-  white-space: nowrap;
-  flex-shrink: 0;
   letter-spacing: -0.01em;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: ${ringShadow.light.photoBadge};
 
   [data-theme='dark'] & {
     background: rgba(32, 32, 32, 0.88);
     border-color: rgba(255, 255, 255, 0.12);
     color: ${meok[200]};
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: ${ringShadow.dark.photoBadge};
   }
 `;
 
-const DocentTag = styled.span`
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  color: ${meok[800]};
-  font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 9999px;
+const TypeBadge = styled(PhotoBadge)`
+  white-space: nowrap;
+  flex-shrink: 0;
+`;
+
+const DocentTag = styled(PhotoBadge)`
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  letter-spacing: -0.01em;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-
-  [data-theme='dark'] & {
-    background: rgba(32, 32, 32, 0.88);
-    border-color: rgba(255, 255, 255, 0.12);
-    color: ${meok[200]};
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  }
 `;
 
 const TypographyArea = styled.div`

@@ -142,6 +142,7 @@ const HOVER_DARK = '0px 0px 3px rgba(255, 255, 255, 0.14)';
 export const ringShadow = {
   light: {
 
+    photoBadge: '0 2px 8px rgba(0, 0, 0, 0.06)',
     card: REST_LIGHT,
     button: REST_LIGHT,
     input: REST_LIGHT,
@@ -164,6 +165,7 @@ export const ringShadow = {
     mapChip:  REST_LIGHT,
   },
   dark: {
+    photoBadge: '0 2px 8px rgba(0, 0, 0, 0.3)',
     card: REST_DARK,
     button: REST_DARK,
     input: REST_DARK,

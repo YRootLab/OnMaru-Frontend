@@ -1,4 +1,4 @@
-import { apiRequest, getApiRootBaseUrl, type ApiRequestOptions, USE_MOCK } from '@/lib/api/client';
+import { apiRequest, getApiRootBaseUrl, type ApiRequestOptions, USE_MOCK } from '@/shared/api';
 import type { BentoJourneyPlan } from '../types/journey.types';
 import { JOURNEY_PLANS } from '../data/curatedJourneys';
 import type { JourneyRunSnapshot, JourneySchemaVersion, JourneySseFrame } from './journeyContract';

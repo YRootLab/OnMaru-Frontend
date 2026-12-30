@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { USE_MOCK } from '@/lib/api/client';
+import { USE_MOCK } from '@/shared/api';
 import type { JourneyBoard, ResourceRef, SavedJourneyDetail, SavedJourneySummary } from '../types/exploration.types';
 import { defaultSavedJourneysRepository, type SaveJourneyInput } from '../api/savedJourneysApi';
 

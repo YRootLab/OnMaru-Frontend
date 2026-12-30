@@ -1,5 +1,5 @@
-import { apiRequest, getApiV1BaseUrl, USE_MOCK, type ApiRequestOptions } from '@/lib/api/client';
-import { isRecord } from '@/lib/api/errors';
+import { apiRequest, getApiV1BaseUrl, USE_MOCK, type ApiRequestOptions } from '@/shared/api';
+import { isRecord } from '@/shared/api/errors';
 import { createCursorChannel } from './cursorChannel';
 import type { Planner, PlannerActions, RoomPlan, PlanAnswer, RoomMember } from '../application/planner';
 

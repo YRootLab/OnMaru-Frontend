@@ -1,4 +1,4 @@
-import { apiRequest, USE_MOCK } from '@/lib/api/client';
+import { apiRequest, USE_MOCK } from '@/shared/api';
 import type { Discovery, Cell, Source, Results, External } from '../application/visitSearch';
 import { validPosition } from '../application/map';
 

@@ -1,5 +1,5 @@
-import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { apiRequest, type ApiRequestOptions } from '@/shared/api';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import type { components } from '@/types/api.generated';
 
 export type JourneyCredits = components['schemas']['JourneyCreditBalance'];

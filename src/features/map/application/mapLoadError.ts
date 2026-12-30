@@ -1,4 +1,4 @@
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 
 export type MapLoadErrorKind =
   | 'network'

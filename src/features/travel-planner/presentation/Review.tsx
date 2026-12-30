@@ -9,7 +9,7 @@ import type { Page, Trip } from '@/features/planner/application/planner';
 import { fromAccount } from '../application/account';
 import { savedPlan } from '../exports/application/port';
 import { findEditableTrip, exportApi, type Journey, type ExportRef, type ReviewSnapshot } from '../exports';
-import { useCommand, useResource } from '../exports/presentation/useExports';
+import { useCommand, useExportDetail, useResource } from '../exports/presentation/useExports';
 import { ReviewDialog } from './ReviewDialog';
 import { SavedMap } from './PlannerMap';
 import { Photo } from './Parts';
@@ -503,7 +503,8 @@ export function Library({
   const [local, setLocal] = useState<Plan>();
   const [entry, choose] = useState<Journey>();
   const [journal, setJournal] = useState(false);
-  const detail = useResource(entry?.exportId ?? '', (signal) => exportApi.getExport(entry!, signal));
+  // RemoteDiary owns the detail request when reading a journal.
+  const detail = useExportDetail(exportApi, journal ? undefined : entry);
   function back() {
     choose(undefined);
     setJournal(false);
@@ -815,7 +816,7 @@ function RemoteDiary({
   remaining?: number | null;
   close: () => void;
 }) {
-  const detail = useResource(entry.exportId, (signal) => exportApi.getExport(entry, signal));
+  const detail = useExportDetail(exportApi, entry);
   const shelf = useResource(remaining === undefined ? 'quota' : '', (signal) =>
     exportApi.listExports(undefined, signal),
   );

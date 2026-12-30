@@ -1,6 +1,6 @@
 import type { Plan, Place } from '../domain/plan';
 import { blank } from '../domain/plan';
-export const catalog: Place[] = [
+const catalog: Place[] = [
   { name: '경기전', category: '문화유산', photo: 1, point: [69, 24], lat: 35.8153794, lng: 127.1497233 },
   { name: '오목대', category: '전망대', photo: 3, point: [32, 45], lat: 35.8143819, lng: 127.1545834 },
   {

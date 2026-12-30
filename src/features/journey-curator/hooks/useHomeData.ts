@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import { swrFetch, tabCache } from '@/lib/cache/tabMemoryCache';
 import { CK, TTL_MS } from '@/lib/cache/cacheKeys';
 import {

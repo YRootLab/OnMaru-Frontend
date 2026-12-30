@@ -1,5 +1,5 @@
 import type { StampRepository } from './ports';
-import { loadStampEligibility } from './loadStampEligibility';
+import { eligiblePlaceIds, loadStampEligibility } from './loadStampEligibility';
 
 // Public map viewports only. These do not determine whether a visit qualifies.
 export const stampAreas: Record<string, [string, string]> = {
@@ -26,6 +26,6 @@ export async function findStampPlaces(
   const places = await search(area[1], signal);
   signal.throwIfAborted();
   const items = await loadStampEligibility(repository, places.map(place => place.placeId));
-  const allowed = new Set(items.filter(item => item.eligible && item.regionCodes.includes(code)).map(item => item.placeId));
+  const allowed = eligiblePlaceIds(items, code);
   return places.filter(place => allowed.has(place.placeId));
 }

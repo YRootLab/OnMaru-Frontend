@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 
 import React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Header from "./Header";
+
+const resetJourney = vi.hoisted(() => vi.fn());
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
@@ -38,7 +40,7 @@ vi.mock("@/shared/navigation/mapEntranceState", () => ({
   useMapEntranceStore: () => vi.fn(),
 }));
 vi.mock("@/features/journey-curator/store/useJourneyStore", () => ({
-  useJourneyStore: () => vi.fn(),
+  useJourneyStore: () => resetJourney,
 }));
 vi.mock("./GlobalMobileTabs", () => ({
   default: () => null,
@@ -49,7 +51,33 @@ vi.mock("@/features/map/components/HanokIcon", () => ({
 }));
 
 describe("Header desktop vertical alignment", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("closes the menu on outside press and resets the journey only on home navigation", () => {
+    const { container } = render(<Header />);
+    const toggle = screen.getByLabelText('메뉴');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const panel = container.querySelector<HTMLElement>('#mobile-navigation')!;
+    const links = Array.from(panel.querySelectorAll('a'));
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/sorimaru', '/hanok', '/', '/map', '/planner', '/discover', '/stamps', '/mypage',
+    ]);
+    fireEvent.mouseDown(panel);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.mouseDown(document.body);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(resetJourney).not.toHaveBeenCalled();
+    fireEvent.click(toggle);
+    const home = within(panel).getByText('AI홈마루');
+    home.addEventListener('click', event => event.preventDefault(), { once: true });
+    fireEvent.click(home);
+    expect(resetJourney).toHaveBeenCalledOnce();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
 
   it("centers every navigation icon and label without manual translation", () => {
     render(<Header />);

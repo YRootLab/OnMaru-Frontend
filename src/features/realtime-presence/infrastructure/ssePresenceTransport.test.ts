@@ -162,6 +162,33 @@ describe('createSsePresenceTransport', () => {
     fakeEventSources = [];
   });
 
+  it('ignores late events and errors from a superseded stream', () => {
+    const transport = createSsePresenceTransport({
+      eventSourceFactory: url => new FakeEventSource(url) as unknown as EventSource,
+    });
+    const onSnapshot = vi.fn();
+    const onChange = vi.fn();
+    const onWarmth = vi.fn();
+    transport.onSnapshot(onSnapshot);
+    transport.onConnectionChange(onChange);
+    transport.onWarmth(onWarmth);
+    transport.connect('old', 'client');
+    transport.connect('new', 'client');
+    const [old, current] = fakeEventSources;
+    const data = { activeCount: 1, todayVisitors: 1, serverTime: 1 };
+    old.onopen?.();
+    old.emit('snapshot', JSON.stringify({ ...data, roomId: 'new' }));
+    old.emit('warmth', JSON.stringify({ type: 'firefly', x: 0.5, ts: 1 }));
+    old.onerror?.();
+    current.emit('snapshot', JSON.stringify({ ...data, roomId: 'old' }));
+    expect(old.closed).toBe(true);
+    expect(current.closed).toBe(false);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onSnapshot).not.toHaveBeenCalled();
+    expect(onWarmth).not.toHaveBeenCalled();
+    transport.close();
+  });
+
   it('connects to the stream URL and notifies open', () => {
     const transport = createSsePresenceTransport({
       baseUrl: 'https://staging-api.onmaru.site',

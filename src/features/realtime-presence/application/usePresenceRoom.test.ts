@@ -11,6 +11,14 @@ import {
 
 const idle: PresenceRoomState = { connection: 'idle', snapshot: null, reconnectAttempts: 0 };
 
+it('starts a new room without reusing a closed room snapshot or retry budget', () => {
+  const next = presenceRoomReducer({
+    connection: 'closed', reconnectAttempts: 4,
+    snapshot: { roomId: 'old', activeCount: 1, todayVisitors: 4, serverTime: 100 },
+  }, { type: 'START_ROOM' });
+  expect(next).toEqual({ ...idle, connection: 'connecting' });
+});
+
 // ─── 가시성 기반 연결 관리 (요건 1~5) ────────────────────────────────────────
 
 describe('요건 1 — hidden 동안 백오프 시작 안 됨', () => {

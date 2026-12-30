@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
-import { USE_MOCK } from '@/lib/api/client';
+import { USE_MOCK } from '@/shared/api';
 import { useAuth } from './useAuth';
 import { buildAuthReturnCleanup, parseAuthReturnParam } from '../services/authReturn';
 import { hasPendingSave } from '@/features/journey-curator/store/pendingSaveBridge';
