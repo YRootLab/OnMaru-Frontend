@@ -223,7 +223,7 @@ export default function Planner({
               />
               {collapsed && (
                 <button className={s.mini} onClick={() => collapse(false)}>
-                  {plan.title}
+                  {shownTitle}
                   <small>
                     {label(plan.start, 0, true).split(' ')[0]} –{' '}
                     {label(plan.start, plan.days - 1, true).split(' ')[0]}
