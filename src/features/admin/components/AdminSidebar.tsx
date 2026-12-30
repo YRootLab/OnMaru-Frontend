@@ -33,6 +33,11 @@ export const AdminSidebar: React.FC = () => {
 
   const navItems: NavItem[] = [
     {
+      label: '개발자 도구',
+      href: '/dev',
+      icon: <HugeiconsIcon icon={DashboardCircleIcon} size={18} strokeWidth={1.75} />,
+    },
+    {
       label: '대시보드',
       href: '/admin',
       icon: <HugeiconsIcon icon={DashboardCircleIcon} size={18} strokeWidth={1.75} />,
