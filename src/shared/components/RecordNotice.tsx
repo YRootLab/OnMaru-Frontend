@@ -27,7 +27,7 @@ export function RecordNotice({ labels, retry, compact }: { labels: string[]; ret
     <Notice role="alert" style={compact ? {paddingBlock: 12} : undefined}>
       <img src="/images/journey/oni-search-cutout.webp" width={compact ? 54 : 90} alt="" />
       <strong>온이가 기록을 찾지 못했어요</strong>
-      <p>{labels.join('와 ')} 목록을 불러오지 못했어요.<br />잠시 후 다시 시도해 주세요.</p>
+      <p>{labels.join(' · ')} 데이터를 불러오지 못했어요.<br />잠시 후 다시 시도해 주세요.</p>
       <button type="button" onClick={retry}><HugeiconsIcon icon={RotateCcwIcon} size={16} />다시 시도</button>
     </Notice>
   );

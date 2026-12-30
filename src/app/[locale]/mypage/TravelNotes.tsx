@@ -1,3 +1,4 @@
+import { RecordNotice } from '@/shared/components/RecordNotice';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { Artwork, useLatestDiary } from '@/features/travel-planner/public/journal';
@@ -47,23 +48,34 @@ function DiarySample() {
   );
 }
 
-export function DiaryStrip() {
+export function DiaryStrip({
+  failures = [], compact = false, loading = false,
+}: {
+  failures?: { label: string; retry: () => void }[];
+  compact?: boolean;
+  loading?: boolean;
+}) {
   const { data, error, retry } = useLatestDiary();
+  const missing = error ? [...failures, { label: '여행 일기', retry }] : failures;
+  return (
+    <>
+      {missing.length > 0 ? (
+        <RecordNotice
+          compact={compact}
+          labels={missing.map(item => item.label)}
+          retry={() => missing.forEach(item => { void item.retry(); })}
+        />
+      ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
+      {data ? <SavedDiary key={data.jobId} data={data} /> : error || data === null ? (
+        <DiarySample />
+      ) : !loading && <div className={s.note} role="status">여행 일기를 펼치고 있어요.</div>}
+    </>
+  );
+}
+
+function SavedDiary({ data }: { data: NonNullable<ReturnType<typeof useLatestDiary>['data']> }) {
   const [index, turn] = useState(0);
   const [expanded, expand] = useState(false);
-  if (error)
-    return (
-      <div className={s.note}>
-        여행 일기를 열지 못했어요. <button onClick={retry}>일기 다시 불러오기</button>
-      </div>
-    );
-  if (data === undefined)
-    return (
-      <div className={s.note} role="status">
-        여행 일기를 펼치고 있어요.
-      </div>
-    );
-  if (data === null) return <DiarySample />;
   const page = data.pages[index];
   return (
     <section className={s.diary} aria-label="여행 일기">

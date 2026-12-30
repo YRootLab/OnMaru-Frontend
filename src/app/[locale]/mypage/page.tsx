@@ -24,7 +24,7 @@ import { useMyActivity } from './useMyActivity';
 import { useProfileEditor } from './useProfileEditor';
 import { ProfileSidebar, useProfileSidebar } from './ProfileSidebar';
 import { SavedJourneys, SavedExplorations } from './SavedJourneys';
-import { RecordNotice } from './RecordNotice';
+import { RecordNotice } from '@/shared/components/RecordNotice';
 import { StampProvider } from './StampPreview';
 import { DiaryStrip, TravelNotes } from './TravelNotes';
 import { CollectionGrid } from './CollectionGrid';
@@ -201,16 +201,21 @@ const ActivityContent = memo(function ActivityContent({
         ))}
       </TabContainer>
 
-      {failed.length > 0 ? (
+      {activeTab === 'ALL' ? (
+        <DiaryStrip
+          failures={failed.map(item => ({ label: item[2], retry: item[3] }))}
+          compact={!noCollections}
+          loading={loading}
+        />
+      ) : failed.length > 0 ? (
         <RecordNotice
-          compact={activeTab === 'ALL' && !noCollections}
+          compact={false}
           labels={failed.map(item => item[2])}
           retry={() => failed.forEach(item => { void item[3](); })}
         />
       ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
       {activeTab === 'ALL' && noCollections && sounds === 'ready' && places === 'ready' && <CollectionStart theme={theme} />}
 
-      {activeTab === 'ALL' && <DiaryStrip />}
       {/* 전체 탭의 분류별 미리보기 */}
       {activeTab === 'ALL' && !noCollections && <CollectionGrid groups={[
         { title: '북마크한 장소', open: () => showAll('BOOKMARK'),
