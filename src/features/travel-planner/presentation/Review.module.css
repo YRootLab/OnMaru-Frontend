@@ -409,6 +409,8 @@ dialog.pdf {
 }
 .rows {
   flex: 1;
+  /* Room for the row hover, without moving the row content. */
+  margin-inline: -12px;
   min-height: 200px;
   overflow: auto;
 }
@@ -416,11 +418,16 @@ dialog.pdf {
   height: calc(100% / 7);
   min-height: 66px;
   width: 100%;
+  padding-inline: 12px;
   border-top: 1px solid var(--line);
   text-align: left;
 }
-.row:hover {
+/* The dialog dims every hovered button; a whole row only needs the background. */
+.schedule .rows .row:hover {
   background: var(--color-bg-surface);
+  border-color: transparent;
+  border-radius: 12px;
+  filter: none;
 }
 .row > span:first-child {
   width: 72px;
@@ -863,7 +870,7 @@ dialog.pdf {
   .schedule .row > small.mobile,
   .schedule .row > .cost {
     position: absolute;
-    right: 34px;
+    right: 46px;
     bottom: 19px;
   }
   .row span:nth-child(4) > small,
