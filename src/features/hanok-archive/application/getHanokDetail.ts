@@ -59,7 +59,7 @@ export async function getHanokDetail(
           lng: detail.coordinates?.lng ?? null,
           addr: detail.address || null,
           contentTags: detail.contentTags ?? [],
-          item: null,
+          item: {title:detail.name,contentid:detail.placeId,addr1:detail.address},
           source: 'backend',
         };
       }

@@ -11,11 +11,11 @@ export async function generateMetadata({
   const { locale, workId } = await params;
   let work;
   try {
-    work = await fetchDiscoveryWorkDetail(decodeURIComponent(workId));
+    work = await fetchDiscoveryWorkDetail(decodeURIComponent(workId), locale);
   } catch {
     work = null;
   }
-  if (!work) return { title: '작품 상세 — 탐색마루 | 온마루' };
+  if (!work) return withLocalizedMetadata({title:'작품 상세 — 탐색마루 | 온마루'}, `/discover/works/${workId}`, locale);
 
   const artists = work.artists.map((a) => a.name).join(', ');
   const description = work.summaryPoints[0] ?? `${work.canonicalTitle}${artists ? ` — ${artists}` : ''}`;

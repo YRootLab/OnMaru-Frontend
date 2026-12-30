@@ -64,7 +64,7 @@ function PlaceChapter({
   const { hasImage } = gallery;
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
-  const text = chapterText(place, reason, curated, reviews);
+  const text = chapterText(place, reason, curated, reviews, english ? "en" : "ko");
   const { location, category, extra, showOriginal, phrases } = text;
 
   return (
@@ -76,7 +76,7 @@ function PlaceChapter({
       initial={reduce ? false : "hidden"}
       animate="show"
       id={`journey-place-${index + 1}`}
-      aria-label={`${index + 1}번째 추천 ${place.title}`}
+      aria-label={english ? `Recommendation ${index + 1}: ${place.title}` : `${index + 1}번째 추천 ${place.title}`}
       >
       <div data-chapter-rule>
         <span className="position" role="img" aria-label={`추천 ${index + 1}번째, 전체 ${total}곳`}>
@@ -88,14 +88,14 @@ function PlaceChapter({
                 href={`https://search.naver.com/search.naver?query=${encodeURIComponent([location?.split(" · ").join(" "), place.title].filter(Boolean).join(" "))}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={`네이버에서 ${place.title} 검색`}
+                title={english ? `Search Naver for ${place.title}` : `네이버에서 ${place.title} 검색`}
               >
                 {place.title}
                 <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} aria-hidden="true" />
               </a>
             </PlaceName>
       </div>
-      {hasImage && <PlaceGallery place={place} index={index} reduce={reduce} gallery={gallery} />}
+      {hasImage && <PlaceGallery english={english} place={place} index={index} reduce={reduce} gallery={gallery} />}
       <Body data-text-only={hasImage ? undefined : true} data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
           {(category || location) && (
@@ -121,7 +121,7 @@ function PlaceChapter({
           <Actions>
             {stampEligible && <EligibleStampCheckInLink placeId={place.ref.id} />}
             <a
-              href={mapHref(place)}
+              href={mapHref(place, english ? "en" : "ko")}
               onClick={() => onOpen?.()}
             >
               {english ? "View on map" : "지도에서 보기"}{" "}
@@ -201,7 +201,8 @@ function JourneyResultRun({
   const { items: eligibility } = useStampEligibilityBatch(places.map(({ ref }) => ref.id));
   const eligiblePlaceIds = new Set(eligibility.filter((item) => item.eligible).map((item) => item.placeId));
   const { rows, ready } = storyRows(places, curation?.places ?? [], curating);
-  const { leadDone, setLeadDone, visibleCount } = useChapterReveal(lead, Boolean(reduce), ready);
+  const displayLead = curation?.intro ? null : english ? `I found ${rows.length} places for your trip. Let’s explore what makes each one special.` : lead;
+  const { leadDone, setLeadDone, visibleCount } = useChapterReveal(displayLead, Boolean(reduce), ready);
   const requested = requestedPlaceCount(query);
   const showCompare = Boolean(
     curation?.generated && rows.some((r) => r.curated?.tasteTitle),
@@ -210,17 +211,17 @@ function JourneyResultRun({
   return (
     <>
     <Story aria-label={english ? "Recommended places" : "추천 장소"}>
-      {english && <p role="note">AI descriptions are provided in English when available. Place names, addresses and source descriptions may remain in Korean.</p>}
-      {lead && (
+      {english && <p role="note">AI-generated travel guidance in English. Visitor reviews and original audio may use their source language.</p>}
+      {displayLead && (
         <StreamingLead
-          text={lead}
+          text={displayLead}
           animate={!reduce}
           onDone={() => setLeadDone(true)}
         />
       )}
       {leadDone && requested > rows.length && rows.length > 0 && (
         <Description role="status">
-          요청하신 {requested}곳 중 {rows.length}곳을 찾았어요. 더 필요하면 근처 지역까지 넓혀서 물어보세요.
+          {english ? `Found ${rows.length} of the ${requested} requested places. Try nearby regions for more options.` : `요청하신 ${requested}곳 중 ${rows.length}곳을 찾았어요. 더 필요하면 근처 지역까지 넓혀서 물어보세요.`}
         </Description>
       )}
       {leadDone && curation?.intro && (
@@ -233,7 +234,7 @@ function JourneyResultRun({
         </Intro>
       )}
       {leadDone && visibleCount > 0 && (
-        <PlaceSteps aria-label="추천 장소 순서">
+        <PlaceSteps aria-label={english ? "Recommended place sequence" : "추천 장소 순서"}>
           {rows.slice(0, visibleCount).map(({ place, index, curated }) => (
             <PlaceChapter
               key={place.ref.id || index}
@@ -267,13 +268,13 @@ function JourneyResultRun({
       {leadDone && visibleCount < rows.length && (
         <PendingRecommendation role="status">
           {visibleCount === 0
-            ? "첫 번째 장소를 소개할게요"
-            : `다음 장소를 불러오고 있어요 · ${visibleCount + 1}/${rows.length}`}
+            ? (english ? "Introducing your first place" : "첫 번째 장소를 소개할게요")
+            : (english ? `Loading the next place · ${visibleCount + 1}/${rows.length}` : `다음 장소를 불러오고 있어요 · ${visibleCount + 1}/${rows.length}`)}
         </PendingRecommendation>
       )}
       {leadDone && !curating && visibleCount >= rows.length && showCompare && (
         <Compare
-          aria-label="추천 장소 한눈에 비교"
+          aria-label={english ? "Compare recommended places" : "추천 장소 한눈에 비교"}
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import styled from '@emotion/styled';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
@@ -9,7 +10,7 @@ import {
   createConfiguredPresenceTransport,
   ROOM_ID_HANOK_ARCHIVE,
 } from '@/features/realtime-presence';
-import { usePresenceRoom, getTodayVisitorsText } from '@/features/realtime-presence/public/widgets';
+import { usePresenceRoom } from '@/features/realtime-presence/public/widgets';
 
 const SectionHeader = styled(SharedSectionHeading)`
   margin-bottom: 16px;
@@ -98,18 +99,19 @@ function HomeLivePresenceInner() {
 }
 
 function HomeLivePresenceRoom({ transport }: { transport: IPresenceTransport }) {
+  const t = useTranslations('home');
   const { connection, snapshot } = usePresenceRoom(ROOM_ID_HANOK_ARCHIVE, transport);
 
   // 연결 실패(degraded)·스냅샷 없음이면 섹션 자체를 숨겨 빈 자리를 남기지 않는다.
   if (connection === 'degraded' || !snapshot) return null;
 
   const count = snapshot.activeCount;
-  const mainText = count >= 2 ? `${count}명이 지금 함께 둘러보는 중` : '지금 온이와 함께 둘러보는 중이에요';
-  const todayText = getTodayVisitorsText(snapshot.todayVisitors);
+  const mainText = count >= 2 ? t('liveMany', {count}) : t('liveOni');
+  const todayText = !snapshot.todayVisitors ? null : t('todayVisitors', {count: snapshot.todayVisitors});
 
   return (
     <section>
-      <SectionHeader title="지금 온마루" subtitle="지금 이 순간, 함께 둘러보는 사람들." />
+      <SectionHeader title={t('liveTitle')} subtitle={t('liveSubtitle')} />
       <Card>
         <Live>
           <Dot aria-hidden="true" />

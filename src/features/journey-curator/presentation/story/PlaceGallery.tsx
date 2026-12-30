@@ -24,12 +24,13 @@ export function usePlaceGallery(place: PlaceResource) {
 
 type GalleryProps = {
   place: PlaceResource;
+  english?: boolean;
   index: number;
   reduce: boolean | null;
   gallery: ReturnType<typeof usePlaceGallery>;
 };
 
-export function PlaceGallery({ place, index, reduce, gallery }: GalleryProps) {
+export function PlaceGallery({ place, index, reduce, gallery, english = false }: GalleryProps) {
   const {
     selectedImage, galleryImages, selectedImageIndex, setSelectedImageIndex,
     loadedPhoto, setLoadedPhoto, setFailedImages,
@@ -46,13 +47,13 @@ export function PlaceGallery({ place, index, reduce, gallery }: GalleryProps) {
             setSelectedImageIndex(0);
           }} />
         {loadedPhoto === selectedImage.url && (selectedImage.sourceName || place.image?.sourceName) && (
-          <figcaption>사진: {selectedImage.sourceName || place.image?.sourceName}</figcaption>
+          <figcaption>{english ? "Photo: " : "사진: "} {selectedImage.sourceName || place.image?.sourceName}</figcaption>
         )}
       </Figure>
       {galleryImages.length > 1 && (
-        <GalleryThumbnails aria-label={`${place.title} 사진 ${galleryImages.length}장`}>
+        <GalleryThumbnails aria-label={english ? `${galleryImages.length} photos of ${place.title}` : `${place.title} 사진 ${galleryImages.length}장`}>
           {galleryImages.map((image, imageIndex) => (
-            <button key={`${image.url}-${imageIndex}`} type="button" aria-label={`${imageIndex + 1}번째 사진 보기`}
+            <button key={`${image.url}-${imageIndex}`} type="button" aria-label={english ? `View photo ${imageIndex + 1}` : `${imageIndex + 1}번째 사진 보기`}
               aria-pressed={imageIndex === selectedImageIndex} onClick={() => setSelectedImageIndex(imageIndex)}>
               <img src={image.url} alt="" loading="lazy" />
             </button>

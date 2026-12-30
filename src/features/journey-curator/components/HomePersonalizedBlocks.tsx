@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import RailNavigation from '@/shared/components/RailNavigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
@@ -94,10 +95,6 @@ const JourneyCard = styled(Link)`
   @media(max-width:610px) { padding: 13px 16px; gap: 4px 12px; }
 `;
 
-const journeyDate = new Intl.DateTimeFormat('ko-KR', {
-  month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul',
-});
-
 const PlaceCard = styled(Link)`
   flex: 0 0 168px;
   display: flex;
@@ -153,6 +150,9 @@ const PlaceAddr = styled.span`
 `;
 
 export default function HomePersonalizedBlocks() {
+  const t = useTranslations('home');
+  const locale = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale, {month:'short', day:'numeric'});
   // localStorage·세션 기반 개인화라 SSR 결과와 달라 하이드레이션 불일치를 피하려 마운트 후에만 렌더.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -177,8 +177,8 @@ export default function HomePersonalizedBlocks() {
       {journeys.length > 0 && (
         <section>
           <JourneyHeading>
-            <SectionHeader title="이어서 볼 여정" subtitle="최근 질문을 선택하면 지난 대화로 돌아가요." />
-            <Link href="/journey?history=open" aria-label="지난 여정 대화 전체 보기" title="지난 여정 대화 전체 보기">
+            <SectionHeader title={t('recentJourneys')} subtitle={t('recentJourneysSubtitle')} />
+            <Link href="/journey?history=open" aria-label={t('historyLabel')} title={t('historyLabel')}>
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 12h16m-7-7 7 7-7 7" />
               </svg>
@@ -186,15 +186,15 @@ export default function HomePersonalizedBlocks() {
           </JourneyHeading>
           <JourneyGrid>
             {journeys.map((journey) => {
-              const question = journey.lastUserQueryPreview?.trim() || journey.title || '지난 여정';
+              const question = journey.lastUserQueryPreview?.trim() || journey.title || t('pastJourney');
               const updated = Date.parse(journey.updatedAt);
-              const detail = journey.latestRunStatus === 'FAILED' ? '추천 실패'
-                : journey.candidateCount > 0 ? `추천 ${journey.candidateCount}곳` : null;
+              const detail = journey.latestRunStatus === 'FAILED' ? t('failedJourney')
+                : journey.candidateCount > 0 ? t('recommendedPlaces', {count: journey.candidateCount}) : null;
               return (
                 <JourneyCard key={journey.explorationId} title={question}
                   href={`/journey?exploration=${encodeURIComponent(journey.explorationId)}`}>
                   <strong>{question}</strong>
-                  <span>{[Number.isFinite(updated) && journeyDate.format(updated), detail].filter(Boolean).join(' · ')}</span>
+                  <span>{[Number.isFinite(updated) && dateFormat.format(updated), detail].filter(Boolean).join(' · ')}</span>
                   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="m7 4 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -207,8 +207,8 @@ export default function HomePersonalizedBlocks() {
 
       {savedPlaces.length > 0 && (
         <section>
-          <SectionHeader title="저장한 장소" subtitle="다시 보고 싶었던 곳들이에요." actionLabel="전체 보기" actionHref="/mypage" />
-          <DragScroller ariaLabel="저장한 장소">
+          <SectionHeader title={t('savedPlaces')} subtitle={t('savedSubtitle')} actionLabel={t('seeAll')} actionHref="/mypage" />
+          <DragScroller ariaLabel={t('savedPlaces')}>
             {savedPlaces.map((place) => (
               <PlaceCard key={place.id} href={`/discover/places/${encodeURIComponent(place.id)}`} role="listitem" draggable={false}>
                 <PlaceThumb $image={place.image} />
@@ -224,8 +224,8 @@ export default function HomePersonalizedBlocks() {
 
       {recentPlaces.length > 0 && (
         <section>
-          <SectionHeader title="최근 본 장소" subtitle="방금 둘러본 곳으로 다시 가볼까요." />
-          <DragScroller ariaLabel="최근 본 장소">
+          <SectionHeader title={t('recentPlaces')} subtitle={t('recentSubtitle')} />
+          <DragScroller ariaLabel={t('recentPlaces')}>
             {recentPlaces.map((place) => (
               <PlaceCard key={place.id} href={`/discover/places/${encodeURIComponent(place.id)}`} role="listitem" draggable={false}>
                 <PlaceThumb $image={place.image} />
