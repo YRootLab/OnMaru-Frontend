@@ -5,6 +5,8 @@ import { PlannerCollaboration } from '../collaboration/PlannerCollaboration';
 import { Sheet, Icon } from './Parts';
 import { AccountChat } from './AccountChat';
 import { CatalogResults } from './CatalogResults';
+import { useRecentPlaceSearches } from './useRecentPlaceSearches';
+import { RecentPlaceSearches } from './RecentPlaceSearches';
 import s from './Planner.module.css';
 
 type TeamProps = Pick<ComponentProps<typeof PlannerCollaboration>, 'liveMembers' | 'refreshMembers'>;
@@ -93,6 +95,7 @@ export function AccountSearch({
   notice: ReactNode;
 }) {
   const { query, search, closeSearch } = panels;
+  const history = useRecentPlaceSearches();
   return (
     <Sheet title={ready ? day + 1 + '일차에 추가' : '장소 둘러보기'} close={closeSearch}>
       {notice}
@@ -100,12 +103,14 @@ export function AccountSearch({
         <Icon name="search" />
         <input
           type="search"
+          aria-label="장소 검색"
           maxLength={80}
           placeholder="전국 지역, 한옥, 상호 검색"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
       </label>
+      {query.trim() && <button type="button" onClick={() => search('')}>최근 검색어 보기</button>}
       {query.trim() ? (
         <CatalogResults
           key={query.trim()}
@@ -114,9 +119,10 @@ export function AccountSearch({
           readOnly={!ready}
           choose={choosePlace}
           createCustom={choosePlace}
+          onSearched={history.remember}
         />
       ) : (
-        <p>지역이나 장소 이름을 입력해 주세요.</p>
+        <RecentPlaceSearches history={history} select={search} />
       )}
     </Sheet>
   );
