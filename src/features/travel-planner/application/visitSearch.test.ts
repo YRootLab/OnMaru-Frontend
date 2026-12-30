@@ -27,6 +27,24 @@ it('expands a missing category only and keeps the query and the center', async (
     signal,
   );
 });
+it('keeps the wider radius on later pages of an expanded search', async () => {
+  const api = makeApi();
+  const found = { ...empty, items: [{ name: '2페이지 식당' } as Nearby] };
+  vi.mocked(api.catalog).mockImplementation(async ({ scope }) =>
+    scope?.type === 'NEARBY' && scope.radiusM === 1000 ? found : empty,
+  );
+  const query: Query = {
+    category: 'FOOD',
+    page: 2,
+    query: '',
+    scope: { type: 'NEARBY', ...point, radiusM: 500 },
+  };
+  await expect(around(api, query, signal)).resolves.toBe(found);
+  expect(api.catalog).toHaveBeenLastCalledWith(
+    { ...query, scope: { ...query.scope, radiusM: 1000 } },
+    signal,
+  );
+});
 it('does not expand region searches', async () => {
   const api = makeApi();
   await around(
