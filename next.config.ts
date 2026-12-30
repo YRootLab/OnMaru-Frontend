@@ -73,6 +73,7 @@ const nextConfig: NextConfig = {
     ];
   },
   env: {
+    NEXT_PUBLIC_STAMP_REWARDS_ENABLED: process.env.NEXT_PUBLIC_STAMP_REWARDS_ENABLED === 'true' ? 'true' : 'false',
     ...(kakaoMapKey ? { NEXT_PUBLIC_KAKAO_MAP_KEY: kakaoMapKey } : {}),
     NEXT_PUBLIC_PRESENCE_ENABLED: process.env.NEXT_PUBLIC_PRESENCE_ENABLED ?? 'true',
     NEXT_PUBLIC_PRESENCE_TRANSPORT: process.env.NEXT_PUBLIC_PRESENCE_TRANSPORT ?? 'sse',
