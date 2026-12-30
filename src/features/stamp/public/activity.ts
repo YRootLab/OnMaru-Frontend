@@ -6,3 +6,5 @@ export { refreshStampRewardsAfterActivity } from '../presentation/useStampReward
 export { useStampStore } from '../presentation/useStampStore';
 export { readStampBook } from '../stampAccount';
 export type { StampBookResponse } from '../domain/models';
+
+export { StampVisitTracker } from '../presentation/StampVisitTracker';
