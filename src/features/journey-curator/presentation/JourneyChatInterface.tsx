@@ -100,6 +100,7 @@ export default function JourneyChatInterface({
     <Page data-chat-surface="conversation">
       <Layout>
         <ConversationHistory
+          english={english}
           explorations={explorations}
           activeExplorationId={activeExplorationId}
           guest={guest}
@@ -125,22 +126,22 @@ export default function JourneyChatInterface({
                 disabled={loadingOlder}
                 onClick={onLoadOlder}
               >
-                {loadingOlder ? "불러오는 중…" : "이전 대화 더 보기"}
+                {loadingOlder ? (english ? "Loading…" : "불러오는 중…") : (english ? "Load earlier messages" : "이전 대화 더 보기")}
               </LoadOlderButton>
             )}
             {!activeExplorationId && !pendingQuery && (
               <Empty data-message-role="assistant">
                 <EmptyIcon aria-hidden><HanokMarketScene finished /></EmptyIcon>
-                <h2>어디로 떠나고 싶으세요?</h2>
+                <h2>{english ? "Where would you like to go?" : "어디로 떠나고 싶으세요?"}</h2>
                 <p>
-                  가고 싶은 지역이나 원하는 분위기를 알려주세요.
+                  {english ? "Tell us a region or the atmosphere you enjoy." : "가고 싶은 지역이나 원하는 분위기를 알려주세요."}
                 </p>
                 <SuggestionRow>
-                  {[
+                  {(english ? ["A quiet rainy-day hanok walk in Seoul", "A family-friendly hanok trip in Gyeongju", "A day exploring hanoks and markets in Jeonju"] : [
                     "비 오는 날 조용한 서울 한옥 산책",
                     "아이와 함께 가기 좋은 경주 한옥 여행",
                     "전주에서 하루 동안 걷는 한옥·전통시장 여행",
-                  ].map((suggestion) => (
+                  ]).map((suggestion) => (
                     <Suggestion
                       key={suggestion}
                       type="button"

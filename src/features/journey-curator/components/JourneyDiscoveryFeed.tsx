@@ -142,14 +142,15 @@ const CourseImagePlaceholder = styled.div`
 type CourseImageLayerProps = {
   name: string;
   thumbnailUrl?: string | null;
+  placeholderLabel?: string;
 };
 
-export function CourseImageLayer({ name, thumbnailUrl }: CourseImageLayerProps) {
+export function CourseImageLayer({ name, thumbnailUrl, placeholderLabel }: CourseImageLayerProps) {
   const imageUrl = thumbnailUrl?.trim();
 
   return (
     <>
-      <CourseImagePlaceholder aria-label={`${name} 이미지 없음`} role="img" />
+      <CourseImagePlaceholder aria-label={placeholderLabel ?? `${name} 이미지 없음`} role="img" />
       {imageUrl && (
         <CourseImage
           src={imageUrl}
@@ -493,21 +494,22 @@ function HomeFeedFailure({
   unavailable?: boolean;
   onRetry: () => void;
 }) {
+  const t = useTranslations('home');
   return (
     <FeedState $compact={compact}>
       <OniSearchEmpty
         compact={compact}
         size="md"
-        title={unavailable ? '새로운 여정을 준비하고 있어요' : '추천 여정을 불러오지 못했어요'}
+        title={unavailable ? t('preparingTitle') : t('failedTitle')}
         description={
           unavailable
-            ? '잠시 후 다시 찾아와 주세요.'
-            : '네트워크 연결 상태를 확인하고 다시 시도해 주세요.'
+            ? t('preparingDescription')
+            : t('failedDescription')
         }
         action={
           <RetryButton type="button" onClick={onRetry}>
             <HugeiconsIcon icon={RotateCcwIcon} size={13} />
-            다시 시도하기
+            {t('retry')}
           </RetryButton>
         }
       />
@@ -781,7 +783,7 @@ function CourseSection() {
       onClick={() => router.push(`/discover/places/${encodeURIComponent(course.placeId)}`)}
     >
       <CourseImageWrap>
-        <CourseImageLayer name={course.name} thumbnailUrl={course.thumbnailUrl} />
+        <CourseImageLayer name={course.name} thumbnailUrl={course.thumbnailUrl} placeholderLabel={t('imageUnavailable', {name: course.name})} />
         {freshCourseIds.has(course.placeId) && <NewBadge>NEW</NewBadge>}
       </CourseImageWrap>
       <CourseBody>
@@ -863,11 +865,11 @@ function CourseSection() {
             <HomeFeedFailure unavailable={coursesUnavailable} onRetry={retryCourses} />
           ) : !featuredCourses.length ? (
             <FeedState>
-              <span>이번 주에는 이 주제의 추천 장소가 없어요.</span>
-              {selectedCategory && <RetryButton type="button" onClick={() => setSelectedCategory(undefined)}>전체 보기</RetryButton>}
+              <span>{t('emptyCategory')}</span>
+              {selectedCategory && <RetryButton type="button" onClick={() => setSelectedCategory(undefined)}>{t('seeAll')}</RetryButton>}
             </FeedState>
           ) : (
-            <RailNavigation label="추천 코스">
+            <RailNavigation label={t('weeklyCoursesTitle')}>
               <CourseRail data-rail-viewport ref={courseViewportRef}>
                 {featuredCourses.map(course => renderCourseCard(course, course.placeId))}
               </CourseRail>
@@ -879,6 +881,7 @@ function CourseSection() {
 }
 
 function SoundSection() {
+  const t = useTranslations('home');
   const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
   const userId = useAuthSessionStore(s => s.user?.id);
   const saved = useSorimaruAudioStore(s => s.savedStories);
@@ -895,8 +898,8 @@ function SoundSection() {
   return (
     <section>
       <SectionHeader
-        title={ranked ? "지난 7일 인기 한옥 해설" : "귀로 듣는 한옥 이야기"}
-        subtitle={ranked ? "최근 7일간의 재생과 저장을 기준으로 골랐어요." : "한옥과 고택에 얽힌 이야기를 해설로 만나보세요."}
+        title={ranked ? t('soundRankedTitle') : t('soundTitle')}
+        subtitle={ranked ? t('soundRankedSubtitle') : t('soundSubtitle')}
       />
 
       <SoundGrid>
@@ -923,7 +926,7 @@ function SoundSection() {
               : sound.formattedDuration || sound.playTime;
             const isSaved = saved.some(item => item.storyId === storyId);
             const playCount = sound.playCount;
-            const meta = [location, duration, playCount != null && playCount > 0 ? `재생 ${playCount.toLocaleString()}` : undefined].filter(Boolean).join(' · ');
+            const meta = [location, duration, playCount != null && playCount > 0 ? t('playCount', {count: playCount}) : undefined].filter(Boolean).join(' · ');
             return (
             <SoundCard key={storyId} href={`/sorimaru?stid=${encodeURIComponent(storyId)}`}>
               <PlayIconWrap>
@@ -937,7 +940,7 @@ function SoundSection() {
                 type="button"
                 data-saved={isSaved}
                 disabled={!!userId && (status === 'idle' || status === 'loading')}
-                aria-label={status === 'error' ? '찜 목록 다시 불러오기' : isSaved ? '찜 해제' : '찜하기'}
+                aria-label={status === 'error' ? t('retrySaved') : isSaved ? t('unsave') : t('save')}
                 aria-pressed={isSaved}
                 onClick={(e) => {
                   e.preventDefault();
@@ -963,19 +966,20 @@ function SoundSection() {
 }
 
 function FestivalSection() {
+  const t = useTranslations('home');
   const { data: festivals, loading: festivalsLoading, failed: festivalsFailed, unavailable: festivalsUnavailable, retry: retryFestivals } = useFestivals();
   if (!festivalsLoading && !festivalsFailed && !festivals.length) return null;
   return (
     <section id="festivals">
       <SectionHeader
-        title="지역 축제·기획전"
-        subtitle="여행지 근처에서 열리는 행사를 찾아보세요."
+        title={t('festivalTitle')}
+        subtitle={t('festivalSubtitle')}
       />
 
       {festivalsFailed ? (
         <HomeFeedFailure compact unavailable={festivalsUnavailable} onRetry={retryFestivals} />
       ) : (
-        <RailNavigation label="지역 축제·기획전" imageAligned>
+        <RailNavigation label={t('festivalTitle')} imageAligned>
           <FestivalScroller data-rail-viewport>
             {festivalsLoading
               ? Array.from({ length: 5 }).map((_, i) => (
@@ -1047,14 +1051,15 @@ function ReviewSection() {
 }
 
 function PopularRegionSection() {
+  const t = useTranslations('home');
   const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
   const { data: popularRegions, loading: regionsLoading, failed: regionsFailed, unavailable: regionsUnavailable, retry: retryRegions } = usePopularRegions();
   if (!popularRegions.some((r) => r.reviewCount > 0)) return null;
   return (
     <section>
       <SectionHeader
-        title="인기 지역"
-        subtitle="후기가 많은 지역을 고르면 온이가 여정을 추천해요."
+        title={t('regionTitle')}
+        subtitle={t('regionSubtitle')}
       />
 
       <RegionGrid>
@@ -1070,9 +1075,9 @@ function PopularRegionSection() {
           )
           : popularRegions.map((region) => (
         <RegionCard key={region.region.regionCode} type="button" disabled={isAuthLoading || isNavigating}
-          onClick={() => openJourney(`${region.region.name}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘`)}>
+          onClick={() => openJourney(t('planRegion',{region:region.region.name}))}>
           <RegionName>{region.region.name}</RegionName>
-          <RegionSub>후기 {region.reviewCount}개</RegionSub>
+          <RegionSub>{t('reviewCount', {count: region.reviewCount})}</RegionSub>
         </RegionCard>
       ))}
     </RegionGrid>

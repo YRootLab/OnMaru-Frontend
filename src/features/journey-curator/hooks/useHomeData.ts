@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { isOnmaruApiError } from '@/shared/api/errors';
 import { swrFetch, tabCache } from '@/lib/cache/tabMemoryCache';
@@ -30,6 +31,8 @@ function useHomeList<T>(
   fetcher: () => Promise<{ items: T[] }>,
   ttlMs: number,
 ): LoadState<T> & { retry: () => void } {
+  const locale = useLocale();
+  key = locale === "ko" ? key : `${locale}:${key}`;
   const [requestNumber, setRequestNumber] = useState(0);
   const [state, setState] = useState<LoadState<T>>({
     data: [],
@@ -41,7 +44,7 @@ function useHomeList<T>(
 
   useEffect(() => {
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true, failed: false, unavailable: false }));
+    setState({data: [], loading: true, revalidating: false, failed: false, unavailable: false});
 
     swrFetch(key, fetcher, ttlMs, {
       onRevalidate: (fresh) => {

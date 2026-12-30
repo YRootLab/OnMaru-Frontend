@@ -25,8 +25,9 @@ export async function fetchDiscoveryTopics(): Promise<DiscoveryTopic[]> {
 
 export async function fetchDiscoveryPlaces(
   params?: DiscoveryPlacesParams,
+  locale?: string,
 ): Promise<DiscoveryPlacesPage> {
-  const query: Record<string, string> = {};
+  const query: Record<string, string> = locale ? {locale} : {};
   if (params?.topic) query.topic = params.topic;
   if (params?.regionCode) query.regionCode = params.regionCode;
   if (params?.placeRole) query.placeRole = params.placeRole;
@@ -43,9 +44,11 @@ export async function fetchDiscoveryPlaces(
 
 export async function fetchDiscoveryPlaceDetail(
   placeId: string,
+  locale?: string,
 ): Promise<DiscoveryPlaceDetail | null> {
   const res = await apiGet<DiscoveryPlaceDetail>(
     `/api/v1/discovery/places/${encodeURIComponent(placeId)}`,
+    ...(locale ? [{locale}] as const : [] as const),
   );
   if (res?.placeId) return res;
   throw new Error('Invalid discovery place detail response');
@@ -53,6 +56,7 @@ export async function fetchDiscoveryPlaceDetail(
 
 export async function fetchDiscoveryWorks(
   params?: DiscoveryWorksParams,
+  locale?: string,
 ): Promise<DiscoveryWorksPage> {
   const query: Record<string, string> = {};
   if (params?.type) query.type = params.type;
@@ -67,8 +71,8 @@ export async function fetchDiscoveryWorks(
   throw new Error('Invalid discovery works response');
 }
 
-export async function fetchDiscoveryWorkDetail(workId: string): Promise<WorkDetail | null> {
-  const res = await apiGet<WorkDetail>(`/api/v1/k-contents/works/${encodeURIComponent(workId)}`);
+export async function fetchDiscoveryWorkDetail(workId: string, locale?: string): Promise<WorkDetail | null> {
+  const res = await apiGet<WorkDetail>(`/api/v1/k-contents/works/${encodeURIComponent(workId)}`, ...(locale ? [{locale}] as const : [] as const));
   if (res?.workId) return res;
   throw new Error('Invalid discovery work detail response');
 }

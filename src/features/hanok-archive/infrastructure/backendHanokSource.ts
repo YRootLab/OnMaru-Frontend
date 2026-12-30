@@ -28,9 +28,10 @@ export interface BackendHanokPage {
   hasMore: boolean;
 }
 
-export async function fetchBackendHanokPage(options: { cursor?: string; limit?: number } = {}): Promise<BackendHanokPage> {
+export async function fetchBackendHanokPage(options: { cursor?: string; limit?: number; locale?: string } = {}): Promise<BackendHanokPage> {
   const res = await apiGet<BackendHanokListResponse>('/hanoks', {
     limit: options.limit ?? 50,
+    ...(options.locale ? {locale:options.locale} : {}),
     ...(options.cursor ? { cursor: options.cursor } : {}),
   });
   if (!res || !Array.isArray(res.items)) throw new Error('Invalid hanok page response');

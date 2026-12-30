@@ -38,8 +38,11 @@ const SHORT_REGIONS: Readonly<Record<string, string>> = {
   제주특별자치도: "제주",
 };
 
-export function categoryLabel(code: string | null | undefined): string | null {
+const ENGLISH_CATEGORIES: Record<string,string> = {HANOK:"Hanok",HANOK_STAY:"Hanok stay",HANOK_CAFE:"Hanok café",HANOK_EXPERIENCE:"Hanok experience",HISTORIC_SITE:"Historic site",CULTURE_ART:"Culture & art",TRADITIONAL_MARKET:"Traditional market",TRADITIONAL_FOOD:"Traditional food",NATURE_SITE:"Nature",GARDEN_ECOLOGY:"Gardens & ecology",LEISURE_ACTIVITY:"Activities",LOCAL_SCENE:"Local life"};
+
+export function categoryLabel(code: string | null | undefined, locale = "ko"): string | null {
   if (!code) return null;
+  if(locale === "en" && ENGLISH_CATEGORIES[code.toUpperCase()]) return ENGLISH_CATEGORIES[code.toUpperCase()];
   return (
     CATEGORY_LABELS[code.toUpperCase()] ??
     (/^[A-Z_]+$/.test(code) ? null : code)
@@ -48,8 +51,10 @@ export function categoryLabel(code: string | null | undefined): string | null {
 
 export function shortLocation(
   address: string | null | undefined,
+  locale = "ko",
 ): string | null {
   if (!address) return null;
+  if(locale === "en") return address.split(",").slice(-2).map(v => v.trim()).join(", ");
   const parts = address.trim().split(/\s+/);
   if (parts.length === 0) return null;
   const region = SHORT_REGIONS[parts[0]] ?? parts[0];
@@ -71,7 +76,7 @@ function dedupeSummary(
   return clean;
 }
 
-export function mapHref(place: PlaceResource): string {
+export function mapHref(place: PlaceResource, locale = "ko"): string {
   const params = new URLSearchParams();
   if (place.ref.id) params.set("id", place.ref.id);
   if (place.title) params.set("title", place.title);
@@ -82,7 +87,7 @@ export function mapHref(place: PlaceResource): string {
   if (place.address) params.set("addr", place.address);
   if (place.image?.url) params.set("image", place.image.url);
   params.set("mode", "info");
-  return `/map?${params.toString()}`;
+  return `${locale === "en" ? "/en" : ""}/map?${params.toString()}`;
 }
 
 export function chapterText(
@@ -90,9 +95,10 @@ export function chapterText(
   reason: string | null,
   curated?: CurationPlace,
   reviews?: CurationReview[],
+  locale = "ko",
 ) {
-  const location = shortLocation(place.address);
-  const category = categoryLabel(place.category);
+  const location = shortLocation(place.address, locale);
+  const category = categoryLabel(place.category, locale);
   const extra = dedupeSummary(
     curated?.whyForYou || reason,
     place.summary,

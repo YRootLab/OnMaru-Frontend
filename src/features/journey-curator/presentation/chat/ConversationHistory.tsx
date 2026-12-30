@@ -16,7 +16,7 @@ import {
 } from "./history.styles";
 
 /** 부제가 제목과 같은 질문을 되풀이하지 않도록, 겹치면 상태와 시간을 보여 준다. */
-function conversationSubtitle(conversation: ExplorationSummary): string {
+function conversationSubtitle(conversation: ExplorationSummary, english = false): string {
   const normalize = (value: string) => value.replace(/[\s?!.~…]/g, "");
   const preview = conversation.lastUserQueryPreview?.trim() ?? "";
   const title = normalize(conversation.title ?? "");
@@ -26,29 +26,29 @@ function conversationSubtitle(conversation: ExplorationSummary): string {
       normalize(preview).startsWith(
         title.slice(0, Math.max(1, title.length - 1)),
       ));
-  if (!repeats) return `최근 질문 · ${preview}`;
+  if (!repeats) return `${english ? "Last question" : "최근 질문"} · ${preview}`;
   const status =
     conversation.latestRunStatus === "COMPLETED"
-      ? "추천 완료"
+      ? (english ? "Ready" : "추천 완료")
       : conversation.latestRunStatus === "FAILED"
-        ? "추천 실패"
+        ? (english ? "Failed" : "추천 실패")
         : conversation.latestRunStatus
-          ? "추천 중"
-          : "여정 대화";
-  return `${status} · ${relativeTime(conversation.updatedAt)}`;
+          ? (english ? "Preparing" : "추천 중")
+          : (english ? "Trip conversation" : "여정 대화");
+  return `${status} · ${relativeTime(conversation.updatedAt, english)}`;
 }
 
-function relativeTime(iso: string): string {
+function relativeTime(iso: string, english = false): string {
   const diff = Date.now() - new Date(iso).getTime();
   if (!Number.isFinite(diff)) return "";
   const minutes = Math.floor(diff / 60_000);
-  if (minutes < 1) return "방금 전";
-  if (minutes < 60) return `${minutes}분 전`;
+  if (minutes < 1) return english ? "Just now" : "방금 전";
+  if (minutes < 60) return english ? `${minutes}m ago` : `${minutes}분 전`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
+  if (hours < 24) return english ? `${hours}h ago` : `${hours}시간 전`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}일 전`;
-  return new Date(iso).toLocaleDateString("ko-KR", {
+  if (days < 7) return english ? `${days}d ago` : `${days}일 전`;
+  return new Date(iso).toLocaleDateString(english ? "en-US" : "ko-KR", {
     month: "long",
     day: "numeric",
   });
@@ -95,19 +95,19 @@ type HistoryProps = Pick<ChatProps,
 
 export function ConversationHistory({
   explorations, activeExplorationId, loading, guest, historyFailed,
-  onRetryHistory, onSelectConversation, onDeleteConversation,
-}: HistoryProps) {
+  onRetryHistory, onSelectConversation, onDeleteConversation, english = false,
+}: HistoryProps & {english?: boolean}) {
   const { drawerPinned, setDrawerPinned, sidebar, toggle } = useHistoryDrawer();
   const [retrying, setRetrying] = useState(false);
 
   return (
-    <Sidebar ref={sidebar} data-empty={!explorations.length && (guest || !historyFailed)} aria-label="여정 대화 목록" data-open={drawerPinned}>
+    <Sidebar ref={sidebar} data-empty={!explorations.length && (guest || !historyFailed)} aria-label={english ? "Trip conversations" : "여정 대화 목록"} data-open={drawerPinned}>
       <Rail>
         <button
           type="button"
           data-primary
-          aria-label="새 대화"
-          title="새 대화"
+          aria-label={english ? "New conversation" : "새 대화"}
+          title={english ? "New conversation" : "새 대화"}
           onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}
         >
           <svg
@@ -128,9 +128,9 @@ export function ConversationHistory({
         <button
           type="button"
           ref={toggle}
-          aria-label={drawerPinned ? "대화 목록 닫기" : "대화 목록 열기"}
+          aria-label={drawerPinned ? (english ? "Close conversations" : "대화 목록 닫기") : (english ? "Open conversations" : "대화 목록 열기")}
           aria-expanded={drawerPinned}
-          title="대화 목록"
+          title={english ? "Conversations" : "대화 목록"}
           onClick={() => setDrawerPinned((v) => !v)}
         >
           <svg
@@ -155,7 +155,7 @@ export function ConversationHistory({
         )}
       </Rail>
       <div data-drawer>
-        <DrawerHeading>지난 여정 대화</DrawerHeading>
+        <DrawerHeading>{english ? "Previous conversations" : "지난 여정 대화"}</DrawerHeading>
         <NewChatButton
           type="button"
           onClick={() => {
@@ -163,25 +163,25 @@ export function ConversationHistory({
             onSelectConversation(null);
           }}
         >
-          새 대화
+          {english ? "New conversation" : "새 대화"}
         </NewChatButton>
         {guest ? (
-          <EmptyHistory>로그인하면 지난 여정을 볼 수 있어요.</EmptyHistory>
+          <EmptyHistory>{english ? "Log in to view your previous trips." : "로그인하면 지난 여정을 볼 수 있어요."}</EmptyHistory>
         ) : historyFailed ? (
           <EmptyHistory role="status">
-            대화 목록을 불러오지 못했어요.
+            {english ? "Could not load your conversations." : "대화 목록을 불러오지 못했어요."}
             <button type="button" disabled={retrying} style={{display:"block",marginTop:8,color:"inherit",textDecoration:"underline",cursor:"pointer"}}
               onClick={async () => {
                 setRetrying(true);
                 try { await onRetryHistory?.(); } catch { /* Keep retry available. */ }
                 finally { setRetrying(false); }
               }}>
-              {retrying ? "불러오는 중…" : "다시 시도"}
+              {retrying ? (english ? "Loading…" : "불러오는 중…") : (english ? "Try again" : "다시 시도")}
             </button>
           </EmptyHistory>
         ) : !explorations.length && (
           <EmptyHistory role="status">
-            {loading ? "대화를 불러오고 있어요." : "첫 질문을 보내면 여기에 대화가 남아요."}
+            {loading ? (english ? "Loading conversations…" : "대화를 불러오고 있어요.") : (english ? "Send your first question to start a conversation." : "첫 질문을 보내면 여기에 대화가 남아요.")}
           </EmptyHistory>
         )}
         <ConversationList>
@@ -197,19 +197,19 @@ export function ConversationHistory({
               >
                 <ConversationTitle>{conversation.title}</ConversationTitle>
                 <ConversationMeta>
-                  {conversationSubtitle(conversation)}
+                  {conversationSubtitle(conversation, english)}
                 </ConversationMeta>
               </ConversationButton>
               {onDeleteConversation && (
                 <ConversationDeleteButton
                   type="button"
                   className="conv-delete"
-                  aria-label={`${conversation.title} 대화 삭제`}
+                  aria-label={english ? `Delete ${conversation.title}` : `${conversation.title} 대화 삭제`}
                   onClick={(event) => {
                     event.stopPropagation();
                     if (
                       window.confirm(
-                        "이 대화를 삭제할까요? 되돌릴 수 없어요.",
+                        english ? "Delete this conversation? This cannot be undone." : "이 대화를 삭제할까요? 되돌릴 수 없어요.",
                       )
                     ) {
                       onDeleteConversation(conversation.explorationId);

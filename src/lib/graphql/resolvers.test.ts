@@ -81,3 +81,13 @@ describe('GraphQL resolvers', () => {
     });
   });
 });
+
+it('forwards the selected English locale to the discovery REST source', async () => {
+  mocks.fetchDiscoveryPlaceDetail.mockResolvedValue({
+    placeId:'p1',name:'Quiet Hanok',address:'Seoul',description:'A hanok.',images:[],
+    coordinates:null,saveAvailable:true,savedByMe:false,
+  });
+  const place=await resolvers.Query.discoveryPlace(null,{id:'p1'},{locale:'en'});
+  expect(mocks.fetchDiscoveryPlaceDetail).toHaveBeenLastCalledWith('p1','en');
+  expect(place?.name).toBe('Quiet Hanok');
+});

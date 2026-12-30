@@ -18,7 +18,10 @@ const pageMetadata: Metadata = {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return withLocalizedMetadata(pageMetadata, '', locale);
+  const t = await getTranslations({locale, namespace: 'meta'});
+  const title = t('siteTitle');
+  const description = t('siteDescription');
+  return withLocalizedMetadata({...pageMetadata, title, description, openGraph:{...pageMetadata.openGraph,title,description}}, '', locale);
 }
 
 const websiteJsonLd = {

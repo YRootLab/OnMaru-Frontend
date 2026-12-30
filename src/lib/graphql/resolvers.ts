@@ -52,15 +52,18 @@ function toHanokListItem(item: Awaited<ReturnType<typeof fetchBackendHanokPage>>
   };
 }
 
+type ResolverContext={locale?:string};
+function localeArgs(context:ResolverContext): [] | [string] {return context.locale ? [context.locale] : [];}
+
 export const resolvers = {
   Query: {
-    hanoks: async (_: unknown, args: { cursor?: string; limit?: number }) => {
-      const page = await fetchBackendHanokPage({ cursor: args.cursor, limit: normalizeLimit(args.limit) });
+    hanoks: async (_: unknown, args: { cursor?: string; limit?: number }, context: ResolverContext = {}) => {
+      const page = await fetchBackendHanokPage({ cursor: args.cursor, limit: normalizeLimit(args.limit), ...(context.locale ? {locale:context.locale} : {}) });
       return { items: page.items.map(toHanokListItem), hasMore: page.hasMore, nextCursor: page.nextCursor };
     },
 
-    hanok: async (_: unknown, args: { id: string }) => {
-      const detail = await HanokDetailService.getHanokDetail(args.id);
+    hanok: async (_: unknown, args: { id: string }, context: ResolverContext = {}) => {
+      const detail = await HanokDetailService.getHanokDetail(args.id, ...(context.locale ? [null,context.locale] as const : [] as const));
       return {
         id: args.id,
         name: detail.item?.title ?? args.id,
@@ -86,6 +89,7 @@ export const resolvers = {
         cursor?: string;
         limit?: number;
       },
+      context: ResolverContext = {},
     ) => {
       const result = await fetchDiscoveryPlaces({
         topic: parseOptionalCode(args.topicCode, TOPIC_CODES, 'topicCode'),
@@ -96,7 +100,7 @@ export const resolvers = {
         sort: args.sort,
         cursor: args.cursor,
         limit: normalizeLimit(args.limit),
-      });
+      }, ...localeArgs(context));
       return {
         items: result.items.map((p) => ({
           placeId: p.placeId,
@@ -112,10 +116,10 @@ export const resolvers = {
       };
     },
 
-    discoveryPlace: async (_: unknown, args: { id: string }) => {
+    discoveryPlace: async (_: unknown, args: { id: string }, context: ResolverContext = {}) => {
       let place;
       try {
-        place = await fetchDiscoveryPlaceDetail(args.id);
+        place = await fetchDiscoveryPlaceDetail(args.id, ...localeArgs(context));
       } catch (error) {
         if (isOnmaruApiError(error) && error.status === 404) return null;
         throw error;
@@ -134,10 +138,10 @@ export const resolvers = {
       };
     },
 
-    work: async (_: unknown, args: { id: string }) => {
+    work: async (_: unknown, args: { id: string }, context: ResolverContext = {}) => {
       let work;
       try {
-        work = await fetchDiscoveryWorkDetail(args.id);
+        work = await fetchDiscoveryWorkDetail(args.id, ...localeArgs(context));
       } catch (error) {
         if (isOnmaruApiError(error) && error.status === 404) return null;
         throw error;
@@ -161,6 +165,7 @@ export const resolvers = {
     works: async (
       _: unknown,
       args: { type?: string; q?: string; releaseYear?: number; sort?: string; cursor?: string; limit?: number },
+      context: ResolverContext = {},
     ) => {
       const result = await fetchDiscoveryWorks({
         type: parseOptionalCode(args.type, WORK_TYPES, 'type'),

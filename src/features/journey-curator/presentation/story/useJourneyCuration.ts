@@ -73,6 +73,7 @@ export function mergeCuration(previous: JourneyCuration, next: JourneyCuration):
 export function useChapterReveal(lead: string | null, reduce: boolean, ready: number) {
   const [leadDone, setLeadDone] = useState(!lead || Boolean(reduce));
   const [revealed, setRevealed] = useState(0);
+  useEffect(() => { if(!lead) setLeadDone(true); }, [lead]);
   const visibleCount = reduce ? ready : Math.min(ready, revealed);
   useEffect(() => {
     if (!leadDone || reduce || revealed >= ready) return;
