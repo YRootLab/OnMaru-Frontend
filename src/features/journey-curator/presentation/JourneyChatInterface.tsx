@@ -1,5 +1,6 @@
 "use client";
 
+import JourneySnow from "./JourneySnow";
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
 import styled from "@emotion/styled";
@@ -1999,6 +2000,13 @@ export default function JourneyChatInterface({
 }: Props) {
   const [draft, setDraft] = useState("");
   const [drawerPinned, setDrawerPinned] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("history") !== "open") return;
+    setDrawerPinned(true);
+    url.searchParams.delete("history");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
   const sidebar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -2402,6 +2410,7 @@ export default function JourneyChatInterface({
               )}
 
               <Composer onSubmit={submit}>
+                <JourneySnow rim />
                 <Input
                   ref={inputRef}
                   value={draft}

@@ -39,11 +39,26 @@ function DragScroller({ children, ariaLabel }: { children: ReactNode; ariaLabel:
   );
 }
 
+const JourneyHeading = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: inherit;
+  }
+  a:hover, a:focus-visible { background: rgba(128,128,128,.1); }
+`;
+
 const JourneyGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  @media (max-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   @media (max-width: 610px) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 `;
 
@@ -142,13 +157,13 @@ export default function HomePersonalizedBlocks() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const explorations = useRecentExplorations(6);
+  const explorations = useRecentExplorations(2);
   const savedPlaces = useSavedPlaces(10);
   const recent = useRecentPlacesStore((s) => s.recent);
 
   if (!mounted) return null;
 
-  const journeys = explorations.slice(0, 6);
+  const journeys = explorations.slice(0, 2);
   // 저장한 장소는 "저장한 장소" 블록에서 이미 보이므로 최근 본 목록에서는 제외해 중복을 줄인다.
   const savedIds = new Set(savedPlaces.map((p) => p.id));
   const recentPlaces = recent.filter((p) => !savedIds.has(p.id)).slice(0, 10);
@@ -161,7 +176,14 @@ export default function HomePersonalizedBlocks() {
     <>
       {journeys.length > 0 && (
         <section>
-          <SectionHeader title="이어서 볼 여정" subtitle="최근 질문을 선택하면 지난 대화로 돌아가요." />
+          <JourneyHeading>
+            <SectionHeader title="이어서 볼 여정" subtitle="최근 질문을 선택하면 지난 대화로 돌아가요." />
+            <Link href="/journey?history=open" aria-label="지난 여정 대화 전체 보기" title="지난 여정 대화 전체 보기">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </Link>
+          </JourneyHeading>
           <JourneyGrid>
             {journeys.map((journey) => {
               const question = journey.lastUserQueryPreview?.trim() || journey.title || '지난 여정';

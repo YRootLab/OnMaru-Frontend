@@ -822,7 +822,7 @@ export default function JourneyHeroSearch({
   moodChipsRef,
 }: JourneyHeroSearchProps) {
   const [currentQuery, setQuery] = useState("");
-  const [activeMood, selectMood] = useState<string | null>(null);
+  const [activeMood, setActiveMood] = useState<string | null>(null);
   const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
   const { moods } = useMoodOptions();
   const isApple = useIsAppleDevice();
@@ -1050,7 +1050,7 @@ export default function JourneyHeroSearch({
                       !moodQuery.includes(typed)
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
-                    selectMood(mood.id);
+                    setActiveMood(mood.id);
                     openJourney(combinedQuery);
                 }}
               >
