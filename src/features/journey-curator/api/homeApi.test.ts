@@ -1,8 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import * as apiLocale from '@/shared/utils/apiLocale';
+import { describe, expect, it, vi } from 'vitest';
 import type { ApiRequestOptions } from '@/shared/api';
 import { createHomeRepository } from './homeApi';
 
 describe('home repository', () => {
+  it('requests popular audio in the selected content language', async () => {
+    const language = vi.spyOn(apiLocale, 'currentContentLanguage').mockReturnValue('en-US');
+    try {
+      const request = vi.fn().mockResolvedValue({ items: [] });
+      await createHomeRepository(request).listPopularSounds();
+      expect(request).toHaveBeenCalledWith('/home/popular-sounds', expect.objectContaining({
+        params: expect.objectContaining({ language: 'en-US' }),
+      }));
+    } finally { language.mockRestore(); }
+  });
+
   it('uses the home endpoints and their required query parameters', async () => {
     const calls: Array<{ path: string; options: ApiRequestOptions | undefined }> = [];
     const request = async <T,>(path: string, options?: ApiRequestOptions): Promise<T> => {

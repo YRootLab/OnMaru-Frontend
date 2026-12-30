@@ -72,7 +72,7 @@ export function PlaceRecommendation({ curated, text, reduce, reason }: Editorial
   const { highlights, phrases } = text;
   if (!curated?.tasteTitle && !curated?.whyForYou && !reason && !highlights.length && !curated?.bestFor) return null;
   return (
-    <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
+    <Recommendation aria-label={english ? "Why this place" : "장소 추천 이유"} data-arrival={!reduce && Boolean(curated)}>
       {curated?.tasteTitle ? (
         <motion.div data-title>
           <TasteTitle>{withHighlights(curated.tasteTitle, phrases)}</TasteTitle>
@@ -139,7 +139,7 @@ export function ChapterEditorial({
       </DeepMain>}
       {hasDeepAside && <DeepAside>
         {hasGuide && (
-          <VisitGuide aria-label="방문 안내">
+          <VisitGuide aria-label={english ? "Visit guide" : "방문 안내"}>
             {([
               [english ? "Experiences to consider" : "이곳에서 즐길 거리", curated?.experienceMoments],
               [english ? "Before you visit" : "방문 전 참고하세요", curated?.practicalTips],

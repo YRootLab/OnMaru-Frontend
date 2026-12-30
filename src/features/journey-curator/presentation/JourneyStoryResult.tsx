@@ -79,7 +79,7 @@ function PlaceChapter({
       aria-label={english ? `Recommendation ${index + 1}: ${place.title}` : `${index + 1}번째 추천 ${place.title}`}
       >
       <div data-chapter-rule>
-        <span className="position" role="img" aria-label={`추천 ${index + 1}번째, 전체 ${total}곳`}>
+        <span className="position" role="img" aria-label={english ? `Recommendation ${index + 1} of ${total}` : `추천 ${index + 1}번째, 전체 ${total}곳`}>
           {String(index + 1).padStart(2, "0")}
           <small>/{String(total).padStart(2, "0")}</small>
         </span>
@@ -114,12 +114,12 @@ function PlaceChapter({
             </PlaceDetails>
           ))}
         </motion.div>
-        {place.location && <NearbyPlaces key={place.ref.id} place={place} point={place.location} />}
+        {place.location && <NearbyPlaces english={english} key={place.ref.id} place={place} point={place.location} />}
         <PlaceRecommendation curated={curated} text={text} reduce={reduce} reason={reason} />
         <div>
           {recovery}
           <Actions>
-            {stampEligible && <EligibleStampCheckInLink placeId={place.ref.id} />}
+            {stampEligible && <EligibleStampCheckInLink english={english} placeId={place.ref.id} />}
             <a
               href={mapHref(place, english ? "en" : "ko")}
               onClick={() => onOpen?.()}
