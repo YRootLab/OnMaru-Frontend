@@ -197,7 +197,7 @@ export default function HanokHero({ villages, onSelectVillage }: HanokHeroProps)
                 key={item.id}
                 $active={i === index}
                 onClick={() => setIndex(i)}
-                aria-label={t('goToSlide', { number: i + 1 })}
+                aria-label={t('goToSlide', { index: i + 1 })}
               />
             ))}
           </Indicators>
