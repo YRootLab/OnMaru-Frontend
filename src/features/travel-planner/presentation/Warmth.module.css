@@ -1,0 +1,144 @@
+.bar {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  max-width: calc(100% - 104px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar .toggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--color-bg-card);
+  box-shadow: var(--lift);
+  font-size: 14px;
+  font-weight: 700;
+}
+.bar .toggle[aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--color-action-primary);
+}
+.toggle[aria-pressed='true'] img {
+  filter: brightness(0) invert(1);
+}
+.note {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--color-bg-card);
+  box-shadow: var(--card);
+  font-size: 13px;
+}
+.note button {
+  margin-left: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+button.chip {
+  padding: 3px 9px;
+  border: 2px solid var(--mood);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--color-bg-card);
+  box-shadow: var(--card);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  animation: chip-in 0.2s ease-out;
+}
+.chip[data-mood='북적'] {
+  --mood: var(--color-action-primary);
+}
+.chip[data-mood='한적'] {
+  --mood: var(--color-action-secondary);
+}
+button.chip:is(:hover, :focus-visible) {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--mood) 70%, #000000);
+}
+.card {
+  position: absolute;
+  z-index: 1;
+  top: 80px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 100% - 48px);
+  max-height: min(380px, 100% - 104px);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--color-bg-card);
+  box-shadow: var(--lift);
+}
+.card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 4px 16px;
+}
+.card h3 {
+  font-size: 16px;
+}
+.card header button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.card ul {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 12px;
+}
+.card li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.card li > div:first-child {
+  flex: none;
+}
+.card li p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.card li small {
+  color: var(--muted);
+  font-size: 12px;
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.chip {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .bar {
+    top: 10px;
+    left: 12px;
+    max-width: calc(100% - 80px);
+  }
+  .card {
+    top: 6px;
+    left: 8px;
+    /* Leaves room for the map tools and Oni on the right. */
+    width: calc(100% - 72px);
+    max-height: calc(100% - 32px);
+  }
+}

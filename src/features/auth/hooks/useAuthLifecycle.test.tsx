@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => mocks }));
 vi.mock('sonner', () => ({ toast: mocks }));
 vi.mock('../api/memberApi', () => ({ defaultMemberRepository: mocks }));
-vi.mock('@/shared/api', () => ({ USE_MOCK: false }));
+vi.mock('@/shared/api', async () => ({ ...(await vi.importActual('@/shared/api/errors')), USE_MOCK: false }));
 vi.mock('@/features/journey-curator/public/history', () => ({ resetConversationCache: vi.fn() }));
 
 beforeEach(() => {
@@ -28,6 +28,23 @@ it.each(['logout', 'deleteAccount'] as const)('keeps the session on %s failure',
   expect(mocks.error).toHaveBeenCalled();
   expect(mocks.success).not.toHaveBeenCalled();
   expect(mocks.replace).not.toHaveBeenCalled();
+});
+
+it.each(['logout', 'deleteAccount'] as const)('clears this browser when the session already expired on %s', async (method) => {
+  const expired = { status: 401, code: 'AUTH_REQUIRED' };
+  mocks.logout.mockRejectedValue(expired);
+  mocks.deleteMyAccount.mockRejectedValue(expired);
+  localStorage.removeItem('onmaru.sessionEnded');
+  sessionStorage.setItem('onmaru_pending_save_v1', 'pending');
+  const { result } = renderHook(useAuth);
+  await act(() => result.current[method]());
+  expect(result.current.isLoggedIn).toBe(false);
+  expect(sessionStorage.getItem('onmaru_pending_save_v1')).toBeNull();
+  expect(localStorage.getItem('onmaru.sessionEnded')).toBeTruthy();
+  expect(mocks.replace).toHaveBeenCalledWith('/');
+  // An expired session cannot confirm a deletion.
+  expect(mocks.success).toHaveBeenCalledTimes(method === 'logout' ? 1 : 0);
+  expect(mocks.error).toHaveBeenCalledTimes(method === 'logout' ? 0 : 1);
 });
 
 it('clears private state only after a deletion receipt without a second logout', async () => {
