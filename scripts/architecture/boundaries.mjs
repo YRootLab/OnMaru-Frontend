@@ -87,7 +87,8 @@ export function isPublicContract(file, source) {
         !ts.isNamedExports(statement.exportClause) || !statement.exportClause.elements.length ||
         !statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) return false;
     const target = statement.moduleSpecifier.text;
-    return /^\.\.\/[a-zA-Z0-9_-]+(?:[./-][a-zA-Z0-9_-]+)*$/.test(target) && !target.startsWith("../public/");
+    if (!target.startsWith("../") || target.startsWith("../public/")) return false;
+    return target.slice(3).split(/[./]/).every(part => /^[a-zA-Z0-9_-]+$/.test(part));
   });
 }
 
