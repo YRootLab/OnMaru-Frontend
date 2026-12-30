@@ -1,3 +1,4 @@
+import { StampPreview } from './StampPreview';
 import { useState } from 'react';
 import { useIsAppleDevice } from '@/shared/hooks/useIsAppleDevice';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -23,7 +24,7 @@ export function useProfileSidebar() {
 
 interface SidebarProps {
   theme: OnmaruTheme;
-  user: { displayName: string; characterId?: string; backgroundId?: string };
+  user: { id: string; displayName: string; characterId?: string; backgroundId?: string };
   editor: ProfileEditor;
   assets: ProfileAssets;
   counts: { explorations: number; bookmarks: number; sounds: number };
@@ -126,6 +127,7 @@ export function ProfileSidebar({
       {editor.editingProfile && (
         <ProfileForm theme={theme} user={user} editor={editor} assets={assets} />
       )}
+      <StampPreview key={user.id} />
       <div className="profile-companion"><Companion theme={theme} {...sidebar.companion} /></div>
       <DeleteAccount theme={theme} deleteAccount={deleteAccount} {...sidebar.deletion} />
     </SidebarWrapper>

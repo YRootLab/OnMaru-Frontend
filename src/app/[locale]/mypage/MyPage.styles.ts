@@ -26,6 +26,16 @@ export const PageHeader = styled.header`
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: url('/images/profile/maru-landscape.svg') right bottom / auto 100% no-repeat;
   }
+  &::after {
+    content: ''; position: absolute; inset: 0; z-index: -2; pointer-events:none;
+    background: url('/images/profile/sal.svg') center / 150px auto repeat;
+    mask-image: linear-gradient(110deg, transparent 8%, #000 38%, transparent 65%);
+    opacity: .075;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::before { transition: transform .9s ease; transform-origin: right bottom; }
+    &:hover::before { transform: scale(1.035); }
+  }
   min-height: 177px;
   justify-content: center;
   padding: 32px 4%;

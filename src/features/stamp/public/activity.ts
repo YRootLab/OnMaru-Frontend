@@ -4,3 +4,5 @@ export { useStampEligibility, useStampEligibilityBatch } from '../presentation/u
 export { useStampListening } from '../presentation/useStampListening';
 export { refreshStampRewardsAfterActivity } from '../presentation/useStampRewards';
 export { useStampStore } from '../presentation/useStampStore';
+export { readStampBook } from '../stampAccount';
+export type { StampBookResponse } from '../domain/models';
