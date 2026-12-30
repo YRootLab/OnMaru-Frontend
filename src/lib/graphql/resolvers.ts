@@ -121,8 +121,21 @@ export const resolvers = {
       try {
         place = await fetchDiscoveryPlaceDetail(args.id, ...localeArgs(context));
       } catch (error) {
-        if (isOnmaruApiError(error) && error.status === 404) return null;
-        throw error;
+        if (!isOnmaruApiError(error) || error.status !== 404) throw error;
+        // Home catalog includes TourAPI places not yet indexed in Discovery.
+        if (!args.id.startsWith('p-tourapi-')) return null;
+        try {
+          const detail = await HanokDetailService.getHanokDetail(args.id,
+            ...(context.locale ? [null, context.locale] as const : [] as const));
+          if (!detail.item?.title) return null;
+          return { placeId: args.id, name: detail.item.title, address: detail.addr ?? '',
+            description: detail.overview ?? '', images: detail.images ?? [],
+            lat: detail.lat ?? null, lng: detail.lng ?? null,
+            saveAvailable: false, savedByMe: null };
+        } catch (fallbackError) {
+          if (isOnmaruApiError(fallbackError) && fallbackError.status === 404) return null;
+          throw fallbackError;
+        }
       }
       if (!place) return null;
       return {
