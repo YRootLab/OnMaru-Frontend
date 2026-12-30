@@ -471,7 +471,7 @@ export default function Planner({
                 <Icon name={screen === 'tools' ? 'close' : 'layers'} />
               </button>
               <button className={s.oni} onClick={() => show('oni')} aria-label="온이와 대화하기">
-                <Image src="/planner/oni.png" width={84} height={84} alt="" />
+                <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
               {screen === 'tools' && (
                 <div className={s.toolbox}>

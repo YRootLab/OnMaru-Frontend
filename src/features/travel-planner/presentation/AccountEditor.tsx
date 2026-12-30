@@ -194,7 +194,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 onHover={point}
               />
               <button className={s.oni} aria-label="온이와 대화하기" onClick={panels.openChat}>
-                <Image src="/planner/oni.png" width={84} height={84} alt="" />
+                <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
             </section>
           </div>
