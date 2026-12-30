@@ -10,7 +10,7 @@ const { replace, useAdminAuth } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/admin',
+  usePathname: () => '/dalbit-7c42ab19/manage',
   useRouter: () => ({ push: vi.fn(), replace }),
 }));
 vi.mock('@/features/admin/hooks/useAdminAuth', () => ({ useAdminAuth }));
@@ -43,6 +43,6 @@ describe('AdminLayout auth guard', () => {
 
     expect(screen.queryByText('보호된 대시보드')).toBeNull();
     expect(screen.queryByText('관리자 사이드바')).toBeNull();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/admin/login'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dalbit-7c42ab19/manage/login'));
   });
 });

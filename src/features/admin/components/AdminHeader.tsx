@@ -12,12 +12,12 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ExternalLinkIcon } from '@hugeicons/core-free-icons'
 
 const PAGE_TITLES: Record<string, string> = {
-  '/admin': '운영 대시보드',
-  '/admin/reviews': '온기(후기) 관리',
-  '/admin/reports': '신고 콘텐츠 처리',
-  '/admin/curation': '한옥 큐레이션 관리',
-  '/admin/users': '사용자 및 권한 관리',
-  '/admin/data': '데이터 파이프라인 콘솔',
+  '/dalbit-7c42ab19/manage': '운영 대시보드',
+  '/dalbit-7c42ab19/manage/reviews': '온기(후기) 관리',
+  '/dalbit-7c42ab19/manage/reports': '신고 콘텐츠 처리',
+  '/dalbit-7c42ab19/manage/curation': '한옥 큐레이션 관리',
+  '/dalbit-7c42ab19/manage/users': '사용자 및 권한 관리',
+  '/dalbit-7c42ab19/manage/data': '데이터 파이프라인 콘솔',
 };
 
 export const AdminHeader: React.FC = () => {
@@ -26,15 +26,15 @@ export const AdminHeader: React.FC = () => {
 
   const title =
     PAGE_TITLES[pathname] ||
-    (pathname.startsWith('/admin/reviews')
+    (pathname.startsWith('/dalbit-7c42ab19/manage/reviews')
       ? '온기(후기) 관리'
-      : pathname.startsWith('/admin/reports')
+      : pathname.startsWith('/dalbit-7c42ab19/manage/reports')
       ? '신고 콘텐츠 처리'
-      : pathname.startsWith('/admin/curation')
+      : pathname.startsWith('/dalbit-7c42ab19/manage/curation')
       ? '한옥 큐레이션 관리'
-      : pathname.startsWith('/admin/users')
+      : pathname.startsWith('/dalbit-7c42ab19/manage/users')
       ? '사용자 및 권한 관리'
-      : pathname.startsWith('/admin/data')
+      : pathname.startsWith('/dalbit-7c42ab19/manage/data')
       ? '데이터 파이프라인 콘솔'
       : '관리자 콘솔');
 

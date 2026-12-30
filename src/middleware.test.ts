@@ -49,14 +49,12 @@ describe('Sorimaru media policy', () => {
   });
 });
 
-describe('developer entry', () => {
-  it.each(['/dev', '/dev/login'])('localizes %s and excludes it from indexing', (path) => {
-    const response = middleware(new NextRequest('https://www.onmaru.site' + path));
-    expect(response.headers.get('location')).toBe('https://www.onmaru.site/ko' + path);
-    const localized = middleware(new NextRequest('https://www.onmaru.site/ko' + path));
-    expect(localized.headers.get('X-Robots-Tag')).toContain('noindex');
+describe('workspace', () => {
+  it.each(['/dev', '/ko/dev/login', '/admin', '/admin/login'])('retires %s', path => {
+    expect(middleware(new NextRequest('https://www.onmaru.site' + path)).status).toBe(404);
   });
-  it.each(['/dev/icons', '/dev/journey-rail', '/admin'])('preserves %s', (path) => {
-    expect(middleware(new NextRequest('https://www.onmaru.site' + path)).headers.get('location')).toBeNull();
+  it('excludes workspace from indexing', () => {
+    const response = middleware(new NextRequest('https://www.onmaru.site/dalbit-7c42ab19'));
+    expect(response.headers.get('X-Robots-Tag')).toContain('noindex');
   });
 });

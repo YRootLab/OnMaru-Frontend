@@ -27,7 +27,7 @@ describe('AdminLoginPage', () => {
     login.mockResolvedValue({ ok: true });
     render(<AdminLoginPage />);
     submitCredentials();
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/dalbit-7c42ab19/manage'));
   });
 
   it('shows the credential message only for an actual 401 login failure', async () => {

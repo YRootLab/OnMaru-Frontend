@@ -15,3 +15,9 @@
 .admin {text-align:center}
 :global([data-theme="dark"]) .wrap {color:#f5f3ee}
 :global([data-theme="dark"]) .content small {color:#ff995f}
+
+.content .admin {background:transparent;color:inherit;border:1px solid #90898066;margin-top:12px}
+.content h2 {font-size:18px;font-weight:700;margin:30px 0 10px}
+.row {display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:14px}
+.row span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row button {margin:0;background:transparent;color:inherit;text-decoration:underline;width:auto;flex:none;font-size:14px}

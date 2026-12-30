@@ -23,12 +23,12 @@ export default function AdminLayout({
   const router = useRouter();
   const { user, role, isAdmin, isEditor, isLoading, logout } = useAdminAuth();
 
-  const isLoginPage = pathname === '/admin/login';
+  const isLoginPage = pathname === '/dalbit-7c42ab19/manage/login';
 
 
   useEffect(() => {
     if (!isLoading && !user && !isLoginPage) {
-      router.replace('/admin/login');
+      router.replace('/dalbit-7c42ab19/manage/login');
     }
   }, [isLoading, user, isLoginPage, router]);
 
@@ -166,7 +166,7 @@ export default function AdminLayout({
   }
 
 
-  const isAdminOnlyRoute = pathname.startsWith('/admin/users') || pathname.startsWith('/admin/data');
+  const isAdminOnlyRoute = pathname.startsWith('/dalbit-7c42ab19/manage/users') || pathname.startsWith('/dalbit-7c42ab19/manage/data');
   if (isEditor && !isAdmin && isAdminOnlyRoute) {
     return (
       <div style={{ minHeight: '100vh', backgroundColor: '#FAFAFA' }}>
@@ -198,7 +198,7 @@ export default function AdminLayout({
             </p>
             <button
               type="button"
-              onClick={() => router.push('/admin')}
+              onClick={() => router.push('/dalbit-7c42ab19/manage')}
               style={{
                 height: '36px',
                 padding: '0 16px',
