@@ -16,8 +16,7 @@ export function Warmth({ map }: { map: KakaoMap }) {
   const [reviews, setReviews] = useState<VisitReview[]>();
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, retry] = useState(0);
-  const [open, pick] = useState<WarmthSpot>();
-  const [placed, setPlaced] = useState<{ spot: WarmthSpot; host: HTMLElement }[]>([]);
+  const [picked, pick] = useState<WarmthSpot>();
 
   useEffect(() => {
     if (!on) return;
@@ -47,15 +46,14 @@ export function Warmth({ map }: { map: KakaoMap }) {
     () => (on && view && reviews ? warmthSpots(reviews, view) : undefined),
     [on, view, reviews],
   );
-  useEffect(() => {
-    if (!spots) return;
-    const { hosts, clear } = placeWarmth(map, spots);
-    setPlaced(spots.map((spot, index) => ({ spot, host: hosts[index] })));
-    return () => {
-      clear();
-      setPlaced([]);
-    };
-  }, [map, spots]);
+  const bubbles = useMemo(
+    () => spots?.map((spot) => ({ spot, host: document.createElement('div') })),
+    [spots],
+  );
+  // Runs after the portals below have filled the hosts.
+  useEffect(() => (bubbles ? placeWarmth(map, bubbles) : undefined), [map, bubbles]);
+  // The card stays open when its place leaves the map.
+  const open = picked && (spots?.find((spot) => spot.placeId === picked.placeId) ?? picked);
 
   return (
     <>
@@ -81,13 +79,15 @@ export function Warmth({ map }: { map: KakaoMap }) {
                     : `이 지도에 후기 있는 장소 ${spots.length}곳`
                   : status === 'loading'
                     ? '후기를 찾고 있어요.'
-                    : '이 근처에는 후기가 없어요. 지도를 옮겨 보세요.'}
+                    : view?.wide
+                      ? '지도를 확대하면 주변 후기를 볼 수 있어요.'
+                      : '이 근처에는 후기가 없어요. 지도를 옮겨 보세요.'}
               {status === 'failed' && <button onClick={() => retry(attempt + 1)}>다시 시도</button>}
             </small>
           )}
         </span>
       </div>
-      {placed.map(({ spot, host }) =>
+      {bubbles?.map(({ spot, host }) =>
         createPortal(
           <button
             type="button"

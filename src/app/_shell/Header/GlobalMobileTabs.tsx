@@ -7,6 +7,7 @@ import {
   mobilePrimaryTabs,
 } from './headerNavigation';
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
@@ -138,7 +139,8 @@ const MoreButton = styled('button', transientProps)<TabProps>`
 const MoreBackdrop = styled.div`
   position: fixed;
   inset: 0;
-  z-index: 105;
+  /* 하단 바(z-index 100) 바로 아래: 메뉴가 열려 있어도 탭은 한 번에 눌린다. */
+  z-index: 99;
   background: rgba(0, 0, 0, 0.24);
 `;
 
@@ -205,6 +207,7 @@ export default function GlobalMobileTabs({ isLanding, pathname, isLoggedIn, rese
   const t = useTranslations('nav');
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
   const isSoriMaruPage = pathname.startsWith('/sorimaru');
   const moreTabs = mobileMoreTabs(isLoggedIn);
 
@@ -220,8 +223,11 @@ export default function GlobalMobileTabs({ isLanding, pathname, isLoggedIn, rese
 
   useEffect(() => {
     if (!moreOpen) return;
+    moreRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
+      if (event.key !== 'Escape') return;
+      setMoreOpen(false);
+      moreButtonRef.current?.focus();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -229,8 +235,10 @@ export default function GlobalMobileTabs({ isLanding, pathname, isLoggedIn, rese
 
   return (
     <>
-      {moreOpen && <MoreBackdrop onClick={() => setMoreOpen(false)} aria-hidden="true" />}
-      {moreOpen && (
+      {/* 헤더의 will-change: transform 안에서는 fixed가 화면이 아니라 헤더 기준이 되므로 body에 그린다. */}
+      {moreOpen && createPortal(
+        <>
+        <MoreBackdrop onClick={() => setMoreOpen(false)} aria-hidden="true" />
         <MoreMenu
           ref={moreRef}
           id="mobile-more-menu"
@@ -273,6 +281,8 @@ export default function GlobalMobileTabs({ isLanding, pathname, isLoggedIn, rese
             );
           })}
         </MoreMenu>
+        </>,
+        document.body,
       )}
 
       <Nav aria-label={t('mainNav')}>
@@ -309,6 +319,7 @@ export default function GlobalMobileTabs({ isLanding, pathname, isLoggedIn, rese
         })}
 
         <MoreButton
+          ref={moreButtonRef}
           type="button"
           aria-expanded={moreOpen}
           aria-controls="mobile-more-menu"
