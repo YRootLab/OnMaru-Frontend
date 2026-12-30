@@ -893,7 +893,7 @@ function SoundSection() {
 
   const soundTitle = (sound: (typeof popularSounds)[number]) =>
     locale === 'en'
-      ? sound.story?.title?.trim() || sound.title || sound.story?.audioTitle || sound.audioTitle
+      ? sound.story?.title?.trim() || sound.title
       : sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
   const uniqueSounds = popularSounds;
   const ranked = uniqueSounds.some(sound => (sound.score ?? 0) > 0);
