@@ -23,7 +23,6 @@ import {
   type ThemePreference,
   type OnmaruTheme,
  fontSize, } from './tokens';
-import { resolveTimeAwareSystemMode } from './timeTheme';
 
 const STORAGE_KEY = 'onmaru-color-mode'
 
@@ -264,11 +263,6 @@ function systemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-function localHour(): number {
-  if (typeof window === 'undefined') return 12
-  return new Date().getHours()
-}
-
 export function OnmaruThemeProvider({
   children,
   defaultMode = 'system',
@@ -279,13 +273,11 @@ export function OnmaruThemeProvider({
 
   const [preference, setPreferenceState] = useState<ThemePreference>(defaultMode)
   const [isSystemDark, setIsSystemDark] = useState(false)
-  const [hour, setHour] = useState(12)
   const [resolved, setResolved] = useState(false)
 
   useLayoutEffect(() => {
     setPreferenceState(readStoredPreference(defaultMode))
     setIsSystemDark(systemPrefersDark())
-    setHour(localHour())
     setResolved(true)
   }, [defaultMode])
 
@@ -296,14 +288,9 @@ export function OnmaruThemeProvider({
     return () => mq.removeEventListener('change', handler)
   }, [])
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setHour(localHour()), 60_000)
-    return () => window.clearInterval(timer)
-  }, [])
-
   const mode: ColorMode =
     preference === 'system'
-      ? resolveTimeAwareSystemMode({ hour, prefersDark: isSystemDark })
+      ? (isSystemDark ? 'dark' : 'light')
       : preference
   const theme = mode === 'dark' ? darkTheme : lightTheme
 
