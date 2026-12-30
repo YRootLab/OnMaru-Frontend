@@ -135,7 +135,22 @@ describe('MyPage 닉네임 수정 및 검증 연동 (OnMaru-backend#640)', () =>
     const retry = await screen.findByText('다시 시도');
     expect(screen.queryByText('다음 여행에 꺼내 볼 장소와 소리')).toBeNull();
     fireEvent.click(retry);
-    expect((await screen.findByText('함라 한옥마을')).getAttribute('href')).toBe('/sorimaru?stid=story1');
+    expect((await screen.findByText('함라 한옥마을')).closest('a')?.getAttribute('href')).toBe('/sorimaru?stid=story1');
+  });
+
+  it('전체에서는 세 장소만 보이고 제목을 누르면 네 번째 장소까지 열린다', async () => {
+    vi.mocked(savedApi.listPlaces).mockResolvedValue({
+      items: ['서울이야기', '가봉반과', '전주 향교', '선운재'].map(name => ({
+        name, placeId: name, resourceId: name, resourceType: 'PLACE' as const, savedByMe: true as const,
+        category: '한옥', regionName: null, thumbnailUrl: null, savedAt: '2026-12-30T00:00:00Z',
+      })),
+      nextCursor: null, hasMore: false,
+    });
+    render(<MyPage />);
+    expect(await screen.findByText('전주 향교')).toBeTruthy();
+    expect(screen.queryByText('선운재')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '북마크한 장소 전체 보기' }));
+    expect(screen.getByText('선운재')).toBeTruthy();
   });
 
   function openProfileEdit() {
