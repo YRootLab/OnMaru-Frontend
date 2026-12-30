@@ -89,7 +89,7 @@ export default function MyPage() {
 
   useEffect(() => {
     if (!isLoading && !isLoggedIn) {
-      router.replace('/auth/login');
+      router.replace('/auth/login?next=%2Fmypage');
     }
   }, [isLoading, isLoggedIn, router]);
 

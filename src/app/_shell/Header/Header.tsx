@@ -176,7 +176,10 @@ const LeftSection = styled("div", transientProps)<LandingProps>`
 const LogoLink = styled(Link)`
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
   height: 100%;
   padding: 4px 6px;
   border-radius: 9999px;
@@ -185,6 +188,11 @@ const LogoLink = styled(Link)`
 
   &:hover {
     opacity: 0.82;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ff5500;
+    outline-offset: 2px;
   }
 `;
 

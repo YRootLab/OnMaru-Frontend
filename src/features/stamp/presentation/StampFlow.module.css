@@ -1,4 +1,8 @@
 .nav { display: flex; align-items: center; height: 64px; max-width: 1320px; margin: auto; padding: 0 34px 0 22px; border-bottom: 1px solid #e4e9e8; }
+:global(html[data-theme='dark']) .nav { background: var(--color-bg-app, #151515); border-bottom-color: rgba(255, 255, 255, 0.14); }
+:global(html[data-theme='dark']) .nav > :first-child { color: var(--color-text-primary, #f8f9fa); }
+:global(html[data-theme='dark']) .sheet { background: var(--color-bg-card, #292929); color: var(--color-text-primary, #f8f9fa); }
+:global(html[data-theme='dark']) .sheet p, :global(html[data-theme='dark']) .sheet small { color: var(--color-text-secondary, #b0b8c1); }
 .nav > * { background: transparent; border: 0; display: flex; align-items: center; justify-content: center; font: inherit; color: #008747; font-weight: 700; text-decoration: none; height: 100%; cursor: pointer; }
 .nav > :first-child { font-size: 20px; color: #18262e; gap: 6px; width: 116px; margin-right: 60px; white-space: nowrap; }
 .nav > :nth-child(2) { width: 50px; border-bottom: 4px solid #03ca60; padding-top: 4px; }
