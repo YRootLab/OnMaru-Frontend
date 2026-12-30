@@ -6,7 +6,15 @@ import OnboardingPage from './page';
 import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import { defaultMemberRepository } from '@/features/auth/api/memberApi';
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }), useSearchParams: () => new URLSearchParams('next=/mypage') }));
+vi.mock('next/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/navigation')>();
+  return {
+    ...actual,
+    useRouter: () => ({ replace }),
+    useSearchParams: () => new URLSearchParams('next=/mypage'),
+  };
+});
+vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ replace }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: useAuthSessionStore((s) => s.user), isLoading: false, isLoggedIn: true }) }));
 vi.mock('@/features/profile/OniAvatar', () => ({ OniAvatar: () => <span /> }));

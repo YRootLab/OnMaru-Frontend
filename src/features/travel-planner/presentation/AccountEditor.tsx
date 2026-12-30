@@ -25,6 +25,7 @@ import { Sheet, Photo, Icon } from './Parts';
 import { CatalogResults } from './CatalogResults';
 import { AccountReview } from './Review';
 import { PlannerMap } from './PlannerMap';
+import { OnlineMembers } from './OnlineMembers';
 import s from './Planner.module.css';
 
 type AccountProps = { api: Planner; loginHref: string };
@@ -140,9 +141,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
           <Icon name="back" />내 플랜
         </button>
         <small role="status">{ready ? '실시간 연결됨' : '읽기 전용'}</small>
-        <button onClick={() => toggle(true)} disabled={!page}>
-          동행 관리
-        </button>
+        <OnlineMembers roster={sync.roster} disabled={!page} open={() => toggle(true)} />
       </header>
       {sync.expired && (
         <Sheet variant="login" title="편집 일시 중지" close={exit}>
@@ -269,6 +268,8 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
           )}
           {team && (
             <PlannerCollaboration
+              liveMembers={sync.roster?.members}
+              refreshMembers={sync.refreshMembers}
               exit={exit}
               roomId={trip.roomId}
               planId={trip.planId}

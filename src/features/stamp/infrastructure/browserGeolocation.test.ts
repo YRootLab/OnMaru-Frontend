@@ -26,6 +26,21 @@ describe('browser position provider', () => {
     });
   });
 
+  it.each([2, 3])('retries transient error %s once with a fresh standard fix', async (code) => {
+    const getCurrentPosition = vi.fn()
+      .mockImplementationOnce((_: PositionCallback, fail: PositionErrorCallback) =>
+        fail({ code, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError))
+      .mockImplementationOnce((success: PositionCallback) =>
+        success({ coords: { latitude: 37, longitude: 127, accuracy: 35 } } as GeolocationPosition));
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+    await expect(browserPositionProvider.getCurrentPosition()).resolves.toEqual({
+      latitude: 37, longitude: 127, accuracyMeters: 35,
+    });
+    expect(getCurrentPosition.mock.calls[1][2]).toEqual({
+      enableHighAccuracy: false, timeout: 8_000, maximumAge: 0,
+    });
+  });
+
   it.each([
     [1, 'GEOLOCATION_PERMISSION_DENIED'],
     [2, 'GEOLOCATION_POSITION_UNAVAILABLE'],
@@ -40,5 +55,6 @@ describe('browser position provider', () => {
       code: expectedCode,
       requestId: null,
     });
+    expect(getCurrentPosition).toHaveBeenCalledTimes(code === 1 ? 1 : 2);
   });
 });

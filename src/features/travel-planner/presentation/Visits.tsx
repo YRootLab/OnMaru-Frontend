@@ -156,7 +156,7 @@ function Money({ cost, change }: { cost: number; change: (n: number) => void }) 
         />{' '}
         원
       </span>
-      <small>일행 전체 금액</small>
+      <small>전체 금액</small>
     </label>
   );
 }
@@ -452,7 +452,7 @@ export function VisitDetail({
           {time(stop.start)} – {end(stop)}
         </p>
         <div className={s.message}>
-          <small>함께 보는 메모</small>
+          <small>방문 메모</small>
           {note || '선택한 날짜와 방문 시각을 확인하세요.'}
         </div>
         <div className={s.actions}>
@@ -481,7 +481,7 @@ export function VisitDetail({
           </button>
         </div>
         <label className={s.memo}>
-          <span>함께 보는 메모</span>
+          <span>방문 메모</span>
           <textarea
             maxLength={240}
             placeholder="이 장소에서 기억할 일을 적어 보세요."
@@ -489,15 +489,17 @@ export function VisitDetail({
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
-        <button className={s.sample} onClick={() => setNote(note ? '' : '입구에서 만나서 단체 사진 찍기')}>
-          {note ? '메모 지우기' : <span>입구에서 만나서 단체 사진 찍기</span>}
-        </button>
+        {note && (
+          <button className={s.plain} onClick={() => setNote('')}>
+            메모 지우기
+          </button>
+        )}
         {writing ? (
           <Money cost={cost} change={setCost} />
         ) : (
           <button className={s.line} onClick={() => setWriting(true)}>
             <span>
-              예상 지출<small>일행 전체 금액</small>
+              예상 지출<small>전체 금액</small>
             </span>
             <strong style={{ marginLeft: 'auto' }}>
               {cost ? cost.toLocaleString('ko-KR') + '원' : '금액 입력'}

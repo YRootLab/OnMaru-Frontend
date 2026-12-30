@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -973,10 +973,13 @@ export default function JourneyHeroSearch({
     ? currentPlan.refineSuggestions
     : defaultSuggestions;
 
-  const guardAuth = () => {
+  const guardAuth = (nextPath?: string) => {
     if (isAuthLoading) return false;
     if (!isLoggedIn) {
-      router.push("/auth/login");
+      const target = nextPath
+        ? `/auth/login?next=${encodeURIComponent(nextPath)}`
+        : "/auth/login";
+      router.push(target);
       return false;
     }
     return true;
@@ -992,11 +995,12 @@ export default function JourneyHeroSearch({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isGenerating) return;
-    if (!guardAuth()) return;
     const query = currentQuery.trim();
+    const nextPath = query ? `/journey?query=${encodeURIComponent(query)}` : undefined;
+    if (!guardAuth(nextPath)) return;
     if (!query) return;
     setIsNavigating(true);
-    navigateToJourney(`/journey?query=${encodeURIComponent(query)}`);
+    navigateToJourney(nextPath!);
   };
 
   const handleRefineClick = (text: string) => {

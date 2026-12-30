@@ -38,7 +38,7 @@ export interface CursorState {
 export interface CreateRoomResponse {
   schemaVersion: string;
   room: RoomInfo & { role: RoomRole };
-  invite: { id: string; token: string; shareUrl: string; expiresAt: string };
+  invite: { id?: string; inviteId?: string; token: string; shareUrl: string; expiresAt: string };
 }
 
 export interface JoinRoomResponse {
@@ -62,7 +62,7 @@ export interface SnapshotResponse {
 
 export interface InviteResponse {
   schemaVersion: string;
-  invite: { id: string; token: string; shareUrl: string; expiresAt: string };
+  invite: CreateRoomResponse['invite'];
 }
 
 export interface PinAddResponse {

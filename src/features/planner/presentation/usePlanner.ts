@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { trackMembers, type Roster } from '../application/presence';
 import {
   appendVisit,
   editVisit,
@@ -68,6 +69,8 @@ export function useSelectedTrip(api: Planner, planId: string) {
 }
 
 export function useSchedule(api: Planner, trip: Trip) {
+  const [roster, setRoster] = useState<Roster>();
+  const refreshMembers = useRef<() => void>(() => {});
   const [page, setPage] = useState<Page>();
   const [error, setError] = useState('');
   const [expired, setExpired] = useState(false);
@@ -79,6 +82,18 @@ export function useSchedule(api: Planner, trip: Trip) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    const people = trackMembers(api, trip.roomId, signal, setRoster);
+    refreshMembers.current = people.refresh;
+    const refreshPeople = () => {
+      if (!document.hidden) void people.refresh();
+    };
+    // Also refresh roles/removals, which don't have a dedicated socket event.
+    const poll = setInterval(refreshPeople, 30000);
+    document.addEventListener('visibilitychange', refreshPeople);
+    signal.addEventListener('abort', () => {
+      clearInterval(poll);
+      document.removeEventListener('visibilitychange', refreshPeople);
+    });
     let revision = latest.current;
     let target = 0;
     let hasReady = false;
@@ -139,6 +154,7 @@ export function useSchedule(api: Planner, trip: Trip) {
         if (code === 401 || code === 403 || code === 404 || code === 410) {
           setExpired(code === 401);
           latest.current = 0;
+          people.disconnect();
           controller.abort();
           clearTimeout(timer);
           close?.();
@@ -154,11 +170,18 @@ export function useSchedule(api: Planner, trip: Trip) {
       let disconnected = false;
       close = api.subscribe(trip, (message) => {
         if (signal.aborted || disconnected) return;
-        if (message.type === 'closed') {
+        if (message.type === 'welcome') {
+          people.welcome(message.self);
+        } else if (message.type === 'presence') {
+          people.presence(message.memberId, message.online);
+        } else if (message.type === 'membersChanged') {
+          void people.refresh();
+        } else if (message.type === 'closed') {
           disconnected = true;
           close?.();
           close = undefined;
           void read();
+          people.disconnect();
           hasReady = false;
           setSession(undefined);
           setReady(false);
@@ -184,6 +207,7 @@ export function useSchedule(api: Planner, trip: Trip) {
     };
     connect();
     void read();
+    void people.refresh();
     return () => {
       controller.abort();
       clearTimeout(recovery);
@@ -192,12 +216,15 @@ export function useSchedule(api: Planner, trip: Trip) {
     };
   }, [api, trip, connection]);
   return {
+    roster: roster?.roomId === trip.roomId ? roster : undefined,
+    refreshMembers: () => refreshMembers.current(),
     page,
     error,
     ready,
     sessionId,
     expired,
     reconnect: () => {
+      setRoster(undefined);
       setReady(false);
       setSession(undefined);
       setError('');

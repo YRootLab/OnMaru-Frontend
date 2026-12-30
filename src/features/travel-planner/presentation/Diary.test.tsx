@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Diary } from './Review';
-import { example } from '../infrastructure/example';
+import { example } from '../__fixtures__/example';
 import { diaries } from '../diary';
 
 beforeEach(() => {

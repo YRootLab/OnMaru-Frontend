@@ -69,6 +69,19 @@ describe('production planner adapter', () => {
         [{ type: 'ready', revision: 41, sessionId: 'session' }],
         [{ type: 'head', revision: 43 }],
       ]);
+      receive.mockClear();
+      socket.sendFrame('WELCOME', { room: { id: 'selected-room' }, me: { memberId: 'self' } });
+      socket.sendFrame('EVENT', { eventType: 'MEMBER_JOINED' });
+      socket.sendFrame('PRESENCE', { memberId: 'peer', online: true });
+      socket.sendFrame('PRESENCE', { roomId: 'wrong-room', memberId: 'peer', online: false });
+      socket.sendFrame('PRESENCE', { memberId: 'peer', online: 'false' });
+      socket.sendFrame('PRESENCE', { memberId: 'peer', online: false });
+      expect(receive.mock.calls).toEqual([
+        [{ type: 'welcome', self: 'self' }],
+        [{ type: 'membersChanged' }],
+        [{ type: 'presence', memberId: 'peer', online: true }],
+        [{ type: 'presence', memberId: 'peer', online: false }],
+      ]);
       close();
       expect(socket.close).toHaveBeenCalledOnce();
     } finally {

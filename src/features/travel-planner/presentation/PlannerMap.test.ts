@@ -5,7 +5,7 @@ import { render } from '@testing-library/react';
 import { PlannerMap } from './PlannerMap';
 import { locateStops } from '../application/map';
 import { drawRoute, locate } from '../infrastructure/map';
-import { example } from '../infrastructure/example';
+import { example } from '../__fixtures__/example';
 
 it('renders and switches days without duplicate React keys', () => {
   vi.stubEnv('NEXT_PUBLIC_KAKAO_MAP_KEY', 'test');

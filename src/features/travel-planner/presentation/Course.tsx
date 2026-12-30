@@ -66,9 +66,7 @@ export function Course({
               data-path={i === day ? 'first' : 'next'}
               onClick={() => route(i, false)}
             >
-              {rows[0] && (
-                <Photo place={plan.id === 'jeonju' ? { ...rows[0], photo: i === day ? 0 : 2 } : rows[0]} />
-              )}
+              {rows[0] && <Photo place={rows[0]} />}
               <span>
                 {i + 1}일차　{i === day ? '━　실선' : '┄　점선'}
                 <small>{rows.map((v) => v.name).join(' → ') || '방문 장소 없음'}</small>
@@ -100,7 +98,7 @@ export function Course({
           <button className={s.course} key={v.id} onClick={() => move(v, stop.day, 0)}>
             <Photo place={v} />
             <span>
-              {v.name.replace('전주한옥마을', '한옥마을')}에서 출발
+              {v.name}에서 출발
               <small>{[v, ...rows.filter((r) => r !== v)].map((r) => r.name).join(' → ')}</small>
             </span>
             <Icon name="right" />

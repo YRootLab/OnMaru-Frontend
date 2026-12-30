@@ -15,15 +15,10 @@ import s from './Visits.module.css';
 const codes: Category[] = ['ALL', 'HANOK', 'FOOD', 'CAFE', 'STAY'];
 const labels = ['전체', '한옥', '음식점', '카페', '숙소'];
 const provider = (name: string) => (name === 'SEMAS' ? '소상공인시장진흥공단' : name);
-const landmarks = [
-  ['북촌한옥마을', '서울 종로구'],
-  ['강릉 선교장', '강원 강릉시'],
-  ['소이한옥', '경북 경주시'],
-  ['양금석가옥', '제주 서귀포시'],
-];
+
 type Props = {
   api: Planner;
-  catalog: Place[];
+
   day: number;
   choose: (p: Place) => void;
   close: () => void;
@@ -202,7 +197,7 @@ function ExpandedCategory({
   );
 }
 
-export function Add({ api, catalog, day, choose, close, onHistory, plan }: Props) {
+export function Add({ api, day, choose, close, onHistory, plan }: Props) {
   const [page, go] = useState<
     'home' | 'national' | 'near' | 'landmark' | 'coverage' | 'external' | 'live' | 'regions'
   >('home');
@@ -210,6 +205,7 @@ export function Add({ api, catalog, day, choose, close, onHistory, plan }: Props
   const [category, setType] = useState(2);
   const [index, turn] = useState(1);
   const [landmark, focus] = useState('');
+  const landmarks = plan.stops.filter((p) => !p.manual && p.category === '한옥');
   const current = visits(plan, day)
     .filter((p) => !p.manual || validPosition(p))
     .at(-1);
@@ -258,22 +254,35 @@ export function Add({ api, catalog, day, choose, close, onHistory, plan }: Props
             </button>
           ))}
         </div>
-        <h3>{day ? '주변 관광지' : '주변 한옥과 관광지'}</h3>
-        <div style={{ marginTop: 7 }}>
-          {catalog
-            .filter((p) => p.category === '한옥 관광지')
-            .slice(0, 2)
-            .map((p) => (
-              <button key={p.name} className={s.hit} onClick={() => choose(p)}>
-                <Thumb place={p} />
-                <span>
-                  {p.name}
-                  <small>{p.category}</small>
-                </span>
-                <b>추가</b>
-              </button>
-            ))}
-        </div>
+        {current && validPosition(current) && (
+          <>
+            <h3>{current.name} 주변 한옥</h3>
+            <Read
+              key={current.id}
+              run={(signal) =>
+                around(
+                  discovery,
+                  {
+                    category: 'HANOK',
+                    query: '',
+                    page: 1,
+                    scope: { type: 'NEARBY', lat: current.lat, lng: current.lng, radiusM: 500 },
+                  },
+                  signal,
+                )
+              }
+            >
+              {({ items }) => {
+                const nearby = items.filter((p) => p.name !== current.name).slice(0, 2);
+                return nearby.length ? (
+                  <Rows items={nearby} choose={choose} />
+                ) : (
+                  <p>근처 한옥을 찾지 못했어요.</p>
+                );
+              }}
+            </Read>
+          </>
+        )}
         {onHistory && (
           <button className={s.history + ' ' + s.soft} onClick={onHistory}>
             <Image src="/planner/oni.png" width={52} height={52} alt="" />
@@ -322,10 +331,10 @@ export function Add({ api, catalog, day, choose, close, onHistory, plan }: Props
               <p>가고 싶은 곳 주변의 식당과 숙소를 찾아보세요.</p>
             </div>
             <div style={{ marginTop: 18 }}>
-              {landmarks.map(([name, city]) => (
+              {landmarks.map(({ id, name, address }) => (
                 <button
                   className={s.hit + ' ' + s.nearby}
-                  key={name}
+                  key={id}
                   onClick={() => {
                     focus(name);
                     go('landmark');
@@ -334,7 +343,7 @@ export function Add({ api, catalog, day, choose, close, onHistory, plan }: Props
                   <Thumb place={{ name, category: '한옥' }} />
                   <span>
                     {name}
-                    <small>{city}</small>
+                    <small>{address}</small>
                   </span>
                   <Icon name="right" />
                 </button>
@@ -628,13 +637,7 @@ export function Add({ api, catalog, day, choose, close, onHistory, plan }: Props
         ))}
       </div>
       <div className={s.split} style={{ minHeight: 46 }}>
-        {category === 2 && !query ? (
-          <button className={s.minor} style={{ width: 150, minHeight: 42 }} onClick={() => search('비빔밥')}>
-            비빔밥 찾기
-          </button>
-        ) : (
-          <b>{query || '가까운 ' + labels[category]}</b>
-        )}
+        <b>{query || '가까운 ' + labels[category]}</b>
         <small>{region ? '지역 내' : '직선거리순'}</small>
       </div>
       <Read
