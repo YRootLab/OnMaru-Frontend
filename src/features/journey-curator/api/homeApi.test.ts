@@ -17,7 +17,7 @@ describe('home repository', () => {
 
     expect(calls[0]).toEqual({ path: '/home/curated-courses', options: {
       method: 'GET',
-      params: { limit: 40 },
+      params: { weekly: true, limit: 40 },
       cache: 'no-store',
     } });
     expect(calls[1]).toEqual({ path: '/home/trending-sounds', options: {
@@ -43,7 +43,7 @@ describe('home repository', () => {
 
     expect(calls[0]).toEqual({ path: '/home/curated-courses', options: {
       method: 'GET',
-      params: { limit: 40, category: 'HANOK_STAY' },
+      params: { weekly: true, limit: 40, category: 'HANOK_STAY' },
       cache: 'no-store',
     } });
   });

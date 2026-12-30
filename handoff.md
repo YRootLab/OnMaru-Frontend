@@ -144,3 +144,6 @@ TypeScript, Next.js and Vitest were resolved from a lockfile install in an isola
 - PR #591 has merged to develop. Follow-up review found that the planner error.tsx uses reset, while the installed Next.js 16.4.6 file-convention guide specifies retry.
 - Changed the fallback button to call retry. The full production build passed with the fix; the standalone type check and focused planner, stamp, and header checks also passed before isolating the follow-up branch.
 - Authenticated edits and socket behavior still require dedicated accounts and a user-created room.
+
+## #499 · #488
+CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·여정 테스트 191건 및 타입 검사 통과. BE #1042를 먼저 반영한다.
