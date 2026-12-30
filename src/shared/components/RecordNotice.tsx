@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { RotateCcwIcon } from '@hugeicons/core-free-icons';
+import { borderRadius, fontSize, fontWeight } from '@/design-system/tokens';
 
 const Notice = styled.div`
   padding: 32px 16px;
@@ -8,12 +9,12 @@ const Notice = styled.div`
   color: var(--color-text-primary);
   background: radial-gradient(ellipse at 50% 36%, #ffb96e19, transparent 62%);
   img { display: block; margin: 0 auto 14px; transform-origin: 50% 95%; }
-  strong { display: block; font-size: 18px; word-break: keep-all; }
-  p { margin: 8px 0 18px; font-size: 14px; color: var(--color-text-secondary); word-break: keep-all; }
+  strong { display: block; font-size: ${fontSize.lg}; word-break: keep-all; }
+  p { margin: 8px 0 18px; font-size: ${fontSize.sm}; color: var(--color-text-secondary); word-break: keep-all; }
   button {
     display: inline-flex; align-items: center; gap: 7px; padding: 0 18px;
-    min-height: 44px; border: 0; border-radius: 22px; cursor: pointer;
-    background: #ff893c; color: #241d18; font-size: 14px; font-weight: 700;
+    min-height: 44px; border: 0; border-radius: ${borderRadius.full}; cursor: pointer;
+    background: #ff893c; color: #241d18; font-size: ${fontSize.sm}; font-weight: ${fontWeight.bold};
   }
   button:hover { background: #ff9d5c; }
   &[data-compact="true"] {
@@ -26,7 +27,7 @@ const Notice = styled.div`
     background: none;
     border-bottom: 1px solid var(--color-border-subtle);
     img { grid-row: span 2; margin: 0; }
-    strong { font-size: 16px; }
+    strong { font-size: ${fontSize.base}; }
     p { margin: 0; }
     button { grid-column: 3; grid-row: 1 / 3; }
     @media (max-width: 560px) {

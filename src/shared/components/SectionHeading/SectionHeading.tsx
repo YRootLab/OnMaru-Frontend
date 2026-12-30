@@ -2,7 +2,7 @@
 
 import React from 'react';
 import styled from '@emotion/styled';
-import { lightPalette, meok, typographyRole } from '@/design-system/tokens';
+import { fontWeight, lightPalette, meok, typographyRole } from '@/design-system/tokens';
 
 const Root = styled.div`
   display: flex;
@@ -36,7 +36,7 @@ const Title = styled.h2`
   color: transparent;
   font-family: var(--font-hanok);
   font-size: var(--section-heading-size);
-  font-weight: 700;
+  font-weight: ${fontWeight.bold};
   letter-spacing: -0.045em;
   line-height: 1.2;
 
@@ -62,7 +62,7 @@ const ActionLink = styled.a`
   flex-shrink: 0;
   color: ${lightPalette.juhong[500]};
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 500;
+  font-weight: ${fontWeight.medium};
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.18s ease;

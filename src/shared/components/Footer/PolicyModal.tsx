@@ -5,7 +5,18 @@ import styled from '@emotion/styled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, CodeIcon, Database01Icon, FileTextIcon, ShieldCheckIcon } from '@hugeicons/core-free-icons'
-import { meok, palette, lightPalette, surface, typographyRole } from '@/design-system/tokens';
+import {
+  borderRadius,
+  fontFamily,
+  fontWeight,
+  meok,
+  palette,
+  lightPalette,
+  shadow,
+  surface,
+  transition,
+  typographyRole,
+} from '@/design-system/tokens';
 import { modalCardMotion, overlayMotion } from '../modalMotionProps';
 
 export type PolicyTabKey = 'privacy' | 'terms' | 'publicData' | 'openSource';
@@ -41,21 +52,21 @@ const ModalCard = styled(motion.div)`
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border-radius: 24px;
+  border-radius: ${borderRadius['2xl']};
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+  box-shadow: ${shadow.light.modal};
   overflow: hidden;
 
   [data-theme='dark'] & {
     background: ${surface.dark.card};
     border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    box-shadow: ${shadow.dark.modal};
   }
 
   @media (max-width: 640px) {
     height: 88vh;
     max-height: 88vh;
-    border-radius: 24px 24px 0 0;
+    border-radius: ${borderRadius['2xl']} ${borderRadius['2xl']} 0 0;
     border-bottom: none;
   }
 `;
@@ -74,7 +85,7 @@ const ModalHeader = styled.div`
 
 const HeaderTitle = styled.h2`
   font-size: ${typographyRole.cardTitle.fontSize};
-  font-weight: 700;
+  font-weight: ${fontWeight.bold};
   color: ${meok[900]};
   margin: 0;
   display: flex;
@@ -92,12 +103,12 @@ const CloseButton = styled.button`
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: ${borderRadius.full};
   border: none;
   background: rgba(78, 89, 104, 0.06);
   color: ${meok[700]};
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: ${transition.fast};
 
   &:hover {
     background: rgba(78, 89, 104, 0.12);
@@ -139,14 +150,14 @@ const TabButton = styled.button<{ $active: boolean }>`
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border-radius: 9999px;
+  border-radius: ${borderRadius.full};
   border: none;
   font-family: inherit;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
+  font-weight: ${({ $active }) => ($active ? fontWeight.bold : fontWeight.medium)};
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: ${transition.fast};
 
   background: ${({ $active }) => ($active ? palette.kobalt[500] : 'transparent')};
   color: ${({ $active }) => ($active ? '#ffffff' : meok[600])};
@@ -183,7 +194,7 @@ const ContentBody = styled.div`
   }
   &::-webkit-scrollbar-thumb {
     background: rgba(78, 89, 104, 0.2);
-    border-radius: 4px;
+    border-radius: ${borderRadius.xs};
   }
 `;
 
@@ -192,7 +203,7 @@ const Section = styled.div`
 
   h3 {
     font-size: ${typographyRole.body.fontSize};
-    font-weight: 700;
+    font-weight: ${fontWeight.bold};
     color: ${meok[900]};
     margin: 0 0 10px;
     letter-spacing: -0.01em;
@@ -204,7 +215,7 @@ const Section = styled.div`
 
   h4 {
     font-size: ${typographyRole.bodySm.fontSize};
-    font-weight: 600;
+    font-weight: ${fontWeight.semibold};
     color: ${meok[800]};
     margin: 14px 0 6px;
 
@@ -236,7 +247,7 @@ const Section = styled.div`
     color: ${palette.kobalt[500]};
     text-decoration: underline;
     text-underline-offset: 3px;
-    font-weight: 500;
+    font-weight: ${fontWeight.medium};
     transition: opacity 0.2s;
 
     &:hover {
@@ -255,11 +266,11 @@ const Section = styled.div`
 
 const CodeBlock = styled.div`
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: ${borderRadius.md};
   background: rgba(78, 89, 104, 0.05);
   border: 1px solid rgba(0, 0, 0, 0.05);
-  font-family: monospace;
-  font-size: 12px;
+  font-family: ${fontFamily.mono};
+  font-size: ${typographyRole.label.fontSize};
   line-height: 1.5;
   margin: 10px 0 16px;
   word-break: break-all;
