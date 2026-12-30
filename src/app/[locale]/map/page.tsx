@@ -1,9 +1,8 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import { preconnect, preload } from 'react-dom';
+import { preconnect } from 'react-dom';
 import MapShell from '@/features/map/public/shell';
-import { KAKAO_SDK_SRC } from '@/features/map/public/sdk';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
@@ -86,7 +85,7 @@ function MapPageWrapper() {
 
 export default function Page() {
   preconnect('https://t1.kakaocdn.net');
-  preload(KAKAO_SDK_SRC, { as: 'script' });
+  preconnect('https://dapi.kakao.com');
   return (
     <Suspense fallback={null}>
       <MapPageWrapper />

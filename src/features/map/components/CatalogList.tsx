@@ -64,7 +64,7 @@ export function CatalogList() {
         {radiusM >= 1000 ? radiusM / 1000 + 'km' : radiusM + 'm'}</button>)}
     </nav>}
     <p role="status">{loading ? '장소를 찾고 있어요…' : error || (items.length
-      ? `검색 결과 · ${(page-1)*10+1}–${(page-1)*10+items.length}번째`
+      ? `검색 결과 · ${items.length}곳`
       : '일치하는 장소가 없어요. 다른 분류나 지역을 살펴보세요.')}</p>
     {!loading && !items.length && query && <a target="_blank" rel="noopener noreferrer"
       href={`https://map.kakao.com/link/search/${encodeURIComponent(query)}`}>카카오맵에서도 검색하기 ↗</a>}
@@ -73,9 +73,9 @@ export function CatalogList() {
         useMapStore.getState().setSheetSnap('half');
         useCatalog.setState({ selected: selected === place.placeId ? null : place.placeId });
       }}>
-        <b>{(page-1)*10+index+1}</b>
+        <b>{index+1}</b>
         <span><strong>{place.name}</strong>
-          <small>{categories[place.category]}{place.distanceM != null && ' · ' + place.distanceM + 'm'} · {place.address}</small>
+          <small>{place.label ?? categories[place.category]}{place.distanceM != null && ' · ' + place.distanceM + 'm'} · {place.address}</small>
         </span>
       </button>
       {selected === place.placeId && <a target="_blank" rel="noopener noreferrer"

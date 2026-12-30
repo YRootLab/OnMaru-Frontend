@@ -777,6 +777,7 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                     y1="0%"
                     x2="100%"
                     y2="100%"
+                    initial={{ x1: '0%', y1: '0%', x2: '100%', y2: '100%' }}
                     animate={{
                       x1: ['0%', '100%', '20%', '0%'],
                       y1: ['0%', '30%', '100%', '0%'],

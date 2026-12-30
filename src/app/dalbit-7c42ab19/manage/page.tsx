@@ -42,9 +42,18 @@ export default function AdminDashboardPage() {
 
   const [dashboardData, setDashboardData] = useState<DashboardSummary | null>(null);
 
+  const [failed, setFailed] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    getDashboardSummary().then(setDashboardData).catch(() => {});
-  }, []);
+    let active = true;
+    setFailed(false);
+    getDashboardSummary().then(data => { if (active) setDashboardData(data); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [refresh]);
+  if (!dashboardData) return failed
+    ? <div role="alert">집계를 불러오지 못했습니다. <button onClick={() => setRefresh(n => n + 1)}>다시 시도</button></div>
+    : <p role="status">집계를 불러오는 중입니다.</p>;
 
   const dashboardStats = dashboardData?.stats ?? [];
   const recentReviews = dashboardData?.recentReviews ?? [];
@@ -59,7 +68,7 @@ export default function AdminDashboardPage() {
       {isAdmin && !isLoading && user && (
         <AdminPlannerPanel key={user.id} read={readAdminPlannerStatus} reauthenticate={expireSession} />
       )}
-      {}
+      <div>{failed && <span role="alert">갱신 실패 · 이전 집계 표시 중 </span>}<button onClick={() => setRefresh(n => n + 1)}>전체 기간 집계 새로고침</button></div>
       <section
         style={{
           display: 'grid',
@@ -72,7 +81,7 @@ export default function AdminDashboardPage() {
             key={stat.key}
             label={stat.label}
             value={stat.value}
-            delta={stat.delta}
+            delta={stat.delta || undefined}
             deltaType={stat.deltaType}
             highlight={stat.highlight}
             comparisonText={stat.comparisonText}
@@ -164,9 +173,7 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <span style={{ fontSize: '14px', color: palette.hwanggeum[700], fontWeight: 700 }}>
-                    ★ {item.mood}.0
-                  </span>
+                  {item.mood != null && <span>점수 {item.mood}</span>}
                   <span style={{ fontSize: '12px', color: meok[400] }}>
                     {item.timeAgo}
                   </span>

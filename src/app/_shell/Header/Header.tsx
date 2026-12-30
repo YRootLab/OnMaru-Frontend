@@ -176,7 +176,10 @@ const LeftSection = styled("div", transientProps)<LandingProps>`
 const LogoLink = styled(Link)`
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
   height: 100%;
   padding: 4px 6px;
   border-radius: 9999px;
@@ -185,6 +188,11 @@ const LogoLink = styled(Link)`
 
   &:hover {
     opacity: 0.82;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ff5500;
+    outline-offset: 2px;
   }
 `;
 
@@ -377,7 +385,7 @@ export default function Header() {
     recordNavigation(pathname);
   }, [pathname, recordNavigation]);
 
-  if (pathname.startsWith("/dalbit-7c42ab19/manage") || pathname === "/planner" || pathname === "/stamps" || pathname.startsWith("/stamps/")) {
+  if (pathname.startsWith("/dalbit-7c42ab19/manage")) {
     return null;
   }
 
@@ -398,7 +406,7 @@ export default function Header() {
 
       <MobileStatusBlur $isLanding={usesDarkSurface} aria-hidden="true" />
 
-      <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage}>
+      <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage || pathname === "/planner"}>
         <HomeLogo resetJourney={resetJourney} />
       </MobileTopBar>
 

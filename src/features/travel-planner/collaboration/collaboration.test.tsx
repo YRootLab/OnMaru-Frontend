@@ -184,6 +184,23 @@ it('shows only online members, puts self first and clears on disconnect', () => 
   expect(button.textContent).toBe('동행 관리');
 });
 
+it('shows a member profile character when the server sends one', () => {
+  vi.stubGlobal('React', React);
+  const member = { role: 'MEMBER' as const, online: true };
+  const { container } = render(
+    <OnlineMembers
+      roster={{ roomId: 'room', self: 'me', members: [
+        { ...member, memberId: 'me', displayName: '나야' },
+        { ...member, memberId: 'a', displayName: '우리', characterId: 'CHARACTER_04', backgroundId: 'BACKGROUND_03' },
+      ] }}
+      disabled={false}
+      open={vi.fn()}
+    />,
+  );
+  expect(container.querySelector('img')?.getAttribute('src')).toContain('character_04');
+  expect(screen.getByRole('button').textContent).toBe('나');
+});
+
 it('keeps the member list without claiming zero people online when presence is unavailable', async () => {
   vi.stubGlobal('React', React);
   const api = fixture();
