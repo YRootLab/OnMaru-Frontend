@@ -64,7 +64,7 @@ const nextConfig: NextConfig = {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL_INTERNAL ?? 'https://api.onmaru.site';
+    const backendUrl = process.env.API_PROXY_UPSTREAM ?? process.env.NEXT_PUBLIC_API_URL_INTERNAL ?? 'https://api.onmaru.site';
     return [
       {
         source: '/api/proxy/:path*',
