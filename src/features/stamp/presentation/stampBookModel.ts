@@ -14,12 +14,12 @@ function regionGoal({ summary, stamps }: StampCollectionView) {
 }
 
 function giftLead(progress: StampRewardProgress | null, rewards: ReturnType<typeof stampBookRewards>) {
-  if (!progress) return '누적 방문 선물 확인하기 ›';
+  if (!progress) return '함께한 날의 선물 확인하기 ›';
   const { remainingDays, next } = rewards;
   const detail = !remainingDays ? '방문 선물 확인하기'
     : remainingDays === 1 && next?.requiredDays === 30 ? '첫 선물까지 하루'
     : `다음 선물까지 ${remainingDays}일`;
-  return `누적 ${progress.visitDays}일 · ${detail} ›`;
+  return `함께한 날 ${progress.visitDays}일 · ${detail} ›`;
 }
 
 function conditionAction({ next, applied }: ReturnType<typeof stampBookRewards>, nightCollected: boolean) {

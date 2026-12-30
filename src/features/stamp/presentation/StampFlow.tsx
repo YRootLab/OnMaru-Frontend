@@ -62,7 +62,7 @@ export function StampFlow({ panel, setPanel, collection, activeStamp, guest, app
   const areas = collection.stamps.filter(stamp => !stamp.collected && Object.hasOwn(stampAreas, stamp.id));
   return <>
     <nav className={css.nav} aria-label="수결첩 메뉴">
-      <button onClick={gifts}>방문 선물함</button>
+      <button onClick={gifts}>함께한 날의 선물</button>
       <button onClick={() => go('menu')}>여행과 활동</button>
       <button aria-label="내 활동" onClick={() => go('menu')}><Oni name={applied ? 'smile-oni' : 'lantern-oni'} size={42} /></button>
     </nav>
@@ -82,7 +82,7 @@ export function StampFlow({ panel, setPanel, collection, activeStamp, guest, app
         <Link href="/sorimaru"><Oni name="music" size={90} />소리 따라 걷기　›</Link>
         <Link href="/planner">여행 플래너　›</Link><Link href="/map?mode=info&category=hanok">지도마루　›</Link>
         <Link href="/sorimaru">소리마루　›</Link><Link href="/discover">K-마루　›</Link>
-        <button onClick={gifts}>방문 선물함　›</button><button onClick={close}>내 인장 모음　›</button>
+        <button onClick={gifts}>함께한 날의 선물　›</button><button onClick={close}>내 인장 모음　›</button>
       </section>
       <h3>상태 미리보기</h3>
       <button onClick={() => go('first')}>로그인 전 · 첫 방문　›</button>

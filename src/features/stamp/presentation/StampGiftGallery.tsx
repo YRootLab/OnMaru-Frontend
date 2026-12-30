@@ -38,7 +38,7 @@ export function StampGiftGallery({ close, menu }: { close: () => void; menu: () 
       <Oni name="lantern-oni" size={36} />
     </nav>
     <h2 id="stamp-heading">나의 보상함</h2>
-    <p>누적 방문일별 선물을 미리 살펴보세요.</p>
+    <p>함께한 날에 따라 선물을 미리 살펴보세요.</p>
     {REWARD_CODES.map((code, index) => <div key={code} className={css.gift}>
       <div><GiftPicture index={index} size={150} /></div><b>{previews[index][1]}일</b>
       <strong>{STAMP_REWARD_NAMES[code]}</strong><button onClick={() => select(index)}>선물 미리 보기　›</button>
