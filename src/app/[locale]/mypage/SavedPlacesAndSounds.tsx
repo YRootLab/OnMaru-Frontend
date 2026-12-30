@@ -26,7 +26,7 @@ export function SavedSounds({ theme, savedSounds, removeSavedSound }: {
       </SectionTitle>
       <SurfaceCard $bg={c.bg.surface}>
         {savedSounds.length === 0 ? (
-          <EmptyState text="소리마루에서 마음에 드는 한옥 소리를 담아보세요." linkHref="/sorimaru" linkText="소리마루 둘러보기" theme={theme} />
+          <EmptyState text="해설 옆 하트를 누르면 여기서 다시 들을 수 있어요." linkHref="/sorimaru" linkText="소리마루 둘러보기" theme={theme} />
         ) : (
           <div>
             {savedSounds.map((sound) => (
@@ -55,7 +55,7 @@ export function SavedSounds({ theme, savedSounds, removeSavedSound }: {
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: '14px', fontWeight: 700, color: c.text.primary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {sound.title}
+                    <Link style={{ color: 'inherit' }} href={`/sorimaru?stid=${encodeURIComponent(sound.storyId)}`}>{sound.title}</Link>
                   </div>
                   {sound.region.name && (
                     <div style={{ fontSize: '12px', color: c.text.muted, display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
@@ -75,8 +75,8 @@ export function SavedSounds({ theme, savedSounds, removeSavedSound }: {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    width: '28px',
-                    height: '28px',
+                    width: '44px',
+                    height: '44px',
                     borderRadius: '50%',
                     border: 'none',
                     background: 'transparent',
@@ -110,7 +110,7 @@ export function SavedPlaces({ theme, bookmarks, removeBookmark }: {
       </SectionTitle>
       <SurfaceCard $bg={c.bg.surface}>
         {bookmarks.length === 0 ? (
-          <EmptyState text="아직 북마크한 한옥 장소가 없어요." linkHref="/map" linkText="지도에서 장소 둘러보기" theme={theme} />
+          <EmptyState text="다시 가고 싶은 장소에서 저장을 눌러 보세요." linkHref="/map" linkText="지도에서 장소 둘러보기" theme={theme} />
         ) : (
           <div>
             {bookmarks.map((place) => (
@@ -143,8 +143,8 @@ export function SavedPlaces({ theme, bookmarks, removeBookmark }: {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    width: '28px',
-                    height: '28px',
+                    width: '44px',
+                    height: '44px',
                     borderRadius: '50%',
                     border: 'none',
                     background: 'transparent',

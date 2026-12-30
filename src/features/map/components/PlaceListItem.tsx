@@ -15,7 +15,7 @@ import { calculateTravelEstimate } from '@/features/map/utils/geo';
 import { isHanok } from '@/features/map/utils/isHanok';
 import { CATEGORY_STYLES } from './PlaceMarkers';
 import type { Item, PlaceCategory } from '@/features/map/types';
-import SavePlaceButton from '@/features/saved-resources/components/SavePlaceButton';
+import SavePlaceButton from './MapSaveButton';
 
 interface PlaceListItemProps {
   item: Item;

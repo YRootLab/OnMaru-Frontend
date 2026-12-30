@@ -12,10 +12,10 @@ import { useRouter } from '@/i18n/navigation';
 import { useHomeJourney } from './useHomeJourney';
 import { useCourseCategories, useCuratedCourses, useFestivals, useLatestReviews, usePopularRegions, usePopularSounds } from '../hooks/useHomeData';
 import { selectHomeFeaturedCourses } from '../services/homeCourseSelection';
-import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/public/session';
+import { useAuthSessionStore, hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/public/session';
 import HomeReviewLetters from './HomeReviewLetters';
 import { dailySelection, koreaDay } from '../services/dailySelection';
-import { saveOdiiStory, unsaveOdiiStory } from '@/features/sorimaru-audio/public/engagement';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { palette, surface, ringShadow, fontSize } from '@/design-system/tokens';
@@ -878,16 +878,12 @@ function CourseSection() {
 
 function SoundSection() {
   const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
-  const [savedOverrides, setSavedOverrides] = useState<Record<string, boolean>>({});
-
-  const handleToggleSave = (e: React.MouseEvent, storyId: string, currentlySaved: boolean) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!hasAuthenticatedUser()) { showLoginRequiredToast(); return; }
-    setSavedOverrides((prev) => ({ ...prev, [storyId]: !currentlySaved }));
-    const api = currentlySaved ? unsaveOdiiStory : saveOdiiStory;
-    api(storyId).catch(() => setSavedOverrides((prev) => ({ ...prev, [storyId]: currentlySaved })));
-  };
+  const userId = useAuthSessionStore(s => s.user?.id);
+  const saved = useSorimaruAudioStore(s => s.savedStories);
+  const hydrate = useSorimaruAudioStore(s => s.hydrateSavedStories);
+  const toggle = useSorimaruAudioStore(s => s.toggleSavedStory);
+  const status = useSorimaruAudioStore(s => s.soundStatus);
+  useEffect(() => { if (userId) void hydrate(); }, [userId, hydrate]);
 
   const soundTitle = (sound: (typeof popularSounds)[number]) =>
     sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
@@ -923,8 +919,7 @@ function SoundSection() {
             const duration = seconds && seconds > 0
               ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
               : sound.formattedDuration || sound.playTime;
-            const rawSaved = story?.savedByMe ?? sound.savedByMe ?? false;
-            const isSaved = storyId in savedOverrides ? savedOverrides[storyId] : rawSaved;
+            const isSaved = saved.some(item => item.storyId === storyId);
             const playCount = sound.playCount;
             const meta = [location, duration, playCount != null && playCount > 0 ? `재생 ${playCount.toLocaleString()}` : undefined].filter(Boolean).join(' · ');
             return (
@@ -939,8 +934,21 @@ function SoundSection() {
               <SoundSaveBtn
                 type="button"
                 data-saved={isSaved}
-                aria-label={isSaved ? '찜 해제' : '찜하기'}
-                onClick={(e) => handleToggleSave(e, storyId, isSaved)}
+                disabled={!!userId && (status === 'idle' || status === 'loading')}
+                aria-label={status === 'error' ? '찜 목록 다시 불러오기' : isSaved ? '찜 해제' : '찜하기'}
+                aria-pressed={isSaved}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!hasAuthenticatedUser()) { showLoginRequiredToast(); return; }
+                  if (status === 'error') { void hydrate(); return; }
+                  toggle({
+                    storyId, title, audioTitle: title, category: '소리 이야기',
+                    region: { regionCode: '', name: location ?? '', level: '', parentRegionCode: null },
+                    coordinates: null, durationSeconds: seconds ?? 0, imageUrl: null,
+                    linkedPlaceId: null, contentTags: [], savedByMe: isSaved,
+                  });
+                }}
               >
                 <HugeiconsIcon icon={HeartIcon} size={16} fill={isSaved ? '#ef4444' : 'none'} strokeWidth={isSaved ? 0 : 2} />
               </SoundSaveBtn>

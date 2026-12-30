@@ -26,6 +26,7 @@ import { useMyActivity } from './useMyActivity';
 import { useProfileEditor } from './useProfileEditor';
 import { ProfileSidebar, useProfileSidebar } from './ProfileSidebar';
 import { SavedJourneys, SavedExplorations } from './SavedJourneys';
+import { CollectionStart } from './EmptyState';
 import { SavedSounds, SavedPlaces } from './SavedPlacesAndSounds';
 import { CommunityActivity } from './CommunityActivity';
 import { MyPageSkeleton } from './MyPageSkeleton';
@@ -130,6 +131,12 @@ const ActivityContent = memo(function ActivityContent({
   const { theme } = useOnmaruTheme();
   const c = theme.colors;
 
+  const sounds = useSorimaruAudioStore(s => s.soundStatus);
+  const places = useBookmarkStore(s => s.placeStatus);
+  const retrySounds = useSorimaruAudioStore(s => s.hydrateSavedStories);
+  const retryPlaces = useBookmarkStore(s => s.retryPlaces);
+  const noCollections = !savedJourneys.length && !savedExplorations.length && !bookmarks.length && !savedSounds.length;
+
   function openExploration(item: SavedJourneyDetail) {
     useJourneyStore
       .getState()
@@ -178,13 +185,29 @@ const ActivityContent = memo(function ActivityContent({
         ))}
       </TabContainer>
 
+      {([
+        ['SOUND', sounds, '담은 소리', retrySounds, savedSounds.length],
+        ['BOOKMARK', places, '저장한 장소', retryPlaces, bookmarks.length],
+      ] as const).map(([tab, status, title, retry, count]) => {
+        if (activeTab !== 'ALL' && activeTab !== tab) return null;
+        if (status === 'error') return (
+          <div role="alert" key={tab}>
+            {title} 목록을 불러오지 못했어요.{' '}
+            <button type="button" onClick={() => void retry()} style={{ minHeight: 44, textDecoration: 'underline' }}>다시 시도</button>
+          </div>
+        );
+        if (!count && status === 'loading') return <div role="status" key={tab}>{title} 목록을 불러오고 있어요.</div>;
+        return null;
+      })}
+      {activeTab === 'ALL' && noCollections && sounds === 'ready' && places === 'ready' && <CollectionStart theme={theme} />}
+
       {/* 1. 월간 여정 타임라인 */}
       {(activeTab === 'ALL' || activeTab === 'TIMELINE') && (
         <MonthlyTimeline />
       )}
 
       {/* 2. 저장한 여정 */}
-      {(activeTab === 'ALL' || activeTab === 'EXPLORATION') && (
+      {((activeTab === 'ALL' && savedExplorations.length > 0) || activeTab === 'EXPLORATION') && (
         <SavedExplorations
           theme={theme} savedExplorations={savedExplorations} openExploration={openExploration}
           removeSavedExploration={removeSavedExploration} renameSavedExploration={renameSavedExploration}
@@ -192,24 +215,24 @@ const ActivityContent = memo(function ActivityContent({
       )}
 
       {/* 3. 보관한 AI 여정 코스 */}
-      {(activeTab === 'ALL' || activeTab === 'JOURNEY') && (
+      {((activeTab === 'ALL' && savedJourneys.length > 0) || activeTab === 'JOURNEY') && (
         <SavedJourneys
           theme={theme} savedJourneys={savedJourneys} openJourney={openJourney} removeJourney={removeJourney}
         />
       )}
 
       {/* 4. 마음에 담은 소리 */}
-      {(activeTab === 'ALL' || activeTab === 'SOUND') && (
+      {((activeTab === 'ALL' && savedSounds.length > 0) || (activeTab === 'SOUND' && (savedSounds.length > 0 || sounds === 'ready'))) && (
         <SavedSounds theme={theme} savedSounds={savedSounds} removeSavedSound={removeSavedSound} />
       )}
 
       {/* 5. 북마크한 장소 */}
-      {(activeTab === 'ALL' || activeTab === 'BOOKMARK') && (
+      {((activeTab === 'ALL' && bookmarks.length > 0) || (activeTab === 'BOOKMARK' && (bookmarks.length > 0 || places === 'ready'))) && (
         <SavedPlaces theme={theme} bookmarks={bookmarks} removeBookmark={removeBookmark} />
       )}
 
       {/* 6. 질문 & 커뮤니티 (질문 기록, 방문후기, 온기) */}
-      {(activeTab === 'ALL' || activeTab === 'COMMUNITY') && (
+      {((activeTab === 'ALL' && journeyThreads.length + myVisitReviews.length + myWarmths.length > 0) || activeTab === 'COMMUNITY') && (
         <CommunityActivity
           theme={theme} journeyThreads={journeyThreads} myVisitReviews={myVisitReviews}
           myWarmths={myWarmths} formatRelativeTime={formatRelativeTime}
