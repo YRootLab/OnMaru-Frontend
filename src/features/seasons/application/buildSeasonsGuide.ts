@@ -1,5 +1,5 @@
 import type { Village } from '@/features/hanok-archive/public/catalog';
-import { seasonForMonth, SEASON_ORDER, type SeasonId } from '../domain/seasons';
+import { SEASON_ORDER, type SeasonId } from '../domain/seasons';
 import { canonicalPlaceId } from '../domain/placeId';
 
 export { seasonForMonth } from '../domain/seasons';
@@ -101,19 +101,15 @@ const CATEGORY_CONTEXT: Record<string, string> = {
   GOTAEK: '고택으로 분류된 장소입니다.',
 };
 
-export function buildSeasonsGuide({ month, villages, liveDetails = new Map(), liveNearbyByLead, snapshotAt }: {
-  month: number;
+export function buildSeasonsGuide({ villages, liveDetails = new Map(), liveNearbyByLead, snapshotAt }: {
   villages: Village[];
   liveDetails?: Map<string, LiveSeasonPlace>;
   liveNearbyByLead?: Map<string, LiveSeasonPlace[]>;
   snapshotAt: string;
 }): SeasonScene[] {
-  const current = seasonForMonth(month);
-  const start = SEASON_ORDER.indexOf(current);
-  const ordered = [...SEASON_ORDER.slice(start), ...SEASON_ORDER.slice(0, start)];
   const fallback = new Map(villages.map((village) => [village.id, village]));
 
-  return ordered.map((season) => {
+  return SEASON_ORDER.map((season) => {
     const scene = SCENES[season];
     const places = scene.placeIds.flatMap((id): SeasonPlace[] => {
       const saved = fallback.get(id);
