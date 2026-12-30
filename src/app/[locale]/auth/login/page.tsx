@@ -5,11 +5,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/features/auth';
 import s from './Login.module.css';
 
-const views = [
-  { image: '1-harmony', label: '산자락에 내려앉은 가을' },
-  { image: '5-maru', label: '마루에 머문 오후의 빛' },
-  { image: '4-curves', label: '하늘과 맞닿은 처마 끝' },
-];
+import DayScene from './DayScene';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,7 +13,6 @@ export default function LoginPage() {
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const view = views[index];
 
   useEffect(() => {
     const reset = () => setBusy(false);
@@ -40,30 +35,7 @@ export default function LoginPage() {
   return (
     <section className={s.page} aria-labelledby="welcome">
       <div className={s.spread}>
-        <div className={s.scene}>
-          <div className={s.photo}>
-            <img key={view.image} src={`/images/about/${view.image}.jpg`} alt={view.label} fetchPriority="high" />
-            <div className={s.caption}>
-              <span aria-live="polite">
-                0{index + 1}　{view.label}
-              </span>
-              <button type="button" aria-label="다음 한옥 풍경" onClick={() => setIndex((index + 1) % views.length)}>
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12h17m-7-7 7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-          <img className={s.oni} src="/images/journey/oni-holding.webp" alt="등불을 든 온이" />
-        </div>
+        <DayScene index={index} select={setIndex} />
         <div className={s.entry}>
           <svg className={s.logo} viewBox="0 0 80 44" fill="none" aria-hidden="true">
             <circle cx="59" cy="10" r="7" fill="#ff893c" />
