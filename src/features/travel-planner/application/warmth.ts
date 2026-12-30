@@ -1,5 +1,4 @@
 import type { VisitReview } from '@/features/visit-review';
-import { distanceKm } from '../domain/walk';
 import type { Position } from './map';
 
 export type WarmthSpot = Position & {
@@ -9,9 +8,8 @@ export type WarmthSpot = Position & {
   reviews: VisitReview[];
 };
 
-const RADIUS_KM = 2;
-const MERGE_KM = 0.1;
-const MAX_SPOTS = 30;
+/** The visible map. `gap` is the size of one speech bubble in degrees. */
+export type WarmthView = { sw: Position; ne: Position; gap: Position };
 
 /** The review API names a city by its legal district code, except Jongno. */
 export function reviewRegion(districtCode: string) {
@@ -22,37 +20,27 @@ export function reviewRegion(districtCode: string) {
 
 function majority(rated: VisitReview[]) {
   const busy = rated.filter((review) => review.mood === '북적').length * 2 - rated.length;
-  // On a tie the first review of the nearest place decides.
+  // On a tie the newest review decides.
   return busy ? (busy > 0 ? '북적' : '한적') : rated[0].mood!;
 }
 
-/** Groups rated reviews into spots close to the visits, nearest first. */
-export function warmthSpots(reviews: VisitReview[], visits: Position[]): WarmthSpot[] {
-  const near = (review: VisitReview) => Math.min(...visits.map((visit) => distanceKm(visit, review)));
-  const nearby = reviews
-    .filter((review) => review.mood)
-    .map((review) => ({ review, km: near(review) }))
-    .filter(({ km }) => km <= RADIUS_KM)
-    .sort((a, b) => a.km - b.km);
-  // Places this close would cover each other on the map, so they share one spot.
-  const groups: VisitReview[][] = [];
-  for (const { review } of nearby) {
-    const group = groups.find(
-      ([first]) => first.placeId === review.placeId || distanceKm(first, review) <= MERGE_KM,
-    );
+/** One spot per place in view, newest first. A spot whose bubble would cover an earlier one waits for a closer zoom. */
+export function warmthSpots(reviews: VisitReview[], { sw, ne, gap }: WarmthView): WarmthSpot[] {
+  const places = new Map<string, VisitReview[]>();
+  for (const review of [...reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+    const { lat, lng, mood, placeId } = review;
+    if (!mood || lat < sw.lat || lat > ne.lat || lng < sw.lng || lng > ne.lng) continue;
+    const group = places.get(placeId);
     if (group) group.push(review);
-    else groups.push([review]);
+    else places.set(placeId, [review]);
   }
-  return groups.slice(0, MAX_SPOTS).map((group) => {
+  const spots: WarmthSpot[] = [];
+  for (const group of places.values()) {
     const [{ placeId, placeName, lat, lng }] = group;
-    const others = new Set(group.map((review) => review.placeId)).size - 1;
-    return {
-      placeId,
-      name: others ? `${placeName} 외 ${others}곳` : placeName,
-      lat,
-      lng,
-      mood: majority(group),
-      reviews: group,
-    };
-  });
+    const covered = spots.some(
+      (spot) => Math.abs(spot.lat - lat) < gap.lat && Math.abs(spot.lng - lng) < gap.lng,
+    );
+    if (!covered) spots.push({ placeId, name: placeName, lat, lng, mood: majority(group), reviews: group });
+  }
+  return spots;
 }
