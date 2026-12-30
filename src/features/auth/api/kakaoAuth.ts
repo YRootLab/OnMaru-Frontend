@@ -11,7 +11,26 @@ import { getApiRootBaseUrl } from '@/shared/api';
   로그인 전 게스트 탐색을 회원에게 승계하려면 explorationId를 함께 넘긴다.
 */
 export function buildBackendKakaoLoginUrl(returnTo: string, explorationId?: string): string {
+  return providerUrl('kakao', returnTo, explorationId);
+}
+
+export const providers = [
+  { id: 'google', label: 'Google로 로그인', enabled: process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED === 'true' },
+  { id: 'naver', label: '네이버로 로그인', enabled: process.env.NEXT_PUBLIC_NAVER_LOGIN_ENABLED === 'true' },
+  { id: 'apple', label: 'Apple로 로그인', enabled: process.env.NEXT_PUBLIC_APPLE_LOGIN_ENABLED === 'true' },
+] as const;
+export type LoginProvider = 'kakao' | (typeof providers)[number]['id'];
+
+export function buildLoginUrl(returnTo: string, explorationId?: string): string {
+  if (!providers.some((item) => item.enabled)) return buildBackendKakaoLoginUrl(returnTo, explorationId);
+  const locale = returnTo.match(/^\/(ko|en|ja|zh)(?=\/|$)/)?.[0] ?? '';
   const params = new URLSearchParams({ returnTo });
   if (explorationId) params.set('explorationId', explorationId);
-  return `${getApiRootBaseUrl()}/auth/kakao/login?${params.toString()}`;
+  return `${locale}/auth/login?${params}`;
+}
+
+export function providerUrl(provider: LoginProvider, returnTo: string, explorationId?: string): string {
+  const params = new URLSearchParams({ returnTo });
+  if (explorationId) params.set('explorationId', explorationId);
+  return `${getApiRootBaseUrl()}/auth/${provider}/login?${params.toString()}`;
 }

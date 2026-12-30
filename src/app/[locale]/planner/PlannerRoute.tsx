@@ -2,7 +2,7 @@
 import Planner from '@/features/travel-planner/public/editor';
 import { services, type Plan } from '@/features/travel-planner';
 import { plannerApi } from '@/features/planner';
-import { buildBackendKakaoLoginUrl } from '@/features/auth';
+import { buildLoginUrl } from '@/features/auth';
 export default function PlannerRoute({
   locale,
   ...props
@@ -19,6 +19,6 @@ export default function PlannerRoute({
     '/planner' +
     (props.planId ? '?planId=' + encodeURIComponent(props.planId) : '');
   return (
-    <Planner {...props} api={plannerApi} loginHref={buildBackendKakaoLoginUrl(path)} services={services} />
+    <Planner {...props} api={plannerApi} loginHref={buildLoginUrl(path)} services={services} />
   );
 }

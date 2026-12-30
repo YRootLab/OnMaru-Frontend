@@ -4,12 +4,12 @@ import { useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { USE_MOCK } from '@/shared/api';
-import { buildBackendKakaoLoginUrl } from '../api/kakaoAuth';
+import { buildLoginUrl, providerUrl, type LoginProvider } from '../api/kakaoAuth';
 import { clearPrivateClientState, markSessionHint } from '../privateState';
 import { defaultMemberRepository } from '../api/memberApi';
 import { resetConversationCache } from '@/features/journey-curator/public/history';
 import { useAuthSessionStore } from '../store/useAuthSessionStore';
-import { resolveKakaoLoginReturnTo } from '../services/authReturn';
+import { resolveKakaoLoginReturnTo, sanitizeInternalNextPath } from '../services/authReturn';
 
 // 여정 저장 중 로그인으로 빠졌을 때 돌아올 곳. pendingSaveBridge(journey-curator)의
 // sessionStorage 키와 같은 값이다 — feature 간 직접 import 금지 규칙 때문에 문자열로만 맞춘다.
@@ -18,6 +18,21 @@ const PENDING_SAVE_KEY = 'onmaru_pending_save_v1';
 const MOCK_SESSION_KEY = 'onmaru.mock_session';
 const MOCK_USER_ID = 'mock_guest';
 const MOCK_USER_NAME = '도담';
+
+const SESSION_END_KEY = 'onmaru.sessionEnded';
+
+export function useSessionEndSync() {
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key !== SESSION_END_KEY || !event.newValue) return;
+      useAuthSessionStore.getState().clear();
+      resetConversationCache();
+      clearPrivateClientState();
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+}
 
 export function useAuth() {
   const router = useRouter();
@@ -57,11 +72,11 @@ export function useAuth() {
     clearSession();
   }, [USE_MOCK, applyProfile, clearSession, ensureSessionLoaded]);
 
-  // 카카오 로그인 시작 (로그인 = 회원가입, 카카오 로그인 단일 창구).
-  // FE는 카카오와 직접 통신하지 않는다(가이드 §0) — 백엔드 GET /auth/kakao/login으로
+  // 일반 진입점은 제공자 선택 화면을 거친다.
+  // 선택한 제공자의 백엔드 로그인 경로로
   // 브라우저를 통째로 보내면 code 교환·세션 발급이 백엔드에서 끝나고
   // `{returnTo}?auth=success|failed`로 돌아온다(useAuthReturn에서 파싱).
-  const loginWithKakao = useCallback(() => {
+  const beginLogin = useCallback((provider?: LoginProvider) => {
     let returnTo = '/';
     if (typeof window !== 'undefined') {
       returnTo = resolveKakaoLoginReturnTo({
@@ -72,6 +87,9 @@ export function useAuth() {
       });
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const target = provider && params.get('returnTo');
+    if (target) returnTo = sanitizeInternalNextPath(target, { fallback: returnTo }).split('#')[0];
     if (process.env.NODE_ENV === 'development' && USE_MOCK) {
       // 목 모드: 백엔드가 없으니 백엔드 왕복을 흉내낸다 — returnTo로 이동해
       // useAuthReturn이 ?auth=success를 파싱해 세션을 만들게 한다.
@@ -79,8 +97,11 @@ export function useAuth() {
       window.location.href = `${returnTo}${sep}auth=success`;
       return;
     }
-    window.location.href = buildBackendKakaoLoginUrl(returnTo);
+    window.location.href = provider
+      ? providerUrl(provider, returnTo, params.get('explorationId') || undefined)
+      : buildLoginUrl(returnTo);
   }, []);
+  const loginWithKakao = useCallback(() => beginLogin(), [beginLogin]);
 
   // 목 모드 전용: 백엔드 왕복 없이 세션을 흉내낸다(?auth=success 복귀 시 호출).
   const completeMockKakaoLogin = useCallback((): boolean => {
@@ -112,54 +133,40 @@ export function useAuth() {
     } catch {
       // 401 AUTH_REQUIRED 등 — undefined 상태로 남지 않도록 게스트 상태를 확정한다.
       clearSession();
-      toast.error('카카오 로그인에 실패했어요. 다시 시도해 주세요.');
+      toast.error('로그인에 실패했어요. 다시 시도해 주세요.');
       return false;
     }
   }, [applyProfile, clearSession]);
 
-  // FE #97: POST /auth/logout으로 서버 세션도 함께 끊는다. 실패해도(세션 만료 등)
-  // 로컬 정리는 그대로 진행한다 — 로그아웃은 사용자 입장에서 항상 성공해야 한다.
-  const logout = useCallback(async () => {
-    if (!USE_MOCK) {
-      try {
-        await defaultMemberRepository.logout();
-      } catch {
-        // ignore — 로컬 세션 정리는 아래에서 계속한다.
+  const endSession = useCallback(async (deleting: boolean) => {
+    try {
+      if (!USE_MOCK) {
+        if (deleting) {
+          const receipt = await defaultMemberRepository.deleteMyAccount();
+          if (receipt?.status !== 'DELETING') throw new Error('Missing deletion receipt');
+        } else {
+          await defaultMemberRepository.logout();
+        }
       }
+    } catch {
+      toast.error(deleting ? '탈퇴 접수를 확인하지 못했어요. 다시 시도해 주세요.' : '로그아웃을 확인하지 못했어요. 다시 시도해 주세요.');
+      return;
     }
-    window.sessionStorage.removeItem(MOCK_SESSION_KEY);
-    clearPrivateClientState();
+    try {
+      clearPrivateClientState();
+      window.localStorage.setItem(SESSION_END_KEY, String(Date.now()));
+    } catch {
+      toast.error('브라우저의 저장 데이터를 모두 지우지 못했어요.');
+    }
     resetConversationCache();
-    clearSession();
-    toast.success('로그아웃했어요.');
-    router.push('/');
-  }, [router, clearSession]);
+    if (deleting) resetSession();
+    else clearSession();
+    toast.success(deleting ? '탈퇴가 접수되어 모든 기기에서 로그아웃됐어요.' : '로그아웃했어요.');
+    router.replace('/');
+  }, [router, clearSession, resetSession]);
 
-  // 회원 탈퇴 — DELETE /members/me → 202 {status:"DELETING"}(비동기 접수). 카카오 연결
-  // 해제는 백엔드 담당, 프론트는 실패해도 로컬 세션 정리만 책임진다.
-  // logout도 같이 호출해 세션 쿠키를 지워야 재로그인 시 stale 쿠키 충돌이 없다.
-  const deleteAccount = useCallback(async (): Promise<void> => {
-    if (!USE_MOCK) {
-      try {
-        await defaultMemberRepository.deleteMyAccount();
-      } catch {
-        // 세션이 이미 만료된 경우 등 — 로컬 정리는 그대로 진행한다.
-      }
-      try {
-        await defaultMemberRepository.logout();
-      } catch {
-        // 세션 쿠키 만료 등 — 이미 지워진 것이니 무시한다.
-      }
-    }
-    window.sessionStorage.removeItem(MOCK_SESSION_KEY);
-    clearPrivateClientState();
-    resetConversationCache();
-    // clear() 대신 reset() — user:undefined+hasLoadedOnce:false로 초기화해
-    // 재로그인 시 isLoading:true가 보장되어 MyPage 가드가 조기 발동하지 않는다.
-    resetSession();
-    toast.success('탈퇴가 완료됐어요. 그동안 온마루를 이용해 주셔서 감사해요.');
-    router.push('/');
-  }, [router, resetSession]);
+  const logout = useCallback(() => endSession(false), [endSession]);
+  const deleteAccount = useCallback(() => endSession(true), [endSession]);
 
   return {
     user: user ?? null,
@@ -167,6 +174,7 @@ export function useAuth() {
     isLoading: user === undefined,
     isLoggedIn: !!user,
     loginWithKakao,
+    beginLogin,
     completeMockKakaoLogin,
     refreshSessionAfterKakaoLogin,
     logout,

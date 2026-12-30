@@ -18,7 +18,7 @@ describe('guest stamp login dialog', () => {
     try {
       const dialog = screen.getByRole('dialog');
       const preview = screen.getByRole('button', { name: '나중에 로그인하고 둘러보기' });
-      fireEvent.click(screen.getByRole('button', { name: '카카오로 로그인' }));
+      fireEvent.click(screen.getByRole('button', { name: '로그인하기' }));
       expect(onLogin).toHaveBeenCalledOnce();
       fireEvent(dialog, new Event('cancel', { cancelable: true }));
       expect(onDismiss).toHaveBeenCalledOnce();

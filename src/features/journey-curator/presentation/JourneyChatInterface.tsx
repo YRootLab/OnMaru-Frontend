@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { buildBackendKakaoLoginUrl } from "@/features/auth";
+import { buildLoginUrl } from "@/features/auth";
 import { useAuthSessionStore } from "@/features/auth/public/session";
 import { useBookmarkSync } from "@/features/map/public/stores";
 import { canCancel, isActive } from "../domain/journeyProgress";
@@ -200,7 +200,7 @@ export default function JourneyChatInterface({
             ref={composer}
             pendingQuery={pendingQuery}
             onSend={onSend}
-            loginUrl={buildBackendKakaoLoginUrl}
+            loginUrl={buildLoginUrl}
             waiting={waiting}
             needsLogin={needsLogin}
             cancelable={cancelable}

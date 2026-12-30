@@ -186,6 +186,9 @@
   cursor: wait;
   opacity: 0.72;
 }
+.apple,
+.naver,
+.google,
 .kakao {
   display: flex;
   align-items: center;
@@ -200,6 +203,20 @@
   font-size: 16px;
   font-weight: 700;
 }
+.apple, .naver {
+  margin-top: 12px;
+  background: #000;
+  color: white;
+  border: 1px solid #747775;
+}
+.naver { background: #007f39; border-color: transparent; }
+.apple:hover, .naver:hover { filter: brightness(1.15); }
+.google {
+  margin-top: 12px;
+  background: white;
+  border: 1px solid #747775;
+}
+.google:hover { background: #f5f7fa; }
 .kakao:hover {
   background: #f9df00;
 }

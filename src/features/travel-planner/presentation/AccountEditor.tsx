@@ -148,11 +148,8 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
           <h2>다시 로그인해 주세요</h2>
           <p>마지막 변경은 아직 저장되지 않았어요.</p>
           <small>같은 계정으로 돌아오면 변경 내용을 확인해요.</small>
-          <a className={s.kakao} href={loginHref} target="_blank" rel="noopener">
-            <span>
-              <Icon name="kakao-login" />
-            </span>
-            카카오로 계속하기
+          <a className={s.primary} href={loginHref} target="_blank" rel="noopener">
+            로그인하고 계속하기
           </a>
           <button className={s.backDate} onClick={sync.reconnect}>
             다시 연결
