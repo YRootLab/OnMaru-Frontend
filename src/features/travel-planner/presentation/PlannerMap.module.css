@@ -14,7 +14,7 @@
   overflow: auto;
   background: var(--color-bg-card);
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--type-caption);
   border-radius: 12px;
   box-shadow: var(--card);
   overflow-wrap: anywhere;
@@ -22,7 +22,7 @@
 .frame .status button {
   margin-left: 10px;
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 .frame button.pin {
   display: grid;
@@ -93,7 +93,7 @@
   box-shadow: var(--card);
   border-radius: 10px;
   padding: 3px 9px;
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 @media (max-width: 760px) {
   .frame .status {
@@ -116,7 +116,7 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
   animation: peer-in 0.2s ease-out;
   color: white;
-  font-size: 12px;
+  font-size: var(--type-label);
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;

@@ -28,8 +28,8 @@ dialog.compact {
   text-align: left;
   padding: 11px 14px;
   height: 82px;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: var(--type-body-sm);
 }
 .fields button + button {
   background: color-mix(in srgb, #4161b1 14%, var(--color-bg-card));
@@ -40,14 +40,14 @@ dialog.compact {
 }
 .fields b {
   display: block;
-  font-size: 16px;
+  font-size: var(--type-body);
   margin-top: 7px;
 }
 .intro {
   min-height: 82px;
   display: flex;
   align-items: center;
-  font-size: 18px;
+  font-size: var(--type-card-title);
 }
 .nav {
   margin: 20px 0 4px;
@@ -63,8 +63,8 @@ dialog.compact {
   justify-content: center;
   min-width: 44px;
   height: 44px;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-body);
+  font-weight: 600;
 }
 .days,
 .week {
@@ -80,7 +80,7 @@ dialog.compact {
   height: 42px;
 }
 .days button {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .days button[data-range='true'] {
   background: var(--color-bg-surface);
@@ -98,6 +98,7 @@ dialog.compact {
 .days button[aria-pressed='true'] b {
   background: var(--color-action-primary);
   color: white;
+  font-weight: 600;
 }
 .days button[data-to='true'] b {
   background: #405484;
@@ -108,29 +109,29 @@ dialog.compact {
   height: 52px;
   flex-shrink: 0;
   border-radius: 12px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--color-action-primary);
   color: #ffffff;
 }
 .content small[role='alert'] {
   color: color-mix(in srgb, #a32f30 65%, var(--color-text-primary));
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .chooser > button:first-child {
   justify-content: start;
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--accent);
 }
 .chooser h2 {
   margin: 14px 0 24px;
-  font-size: 23px;
+  font-size: var(--type-card-title);
 }
 .years,
 .months {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
 }
 .years,
 .chooser .return {
@@ -147,7 +148,7 @@ dialog.compact {
   margin: 22px 0;
 }
 .chooser .return {
-  font-size: 16px;
+  font-size: var(--type-body);
 }
 .years button,
 .months button {
@@ -175,10 +176,10 @@ dialog.jump {
   min-height: 70px;
 }
 .jumpTitle h2 {
-  font-size: 22px;
+  font-size: var(--type-card-title);
 }
 .jump span {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   color: var(--muted);
 }
 .week small[data-sunday='true'] {
@@ -192,15 +193,15 @@ dialog.jump {
   border-top: 1px solid var(--line);
   padding: 8px 0;
   height: 127px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
 }
 .scroller section > div:first-child {
   padding: 0 3px 8px;
 }
 .week button {
   height: 72px;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-body);
+  font-weight: 600;
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -211,7 +212,7 @@ dialog.jump {
 }
 .week button small {
   height: 20px;
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .week i {
   width: 5px;
@@ -222,7 +223,7 @@ dialog.jump {
 .jump p {
   border-top: 1px solid var(--line);
   padding: 18px 0 22px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
 }
 @media (max-width: 760px) {
   .content,
@@ -233,7 +234,7 @@ dialog.jump {
     padding: 11px;
   }
   .fields b {
-    font-size: 15px;
+    font-size: var(--type-body);
   }
 }
 dialog.newTrip {
@@ -241,13 +242,13 @@ dialog.newTrip {
   height: 660px;
 }
 .newTrip h2 {
-  font-size: 20px;
+  font-size: var(--type-card-title);
   color: var(--color-action-primary-text);
 }
 .newTrip .intro {
   min-height: 64px;
   color: var(--color-action-primary-text);
-  font-size: 16px;
+  font-size: var(--type-body);
   border-bottom: 1px solid var(--line);
 }
 .newTrip .nav {
