@@ -61,7 +61,7 @@ export function middleware(request: NextRequest) {
   // Public assets (for example `/anchae.glb`) must retain their root URL;
   // locale-rewriting them turns model and media requests into 404s.
   const isPublicAsset = /\/[^/]+\.[^/]+$/.test(pathname);
-  const isExcluded = pathname.startsWith('/api') || pathname.startsWith('/admin') || pathname.startsWith('/_next') || isPublicAsset;
+  const isExcluded = pathname.startsWith('/api') || pathname.startsWith('/admin') || ['/dev/icons', '/dev/journey-rail', '/dev/particle-bench'].includes(pathname) || pathname.startsWith('/_next') || isPublicAsset;
 
   const reqHeaders = new Headers(request.headers);
   reqHeaders.set('x-nonce', nonce);
@@ -91,7 +91,7 @@ export function middleware(request: NextRequest) {
   response.headers.set('x-nonce', nonce);
   if (
     pathname === '/admin' || pathname.startsWith('/admin/') ||
-    pathname === '/dev' || pathname.startsWith('/dev/') ||
+    /^\/(ko|en|ja|zh)\/dev(\/|$)/.test(pathname) || pathname === '/dev' || pathname.startsWith('/dev/') ||
     pathname.includes('/auth/') || pathname.includes('/mypage') ||
     pathname.includes('/sorimaru/be-ver')
   ) {

@@ -48,3 +48,15 @@ describe('Sorimaru media policy', () => {
     expect(config.matcher).toContain('/api/proxy/:path*');
   });
 });
+
+describe('developer entry', () => {
+  it.each(['/dev', '/dev/login'])('localizes %s and excludes it from indexing', (path) => {
+    const response = middleware(new NextRequest('https://www.onmaru.site' + path));
+    expect(response.headers.get('location')).toBe('https://www.onmaru.site/ko' + path);
+    const localized = middleware(new NextRequest('https://www.onmaru.site/ko' + path));
+    expect(localized.headers.get('X-Robots-Tag')).toContain('noindex');
+  });
+  it.each(['/dev/icons', '/dev/journey-rail', '/admin'])('preserves %s', (path) => {
+    expect(middleware(new NextRequest('https://www.onmaru.site' + path)).headers.get('location')).toBeNull();
+  });
+});
