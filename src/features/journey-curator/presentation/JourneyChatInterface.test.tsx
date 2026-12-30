@@ -206,6 +206,21 @@ describe("JourneyChatInterface", () => {
     ).toBe(true);
   });
 
+  it.each([true, false])("allows drafting during history restore or recommendation (restore=%s)", (restore) => {
+    const markup = renderToStaticMarkup(
+      <JourneyChatInterface
+        explorations={[]} activeExplorationId="last" turns={[]}
+        pendingQuery={restore ? null : "서울 산책"} progress={null}
+        loading={restore} loadingOlder={false} hasOlderTurns={false} error={null}
+        onSelectConversation={vi.fn()} onLoadOlder={vi.fn()}
+        onSend={async () => undefined} onCancel={async () => undefined}
+      />,
+    );
+    expect(markup).toContain(restore ? "지난 여정을 펼치고 있어요" : "온이가 골목을 둘러보고 있어요");
+    expect(markup).toContain("다음 질문 미리 쓰기");
+    expect(markup.match(/<input[^>]*aria-label="여행 질문"[^>]*>/)?.[0]).not.toContain("disabled");
+  });
+
   it("presents a focused conversation canvas for a new journey", () => {
     const markup = renderToStaticMarkup(
       <JourneyChatInterface
@@ -302,7 +317,7 @@ describe("JourneyChatInterface", () => {
       const markup = renderChat({ pendingQuery: "서울 한옥 추천해줘" });
       expect(markup).toContain("온이가 골목을 둘러보고 있어요");
       expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>보내기<\/button>/);
-      expect(markup).toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
+      expect(markup).not.toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
     });
 
     it("shows the remaining credit badge and disables the composer at zero", () => {

@@ -1208,7 +1208,8 @@ const ComposerInner = styled.div`
   min-width: 0;
 `;
 const CreditNotice = styled.span<{ $exhausted: boolean }>`
-  color: ${({ $exhausted }) => ($exhausted ? "#b42318" : "inherit")};
+  [data-theme="dark"] & { color: ${({ $exhausted }) => ($exhausted ? "#ffce9f" : "inherit")}; }
+  color: ${({ $exhausted }) => ($exhausted ? "#86512f" : "inherit")};
   font-weight: ${({ $exhausted }) => ($exhausted ? 600 : 500)};
 `;
 
@@ -1228,6 +1229,13 @@ const QuickChipsRow = styled.div`
 
 // 입력창 위 추천 칩 행: 가로 스크롤바가 숨겨져 데스크톱에서 넘길 수 없으므로
 // 줄바꿈으로 모든 칩이 항상 보이게 한다.
+const DraftHint = styled.span`
+  font-size: 13px;
+  line-height: 36px;
+  color: #62656c;
+  [data-theme="dark"] & { color: #bfc3ca; }
+`;
+
 const ComposerChipsRow = styled(QuickChipsRow)`
   flex-wrap: wrap;
   overflow: visible;
@@ -1324,17 +1332,23 @@ const Composer = styled.form`
 const ComposerNotice = styled.p`
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
   margin: 0;
   font-size: 13px;
-  color: #6b6b70;
-  padding: 0;
-
-  & > span + span::before {
-    content: "·";
-    margin-right: 14px;
-    color: #b5b5ba;
+  line-height: 1.55;
+  color: #676971;
+  padding-inline: 16px;
+  word-break: keep-all;
+  text-wrap: balance;
+  & > :only-child { margin-inline: auto; }
+  @media (max-width: 820px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-inline: 4px;
+    gap: 3px;
   }
 
   [data-theme="dark"] & {
@@ -2052,8 +2066,10 @@ export default function JourneyChatInterface({
       ? lastTurnForFresh.turnId
       : null;
 
+  const restoring = Boolean(loading && activeExplorationId && !isSending && !turns.length);
+  const waiting = restoring || isSending;
   const renderSearch = (finished: boolean) => {
-    const timeline = finished || progress?.finished ? progress : activeProgress;
+    const timeline = restoring ? null : finished || progress?.finished ? progress : activeProgress;
     return (
       <SearchingCard data-finished={finished}>
         <div className="scene">
@@ -2074,14 +2090,16 @@ export default function JourneyChatInterface({
             </Trail>
           )}
           <SearchingTitle>
-            <span>{finished ? "온이가 살펴본 여정이에요" : "온이가 골목을 둘러보고 있어요"}</span>
+            <span>{finished ? "온이가 살펴본 여정이에요" : restoring ? "지난 여정을 펼치고 있어요" : "온이가 골목을 둘러보고 있어요"}</span>
           </SearchingTitle>
           {timeline ? (
             <SearchingTimelineArea>
               <JourneyProgressTimeline progress={timeline} onToggle={onToggleProgress} />
             </SearchingTimelineArea>
           ) : (
-            <SearchingHint role="status">말씀하신 여행 조건을 읽고 있어요.</SearchingHint>
+            <SearchingHint role="status">
+              {restoring ? "대화를 이어갈 수 있게 준비하고 있어요." : "말씀하신 여행 조건을 읽고 있어요."}
+            </SearchingHint>
           )}
         </div>
       </SearchingCard>
@@ -2107,7 +2125,7 @@ export default function JourneyChatInterface({
     const query = draft.trim();
     if (
       !query ||
-      isSending ||
+      waiting ||
       sendingRef.current ||
       credits?.remainingDailyCredits === 0 ||
       credits?.remainingMonthlyCredits === 0
@@ -2305,9 +2323,7 @@ export default function JourneyChatInterface({
                 </SuggestionRow>
               </Empty>
             )}
-            {loading && activeExplorationId && (
-              <Empty>대화를 불러오는 중이에요.</Empty>
-            )}
+            {restoring && renderSearch(false)}
             {turns.map((turn) => (
               <div key={turn.turnId}>
                 <MessageGroup $user>
@@ -2356,7 +2372,20 @@ export default function JourneyChatInterface({
           <ComposerArea>
             <ComposerInner>
               {error && !needsLogin && <ComposerError role="alert">{error}</ComposerError>}
-              {activeExplorationId && !isSending && !needsLogin && (
+              {waiting && !needsLogin && credits?.remainingMonthlyCredits !== 0 && credits?.remainingDailyCredits !== 0 && (
+                <ComposerChipsRow aria-label="다음 질문 미리 쓰기">
+                  {draft.trim() ? (
+                    <DraftHint role="status">대화가 준비되면 직접 보내주세요.</DraftHint>
+                  ) : (
+                    ["걸어서 갈 수 있는 곳만 보여줘", "근처에서 차 마실 곳도 찾아줘"].map(question => (
+                      <QuickChipButton key={question} type="button" onClick={() => handleChipClick(question)}>
+                        {question}
+                      </QuickChipButton>
+                    ))
+                  )}
+                </ComposerChipsRow>
+              )}
+              {activeExplorationId && !waiting && !needsLogin && (
                 <ComposerChipsRow aria-label="추천 질문 키워드">
                   {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
                     <QuickChipButton
@@ -2376,10 +2405,10 @@ export default function JourneyChatInterface({
                   ref={inputRef}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
-                  placeholder={activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
+                  placeholder={waiting ? "다음 질문을 미리 적어두세요" : activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
                   aria-label="여행 질문"
                   disabled={
-                    isSending || credits?.remainingMonthlyCredits === 0
+                    credits?.remainingMonthlyCredits === 0
                   }
                 />
                 {needsLogin ? (
@@ -2396,7 +2425,7 @@ export default function JourneyChatInterface({
                 ) : (
                   <SendButton
                     type="submit"
-                    disabled={!draft.trim() || isSending || credits?.remainingMonthlyCredits === 0 || credits?.remainingDailyCredits === 0}
+                    disabled={!draft.trim() || waiting || credits?.remainingMonthlyCredits === 0 || credits?.remainingDailyCredits === 0}
                   >
                     {error && draft.trim() ? "다시 보내기" : "보내기"}
                   </SendButton>
@@ -2421,7 +2450,7 @@ export default function JourneyChatInterface({
                   </CreditNotice>
                 )}
                 <span>
-                  AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.
+                  AI 안내는 실제 장소 상황과 다를 수 있어요.
                 </span>
               </ComposerNotice>
             </ComposerInner>
