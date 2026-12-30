@@ -550,9 +550,9 @@ export function Library({
           <Image src="/planner/oni_mytrip.png" width={78} height={78} alt="" unoptimized />
           <div>
             <h2>나의 여행</h2>
-            <small>마이페이지</small>
+            <small>저장한 일정과 여행 일기를 다시 볼 수 있어요.</small>
           </div>
-          <button className={r.soft} onClick={create}>
+          <button className={r.create} onClick={create}>
             새 플랜
           </button>
         </div>
@@ -626,13 +626,11 @@ function JourneyHeader({ close }: { close: () => void }) {
   return (
     <header className={r.shelfHeader}>
       <Link href="/" aria-label="온마루 홈">
-        <Image src="/planner/logo.png" width={54} height={54} alt="" />
+        <Image src="/planner/logo.png" width={40} height={40} alt="" />
       </Link>
       <Link href="/map">지도마루</Link>
-      <button onClick={close}>플랜</button>
-      <button className={r.soft} onClick={close}>
-        마이페이지
-      </button>
+      <button onClick={close}>여행 플래너</button>
+      <Link href="/mypage">여행과 활동</Link>
     </header>
   );
 }

@@ -35,40 +35,72 @@
   align-items: center;
   justify-content: space-between;
 }
-.detail > header,
-.shelfHeader {
+.detail > header {
   padding: 10px 30px;
   min-height: 64px;
   gap: 22px;
 }
+.library[open] {
+  background: var(--color-bg-app);
+}
+/* Same floating pill as the shared site header. */
 .shelfHeader {
-  background: var(--color-bg-card);
+  flex: none;
+  width: min(1140px, 100% - 32px);
+  height: 48px;
+  margin: 12px auto 0;
+  padding: 0 24px;
   justify-content: start;
-  gap: 48px;
-  font-size: 16px;
+  gap: 8px;
+  background: var(--color-bg-card);
+  border-radius: 999px;
+  box-shadow: var(--card);
+  font-size: 14px;
+}
+.library .shelfHeader > :not(:first-child) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--muted);
+}
+.library .shelfHeader > button {
+  color: var(--ink);
   font-weight: 700;
 }
-.shelfHeader button:last-child {
-  margin-left: auto;
+.shelfHeader > a:first-child {
+  display: flex;
+  margin-right: 12px;
 }
 .shelf {
-  width: min(964px, 100% - 36px);
-  margin: 32px auto;
+  width: min(1140px, 100% - 32px);
+  margin: 32px auto 64px;
 }
 .user {
-  gap: 18px;
-  margin-bottom: 42px;
+  gap: 16px;
+  margin-bottom: 32px;
 }
 .user img {
   background: var(--color-bg-surface);
   border-radius: 50%;
-  width: 78px;
+  width: 64px;
+  height: 64px;
 }
 .user > div {
   margin-right: auto;
 }
 .user h2 {
-  font-size: 30px;
+  font-size: 24px;
+}
+.library .create {
+  flex: none;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--color-action-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
 }
 .library button.soft,
 .detail button.soft,
@@ -91,7 +123,10 @@
   width: 100%;
   height: 48px;
 }
-.library .card button:first-of-type,
+.library .card button {
+  height: 44px;
+  font-size: 15px;
+}
 .detail button.primary,
 .success button:last-child,
 .schedule button.primary,
@@ -100,33 +135,50 @@
   color: #ffffff;
 }
 .library .card > div + div button {
-  background: var(--color-action-primary-bg);
-  color: var(--accent);
+  background: var(--gray);
+  color: var(--ink);
 }
 .month {
-  margin: 20px 0 14px;
+  margin: 24px 0 12px;
+}
+.shelf > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 20px;
+  background: var(--color-bg-card);
+  border-radius: 16px;
+  box-shadow: var(--card);
+  color: var(--muted);
+  font-size: 15px;
+}
+.shelf > p a {
+  color: var(--accent);
+  font-weight: 700;
 }
 .month h3 {
-  font-size: 22px;
+  font-size: 18px;
 }
 .card {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 68px;
-  padding: 28px 34px 78px;
+  gap: 24px;
+  padding: 20px;
+  background: var(--color-bg-card);
   box-shadow: var(--card);
-  border-radius: 22px;
-  margin-bottom: 30px;
+  border-radius: 16px;
+  margin-bottom: 16px;
 }
 .card > div {
   min-width: 0;
 }
 .card h3 {
-  font-size: 24px;
-  margin: 12px 0 8px;
+  font-size: 17px;
+  margin: 14px 0 4px;
 }
 .card p {
-  margin: 10px 0;
+  margin: 0 0 14px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -205,18 +257,26 @@
   margin-top: 14px;
 }
 @media (max-width: 760px) {
-  .shelfHeader,
   .detail > header {
     padding: 4px 18px;
     min-height: 64px;
     gap: 24px;
     font-size: 14px;
   }
-  .shelfHeader img {
-    width: 40px;
+  .shelfHeader {
+    padding: 0 10px;
+    gap: 0;
+    font-size: 13px;
   }
-  .library .shelfHeader button:last-child {
-    padding: 0 12px;
+  .library .shelfHeader > :not(:first-child) {
+    padding: 0 8px;
+  }
+  .shelfHeader > a:first-child {
+    margin-right: 4px;
+  }
+  .shelfHeader img {
+    width: 32px;
+    height: 32px;
   }
   .shelf {
     margin-top: 30px;
@@ -226,22 +286,17 @@
     gap: 14px;
   }
   .user img {
-    width: 64px;
+    width: 52px;
+    height: 52px;
   }
   .user h2 {
     font-size: 22px;
-  }
-  .month h3 {
-    font-size: 18px;
   }
   .card {
     display: flex;
     flex-direction: column;
     padding: 16px;
     gap: 16px;
-  }
-  .card h3 {
-    font-size: 21px;
   }
   .card .cover {
     height: 118px;
@@ -804,17 +859,6 @@ dialog.pdf {
   background-size: 206.61% 570%;
   background-position: 1.55% 2%;
 }
-.library .card > div + div button:first-of-type {
-  color: var(--accent);
-  background: var(--color-action-primary-bg);
-}
-.shelf .card {
-  min-height: 390px;
-}
-.library .shelfHeader button:last-child {
-  background: var(--gray);
-  color: var(--ink);
-}
 .pdf > header button:last-child {
   color: var(--ink);
   background: var(--gray);
@@ -832,11 +876,6 @@ dialog.pdf {
   border-radius: 0;
   border-bottom: 2px solid var(--accent);
 }
-@media (min-width: 761px) {
-  .library .shelfHeader {
-    height: 76px;
-  }
-}
 @media (max-width: 760px) {
   .library .card .art {
     height: 96px;
@@ -844,9 +883,6 @@ dialog.pdf {
   .library .card .artwork,
   .library .card .cover {
     height: 118px;
-  }
-  .library .card {
-    padding: 16px 16px 26px;
   }
   .shelf .user {
     margin-bottom: 28px;

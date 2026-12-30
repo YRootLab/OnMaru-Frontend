@@ -47,7 +47,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 - 지도 추천 목록에서 장소 버튼 안에 담기 버튼이 중첩돼 발생하던 hydration 오류를 고쳤다.
 
-- 여행 플래너의 장소 검색 창 크기를 고정하고 검색창, 방문 시간 창, 계획표 hover의 여백과 색을 정리했다. 1km로 넓힌 검색의 다음 결과가 비던 문제를 고치고 지도의 온이 그림을 바꿨다.
+- 여행 플래너의 장소 검색 창 크기를 고정하고 검색창, 방문 시간 창, 계획표 hover의 여백과 색을 정리했다. 1km로 넓힌 검색의 다음 결과가 비던 문제를 고치고 지도의 온이 그림을 바꿨다. `나의 여행`은 공용 헤더와 카드 형식에 맞췄다.
 
 - Playwright CI waits for the built Next.js app and reports test failures while retaining the browser report.
 
