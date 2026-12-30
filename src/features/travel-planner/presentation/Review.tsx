@@ -547,7 +547,7 @@ export function Library({
       <JourneyHeader close={close} />
       <div className={r.shelf}>
         <div className={r.user}>
-          <Image src="/planner/profile.png" width={78} height={78} alt="" unoptimized />
+          <Image src="/planner/oni_mytrip.png" width={78} height={78} alt="" unoptimized />
           <div>
             <h2>나의 여행</h2>
             <small>마이페이지</small>
