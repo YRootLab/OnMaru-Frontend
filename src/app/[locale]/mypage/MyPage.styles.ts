@@ -240,3 +240,22 @@ export const SkeletonBox = styled.div`
     100% { background-position: 200% 0; }
   }
 `;
+
+export const RecordGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border: 1px solid #8882;
+    border-radius: 14px;
+    padding: 14px 12px 14px 16px;
+    background: #fcfcfb;
+    [data-theme='dark'] & { background: var(--color-bg-card); }
+    &:has(a:hover, button:hover) { border-color: #ff893c88; }
+  }
+  a { display: block; min-height: 44px; align-content: center; }
+  a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+  button:hover { background: #ff893c18 !important; }
+`;

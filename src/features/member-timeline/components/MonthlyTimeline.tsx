@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MonthChooser } from './MonthChooser';
 import Link from 'next/link';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -52,29 +53,10 @@ const Title = styled.h2`
   flex-shrink: 0;
 `;
 
-const MonthInput = styled.input`
-  height: 30px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 8px;
-  padding: 0 10px;
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  flex-shrink: 0;
-  max-width: 160px;
-
-  &:focus {
-    box-shadow: 0 0 0 2px var(--color-action-primary);
-  }
-`;
-
 const Panel = styled.div`
   border-radius: 16px;
-  background: var(--color-bg-surface);
+  background: #fcfcfb;
+  [data-theme="dark"] & { background: var(--color-bg-card); }
   border: 1px solid var(--color-border-subtle);
   overflow: hidden;
   width: 100%;
@@ -211,22 +193,27 @@ export default function MonthlyTimeline({ repository = defaultMemberTimelineRepo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const latest = useRef(0);
   const load = async (targetMonth = month) => {
+    const request = ++latest.current;
     setLoading(true);
     setError(null);
     try {
-      setTimeline(await repository.getTimeline({ month: targetMonth, limit: 20 }));
+      const result = await repository.getTimeline({ month: targetMonth, limit: 20 });
+      if (request === latest.current) setTimeline(result);
     } catch {
+      if (request !== latest.current) return;
       setTimeline(null);
       setError('월간 기록을 불러오지 못했습니다.');
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     void load(month);
-  }, [month]);
+    return () => { latest.current += 1; };
+  }, [month, repository]);
 
   const visibleGroups = useMemo(
     () =>
@@ -241,14 +228,9 @@ export default function MonthlyTimeline({ repository = defaultMemberTimelineRepo
       <Header>
         <Title>
           <HugeiconsIcon icon={CalendarDaysIcon} size={15} />
-          이번 달에 모은 장소
+          {month === currentMonth() ? '이번 달에 모은 장소' : '이 달에 모은 장소'}
         </Title>
-        <MonthInput
-          type="month"
-          value={month}
-          onChange={(event) => setMonth(event.target.value)}
-          aria-label="타임라인 월 선택"
-        />
+        <MonthChooser value={month} today={currentMonth()} onChange={setMonth} />
       </Header>
 
       <Panel>
