@@ -12,14 +12,15 @@ const Dialog = styled.dialog`
   width: min(420px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
-  padding: 22px;
+  padding: 22px 16px;
+  max-width: 100vw; min-height: 504px;
   border: 0;
   border-radius: 22px;
   color: #18262e;
   background: #fff;
 
   &::backdrop { background: rgb(24 38 46 / 55%); }
-  h2 { margin: 0 0 8px; font-size: 24px; }
+  h2 { margin: 0 0 8px; font-size: 22px; font-weight:700; }
   p { margin: 0 0 16px; color: #50616a; }
 `;
 
@@ -42,6 +43,9 @@ const Gift = styled.li<{ $available: boolean }>`
 
   small { display: block; margin-bottom: 3px; color: #50616a; }
   button { grid-column: 2; justify-self: start; }
+  > button:first-of-type { padding:0; background:transparent; text-align:left; width:100%; }
+  small { font-size:14px; font-weight:700; }
+  strong { font-size:17px; }
 `;
 
 const Thumbnail = styled.span`
@@ -50,16 +54,19 @@ const Thumbnail = styled.span`
   border-radius: 9px;
   width: 56px;
   height: 56px;
+  overflow: hidden;
+  img { object-fit: cover; }
   background: #e5e5e3;
   font-size: 24px;
 `;
 
 const Action = styled.button<{ $primary?: boolean }>`
   padding: 10px 14px;
-  min-height: 42px;
+  min-height: 52px;
+  width:100%; margin-top:8px;
   border: 0;
   border-radius: 10px;
-  background: ${({ $primary }) => $primary ? '#03ca60' : '#f5f5f4'};
+  background: ${({ $primary }) => $primary ? '#03ca60' : '#fff'};
   color: #18262e;
   font: inherit;
   font-weight: 700;
@@ -79,7 +86,7 @@ function RewardThumbnail({ code }: { code: StampRewardCode }) {
   return (
     <Thumbnail aria-hidden="true">
       {src && src !== failed
-        ? <Image src={src} alt="" width={56} height={56} unoptimized onError={() => setFailed(src)} />
+        ? <Image src={src} alt="" width={56} height={56} onError={() => setFailed(src)} />
         : '🎁'}
     </Thumbnail>
   );
@@ -91,7 +98,8 @@ function renderRewardStatus(reward: StampReward, visitDays: number): string {
   return reward.equipped ? '적용 중' : '보유 중';
 }
 
-export function StampRewardDialog({ rewards, onClose }: {
+export function StampRewardDialog({ rewards, onClose, onClaimStart }: {
+  onClaimStart?: () => void;
   rewards: ReturnType<typeof useStampRewards>;
   onClose: () => void;
 }) {
@@ -103,7 +111,15 @@ export function StampRewardDialog({ rewards, onClose }: {
   }, []);
 
   const { progress, pendingGift, loading, writing, error } = rewards;
-  const unlocked = progress?.rewards.find((reward) => reward.code === pendingGift && reward.state === 'AVAILABLE');
+  const [preview, setPreview] = useState<StampRewardCode | null>(null);
+  const [received, setReceived] = useState<StampRewardCode | null>(null);
+  const unlocked = progress?.rewards.find(reward => reward.code === pendingGift && reward.state === 'AVAILABLE')
+    ?? progress?.rewards.find(reward => reward.state === 'AVAILABLE');
+  const focused = progress?.rewards.find(reward => reward.code === (received ?? preview));
+  const claim = async (reward: StampReward) => {
+    onClaimStart?.();
+    if (await rewards.claim(reward)) setReceived(reward.code);
+  };
   const selectEquipment = (slot: EquipableStampRewardSlot, reward: StampReward) => (
     rewards.setEquipment(slot, reward.equipped ? null : reward.code)
   );
@@ -117,38 +133,47 @@ export function StampRewardDialog({ rewards, onClose }: {
       event.preventDefault();
       dismiss();
     }}>
-      <h2 id="stamp-reward-title">{unlocked ? `${unlocked.requiredDays}일 선물이 열렸어요` : '방문 선물함'}</h2>
-      {progress && (
-        <>
-          <p>
-            누적 {progress.visitDays}일 · {progress.creditedToday ? '오늘 적립 완료' : '오늘 적립 전'}
-            {daysUntilNextReward(progress) > 0 && ` · 다음 목표까지 ${daysUntilNextReward(progress)}일`}
-          </p>
+      {focused ? <div style={{ textAlign: 'center' }}>
+        <Image src={focused.code === 'smile_profile' ? '/images/stamps/smile-oni.png' :
+          focused.code === 'hanok_cover' ? '/images/stamps/cover.png' : '/images/stamps/postcard.png'}
+          alt="" width={focused.code === 'smile_profile' ? 168 : 300} height={168}
+          style={{ margin: '0 auto 12px', height: 168, objectFit: 'cover', borderRadius: 16 }} />
+        <h2 id="stamp-reward-title">{received ? focused.code === 'smile_profile' ? '눈웃음온이를 적용했어요' :
+          focused.slot === 'POSTCARD' ? '여행 엽서를 보관했어요' : '한옥마을 표지를 적용했어요' : STAMP_REWARD_NAMES[focused.code]}</h2>
+        <p>{received ? focused.code === 'smile_profile' ? '다음 선물은 90일 한옥마을 표지예요.' : '내 선물함에서 다시 볼 수 있어요.'
+          : `${focused.requiredDays}일　·　${renderRewardStatus(focused, progress?.visitDays ?? 0)}`}</p>
+        {!received && focused.state === 'AVAILABLE' && <Action $primary disabled={writing} onClick={() => void claim(focused)}>
+          {focused.slot === 'POSTCARD' ? '받고 여행 기록에 보관' : focused.slot === 'PROFILE' ? '받고 프로필에 적용' : '받고 표지로 사용'}
+        </Action>}
+        {!received && focused.state === 'CLAIMED' && focused.slot !== 'POSTCARD' && <Action $primary disabled={writing}
+          onClick={() => { if (focused.slot !== 'POSTCARD') void selectEquipment(focused.slot, focused); }}>
+          {focused.equipped ? '기본값 복원' : '적용하기'}
+        </Action>}
+        {received ? <Action $primary onClick={dismiss}>수결첩으로 돌아가기</Action> : <Action onClick={() => setPreview(null)}>방문 선물함으로</Action>}
+      </div> : <>
+        <h2 id="stamp-reward-title">{unlocked ? `${unlocked.requiredDays}일 선물이 열렸어요` :
+          progress && daysUntilNextReward(progress) === 1 ? '하루 더 활동하면 받아요' : '방문 선물함'}</h2>
+        {progress && <>
+          <p>하루 한 번 쌓여요. 쉬어도 사라지지 않아요.</p>
           <Gifts>
-            {progress.rewards.map((reward) => (
-              <Gift key={reward.code} $available={reward.state === 'AVAILABLE'}>
+            {progress.rewards.map(reward => (
+              <Gift key={reward.code} $available={reward.state === 'AVAILABLE' || reward === progress.rewards[0]}>
                 <RewardThumbnail code={reward.code} />
-                <div>
-                  <small>{reward.requiredDays}일 · {renderRewardStatus(reward, progress.visitDays)}</small>
-                  <strong>{STAMP_REWARD_NAMES[reward.code]}</strong>
-                </div>
-                {reward.state === 'AVAILABLE' && (
-                  <Action $primary type="button" disabled={writing} onClick={() => void rewards.claim(reward)}>
-                    {reward.slot === 'POSTCARD' ? '받고 보관하기' : '받고 적용하기'}
-                  </Action>
-                )}
-                {reward.state === 'CLAIMED' && reward.slot !== 'POSTCARD' && (
-                  <Action type="button" disabled={writing} onClick={() => {
-                    if (reward.slot !== 'POSTCARD') void selectEquipment(reward.slot, reward);
-                  }}>
-                    {reward.equipped ? '기본값 복원' : '적용하기'}
-                  </Action>
-                )}
+                <Action onClick={() => setPreview(reward.code)}>
+                  <small>{reward.requiredDays}일　·　{renderRewardStatus(reward, progress.visitDays)}{reward.state === 'LOCKED' && '　·　미리보기'}</small>
+                  <strong>{STAMP_REWARD_NAMES[reward.code]}　›</strong>
+                </Action>
               </Gift>
             ))}
           </Gifts>
-        </>
-      )}
+          {unlocked ? <>
+            <Action $primary disabled={writing} onClick={() => unlocked.slot === 'PROFILE' ? void claim(unlocked) : setPreview(unlocked.code)}>
+              {unlocked.slot === 'PROFILE' ? '받고 프로필에 적용' : '선물 받기'}
+            </Action>
+            <Action onClick={dismiss}>나중에 받기</Action>
+          </> : <Action $primary onClick={dismiss}>수결첩으로 돌아가기</Action>}
+        </>}
+      </>}
       {loading && <p role="status">선물을 불러오는 중이에요.</p>}
       {error && (
         <>
@@ -156,7 +181,7 @@ export function StampRewardDialog({ rewards, onClose }: {
           <Action type="button" onClick={() => void rewards.refresh()}>다시 시도하기</Action>
         </>
       )}
-      <Action type="button" onClick={dismiss}>{unlocked ? '나중에 받기' : '닫기'}</Action>
+      {!progress && <Action type="button" onClick={dismiss}>닫기</Action>}
     </Dialog>
   );
 }

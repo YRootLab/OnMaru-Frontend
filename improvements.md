@@ -1,3 +1,7 @@
+## 플래너 성능 및 운영 계약
+
+합성 시험에서 60일 일정의 목록·지도 반영 p95가 약 1.5초였다. 주 단위 순차 조회와 지도 갱신 비용을 분리 측정한다. getPlannerRegionCoverage의 비회원 401 응답에 명세 외 필드와 LOGIN_REQUIRED가 있어 BE 계약 확인이 필요하다.
+
 # improvements.md
 
 ## FE-1008 collaboration follow-up

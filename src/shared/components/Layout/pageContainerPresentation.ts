@@ -17,6 +17,7 @@ export function getPageContainerPresentation(pathname: string): PageContainerPre
     pathname.startsWith('/stamps') ||
     pathname.startsWith('/discover') ||
     pathname.startsWith('/journey') ||
+    pathname === '/planner' ||
     pathname.startsWith('/admin');
 
   return {

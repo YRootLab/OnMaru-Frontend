@@ -1,0 +1,385 @@
+dialog.confirm,
+dialog.limit {
+  width: 464px;
+  min-height: min(353px, 100dvh);
+  padding: 26px 30px;
+}
+dialog.limit {
+  min-height: min(295px, 100dvh);
+}
+.confirm header,
+.limit header,
+.contents header,
+.journal > header,
+.paper > header,
+.paper footer,
+.reader section > div:not(.art),
+.confirm footer,
+.limit footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.confirm h2,
+.limit h2 {
+  font-size: 24px;
+}
+.confirm header button,
+.limit header button {
+  width: 44px;
+  height: 44px;
+  background: var(--gray);
+  color: var(--muted);
+  font-size: 22px;
+  border-radius: 50%;
+  margin: -8px -12px 0 0;
+}
+.confirm strong {
+  display: block;
+  margin: 27px 0 16px;
+  font-size: 15px;
+}
+.confirm p,
+.limit p,
+.confirm small {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.confirm small {
+  margin: 5px 0;
+  font-size: 13px;
+}
+.confirm footer,
+.limit footer {
+  margin-top: auto;
+  padding-top: 16px;
+}
+.confirm footer button,
+.limit footer button {
+  background: var(--gray);
+  height: 52px;
+  flex: 1;
+  font-weight: 700;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.confirm footer button:last-child,
+.limit footer button {
+  flex: 1.9;
+  background: #00c45a;
+  color: #101c23;
+}
+dialog.journal {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  background: #f5f5f4;
+  color: #1b332b;
+}
+.journal > header {
+  min-height: 76px;
+  justify-content: start;
+  gap: 48px;
+  background: #fafcfb;
+  padding: 0 30px;
+  font-weight: 700;
+}
+.journal > header button:last-child {
+  margin-left: auto;
+  background: var(--gray);
+}
+.paper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: min(1318px, 100% - 64px);
+  margin: 0 auto;
+}
+.paper > header {
+  min-height: 66px;
+}
+.paper > header h2 {
+  font-size: 21px;
+}
+.paper button,
+.journal > header button,
+.contents button {
+  border-radius: 12px;
+  padding: 0 20px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.paper header button:last-child,
+.contents header button,
+.reader article button {
+  background: #e7f2ec;
+  color: #10634f;
+}
+.reader {
+  background: white;
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  flex: 1;
+  min-height: 0;
+  padding: 26px 32px;
+  box-shadow: var(--card);
+}
+.reader section,
+.reader article {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.reader section h2,
+.reader article h3,
+.contents h2,
+.reader article p {
+  font-family: var(--font-serif, 'Batang'), serif;
+  font-weight: 600;
+}
+.reader section h2 {
+  font-size: 33px;
+}
+.reader section > div:first-child {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.reader section > div:nth-child(3) {
+  margin: 24px 0 16px;
+}
+.reader section > div:nth-child(3) small {
+  font-size: 12px;
+}
+.art {
+  display: block;
+  aspect-ratio: 1.7;
+  object-fit: cover;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--gray) center/206.61% 423.73% url('/planner/journal.png');
+}
+.art[aria-busy] {
+  background: var(--gray);
+}
+.reader nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.reader nav button,
+.contents nav button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 8px;
+  min-width: 0;
+  border-radius: 10px;
+  box-shadow: var(--card);
+}
+.reader nav button[aria-pressed='true'] {
+  background: #eaf4ee;
+}
+.reader nav .art {
+  width: 76px;
+  height: 54px;
+  flex: none;
+  border-radius: 7px;
+}
+.reader nav small {
+  font-size: 12px;
+  color: #17614f;
+}
+.reader nav span,
+.contents nav span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reader nav b {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader article {
+  padding: 8px 14px 8px 0;
+}
+.reader article strong,
+.contents nav small {
+  color: #11624d;
+  font-size: 16px;
+}
+.reader article h3 {
+  font-size: 30px;
+  margin: 12px 0 18px;
+}
+.reader article p {
+  font-size: 17px;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  line-height: 1.85;
+  margin: 0 0 24px;
+  color: #42524b;
+}
+.progress {
+  display: flex;
+  gap: 3px;
+  margin-top: 10px;
+}
+.progress i {
+  flex: 1;
+  height: 4px;
+  background: #d9d9d7;
+}
+.progress i[data-read='true'] {
+  background: #16624e;
+}
+.paper footer {
+  min-height: 80px;
+  justify-content: center;
+  gap: 32px;
+}
+.paper footer button {
+  min-width: 104px;
+  height: 48px;
+  background: white;
+  color: #125e4d;
+}
+.paper footer button:last-child {
+  background: #12614d;
+  color: white;
+}
+dialog.contents {
+  width: 520px;
+  height: 624px;
+  padding: 22px;
+}
+.contents h2 {
+  font-size: 26px;
+}
+.contents nav {
+  margin: 14px 0;
+  overflow: auto;
+  flex: 1;
+}
+.contents nav button {
+  width: 100%;
+  box-shadow: none;
+  min-height: 110px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.contents nav button:hover {
+  background: var(--gray);
+}
+.contents nav .art {
+  width: 140px;
+  height: 76px;
+  flex: none;
+}
+.contents nav b {
+  font-size: 19px;
+}
+.contents > small {
+  text-align: center;
+}
+.mobile,
+.paper h2 span:last-child {
+  display: none;
+}
+@media (max-width: 760px) {
+  dialog.confirm,
+  dialog.limit {
+    padding: 24px 20px;
+  }
+  .confirm h2,
+  .limit h2 {
+    font-size: 21px;
+  }
+  .journal > header {
+    min-height: 62px;
+    padding: 0 18px;
+    gap: 24px;
+  }
+  .journal > header img {
+    width: 40px;
+  }
+  .journal > header button {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .paper {
+    width: 100%;
+  }
+  .paper > header {
+    min-height: 56px;
+    padding: 0 12px;
+  }
+  .paper > header h2 {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .paper h2 span:first-child,
+  .reader section {
+    display: none;
+  }
+  .paper h2 span:last-child,
+  .mobile {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .paper button {
+    min-width: fit-content;
+    padding: 0 14px;
+  }
+  .reader {
+    display: block;
+    border-radius: 0;
+    padding: 0;
+  }
+  .reader article {
+    height: 100%;
+    padding: 16px 16px 32px;
+  }
+  .reader article h3 {
+    font-size: 24px;
+  }
+  .reader article p {
+    font-size: 16px;
+  }
+  .mobile {
+    margin-bottom: 18px;
+  }
+  .progress {
+    margin: 0 16px;
+  }
+  .paper footer {
+    gap: 26px;
+    min-height: 74px;
+  }
+  dialog.contents {
+    margin: auto;
+    width: calc(100% - 32px);
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .contents nav .art {
+    width: 98px;
+    height: 74px;
+  }
+  .contents nav b {
+    font-size: 17px;
+  }
+}

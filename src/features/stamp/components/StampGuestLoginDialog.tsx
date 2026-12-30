@@ -1,25 +1,28 @@
 'use client';
 
 import styled from '@emotion/styled';
+import Image from 'next/image';
+import { lightTheme } from '@/design-system/tokens';
 import { useEffect, useRef } from 'react';
 
 const Dialog = styled.dialog`
   width: min(calc(100% - 40px), 420px); box-sizing: border-box;
   max-height: calc(100dvh - 40px); margin: auto;
-  padding: 28px; border: none; border-radius: 20px; background: #fff;
-  color: #18262e; box-shadow: 0 24px 70px rgba(0,0,0,.2);
+  padding: 12px 20px; min-height:412px; text-align:center; border: none; border-radius: 20px; background: #fff;
+  color: #18262e; box-shadow: ${lightTheme.shadow.xl};
+  img { display: block; margin: 0 auto 14px; }
 
   &::backdrop { background: rgba(24, 38, 46, 0.56); }
 `;
-const Title = styled.h2`margin: 0 0 10px; font-size: 24px;`;
+const Title = styled.h2`margin: 0 0 16px; font-weight:700; font-size: 21px;`;
 const Copy = styled.p`margin: 0 0 24px; color: #50616a; line-height: 1.6;`;
 const Actions = styled.div`display: grid; gap: 10px;`;
 const Login = styled.button`
-  min-height: 46px; border: 0; border-radius: 12px; background: #008747; color: #fff;
+  min-height: 52px; border: 0; border-radius: 12px; background: #03ca60; color: #18262e;
   font: inherit; font-weight: 700; cursor: pointer;
 `;
 const Dismiss = styled.button`
-  min-height: 42px; border: 1px solid #d9d9d7; border-radius: 12px; background: #f8f8f7;
+  min-height: 42px; border: 0; border-radius: 12px; background: #fff;
   color: #18262e; font: inherit; cursor: pointer;
 `;
 
@@ -45,8 +48,9 @@ export function StampGuestLoginDialog({ onLogin, onDismiss }: {
       event.preventDefault();
       dismiss();
     }}>
-      <Title id="stamp-login-title">로그인하고 나의 수결첩을 이어가세요</Title>
-      <Copy>획득 현황과 방문 기록은 계정에 안전하게 보관돼요. 지금은 닫고 인장 12종과 획득 조건을 먼저 둘러볼 수도 있어요.</Copy>
+      <Image src="/images/stamps/guest-oni.png" width={120} height={120} alt="" />
+      <Title id="stamp-login-title">로그인하고 기록을 남겨요</Title>
+      <Copy>한옥과 수결 조건은 누구나 볼 수 있어요.<br />로그인 후에만 방문을 기록해요.</Copy>
       <Actions>
         <Login type="button" onClick={onLogin}>카카오로 로그인</Login>
         <Dismiss type="button" onClick={dismiss}>나중에 로그인하고 둘러보기</Dismiss>

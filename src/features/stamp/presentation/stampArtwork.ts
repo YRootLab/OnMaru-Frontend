@@ -58,9 +58,9 @@ export const STAMP_ASSET_MANIFEST: Readonly<StampAssetManifest> = Object.freeze(
   stamp_jeju_seongup: stampAssets('stamp_jeju_seongup'),
   stamp_night_hanok: stampAssets('stamp_night_hanok'),
   stamp_national_master: stampAssets('stamp_national_master'),
-  smile_profile: null,
-  hanok_cover: null,
-  travel_postcard: null,
+  smile_profile: '/images/stamps/smile-oni.png',
+  hanok_cover: '/images/stamps/night-hanok-hero.png',
+  travel_postcard: '/images/stamps/travel-postcard.png',
 });
 
 export function getStampArtwork(stampCode: string, collected: boolean): string | null {
