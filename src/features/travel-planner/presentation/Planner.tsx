@@ -340,7 +340,7 @@ export default function Planner({
                             className={s.visit}
                             data-hot={hot === v.id}
                             onMouseEnter={() => point(v.id)}
-                            onMouseLeave={() => point()}
+                            onMouseLeave={() => point(undefined)}
                             data-conflict={overlap.has(v.id)}
                             data-held={preview === v}
                             data-after={preview && items[index - 1] === preview}

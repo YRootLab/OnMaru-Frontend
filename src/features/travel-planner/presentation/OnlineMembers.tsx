@@ -1,5 +1,5 @@
 import { useAuth } from '@/features/auth';
-import { OniAvatar } from '@/features/profile';
+import { OniAvatar } from '@/features/profile/OniAvatar';
 import type { Roster } from '@/features/planner';
 import { memberTone } from '../application/memberTone';
 import styles from './OnlineMembers.module.css';
