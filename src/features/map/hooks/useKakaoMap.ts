@@ -58,6 +58,7 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
     window.kakao.maps.load(() => {
       if (generation !== initializationGenerationRef.current) return;
       const { center, level, setMap, setCenter, initializeCommittedViewport } = useMapStore.getState();
+      container.dataset.onmaruMapCanvas = '';
       const map = new window.kakao.maps.Map(container, {
         center: new window.kakao.maps.LatLng(center.lat, center.lng),
         level,

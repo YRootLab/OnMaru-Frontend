@@ -1,258 +1,82 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from '@/i18n/navigation';
-import styled from '@emotion/styled';
+import { useEffect, useState } from 'react';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/features/auth';
-import { useOnmaruTheme } from '@/design-system/ThemeProvider';
-import { useIsAppleDevice } from '@/shared/hooks/useIsAppleDevice';
+import s from './Login.module.css';
 
-const PageWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 120px);
-  padding: 32px 20px;
-`;
-
-const LoginCard = styled.div`
-  width: 100%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-`;
-
-const WelcomeStage = styled.div`
-  position: relative;
-  width: 100%;
-  max-width: 400px;
-  height: 305px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  user-select: none;
-  margin-bottom: 4px;
-`;
-
-const HanokImage = styled.img`
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  z-index: 1;
-  width: 100vw;
-  max-width: 800px;
-  height: 380px;
-  transform: translateX(-50%);
-  object-fit: contain;
-  pointer-events: none;
-`;
-
-const OniContainer = styled.div`
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateY(-2px);
-`;
-
-const SpeechBubble = styled.div`
-  position: relative;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: #151515;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255,255,255,0.15);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  /* PNG 상단 투명 여백(약 40px)만큼 당겨서 캐릭터 머리에 바짝 붙임 */
-  margin-bottom: -36px;
-  animation: bubbleFloat 3s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-
-  @keyframes bubbleFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border-width: 4px;
-    border-style: solid;
-    border-color: #151515 transparent transparent transparent;
-  }
-
-  [data-theme='dark'] & {
-    background: #f5f0eb;
-    color: #171513;
-    border-color: rgba(0, 0, 0, 0.08);
-
-    &::after {
-      border-color: #f5f0eb transparent transparent transparent;
-    }
-  }
-`;
-
-const OniVideoWrap = styled.div`
-  width: 205px;
-  height: 205px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.16));
-
-  img, video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    pointer-events: none;
-  }
-
-  video {
-    mix-blend-mode: screen;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    img, video {
-      display: none;
-    }
-  }
-`;
-
-const KakaoButton = styled.button`
-  width: 100%;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 10px;
-  border: none;
-  background-color: #fee500;
-  color: #191919;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-  box-shadow: 0 4px 14px rgba(254, 229, 0, 0.28);
-
-  &:hover {
-    filter: brightness(0.98);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(254, 229, 0, 0.38);
-  }
-
-  &:active {
-    transform: scale(0.98);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-    &:hover {
-      transform: none;
-    }
-    &:active {
-      transform: none;
-    }
-  }
-`;
-
-const DevQuickButton = styled.button`
-  width: 100%;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 10px;
-  border: 1px dashed rgba(212, 175, 55, 0.5);
-  background-color: transparent;
-  color: #8a8175;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    background-color: rgba(212, 175, 55, 0.1);
-    color: #d4af37;
-  }
-`;
+import DayScene from './DayScene';
 
 export default function LoginPage() {
   const router = useRouter();
   const { loginWithKakao, completeMockKakaoLogin } = useAuth();
-  const { theme } = useOnmaruTheme();
-  const c = theme.colors;
-  const isApple = useIsAppleDevice();
-  const [oniVideoError, setOniVideoError] = useState(false);
+
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const reset = () => setBusy(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+
+  function start() {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      loginWithKakao();
+    } catch {
+      setBusy(false);
+      setFailed(true);
+    }
+  }
 
   return (
-    <PageWrapper>
-      <LoginCard>
-        {/* 균형 잡힌 한옥 3D 무대 + 온이 */}
-        <WelcomeStage>
-          {/* 뒤편의 한옥 이미지 */}
-          <HanokImage src="/hanok.png" alt="" width={1000} height={400} fetchPriority="high" />
-
-          {/* 온이 캐릭터 + 온이 정수리 바로 위 말풍선 */}
-          <OniContainer>
-            <SpeechBubble>온마루에 오신 걸 환영해요!</SpeechBubble>
-            <OniVideoWrap>
-              {isApple || oniVideoError ? (
-                <img src="/images/character/Oni_hi.png" alt="온마루 캐릭터 온이" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-              ) : (
-                <video autoPlay loop muted playsInline preload="auto" aria-label="온마루 캐릭터 온이" onError={() => setOniVideoError(true)}>
-                  <source src="/videos/Oni_hi.webm" type="video/webm" onError={() => setOniVideoError(true)} />
-                </video>
-              )}
-            </OniVideoWrap>
-          </OniContainer>
-        </WelcomeStage>
-
-        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <p style={{ fontSize: '14px', color: c.text.muted, margin: 0, lineHeight: 1.5 }}>
-            카카오 계정으로 간편하게 시작하고
-            <br />
-            한옥 여정과 소리를 기록해 보세요.
+    <section className={s.page} aria-labelledby="welcome">
+      <div className={s.spread}>
+        <DayScene />
+        <div className={s.entry}>
+          <svg className={s.logo} viewBox="0 0 80 44" fill="none" aria-hidden="true">
+            <circle cx="59" cy="10" r="7" fill="#ff893c" />
+            <path
+              d="M3 33Q26 29 39 9Q54 30 76 33M16 41Q30 38 37 31"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="3.4"
+            />
+          </svg>
+          <h1 id="welcome">
+            온마루에 <br />
+            어서 오세요
+          </h1>
+          <p>
+            다시 가고 싶은 한옥과 오래 듣고 싶은 소리,
+            <br />내 여정에 차곡차곡 담아 보세요.
           </p>
+          <button className={s.kakao} type="button" onClick={start} disabled={busy}>
+            <KakaoBubbleIcon />
+            {busy ? '카카오로 이동 중…' : '카카오로 시작하기'}
+          </button>
+          {failed && <p role="alert">로그인을 시작하지 못했어요. 다시 시도해 주세요.</p>}
+          <Link href="/" className={s.home}>
+            로그인 없이 둘러보기
+          </Link>
+          {process.env.NODE_ENV === 'development' && (
+            <button
+              className={s.dev}
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (completeMockKakaoLogin()) router.push('/mypage');
+              }}
+            >
+              개발용 빠른 로그인
+            </button>
+          )}
         </div>
-
-        <KakaoButton type="button" onClick={loginWithKakao}>
-          <KakaoBubbleIcon />
-          카카오로 시작하기
-        </KakaoButton>
-
-        {process.env.NODE_ENV !== 'production' && (
-          <DevQuickButton
-            type="button"
-            onClick={() => {
-              completeMockKakaoLogin();
-              router.push('/mypage');
-            }}
-          >
-            ⚡ 개발용 빠른 로그인 (마이페이지 체험)
-          </DevQuickButton>
-        )}
-      </LoginCard>
-    </PageWrapper>
+      </div>
+    </section>
   );
 }
 
@@ -266,6 +90,3 @@ function KakaoBubbleIcon() {
     </svg>
   );
 }
-
-
-

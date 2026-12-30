@@ -81,7 +81,11 @@ export default function AdminLayout({
           fontWeight: 500,
         }}
       >
-        <span>로그인 화면으로 이동 중...</span>
+        <div role="status" style={{ textAlign: 'center' }}>
+          <p>로그인 화면으로 이동 중...</p>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 라우터 이동이 멈추면 브라우저에서 직접 연다. */}
+          <a href="/dalbit-7c42ab19/manage/login" style={{ textDecoration: 'underline' }}>관리자 로그인 바로가기</a>
+        </div>
       </div>
     );
   }

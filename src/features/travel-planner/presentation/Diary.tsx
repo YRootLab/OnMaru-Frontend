@@ -199,7 +199,7 @@ function Confirmation({ local, existing, remaining, empty, close, generate, erro
     </ReviewDialog>
   );
 }
-function Artwork({ jobId, page, art }: { jobId: string; page: number; art: DiaryPage }) {
+export function Artwork({ jobId, page, art }: { jobId: string; page: number; art: DiaryPage }) {
   const query = useResource(jobId + ':' + page, (signal) =>
     exportApi.getDiaryArt(jobId, page + 1, art, signal),
   );

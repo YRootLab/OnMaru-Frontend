@@ -32,7 +32,7 @@ export function useAuth() {
   // 목 모드: 백엔드가 없으니 비로그인으로 시작하고, ?auth=success 복귀 시 흉내로 세션 생성.
   useEffect(() => {
     try {
-      if (USE_MOCK && typeof window !== 'undefined' && window.sessionStorage.getItem(MOCK_SESSION_KEY)) {
+      if (process.env.NODE_ENV === 'development' && USE_MOCK && typeof window !== 'undefined' && window.sessionStorage.getItem(MOCK_SESSION_KEY)) {
         if (!useAuthSessionStore.getState().user) {
           applyProfile({
             id: MOCK_USER_ID,
@@ -72,7 +72,7 @@ export function useAuth() {
       });
     }
 
-    if (USE_MOCK) {
+    if (process.env.NODE_ENV === 'development' && USE_MOCK) {
       // 목 모드: 백엔드가 없으니 백엔드 왕복을 흉내낸다 — returnTo로 이동해
       // useAuthReturn이 ?auth=success를 파싱해 세션을 만들게 한다.
       const sep = returnTo.includes('?') ? '&' : '?';
@@ -84,18 +84,21 @@ export function useAuth() {
 
   // 목 모드 전용: 백엔드 왕복 없이 세션을 흉내낸다(?auth=success 복귀 시 호출).
   const completeMockKakaoLogin = useCallback((): boolean => {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(MOCK_SESSION_KEY, '1');
+    if (process.env.NODE_ENV === 'development') {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.setItem(MOCK_SESSION_KEY, '1');
+      }
+      markSessionHint();
+      const nextUser = applyProfile({
+        id: MOCK_USER_ID,
+        displayName: MOCK_USER_NAME,
+        characterId: 'CHARACTER_01',
+        backgroundId: 'BACKGROUND_01',
+      });
+      toast.success(`${nextUser.displayName}님, 환영해요!`);
+      return true;
     }
-    markSessionHint();
-    const nextUser = applyProfile({
-      id: MOCK_USER_ID,
-      displayName: MOCK_USER_NAME,
-      characterId: 'CHARACTER_01',
-      backgroundId: 'BACKGROUND_01',
-    });
-    toast.success(`${nextUser.displayName}님, 환영해요!`);
-    return true;
+    return false;
   }, [applyProfile]);
 
   // ?auth=success 복귀 후 호출 — 백엔드가 이미 세션 쿠키를 심었으니 /members/me로 확정한다.

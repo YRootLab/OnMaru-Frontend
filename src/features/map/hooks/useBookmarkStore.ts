@@ -24,6 +24,8 @@ export interface BookmarkedPlace {
 type Place = Omit<BookmarkedPlace, 'savedAt'>;
 
 interface BookmarkState {
+  placeStatus: 'idle' | 'loading' | 'ready' | 'error';
+  retryPlaces: () => Promise<void>;
   bookmarks: BookmarkedPlace[];
   toggleBookmark: (place: Place) => Promise<void>;
   isBookmarked: (id: string) => boolean;
@@ -38,13 +40,15 @@ const owner = () => useAuthSessionStore.getState().user?.id;
 
 export const useBookmarkStore = create<BookmarkState>((set, get) => ({
   bookmarks: [],
+  placeStatus: 'idle',
+  retryPlaces: refresh,
   toggleBookmark: (place) => update(place.id, get().isBookmarked(place.id) ? undefined : place),
   isBookmarked: (id) => get().bookmarks.some((b) => b.id === id),
   removeBookmark: (id) => update(id),
   clearAllBookmarks: () => {
     generation++;
     busy.clear();
-    set({ bookmarks: [] });
+    set({ bookmarks: [], placeStatus: 'idle' });
   },
 }));
 
@@ -54,6 +58,7 @@ useAuthSessionStore.subscribe((next, prev) => {
 
 async function refresh() {
   if (!owner()) return;
+  useBookmarkStore.setState({ placeStatus: 'loading' });
   const token = ++request;
   const session = generation;
   const bookmarks: BookmarkedPlace[] = [];
@@ -71,9 +76,9 @@ async function refresh() {
       }
       cursor = page.hasMore ? page.nextCursor ?? undefined : undefined;
     } while (cursor);
-    useBookmarkStore.setState({ bookmarks });
+    useBookmarkStore.setState({ bookmarks, placeStatus: 'ready' });
   } catch {
-    if (token === request && session === generation) toast.error('저장한 장소를 불러오지 못했어요.');
+    if (token === request && session === generation) useBookmarkStore.setState({ placeStatus: 'error' });
   }
 }
 
@@ -89,6 +94,7 @@ async function update(id: string, place?: Place) {
       const rest = bookmarks.filter((b) => b.id !== id);
       return { bookmarks: place && result ? [{ ...place, savedAt: Date.parse(result.savedAt) }, ...rest] : rest };
     });
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('onmaru:saved-place-changed'));
     void refresh();
   } catch {
     if (session === generation) toast.error('저장 상태를 변경하지 못했어요. 다시 시도해 주세요.');

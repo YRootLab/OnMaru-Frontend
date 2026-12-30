@@ -1,15 +1,6 @@
 import { USE_MOCK, apiRequest, type ApiRequestOptions } from '@/shared/api';
 import { readMockUser } from './mockSession';
 
-function isMockSession(): boolean {
-  if (!USE_MOCK || process.env.NODE_ENV === 'production') return false;
-  try {
-    return typeof window !== 'undefined' && window.sessionStorage.getItem('onmaru.mock_session') === '1';
-  } catch {
-    return false;
-  }
-}
-
 function buildMockProfile(
   current: ReturnType<typeof readMockUser>,
   input?: UpdateProfileInput,
@@ -77,13 +68,13 @@ function parseMemberProfile(profile: MemberProfile): MemberProfile {
 export function createMemberRepository(request: RequestFn = apiRequest): MemberRepository {
   return {
     async getMyProfile() {
-      if (USE_MOCK || isMockSession()) {
+      if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
         return buildMockProfile(readMockUser());
       }
       return parseMemberProfile(await request<MemberProfile>('/members/me', { method: 'GET', cache: 'no-store' }));
     },
     async updateMyProfile(input) {
-      if (USE_MOCK || isMockSession()) {
+      if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
         return buildMockProfile(readMockUser(), input);
       }
       return parseMemberProfile(await request<MemberProfile>('/members/me', { method: 'PATCH', body: input, csrf: true }));
@@ -95,7 +86,7 @@ export function createMemberRepository(request: RequestFn = apiRequest): MemberR
       return request<void>('/auth/logout', { method: 'POST', csrf: true });
     },
     async checkNicknameAvailability(nickname: string) {
-      if (USE_MOCK || isMockSession()) {
+      if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
         const trimmed = nickname.trim();
         const length = Array.from(trimmed).length;
         if (length < 2 || length > 20) {

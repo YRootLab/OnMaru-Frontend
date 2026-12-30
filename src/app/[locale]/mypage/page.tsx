@@ -1,9 +1,7 @@
 'use client';
 
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Bookmark01Icon, Music01Icon, SparklesIcon, MapPinIcon, Compass01Icon, Comment01Icon } from '@hugeicons/core-free-icons';
 import type { SavedJourneyDetail } from '@/features/journey-curator';
 import { useAuth } from '@/features/auth';
 import { useAuthSessionStore } from '@/features/auth/public/session';
@@ -26,6 +24,11 @@ import { useMyActivity } from './useMyActivity';
 import { useProfileEditor } from './useProfileEditor';
 import { ProfileSidebar, useProfileSidebar } from './ProfileSidebar';
 import { SavedJourneys, SavedExplorations } from './SavedJourneys';
+import { RecordNotice } from '@/shared/components/RecordNotice';
+import { StampProvider } from './StampPreview';
+import { DiaryStrip, TravelNotes } from './TravelNotes';
+import { CollectionGrid } from './CollectionGrid';
+import { CollectionStart } from './EmptyState';
 import { SavedSounds, SavedPlaces } from './SavedPlacesAndSounds';
 import { CommunityActivity } from './CommunityActivity';
 import { MyPageSkeleton } from './MyPageSkeleton';
@@ -75,6 +78,8 @@ export default function MyPage() {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const collections = useMyCollections(user?.id);
   const { savedExplorations, bookmarks, savedSounds } = collections;
+  const soundReady = useSorimaruAudioStore(s => s.soundStatus === "ready");
+  const placesReady = useBookmarkStore(s => s.placeStatus === "ready");
   const editor = useProfileEditor(user, {
     checkNicknameAvailability: defaultMemberRepository.checkNicknameAvailability,
     updateMyProfile: defaultMemberRepository.updateMyProfile,
@@ -96,21 +101,21 @@ export default function MyPage() {
     <PageContainer>
       {/* 상단 타이틀 & 뱃지 영역 */}
       <PageHeader>
-        <HeaderTitle>마이페이지</HeaderTitle>
+        <HeaderTitle>{user.displayName || '길손'}님의 여행 기록</HeaderTitle>
         <HeaderDescription>
-          {user.displayName || '길손'}님의 여정 기록, 저장한 풍경과 소리, 그리고 발자취가 모인 공간입니다.
+          다시 가고 싶은 곳과 오래 듣고 싶은 소리
         </HeaderDescription>
       </PageHeader>
 
-      <MainGrid>
+      <StampProvider key={user.id}><MainGrid>
         <ProfileSidebar
           user={user} theme={theme} editor={editor} assets={assets} sidebar={sidebar}
           logout={logout} deleteAccount={deleteAccount}
-          counts={{ explorations: savedExplorations.length, bookmarks: bookmarks.length, sounds: savedSounds.length }}
+          counts={{ explorations: savedExplorations.length, bookmarks: placesReady ? bookmarks.length : null, sounds: soundReady ? savedSounds.length : null }}
         />
 
         <ActivityContent {...collections} activeTab={activeTab} setActiveTab={setActiveTab} />
-      </MainGrid>
+      </MainGrid></StampProvider>
     </PageContainer>
   );
 }
@@ -128,7 +133,29 @@ const ActivityContent = memo(function ActivityContent({
 }: ActivityProps) {
   const router = useRouter();
   const { theme } = useOnmaruTheme();
-  const c = theme.colors;
+
+  const sounds = useSorimaruAudioStore(s => s.soundStatus);
+  const places = useBookmarkStore(s => s.placeStatus);
+  const retrySounds = useSorimaruAudioStore(s => s.hydrateSavedStories);
+  const retryPlaces = useBookmarkStore(s => s.retryPlaces);
+  const noCollections = !journeyThreads.length && !myWarmths.length && !myVisitReviews.length && !savedJourneys.length && !savedExplorations.length && !bookmarks.length && !savedSounds.length;
+
+  const sources = ([
+    ['SOUND', sounds, '담은 소리', retrySounds, savedSounds.length],
+    ['BOOKMARK', places, '북마크', retryPlaces, bookmarks.length],
+  ] as const).filter(([tab]) => activeTab === 'ALL' || activeTab === tab);
+  const failed = sources.filter(([, status]) => status === 'error');
+  const loading = sources.some(([, status, , , count]) => status === 'loading' && !count);
+
+  const rail = useRef<HTMLElement>(null);
+  function showAll(tab: FilterTab) {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      const target = rail.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    });
+  }
 
   function openExploration(item: SavedJourneyDetail) {
     useJourneyStore
@@ -150,26 +177,22 @@ const ActivityContent = memo(function ActivityContent({
   return (
     <ContentWrapper>
       {/* 탭 필터 바 */}
-      <TabContainer aria-label="기록 유형 필터">
+      <TabContainer ref={rail} aria-label="기록 유형 필터">
         {[
-          { id: 'ALL', label: '전체', icon: Compass01Icon, count: null },
-          { id: 'TIMELINE', label: '월간 기록', icon: SparklesIcon, count: null },
-          { id: 'EXPLORATION', label: '저장 여정', icon: MapPinIcon, count: savedExplorations.length },
-          { id: 'JOURNEY', label: 'AI 코스', icon: SparklesIcon, count: savedJourneys.length },
-          { id: 'SOUND', label: '담은 소리', icon: Music01Icon, count: savedSounds.length },
-          { id: 'BOOKMARK', label: '북마크', icon: Bookmark01Icon, count: bookmarks.length },
-          { id: 'COMMUNITY', label: '질문 & 온기', icon: Comment01Icon, count: journeyThreads.length + myWarmths.length + myVisitReviews.length },
+          { id: 'ALL', label: '전체', count: null },
+          { id: 'TIMELINE', label: '월간 기록', count: null },
+          { id: 'EXPLORATION', label: '저장 여정', count: savedExplorations.length },
+          { id: 'JOURNEY', label: 'AI 코스', count: savedJourneys.length },
+          { id: 'SOUND', label: '담은 소리', count: savedSounds.length },
+          { id: 'BOOKMARK', label: '북마크', count: bookmarks.length },
+          { id: 'COMMUNITY', label: '질문 & 온기', count: journeyThreads.length + myWarmths.length + myVisitReviews.length },
         ].map((t) => (
           <TabButton
             key={t.id}
+            aria-pressed={activeTab === t.id}
             $active={activeTab === t.id}
-            $activeBg={c.action.primary}
-            $activeColor={c.text.inverse}
-            $inactiveColor={c.text.secondary}
-            $cardBg={c.bg.surface}
             onClick={() => setActiveTab(t.id as FilterTab)}
           >
-            <HugeiconsIcon icon={t.icon} size={14} />
             {t.label}
             {t.count !== null && t.count > 0 && (
               <span style={{ fontSize: '11px', opacity: 0.85, fontWeight: 700 }}>({t.count})</span>
@@ -178,13 +201,59 @@ const ActivityContent = memo(function ActivityContent({
         ))}
       </TabContainer>
 
-      {/* 1. 월간 여정 타임라인 */}
-      {(activeTab === 'ALL' || activeTab === 'TIMELINE') && (
+      {activeTab === 'ALL' ? (
+        <DiaryStrip
+          failures={failed.map(item => ({ label: item[2], retry: item[3] }))}
+          loading={loading}
+        />
+      ) : failed.length > 0 ? (
+        <RecordNotice
+          compact={false}
+          labels={failed.map(item => item[2])}
+          retry={() => failed.forEach(item => { void item[3](); })}
+        />
+      ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
+      {activeTab === 'ALL' && noCollections && sounds === 'ready' && places === 'ready' && <CollectionStart theme={theme} />}
+
+      {/* 전체 탭의 분류별 미리보기 */}
+      {activeTab === 'ALL' && !noCollections && <CollectionGrid groups={[
+        { title: '북마크한 장소', open: () => showAll('BOOKMARK'),
+          entries: bookmarks.map(place => ({
+            id: place.id, title: place.name, detail: place.addr, photo: place.image,
+            href: `/map?mode=info&id=${encodeURIComponent(place.id)}`,
+          })) },
+        { title: '담은 소리', open: () => showAll('SOUND'),
+          entries: savedSounds.map(sound => ({
+            id: sound.storyId, title: sound.title,
+            detail: sound.durationSeconds ? `${Math.floor(sound.durationSeconds / 60)}분 ${sound.durationSeconds % 60}초` : undefined,
+            href: `/sorimaru?stid=${encodeURIComponent(sound.storyId)}`,
+          })) },
+        { title: 'AI 코스', open: () => showAll('JOURNEY'),
+          entries: savedJourneys.map(item => ({
+            id: item.id, title: item.plan.title, detail: item.plan.region,
+            photo: item.plan.hanokCard?.imageUrl, open: () => openJourney(item),
+          })) },
+        { title: '저장 여정', open: () => showAll('EXPLORATION'),
+          entries: savedExplorations.map(item => ({
+            id: item.id, title: item.title, detail: `후보 ${item.board.candidates.length}곳`, open: () => openExploration(item),
+          })) },
+        { title: '질문 & 온기', open: () => showAll('COMMUNITY'), entries: [
+          ...journeyThreads.map(t => ({ id: 'q'+t.threadId, title: t.title || t.lastQuery, detail: '대화 '+t.turnCount+'회', time: t.updatedAt })),
+          ...myVisitReviews.map(r => ({ id: 'r'+r.id, title: r.placeName, detail: r.text, time: r.createdAt })),
+          ...myWarmths.map(w => ({ id: 'w'+w.id, title: w.placeName, detail: w.text, time: w.createdAt })),
+        ].sort((a,b) => new Date(b.time).getTime() - new Date(a.time).getTime()) },
+      ]} />}
+      {activeTab === 'ALL' && <TravelNotes
+        places={bookmarks.map(p => [p.name, p.addr].join(' '))}
+        sounds={savedSounds.map(s => s.title)}
+        ready={places === 'ready' && sounds === 'ready'}
+      />}
+      {activeTab === 'TIMELINE'  && (
         <MonthlyTimeline />
       )}
 
       {/* 2. 저장한 여정 */}
-      {(activeTab === 'ALL' || activeTab === 'EXPLORATION') && (
+      {(activeTab === 'EXPLORATION') && (
         <SavedExplorations
           theme={theme} savedExplorations={savedExplorations} openExploration={openExploration}
           removeSavedExploration={removeSavedExploration} renameSavedExploration={renameSavedExploration}
@@ -192,24 +261,24 @@ const ActivityContent = memo(function ActivityContent({
       )}
 
       {/* 3. 보관한 AI 여정 코스 */}
-      {(activeTab === 'ALL' || activeTab === 'JOURNEY') && (
+      {(activeTab === 'JOURNEY') && (
         <SavedJourneys
           theme={theme} savedJourneys={savedJourneys} openJourney={openJourney} removeJourney={removeJourney}
         />
       )}
 
       {/* 4. 마음에 담은 소리 */}
-      {(activeTab === 'ALL' || activeTab === 'SOUND') && (
+      {((activeTab === 'SOUND' && (savedSounds.length > 0 || sounds === 'ready'))) && (
         <SavedSounds theme={theme} savedSounds={savedSounds} removeSavedSound={removeSavedSound} />
       )}
 
       {/* 5. 북마크한 장소 */}
-      {(activeTab === 'ALL' || activeTab === 'BOOKMARK') && (
+      {((activeTab === 'BOOKMARK' && (bookmarks.length > 0 || places === 'ready'))) && (
         <SavedPlaces theme={theme} bookmarks={bookmarks} removeBookmark={removeBookmark} />
       )}
 
       {/* 6. 질문 & 커뮤니티 (질문 기록, 방문후기, 온기) */}
-      {(activeTab === 'ALL' || activeTab === 'COMMUNITY') && (
+      {(activeTab === 'COMMUNITY') && (
         <CommunityActivity
           theme={theme} journeyThreads={journeyThreads} myVisitReviews={myVisitReviews}
           myWarmths={myWarmths} formatRelativeTime={formatRelativeTime}
