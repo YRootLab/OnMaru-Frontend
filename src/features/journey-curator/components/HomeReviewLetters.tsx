@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SectionHeading from '@/shared/components/SectionHeading';
 import { useMapEntranceStore } from '@/shared/navigation/mapEntranceState';
@@ -38,8 +39,9 @@ function sample(review: HomeReview) {
 }
 
 function Signature({ review }: { review: HomeReview }) {
+  const t = useTranslations('home');
   return <span className={styles.signature}>
-    <span>{review.author?.displayName || '익명 여행자'} 드림</span>
+    <span>{t('signature', {name: review.author?.displayName || t('anonymous')})}</span>
     <time dateTime={review.createdAt}>{review.createdAt.slice(0, 10).replaceAll('-', '.')}</time>
   </span>;
 }
@@ -189,11 +191,13 @@ function unfold(dialog: HTMLDialogElement, origin: HTMLElement) {
 }
 
 function MapLabel() {
+  const t = useTranslations('home');
   const { pending } = useLinkStatus();
-  return <span role="status" aria-busy={pending}>{pending ? '지도 여는 중…' : '지도에서 보기 ↗'}</span>;
+  return <span role="status" aria-busy={pending}>{pending ? t('openingMap') : t('viewMap')}</span>;
 }
 
 function Letter({ selection, close }: { selection: Selection; close: () => void }) {
+  const t = useTranslations('home');
   const { review, origin, src, dusk, keyboard } = selection;
   const dialog = useRef<HTMLDialogElement>(null);
   const motion = useRef<Animation | undefined>(undefined);
@@ -243,9 +247,9 @@ function Letter({ selection, close }: { selection: Selection; close: () => void 
         {src ? <img src={src} alt={review.placeName} /> : <Mountains dusk={dusk} />}
         <Postmark />
       </figure>
-      <button type="button" aria-label="엽서 닫기" onClick={dismiss}>×</button>
+      <button type="button" aria-label={t('closePostcard')} onClick={dismiss}>×</button>
       <div className={styles.message}>
-        {sample(review) && <small>온마루 여행단 · 예시 엽서</small>}
+        {sample(review) && <small>{t('samplePostcard')}</small>}
         <h3 id="letter-place">{review.placeName}</h3>
         <p>{review.text}</p>
         <Signature review={review} />
@@ -255,13 +259,14 @@ function Letter({ selection, close }: { selection: Selection; close: () => void 
             )} href={{ pathname: '/map', query: {
               mode: 'info', id: review.placeId, title: review.placeName, lat: review.lat, lng: review.lng,
             } }}><MapLabel /></Link>
-          : review.placeId && <Link href={`/discover/places/${encodeURIComponent(review.placeId)}`}>장소 보기 ↗</Link>}
+          : review.placeId && <Link href={`/discover/places/${encodeURIComponent(review.placeId)}`}>{t('viewPlace')}</Link>}
       </div>
     </article>
   </dialog>;
 }
 
 function HomeReviewLetters({ reviews: candidates }: { reviews: HomeReview[] }) {
+  const t = useTranslations('home');
   const { ref, postcards: reviews } = useReviewScenery(candidates);
   const [reduced, setReduced] = useState(true);
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -279,7 +284,7 @@ function HomeReviewLetters({ reviews: candidates }: { reviews: HomeReview[] }) {
   ];
 
   return <div className={styles.wall} ref={ref}>
-    <SectionHeading className={styles.head} title="팔도에서 온 엽서" />
+    <SectionHeading className={styles.head} title={t('postcardsTitle')} />
     {rows.map((items, i) => <Lane key={i} items={items} reverse={i === 1} stopped={!!selected} reduced={reduced}
       pick={setSelected} />)}
     {selected && <Letter selection={selected} close={() => setSelected(null)} />}

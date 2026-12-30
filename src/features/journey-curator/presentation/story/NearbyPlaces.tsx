@@ -12,26 +12,26 @@ const Panel = styled.section`
   small { display: block; font-size: 13px; }
 `;
 
-export function NearbyPlaces({ place, point }: { place: PlaceResource; point: GeoPoint }) {
+export function NearbyPlaces({ place, point, english = false }: { place: PlaceResource; point: GeoPoint; english?: boolean }) {
   const { category, result, select } = useNearbyPlaces(point, place.ref.id);
   return (
-    <Panel aria-label={place.title + ' 주변 검색'}>
-      주변
+    <Panel aria-label={english ? `Places near ${place.title}` : place.title + ' 주변 검색'}>
+      {english ? "Nearby" : "주변"}
       {(Object.keys(nearbyLabels) as NearbyCategory[]).map(key => (
         <button key={key} type="button" aria-pressed={category === key} onClick={() => select(key)}>
-          {nearbyLabels[key]}
+          {english ? ({FOOD:"Food",CAFE:"Cafés",STAY:"Stays"}[key]) : nearbyLabels[key]}
         </button>
       ))}
       <div role="status">
-        {category && (!result ? '주변 장소를 찾고 있어요.' :
-          result === 'error' ? '검색에 실패했어요. 잠시 후 다시 선택해 주세요.' :
-          !result.items.length ? '1km 안에서 찾은 장소가 없어요.' :
+        {category && (!result ? (english ? 'Finding nearby places…' : '주변 장소를 찾고 있어요.') :
+          result === 'error' ? (english ? 'Search failed. Please try again.' : '검색에 실패했어요. 잠시 후 다시 선택해 주세요.') :
+          !result.items.length ? (english ? 'No places found within 1 km.' : '1km 안에서 찾은 장소가 없어요.') :
           <>
-            <small>{place.title} 기준 직선거리 · 반경 {result.radiusM === 500 ? '500m' : '1km'}</small>
+            <small>{english ? `Straight-line distance from ${place.title} · Radius ${result.radiusM}m` : `${place.title} 기준 직선거리 · 반경 ${result.radiusM === 500 ? "500m" : "1km"}`}</small>
             <ul>{result.items.map(item => (
               <li key={item.placeId}>
                 <strong>{item.name}</strong> · {item.distanceM}m
-                <small>{item.address} · {item.provider === 'SEMAS' ? '소상공인시장진흥공단' : '온마루'}</small>
+                <small>{item.address} · {item.provider === 'SEMAS' ? (english ? 'SEMAS' : '소상공인시장진흥공단') : (english ? 'OnMaru' : '온마루')}</small>
               </li>
             ))}</ul>
           </>)}

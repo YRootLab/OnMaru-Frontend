@@ -38,7 +38,10 @@ function isRateLimited(ip: string): boolean {
 }
 
 const apolloHandler = startServerAndCreateNextHandler<NextRequest>(getApolloServer(), {
-  context: async (req) => ({ req }),
+  context: async (req) => {
+    const requested=req.headers.get('Accept-Language')?.split(',')[0].split('-')[0].toLowerCase();
+    return {req,locale: requested && ['ko','en','ja','zh'].includes(requested) ? requested : 'ko'};
+  },
 });
 
 async function handler(req: NextRequest) {

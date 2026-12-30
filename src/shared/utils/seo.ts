@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import englishMessages from '../../../messages/en.json';
 
 const BASE_URL = 'https://onmaru.site';
 const LOCALES = ['ko', 'en', 'ja', 'zh'] as const;
@@ -32,11 +33,22 @@ export function withLocalizedMetadata(
     ? metadata.openGraph
     : {};
 
+  const pageKey = pathname.startsWith('/discover/works/') ? 'discoverWorkDetail'
+    : pathname === '/discover/works' ? 'discoverWorks'
+    : pathname.startsWith('/discover/places/') ? 'discoverPlaceDetail'
+    : pathname.split('/').filter(Boolean)[0] || 'home';
+  const englishPage = (englishMessages.pages as Record<string,{title:string;description?:string}>)[pageKey];
+  const english = locale === 'en';
+  const title = english ? englishPage?.title ?? englishMessages.meta.siteTitle : metadata.title;
+  const description = english ? englishPage?.description ?? englishMessages.meta.siteDescription : metadata.description;
   return {
     ...metadata,
+    title,
+    description,
     alternates: buildAlternates(pathname, locale),
     openGraph: {
       ...openGraph,
+      ...(english ? {title: englishPage?.title ?? englishMessages.meta.siteTitle, description: englishPage?.description ?? englishMessages.meta.siteDescription} : {}),
       url: buildLocalizedUrl(pathname, locale),
     },
   };
