@@ -1,4 +1,5 @@
 import React, { type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { HeadphonesIcon } from '@hugeicons/core-free-icons';
@@ -136,6 +137,7 @@ interface DesktopNavigationProps {
 }
 
 export function DesktopNavigation({ pathname, usesDarkSurface, resetJourney, hanokIcon }: DesktopNavigationProps) {
+  const t = useTranslations('nav');
   const isSoriMaruPage = pathname.startsWith('/sorimaru');
   return (
     <CenterNav $isMapPage={pathname.startsWith('/map')}>
@@ -168,7 +170,7 @@ export function DesktopNavigation({ pathname, usesDarkSurface, resetJourney, han
                   />
                 )}
               </NavIconBox>
-              <span>{item.label}</span>
+              <span>{t(item.labelKey)}</span>
             </NavItemContent>
           </NavLink>
         );

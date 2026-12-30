@@ -3,6 +3,7 @@ import { useLocale } from "next-intl";
 
 import JourneySnow from "../presentation/JourneySnow";
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useHomeJourney } from "./useHomeJourney";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -17,8 +18,10 @@ import {
   LoaderCircleIcon,
 } from "@hugeicons/core-free-icons";
 import {
+  fontFamily,
   fontSize,
   ringShadow,
+  typographyRole,
 } from "@/design-system/tokens";
 import {
   HOME_HERO_PLACEHOLDER,
@@ -79,11 +82,11 @@ const Container = styled.div<{ $compact?: boolean }>`
 const Title = styled.h1`
   position: relative;
   z-index: 2;
-  font-family: var(--font-display);
-  font-size: clamp(24px, 4.5vw, 42px);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: 1.28;
+  font-family: ${fontFamily.sans};
+  font-size: ${typographyRole.display.fontSize};
+  font-weight: ${typographyRole.display.fontWeight};
+  letter-spacing: ${typographyRole.display.letterSpacing};
+  line-height: ${typographyRole.display.lineHeight};
   margin: 0 0 14px;
 
   /* 반사광이 쓱 지나가는 샤인 스윕: 평소엔 짙은 네이비, 밝은 밴드가 한 번 지나가고 멈춤 */
@@ -822,6 +825,7 @@ export default function JourneyHeroSearch({
   searchFormRef,
   moodChipsRef,
 }: JourneyHeroSearchProps) {
+  const t = useTranslations("home");
   const [currentQuery, setQuery] = useState("");
   const [activeMood, setActiveMood] = useState<string | null>(null);
   const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
@@ -924,12 +928,12 @@ export default function JourneyHeroSearch({
   return (
     <Container $compact={false}>
 
-          <Title>{english ? "Where would you like to explore?" : HOME_HERO_TITLE}</Title>
+          <Title>{t("heroTitle") || HOME_HERO_TITLE}</Title>
 
           <Subtitle>
-            {english ? "Tell us a region or the atmosphere you enjoy." : "원하는 분위기나 지역을 적어주시면,"}
+            {t("heroSubtitleLine1")}
             <br />
-            {english ? "Discover hanoks, nearby sights and stories for your trip." : "한옥과 주변 볼거리, 생생한 소리를 엮어 꼭 맞는 일정을 만들어 드려요."}
+            {t("heroSubtitleLine2")}
           </Subtitle>
 
       <SearchFormWrapper $compact={false}>
@@ -1013,7 +1017,7 @@ export default function JourneyHeroSearch({
             type="text"
             value={currentQuery}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={english ? "Enter a region or the mood you have in mind" : HOME_HERO_PLACEHOLDER}
+            placeholder={t("heroPlaceholder") || HOME_HERO_PLACEHOLDER}
             aria-label={english ? "Enter a place or region" : "여행하고 싶은 한옥이나 지역 입력"}
           />
             <SubmitButton

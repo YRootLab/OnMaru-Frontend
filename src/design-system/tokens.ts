@@ -447,6 +447,25 @@ export type SemanticToken = keyof typeof semanticTokens.light;
 
 
 
+export const fontWeight = {
+  thin: 100,
+  light: 300,
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+  bold: 700,
+  extrabold: 800,
+} as const;
+
+export const lineHeight = {
+  none: 1,
+  tight: 1.25,
+  snug: 1.4,
+  normal: 1.6,
+  relaxed: 1.7,
+  loose: 1.8,
+} as const;
+
 export const fontSize = {
   micro: '0.625rem',
   xs:    '0.75rem',
@@ -465,52 +484,52 @@ export const fontSize = {
 export const typographyRole = {
   display: {
     fontSize: 'clamp(32px, 5vw, 56px)',
-    fontWeight: 700,
+    fontWeight: fontWeight.bold,
     letterSpacing: '-0.03em',
     lineHeight: 1.2,
   },
   sectionTitle: {
     fontSize: 'clamp(22px, 2.6vw, 30px)',
-    fontWeight: 700,
+    fontWeight: fontWeight.bold,
     letterSpacing: '-0.02em',
     lineHeight: 1.3,
   },
   cardTitle: {
     fontSize: 'clamp(16px, 1.4vw, 18px)',
-    fontWeight: 600,
+    fontWeight: fontWeight.semibold,
     letterSpacing: '-0.01em',
-    lineHeight: 1.4,
+    lineHeight: lineHeight.snug,
   },
   body: {
     fontSize: '15px',
-    fontWeight: 400,
-    lineHeight: 1.7,
+    fontWeight: fontWeight.regular,
+    lineHeight: lineHeight.relaxed,
   },
   bodySm: {
     fontSize: '14px',
-    fontWeight: 400,
-    lineHeight: 1.6,
+    fontWeight: fontWeight.regular,
+    lineHeight: lineHeight.normal,
   },
   caption: {
     fontSize: '13px',
-    fontWeight: 400,
+    fontWeight: fontWeight.regular,
     lineHeight: 1.5,
   },
   label: {
     fontSize: '12px',
-    fontWeight: 500,
+    fontWeight: fontWeight.medium,
     letterSpacing: '0.02em',
-    lineHeight: 1.4,
+    lineHeight: lineHeight.snug,
   },
   eyebrow: {
     fontSize: '12px',
-    fontWeight: 500,
+    fontWeight: fontWeight.medium,
     letterSpacing: '0.12em',
-    lineHeight: 1.4,
+    lineHeight: lineHeight.snug,
   },
   numeric: {
     fontSize: 'clamp(28px, 4vw, 44px)',
-    fontWeight: 700,
+    fontWeight: fontWeight.bold,
     letterSpacing: '-0.03em',
     fontVariantNumeric: 'tabular-nums' as const,
   },
@@ -523,6 +542,76 @@ export const spacingLayout = {
   sectionGap: 'clamp(56px, 9vh, 96px)',
   cardPadding:'clamp(16px, 2vw, 20px)',
   cardGap:    'clamp(12px, 1.5vw, 16px)',
+} as const;
+
+export const spacing = {
+  0: '0',
+  1: '0.25rem',
+  1.5: '0.375rem',
+  2: '0.5rem',
+  3: '0.75rem',
+  4: '1rem',
+  5: '1.25rem',
+  6: '1.5rem',
+  8: '2rem',
+  10: '2.5rem',
+  12: '3rem',
+  16: '4rem',
+  20: '5rem',
+  24: '6rem',
+  layout: spacingLayout,
+} as const;
+
+export const borderRadius = {
+  none: '0px',
+  xs:   '4px',
+  sm:   '6px',
+  md:   '10px',
+  lg:   '14px',
+  xl:   '18px',
+  '2xl': '24px',
+  full: '9999px',
+} as const;
+
+export const shadow = {
+  light: {
+    none:  'none',
+    sm:    '0 1px 3px rgba(25, 31, 40, 0.05)',
+    md:    '0 4px 12px rgba(25, 31, 40, 0.07)',
+    lg:    '0 8px 24px rgba(25, 31, 40, 0.09)',
+    xl:    '0 16px 48px rgba(25, 31, 40, 0.11)',
+    modal: '0 24px 64px rgba(0, 0, 0, 0.24)',
+    glow:  '0 0 20px rgba(232, 90, 24, 0.18)',
+    ring:  ringShadow.light,
+    inset: 'none',
+  },
+  dark: {
+    none:  'none',
+    sm:    '0 1px 3px rgba(0, 0, 0, 0.36)',
+    md:    '0 4px 12px rgba(0, 0, 0, 0.44)',
+    lg:    '0 8px 24px rgba(0, 0, 0, 0.52)',
+    xl:    '0 16px 48px rgba(0, 0, 0, 0.62)',
+    modal: '0 24px 64px rgba(0, 0, 0, 0.5)',
+    glow:  '0 4px 16px rgba(0, 0, 0, 0.48)',
+    ring:  ringShadow.dark,
+    inset: 'inset 1px 1px 4px rgba(0,0,0,0.48), inset -1px -1px 2px rgba(255,255,255,0.04)',
+  },
+} as const;
+
+export const transition = {
+  fast:   'all 0.15s ease',
+  normal: 'all 0.25s ease',
+  slow:   'all 0.40s ease',
+  spring: 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+} as const;
+
+export const zIndex = {
+  base:    0,
+  raised:  10,
+  overlay: 100,
+  modal:   200,
+  toast:   300,
+  tooltip: 400,
 } as const;
 
 // ─── 미디어 쿼리 헬퍼 ─────────────────────────────────────────────────────
@@ -561,6 +650,7 @@ export const fontFaces = {
 export const fontFamily = {
   sans: '"Spoqa Han Sans Neo", system-ui, sans-serif',
   serif: '"Spoqa Han Sans Neo", system-ui, sans-serif',
+  mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   traditionalTitle: '"Spoqa Han Sans Neo", sans-serif',
   traditionalBody: '"Spoqa Han Sans Neo", sans-serif',
   traditional: '"Spoqa Han Sans Neo", sans-serif',
@@ -608,20 +698,13 @@ export const createTheme = (mode: ColorMode) => {
         headline: '18px', headlineCaps: '14px', inputField: '16px',
       },
       role: typographyRole,
-      fontWeight: { thin: 100, light: 300, regular: 400, medium: 500, bold: 700 },
-      lineHeight:  { tight: 1.25, normal: 1.6, loose: 1.8 },
+      fontWeight,
+      lineHeight,
     },
 
-    spacing: {
-      0: '0',       1: '0.25rem', 2: '0.5rem',  3: '0.75rem',
-      4: '1rem',    5: '1.25rem', 6: '1.5rem',  8: '2rem',
-      10: '2.5rem', 12: '3rem',  16: '4rem',   20: '5rem', 24: '6rem',
-      layout: spacingLayout,
-    },
+    spacing,
 
-    borderRadius: {
-      sm: '6px', md: '10px', lg: '14px', xl: '18px', '2xl': '24px', full: '9999px',
-    },
+    borderRadius,
 
     breakpoints: {
       sm: '768px',
@@ -653,34 +736,11 @@ export const createTheme = (mode: ColorMode) => {
       },
     },
 
+    shadow: shadow[mode],
 
-    shadow: mode === 'light' ? {
-      sm:   '0 1px 3px rgba(25, 31, 40, 0.05)',
-      md:   '0 4px 12px rgba(25, 31, 40, 0.07)',
-      lg:   '0 8px 24px rgba(25, 31, 40, 0.09)',
-      xl:   '0 16px 48px rgba(25, 31, 40, 0.11)',
-      glow: '0 0 20px rgba(232, 90, 24, 0.18)',
-      ring: ringShadow.light,
-      inset: 'none',
+    transition,
 
-    } : {
-      sm:   '0 1px 3px rgba(0, 0, 0, 0.36)',
-      md:   '0 4px 12px rgba(0, 0, 0, 0.44)',
-      lg:   '0 8px 24px rgba(0, 0, 0, 0.52)',
-      xl:   '0 16px 48px rgba(0, 0, 0, 0.62)',
-      glow: '0 4px 16px rgba(0, 0, 0, 0.48)',
-      ring: ringShadow.dark,
-      inset: 'inset 1px 1px 4px rgba(0,0,0,0.48), inset -1px -1px 2px rgba(255,255,255,0.04)',
-    },
-
-    transition: {
-      fast:   'all 0.15s ease',
-      normal: 'all 0.25s ease',
-      slow:   'all 0.40s ease',
-      spring: 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
-    },
-
-    zIndex: { base: 0, raised: 10, overlay: 100, modal: 200, toast: 300, tooltip: 400 },
+    zIndex,
   } as const;
 };
 

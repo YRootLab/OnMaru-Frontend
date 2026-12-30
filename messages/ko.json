@@ -24,16 +24,40 @@
     }
   },
   "nav": {
-    "home": "홈",
+    "home": "AI홈마루",
     "map": "지도마루",
     "hanok": "한옥마루",
     "discover": "K-마루",
     "sorimaru": "소리마루",
+    "planner": "플래너",
+    "plannerFull": "여행 플래너",
+    "stamps": "수결첩",
+    "activity": "여행과 활동",
+    "more": "더보기",
     "myPage": "나의 마루",
     "login": "로그인",
     "menu": "메뉴",
     "mainNav": "주요 탐색",
     "goHome": "온마루 홈으로 이동"
+  },
+  "home": {
+    "heroTitle": "어떤 장소로 떠나고 싶으세요?",
+    "heroSubtitleLine1": "원하는 분위기나 지역을 적어주시면,",
+    "heroSubtitleLine2": "한옥과 주변 볼거리, 생생한 소리를 엮어 꼭 맞는 일정을 만들어 드려요.",
+    "heroPlaceholder": "가고 싶은 지역이나 분위기를 알려주세요",
+    "weeklyCoursesTitle": "이번 주 추천 코스",
+    "courseViewModeLabel": "추천 코스 보기 방식",
+    "viewCover": "표지형",
+    "viewAlbum": "앨범형",
+    "categoryFilterLabel": "카테고리 필터",
+    "categoryAll": "전체",
+    "categories": {
+      "HANOK_STAY": "한옥 숙박",
+      "CULTURE_ART": "문화 예술",
+      "TRADITIONAL_FOOD": "전통 음식",
+      "HANOK_EXPERIENCE": "한옥 체험",
+      "LOCAL_SCENE": "지역 생활"
+    }
   },
   "footer": {
     "ariaLabel": "서비스 안내 및 정책",

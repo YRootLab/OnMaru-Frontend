@@ -2,7 +2,7 @@ import { MAP_LOAD_TIMEOUT_MS } from '@/features/map/public/places';
 import type { KakaoMap } from '@/features/map/types';
 import { defaultVisitReviewRepository as repository, type VisitReview } from '@/features/visit-review';
 import type { Position } from '../application/map';
-import { reviewRegion, warmthSpots, type WarmthSpot } from '../application/warmth';
+import { reviewRegion, type WarmthSpot, type WarmthView } from '../application/warmth';
 
 function regionAt({ lat, lng }: Position) {
   return new Promise<string | null>((resolve, reject) => {
@@ -21,12 +21,12 @@ function regionAt({ lat, lng }: Position) {
   });
 }
 
-// ponytail: reads up to 5 pages (250 newest) per city. Use a bounding-box query once the API has one.
-async function cityReviews(regionCode: string) {
+// ponytail: reads up to 5 pages (250 newest) per feed. Use a bounding-box query once the API has one.
+async function feed(regionCode?: string) {
   const reviews: VisitReview[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < 5; page++) {
-    const next = await repository.listReviews({ scope: 'REGION', regionCode, limit: 50, cursor });
+    const next = await repository.listReviews({ scope: regionCode ? 'REGION' : 'ALL', regionCode, limit: 50, cursor });
     reviews.push(...next.items);
     if (!next.hasMore || !next.nextCursor) break;
     cursor = next.nextCursor;
@@ -34,38 +34,57 @@ async function cityReviews(regionCode: string) {
   return reviews;
 }
 
-export async function loadWarmth(visits: Position[]) {
-  const regions = new Set(await Promise.all(visits.map(regionAt)));
-  regions.delete(null);
-  const reviews = await Promise.all([...regions].map((code) => cityReviews(code!)));
-  return warmthSpots(reviews.flat(), visits);
+const BUBBLE = { width: 216, height: 84 };
+// From here on the screen covers more cities than a three by three grid of points can name.
+const WIDE_LEVEL = 9;
+
+export function warmthView(map: KakaoMap): WarmthView & { wide: boolean } {
+  const bounds = map.getBounds();
+  const [a, b] = [bounds.getSouthWest(), bounds.getNorthEast()];
+  const { clientWidth, clientHeight } = map.getNode();
+  const sw = { lat: a.getLat(), lng: a.getLng() };
+  const ne = { lat: b.getLat(), lng: b.getLng() };
+  return {
+    sw,
+    ne,
+    gap: {
+      lat: ((ne.lat - sw.lat) * BUBBLE.height) / clientHeight,
+      lng: ((ne.lng - sw.lng) * BUBBLE.width) / clientWidth,
+    },
+    wide: map.getLevel() >= WIDE_LEVEL,
+  };
 }
 
-export function drawWarmth(
-  map: KakaoMap,
-  spots: WarmthSpot[],
-  className: string,
-  select: (spot: WarmthSpot) => void,
-) {
+export function onViewChange(map: KakaoMap, listener: () => void) {
+  const { event } = window.kakao.maps;
+  event.addListener(map, 'idle', listener);
+  return () => event.removeListener(map, 'idle', listener);
+}
+
+export async function loadWarmth({ sw, ne, wide }: ReturnType<typeof warmthView>) {
+  if (wide) return feed();
+  const steps = [0, 0.5, 1];
+  const points = steps.flatMap((y) =>
+    steps.map((x) => ({ lat: sw.lat + (ne.lat - sw.lat) * y, lng: sw.lng + (ne.lng - sw.lng) * x })),
+  );
+  const regions = new Set(await Promise.all(points.map(regionAt)));
+  regions.delete(null);
+  return (await Promise.all([...regions].map((code) => feed(code!)))).flat();
+}
+
+/** Puts the rendered bubbles on the map. Kakao measures them here, so they must not be empty. */
+export function placeWarmth(map: KakaoMap, bubbles: { spot: WarmthSpot; host: HTMLElement }[]) {
   const maps = window.kakao.maps;
-  const overlays = spots.map((spot) => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = className;
-    chip.dataset.mood = spot.mood;
-    chip.textContent = spot.mood;
-    chip.title = spot.name;
-    chip.setAttribute('aria-label', `${spot.name} ${spot.mood}, 후기 ${spot.reviews.length}개`);
-    chip.onclick = () => select(spot);
-    // Sits above the point so it does not cover a visit pin at the same place.
-    return new maps.CustomOverlay({
-      map,
-      position: new maps.LatLng(spot.lat, spot.lng),
-      content: chip,
-      clickable: true,
-      yAnchor: 1.9,
-      zIndex: 1,
-    });
-  });
+  const overlays = bubbles.map(
+    ({ spot, host }) =>
+      new maps.CustomOverlay({
+        map,
+        position: new maps.LatLng(spot.lat, spot.lng),
+        content: host,
+        clickable: true,
+        yAnchor: 1,
+        zIndex: 1,
+      }),
+  );
   return () => overlays.forEach((overlay) => overlay.setMap(null));
 }

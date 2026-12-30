@@ -8,8 +8,8 @@
 .atmosphere{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}.atmosphere i{position:absolute;left:var(--left);top:var(--top);width:var(--size);height:calc(var(--size) * .72);opacity:var(--opacity);background:#bc8a65;border-radius:8% 70% 12% 70%;animation:drift var(--duration) linear var(--delay) infinite;will-change:transform}.spring .atmosphere i{background:#efc8d7;border-radius:80% 20% 70% 25%}.summer .atmosphere i{width:calc(var(--size) * .45);height:calc(var(--size) * .45);border-radius:50%;background:#e3f2cd;box-shadow:0 0 15px rgba(226,245,202,.7);animation-name:rise}.winter .atmosphere i{width:calc(var(--size) * .48);height:calc(var(--size) * .48);border-radius:50%;background:#f5faff;box-shadow:0 0 8px rgba(255,255,255,.7)}
 @keyframes drift{from{transform:translate3d(0,-20vh,0) rotate(-35deg)}to{transform:translate3d(var(--drift),112vh,0) rotate(310deg)}}@keyframes rise{from{transform:translate3d(0,28vh,0)}to{transform:translate3d(var(--drift),-105vh,0)}}
 .seasonMark{position:absolute;right:5vw;bottom:5vh;z-index:2;font-size:clamp(9rem,21.6vw,24.3rem);font-weight:650;line-height:.85;letter-spacing:-.14em;opacity:.24;pointer-events:none;white-space:nowrap}
-.intro{position:relative;z-index:3;min-height:100svh;margin-top:-100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:120px max(36px,calc((100vw - 1280px)/2));pointer-events:none}.intro h1{margin:0;color:#fff;font-size:clamp(4.2rem,8vw,10rem);font-weight:500;letter-spacing:-.09em;line-height:1.09}.heroTitle{}.heroPhoto{}.heroImage{}.introLead{margin:27px 0 0!important;color:#fff!important;font-size:clamp(1.25rem,2vw,1.9rem)!important;font-weight:600}.intro p{max-width:470px;color:#d7e1df;font-size:1rem;line-height:1.75;word-break:keep-all;margin:15px 0 0}.intro a{display:inline-flex;align-items:center;gap:15px;margin-top:38px;padding:15px 20px;background:#f6f8f7;color:#243b39;font-weight:750;font-size:.85rem;pointer-events:auto;transition:transform .25s,background .25s}.intro a:hover{background:#e2ebea;transform:translateY(-3px)}.introIndex{position:absolute;left:max(36px,calc((100vw - 1280px)/2));bottom:58px;font-size:.72rem;font-weight:650;color:#c8d7d5}
-.fourSeasonsOniRow{display:inline-flex;align-items:flex-end;gap:20px;margin-bottom:28px;pointer-events:auto;background:transparent;border:none;box-shadow:none}
+.intro{position:relative;z-index:3;min-height:100svh;margin-top:-100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:120px max(36px,calc((100vw - 1280px)/2));pointer-events:none}.intro h1{margin:0;color:#fff;font-family:var(--font-ui);font-weight:700;letter-spacing:-.03em;line-height:1.2}.heroTitle{}.heroPhoto{}.heroImage{}.introLead{margin:27px 0 0!important;color:#fff!important;font-size:clamp(1.25rem,2vw,1.9rem)!important;font-weight:600}.intro p{max-width:470px;color:#d7e1df;font-size:1rem;line-height:1.75;word-break:keep-all;margin:15px 0 0}.intro a{display:inline-flex;align-items:center;gap:15px;margin-top:38px;padding:15px 20px;background:#f6f8f7;color:#243b39;font-weight:750;font-size:.85rem;pointer-events:auto;transition:transform .25s,background .25s}.intro a:hover{background:#e2ebea;transform:translateY(-3px)}.introIndex{position:absolute;left:max(36px,calc((100vw - 1280px)/2));bottom:58px;font-size:.72rem;font-weight:650;color:#c8d7d5}
+.fourSeasonsOniRow{display:inline-flex;align-items:flex-end;gap:20px;margin-top:24px;margin-bottom:4px;pointer-events:auto;background:transparent;border:none;box-shadow:none}
 .seasonOniItem{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .25s ease}
 .seasonOniItem:hover{transform:translateY(-4px)}
 .fourSeasonsOniImage{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));transition:transform .2s ease}
@@ -335,15 +335,24 @@
 
 /* 계절 색: 색 값은 SeasonScrollGuide가 스크롤에 맞춰 이어 주고, 여기서는 화면 모드에 맞는 쪽을 고른다. */
 .story{
-  --season-bg:var(--season-light);--season-glow:var(--season-light-glow);
+  --season-bg:var(--season-light);--season-glow:var(--season-light-glow);--season-lead:var(--season-light-lead);--ring:var(--ring-light);
   --ink:#1f2a2a;--ink-soft:#465352;--line:rgba(31,42,42,.2);--glass:rgba(255,255,255,.5);--focus:#a34a33;
   background:var(--season-bg);color:var(--ink);
 }
 :global(html[data-theme='dark']) .story{
-  --season-bg:var(--season-dark);--season-glow:var(--season-dark-glow);
+  --season-bg:var(--season-dark);--season-glow:var(--season-dark-glow);--season-lead:var(--season-dark-lead);--ring:var(--ring-dark);
   --ink:#f7f8f7;--ink-soft:#d3dbd8;--line:rgba(255,255,255,.25);--glass:rgba(14,16,16,.3);--focus:#f2b39f;
 }
-.stage{background:radial-gradient(ellipse 48% 62% at 8% 88%,var(--season-glow),transparent),radial-gradient(ellipse 40% 45% at 30% 6%,var(--season-glow),transparent),var(--season-bg)}
+/* 빛 두 개가 스크롤과 마우스를 천천히 따라간다. 글자보다 아래에 있고 움직임은 transform만 쓴다. */
+.stage{background:var(--season-bg)}
+.glow{position:absolute;pointer-events:none;will-change:transform}
+.glow::before{position:absolute;inset:0;border-radius:50%;content:'';animation:glowBreathe 16s ease-in-out infinite alternate}
+.glowNear{left:-16vw;bottom:-24vh;width:62vw;height:96vh}
+.glowNear::before{background:radial-gradient(closest-side,var(--season-glow),transparent)}
+.glowFar{top:-30vh;left:2vw;width:58vw;height:78vh}
+.glowFar::before{background:radial-gradient(closest-side,var(--season-lead),transparent);animation-duration:21s;animation-direction:alternate-reverse}
+@keyframes glowBreathe{from{transform:translate3d(-2%,2%,0) scale(1)}to{transform:translate3d(3%,-3%,0) scale(1.14)}}
+@media(prefers-reduced-motion:reduce){.glow::before{animation:none}}
 .sceneLayer::before{border-color:var(--line);opacity:.4}
 .seasonMark{color:#fff}
 /* 사진의 왼쪽 가장자리를 바탕색으로 풀어 준다. */
@@ -355,23 +364,29 @@
 .intro a{background:var(--ink);color:var(--season-bg)}
 .intro a:hover{background:var(--ink-soft)}
 .seasonOniLabel{color:var(--ink);text-shadow:none}
-.fourSeasonsOniImage{width:72px;height:72px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.16))}
+.fourSeasonsOniImage{width:72px;height:72px;filter:drop-shadow(var(--ring))}
 .stepOniImage{width:132px;height:132px}
-.stepOniFigure{margin-bottom:6px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
-.placeList{border-color:var(--line);background:var(--glass)}
+.stepOniFigure{margin-bottom:6px;filter:drop-shadow(var(--ring))}
+.placeList{border:0;background:var(--glass);box-shadow:var(--ring)}
+.seasonNav[data-active-season]{border:0;box-shadow:var(--ring)}
+.seasonNavIndicator{box-shadow:none}
+.nearbyPlaces[data-open=true] .nearbyBody{border-color:transparent;box-shadow:var(--ring)}
 .companionCard,.cardFoot{border-color:var(--line)}
 .nearbyToggle::after{background:var(--ink)}
 .end{background:linear-gradient(180deg,transparent,var(--season-bg) 48%)}
 .end a{border-bottom-color:var(--ink-soft)}
 .story a:focus-visible,.story button:focus-visible{outline-color:var(--focus)}
-:global(html:not([data-theme='dark'])) .seasonNav{background:rgba(255,255,255,.78);border-color:rgba(31,42,42,.12);box-shadow:0 10px 26px rgba(31,42,42,.12)}
+:global(html:not([data-theme='dark'])) .seasonNav{background:rgba(255,255,255,.78)}
 :global(html:not([data-theme='dark'])) .seasonNavItem{color:#465352}
 :global(html:not([data-theme='dark'])) .seasonNavItem:hover,:global(html:not([data-theme='dark'])) .seasonNavItem[aria-current=location]{color:#1f2a2a}
-:global(html:not([data-theme='dark'])) .seasonNavIndicator{background:var(--season-glow);box-shadow:none}
+:global(html:not([data-theme='dark'])) .seasonNavIndicator{background:var(--season-glow)}
 @media(max-width:768px){
   .scenePhoto,.sceneLayer>img,.hoverPhoto{-webkit-mask-image:none;mask-image:none}
   .tint{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--season-bg) 72%,transparent),color-mix(in srgb,var(--season-bg) 86%,transparent) 45%,color-mix(in srgb,var(--season-bg) 94%,transparent))}
   .scenePhoto{height:100%}
+  .glow{z-index:2;opacity:.5}
+  .glowNear{left:-40vw;width:130vw;height:70vh}
+  .glowFar{left:10vw;width:120vw;height:60vh}
   .seasonMark{color:var(--ink)}
   .fourSeasonsOniImage{width:58px;height:58px}
   .stepOniImage{width:100px;height:100px}

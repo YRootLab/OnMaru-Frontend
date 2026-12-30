@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, useMotionValue, useSpring, useTransform, type MotionStyle } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
+import { ringShadow } from '@/design-system/tokens';
 import { getSeasonParticles } from '@/features/hanok-year/presentation/seasonParticles';
 import type { SeasonPlace, SeasonScene } from '../application/buildSeasonsGuide';
 import type { SeasonId } from '../domain/seasons';
@@ -15,12 +16,14 @@ import styles from './SeasonScrollGuide.module.css';
 
 const PARTICLE_MONTH: Record<SeasonId, number> = { spring: 4, summer: 7, autumn: 10, winter: 1 };
 // 바탕색은 스크롤 위치에 따라 다음 계절 색으로 이어진다. 순서는 봄, 여름, 가을, 겨울.
-// 봄과 여름 사이에는 크림색을 둔다. 분홍과 초록을 바로 섞으면 회색이 된다.
-const SEASON_STOPS = [0, 0.5, 1, 2, 3];
-const LIGHT_BASE = ['#fcf3f4', '#fbf7ec', '#eff6f1', '#fbf3e9', '#eef3f8'];
-const LIGHT_GLOW = ['#f7d8df', '#f5ecc9', '#cbe5d6', '#f3d5b4', '#cfdeee'];
-const DARK_BASE = ['#2a2025', '#25231c', '#172622', '#2b2119', '#19212b'];
-const DARK_GLOW = ['#553340', '#48412c', '#255043', '#5a3b23', '#2e435f'];
+// 계절 사이마다 중간색을 둔다. 마주 보는 색을 바로 섞으면 회색이 된다.
+const SEASON_STOPS = [0, 0.5, 1, 1.5, 2, 2.5, 3];
+const LIGHT_BASE = ['#fcf3f4', '#fbf7ec', '#eff6f1', '#f7f7ea', '#fbf3e9', '#f7f1f2', '#eef3f8'];
+const LIGHT_GLOW = ['#f7d8df', '#f5ecc9', '#cbe5d6', '#e8e6bd', '#f3d5b4', '#e9d6dc', '#cfdeee'];
+const DARK_BASE = ['#2a2025', '#25231c', '#172622', '#22251b', '#2b2119', '#241f26', '#19212b'];
+const DARK_GLOW = ['#553340', '#48412c', '#255043', '#43492b', '#5a3b23', '#483846', '#2e435f'];
+// 두 번째 빛은 다음 계절 색을 조금 먼저 띠어, 색이 한꺼번에 바뀌지 않고 번져 나간다.
+const LEAD = 0.25;
 const NEARBY_HINT_STORAGE_KEY = 'onmaru-season-nearby-hint';
 const SHORT_REGIONS: Record<string, string> = {
   서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천',
@@ -103,12 +106,31 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
   const active = scenes.find((scene) => scene.id === activeId) ?? scenes[0];
   const particles = useMemo(() => getSeasonParticles(PARTICLE_MONTH[active.id], active.id === 'summer' ? 24 : 34), [active.id]);
   const seasonPosition = useMotionValue(0);
-  const ambience = useSpring(seasonPosition, { stiffness: 70, damping: 24 });
+  const ambience = useSpring(seasonPosition, { stiffness: 50, damping: 22 });
+  const lead = useTransform(ambience, (value) => value + LEAD);
+  const reducedMotion = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const driftX = useSpring(pointerX, { stiffness: 30, damping: 18 });
+  const driftY = useSpring(pointerY, { stiffness: 30, damping: 18 });
+  const nearX = useTransform(() => ambience.get() * 26 + driftX.get() * 44);
+  const nearY = useTransform(() => ambience.get() * -46 + driftY.get() * 36);
+  const farX = useTransform(() => ambience.get() * -18 - driftX.get() * 30);
+  const farY = useTransform(() => ambience.get() * 52 - driftY.get() * 26);
+  const followPointer = (event: PointerEvent) => {
+    if (reducedMotion || event.pointerType !== 'mouse') return;
+    pointerX.set(event.clientX / window.innerWidth - 0.5);
+    pointerY.set(event.clientY / window.innerHeight - 0.5);
+  };
   const seasonColors = {
     '--season-light': useTransform(ambience, SEASON_STOPS, LIGHT_BASE),
     '--season-light-glow': useTransform(ambience, SEASON_STOPS, LIGHT_GLOW),
+    '--season-light-lead': useTransform(lead, SEASON_STOPS, LIGHT_GLOW),
     '--season-dark': useTransform(ambience, SEASON_STOPS, DARK_BASE),
     '--season-dark-glow': useTransform(ambience, SEASON_STOPS, DARK_GLOW),
+    '--season-dark-lead': useTransform(lead, SEASON_STOPS, DARK_GLOW),
+    '--ring-light': ringShadow.light.card,
+    '--ring-dark': ringShadow.dark.card,
   } as MotionStyle;
   const nextSeason = scenes[(scenes.findIndex((scene) => scene.id === currentId) + 1) % scenes.length];
   const showScenePreview = (sceneId: SeasonId, place: SeasonPlace | null) => {
@@ -209,8 +231,10 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
     return () => { if (frame) cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
   }, [scenes, seasonPosition]);
 
-  return <motion.section id="season-story" ref={rootRef} style={seasonColors} className={`${styles.story} ${styles[active.id]}`} data-entering={showScrollHint} aria-labelledby="season-title">
+  return <motion.section id="season-story" ref={rootRef} style={seasonColors} onPointerMove={followPointer} className={`${styles.story} ${styles[active.id]}`} data-entering={showScrollHint} aria-labelledby="season-title">
     <div className={styles.stage} aria-hidden="true">
+      <motion.span className={`${styles.glow} ${styles.glowNear}`} style={reducedMotion ? undefined : { x: nearX, y: nearY }} />
+      <motion.span className={`${styles.glow} ${styles.glowFar}`} style={reducedMotion ? undefined : { x: farX, y: farY }} />
       {scenes.map((scene, index) => <div key={scene.id} data-season-layer={scene.id} className={`${styles.sceneLayer} ${styles[scene.id]}`} style={{ opacity: index === 0 ? 1 : 0 }}>
         {scene.places[0]?.image && (index === 0
           ? <span className={`${styles.scenePhoto} ${styles.heroPhoto}`}><Image src={scene.places[0].image} alt="" fill unoptimized priority sizes="(max-width: 900px) 100vw, 63vw" className={styles.heroImage} /></span>
@@ -224,6 +248,7 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
     </div>
 
     <div className={styles.intro}>
+      <h1 id="season-title" className={styles.heroTitle}>한옥의 사계.</h1>
       <div className={styles.fourSeasonsOniRow} aria-hidden="true">
         {(['spring', 'summer', 'autumn', 'winter'] as const).map((seasonKey) => {
           const oni = SEASON_ONI[seasonKey];
@@ -244,7 +269,6 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
           );
         })}
       </div>
-      <h1 id="season-title" className={styles.heroTitle}>한옥의 사계.</h1>
       <p className={styles.introLead}>집은 같은 자리에, 계절은 다시 찾아옵니다.</p>
       <p className={styles.seasonNotice}>지금은 {scenes.find((scene) => scene.id === currentId)?.name}, 다음은 {nextSeason.name}이에요. 계절이 바뀌면 다시 걸어 보세요.</p>
       <p>봄에서 겨울까지 네 계절의 한옥을 걸어보세요. 장소는 실제 관광정보를 확인하고, 이미지와 계절의 관계는 구분해 전합니다.</p>

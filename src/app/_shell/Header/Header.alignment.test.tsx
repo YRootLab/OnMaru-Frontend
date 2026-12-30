@@ -7,6 +7,28 @@ import Header from "./index";
 
 const resetJourney = vi.hoisted(() => vi.fn());
 
+const navMessages: Record<string, string> = {
+  home: "AI홈마루",
+  map: "지도마루",
+  hanok: "한옥마루",
+  discover: "K-마루",
+  sorimaru: "소리마루",
+  planner: "플래너",
+  plannerFull: "여행 플래너",
+  stamps: "수결첩",
+  activity: "여행과 활동",
+  more: "더보기",
+  myPage: "나의 마루",
+  login: "로그인",
+  menu: "메뉴",
+  mainNav: "주요 탐색",
+  goHome: "온마루 홈으로 이동",
+};
+
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string) => navMessages[key] ?? key,
+}));
+
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
     children,

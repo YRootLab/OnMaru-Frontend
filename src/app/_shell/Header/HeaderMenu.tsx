@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -130,13 +131,14 @@ interface HeaderMenuProps {
 }
 
 export function HeaderMenu({ menu, usesDarkSurface, isScrolled, resetJourney, accountHref, account }: HeaderMenuProps) {
+  const t = useTranslations('nav');
   const { mobileMenuRef, isMobileMenuOpen, close, toggle } = menu;
   return (
     <MobileMenuWrapper ref={mobileMenuRef}>
       <MobileMenuButton
         type="button"
         $isLanding={usesDarkSurface}
-        aria-label="메뉴"
+        aria-label={t('menu')}
         aria-expanded={isMobileMenuOpen}
         aria-controls="mobile-navigation"
         onClick={toggle}
@@ -159,7 +161,7 @@ export function HeaderMenu({ menu, usesDarkSurface, isScrolled, resetJourney, ac
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           >
-            {menuLinks.map(({ href, label, icon }) => (
+            {menuLinks.map(({ href, labelKey, icon }) => (
               <MobileMenuLink
                 key={href}
                 href={href}
@@ -170,7 +172,7 @@ export function HeaderMenu({ menu, usesDarkSurface, isScrolled, resetJourney, ac
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <HugeiconsIcon icon={icon} size={15} /> {label}
+                  <HugeiconsIcon icon={icon} size={15} /> {t(labelKey)}
                 </span>
               </MobileMenuLink>
             ))}

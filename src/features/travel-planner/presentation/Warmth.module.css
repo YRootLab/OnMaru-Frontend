@@ -42,28 +42,70 @@
   color: var(--accent);
   font-weight: 600;
 }
-button.chip {
-  padding: 3px 9px;
-  border: 2px solid var(--mood);
-  border-radius: 999px;
+/* The tail ends on the place, so the overlay is anchored at its bottom. */
+button.bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 208px;
+  margin-bottom: 9px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 16px;
   color: var(--ink);
   background: var(--color-bg-card);
-  box-shadow: var(--card);
-  font-size: var(--type-label);
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  animation: chip-in 0.2s ease-out;
+  box-shadow: var(--lift);
+  text-align: left;
+  white-space: normal;
+  animation: bubble-in 0.2s ease-out;
 }
-.chip[data-mood='북적'] {
-  --mood: var(--color-action-primary);
+button.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 0 4px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
 }
-.chip[data-mood='한적'] {
+.bubble[data-mood='북적'] {
+  --mood: var(--color-action-primary-text);
+}
+.bubble[data-mood='한적'] {
   --mood: var(--color-action-secondary);
 }
-button.chip:is(:hover, :focus-visible) {
-  color: #ffffff;
-  background: color-mix(in srgb, var(--mood) 70%, #000000);
+.bubble > span {
+  flex: 1;
+  min-width: 0;
+}
+.bubble b {
+  display: flex;
+  gap: 4px;
+}
+.bubble b span,
+.bubble small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bubble b {
+  font-size: var(--type-label);
+  font-weight: 600;
+}
+.bubble i {
+  flex: none;
+  color: var(--mood);
+  font-style: normal;
+}
+.bubble small {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
+button.bubble:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--mood) 10%, var(--color-bg-card));
 }
 .card {
   position: absolute;
@@ -117,14 +159,14 @@ button.chip:is(:hover, :focus-visible) {
   color: var(--muted);
   font-size: var(--type-label);
 }
-@keyframes chip-in {
+@keyframes bubble-in {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  button.chip {
+  button.bubble {
     animation: none;
   }
 }

@@ -23,7 +23,6 @@ import {
   type ThemePreference,
   type OnmaruTheme,
  fontSize, } from './tokens';
-import { resolveTimeAwareSystemMode } from './timeTheme';
 
 const STORAGE_KEY = 'onmaru-color-mode'
 
@@ -84,7 +83,17 @@ const createGlobalStyles = (theme: OnmaruTheme, mode: ColorMode) => css`
 
   /* The server-rendered light :root rule stays in the page after hydration, so the active mode must outrank it. */
   :root, :root[data-theme='${mode}'] {
+    --font-sans:   ${theme.typography.fontFamily.sans};
+    --font-mono:   ${theme.typography.fontFamily.mono};
     --font-dohyun: ${theme.typography.fontFamily.dohyun};
+
+    --radius-xs:   ${theme.borderRadius.xs};
+    --radius-sm:   ${theme.borderRadius.sm};
+    --radius-md:   ${theme.borderRadius.md};
+    --radius-lg:   ${theme.borderRadius.lg};
+    --radius-xl:   ${theme.borderRadius.xl};
+    --radius-2xl:  ${theme.borderRadius['2xl']};
+    --radius-full: ${theme.borderRadius.full};
 
     --type-card-title: ${typographyRole.cardTitle.fontSize};
     --type-body:       ${typographyRole.body.fontSize};
@@ -97,6 +106,11 @@ const createGlobalStyles = (theme: OnmaruTheme, mode: ColorMode) => css`
     --color-bg-card:     ${theme.colors.bg.card};
     --color-bg-elevated: ${theme.colors.bg.elevated};
 
+    --shadow-sm:         ${theme.shadow.sm};
+    --shadow-md:         ${theme.shadow.md};
+    --shadow-lg:         ${theme.shadow.lg};
+    --shadow-xl:         ${theme.shadow.xl};
+    --shadow-modal:      ${theme.shadow.modal};
     --shadow-card-inset: ${theme.shadow.inset};
 
 
@@ -264,11 +278,6 @@ function systemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-function localHour(): number {
-  if (typeof window === 'undefined') return 12
-  return new Date().getHours()
-}
-
 export function OnmaruThemeProvider({
   children,
   defaultMode = 'system',
@@ -279,13 +288,11 @@ export function OnmaruThemeProvider({
 
   const [preference, setPreferenceState] = useState<ThemePreference>(defaultMode)
   const [isSystemDark, setIsSystemDark] = useState(false)
-  const [hour, setHour] = useState(12)
   const [resolved, setResolved] = useState(false)
 
   useLayoutEffect(() => {
     setPreferenceState(readStoredPreference(defaultMode))
     setIsSystemDark(systemPrefersDark())
-    setHour(localHour())
     setResolved(true)
   }, [defaultMode])
 
@@ -296,14 +303,9 @@ export function OnmaruThemeProvider({
     return () => mq.removeEventListener('change', handler)
   }, [])
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setHour(localHour()), 60_000)
-    return () => window.clearInterval(timer)
-  }, [])
-
   const mode: ColorMode =
     preference === 'system'
-      ? resolveTimeAwareSystemMode({ hour, prefersDark: isSystemDark })
+      ? (isSystemDark ? 'dark' : 'light')
       : preference
   const theme = mode === 'dark' ? darkTheme : lightTheme
 

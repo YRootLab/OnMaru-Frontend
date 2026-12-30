@@ -11,10 +11,13 @@ export function nextKoreanMidnight(now: Date): number {
 export function createDailyVisitReporter(record: () => Promise<unknown>, now = () => new Date()) {
   let creditedDate: string | undefined;
   let pending: Promise<void> | undefined;
-  return () => {
+  let pendingDate: string | undefined;
+  return function report(): Promise<void> {
     const date = koreanVisitDate(now());
     if (creditedDate === date) return Promise.resolve();
-    if (pending) return pending;
+    // A request that started before midnight must not swallow the new day's visit.
+    if (pending) return pendingDate === date ? pending : pending.then(report, report);
+    pendingDate = date;
     pending = Promise.resolve().then(record).then(() => { creditedDate = date; })
       .finally(() => { pending = undefined; });
     return pending;

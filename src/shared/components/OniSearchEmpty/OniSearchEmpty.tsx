@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { useReducedMotion } from 'framer-motion';
-import { meok, typographyRole } from '@/design-system/tokens';
+import { fontWeight, meok, typographyRole } from '@/design-system/tokens';
 import { useIsAppleDevice } from '@/shared/hooks/useIsAppleDevice';
 
 export interface OniSearchEmptyProps {
@@ -113,7 +113,7 @@ const MainTitle = styled.h4`
   margin: 0 0 4px;
   font-family: var(--font-hanok, inherit);
   font-size: ${typographyRole.cardTitle.fontSize};
-  font-weight: 700;
+  font-weight: ${fontWeight.bold};
   color: ${meok[900]};
   letter-spacing: -0.02em;
   word-break: keep-all;
@@ -128,7 +128,7 @@ const MainTitle = styled.h4`
 const SubDescription = styled.p`
   margin: 0;
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 400;
+  font-weight: ${fontWeight.regular};
   color: ${meok[600]};
   line-height: 1.45;
   white-space: pre-line;

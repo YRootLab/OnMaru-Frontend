@@ -4,7 +4,6 @@ import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState, useEffectEvent } from 'react';
 import { KAKAO_SDK_SRC, useKakaoSdkLoad, initialize, resolveStops, drawRoute, type KakaoMap } from '../map';
 import { visits, time, type Plan, type Stop } from '../domain/plan';
-import type { Position } from '../application/map';
 import { Warmth } from './Warmth';
 import s from './PlannerMap.module.css';
 
@@ -40,7 +39,6 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
     if (map && container.current && cursors) return bindMapCursors(map, container.current, cursors, s.peer);
   }, [map, cursors]);
   const [message, setMessage] = useState('');
-  const [places, setPlaces] = useState<Position[]>([]);
   const [focus, setFocus] = useState<Stop>();
   const [retry, setRetry] = useState(0);
   const resetMapInitialization = useCallback(() => setMap(null), []);
@@ -81,7 +79,6 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
           (stop) => select(stop), (id) => hover(id), drawn.current.seen,
         );
         setFocus(undefined);
-        setPlaces(points.flatMap((p) => p.position ?? []));
         const missing = points.filter((p) => !p.position).map((p) => p.stop.name);
         setMessage(missing.length ? '위치를 찾지 못했어요 · ' + missing.join(', ') : '');
       })
@@ -104,7 +101,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
         onError={sdk.handleSdkError}
       />
       <div key={'canvas-' + sdk.sdkAttempt} className={s.canvas} ref={container} />
-      {map && <Warmth map={map} visits={places} />}
+      {map && <Warmth map={map} />}
       {error ? (
         <div role="alert" className={s.status}>
           {error}

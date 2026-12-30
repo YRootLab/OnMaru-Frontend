@@ -1,75 +1,117 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { OniAvatar } from '@/features/profile/OniAvatar';
-import { drawWarmth, loadWarmth, type KakaoMap } from '../map';
-import type { Position } from '../application/map';
-import type { WarmthSpot } from '../application/warmth';
+import type { VisitReview } from '@/features/visit-review';
+import { loadWarmth, onViewChange, placeWarmth, warmthView, type KakaoMap } from '../map';
+import { warmthSpots, type WarmthSpot } from '../application/warmth';
 import { Icon } from './Parts';
 import s from './Warmth.module.css';
 
-type Result = { key: string; spots?: WarmthSpot[] };
+type View = ReturnType<typeof warmthView>;
 
-export function Warmth({ map, visits }: { map: KakaoMap; visits: Position[] }) {
+export function Warmth({ map }: { map: KakaoMap }) {
   const [on, toggle] = useState(false);
-  const [result, setResult] = useState<Result>();
+  const [view, setView] = useState<View>();
+  // The reviews stay on screen while the next ones load, so the bubbles do not blink on every move.
+  const [reviews, setReviews] = useState<VisitReview[]>();
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, retry] = useState(0);
   const [picked, pick] = useState<WarmthSpot>();
-  // Edits that keep the same places must not load the reviews again.
-  const key = visits.map(({ lat, lng }) => lat + ',' + lng).join('|') + '#' + attempt;
-  const current = result?.key === key ? result : undefined;
-  const places = useMemo<Position[]>(
-    () =>
-      key
-        .split('#')[0]
-        .split('|')
-        .filter(Boolean)
-        .map((pair) => {
-          const [lat, lng] = pair.split(',').map(Number);
-          return { lat, lng };
-        }),
-    [key],
-  );
 
   useEffect(() => {
-    if (!on || !places.length) return;
+    if (!on) return;
+    const update = () => setView(warmthView(map));
+    update();
+    return onViewChange(map, update);
+  }, [map, on]);
+
+  useEffect(() => {
+    if (!on || !view) return;
     let active = true;
-    loadWarmth(places).then(
-      (spots) => active && setResult({ key, spots }),
-      () => active && setResult({ key }),
+    setStatus('loading');
+    loadWarmth(view).then(
+      (next) => {
+        if (!active) return;
+        setReviews(next);
+        setStatus('ready');
+      },
+      () => active && setStatus('failed'),
     );
     return () => {
       active = false;
     };
-  }, [on, places, key]);
+  }, [on, view, attempt]);
 
-  const spots = on ? current?.spots : undefined;
-  useEffect(() => {
-    if (spots) return drawWarmth(map, spots, s.chip, pick);
-  }, [map, spots]);
-  const open = picked && spots?.includes(picked) ? picked : undefined;
+  const spots = useMemo(
+    () => (on && view && reviews ? warmthSpots(reviews, view) : undefined),
+    [on, view, reviews],
+  );
+  const bubbles = useMemo(
+    () => spots?.map((spot) => ({ spot, host: document.createElement('div') })),
+    [spots],
+  );
+  // Runs after the portals below have filled the hosts.
+  useEffect(() => (bubbles ? placeWarmth(map, bubbles) : undefined), [map, bubbles]);
+  // The card stays open when its place leaves the map.
+  const open = picked && (spots?.find((spot) => spot.placeId === picked.placeId) ?? picked);
 
   return (
     <>
       <div className={s.bar}>
-        <button className={s.toggle} aria-pressed={on} onClick={() => toggle(!on)}>
+        <button
+          className={s.toggle}
+          aria-pressed={on}
+          onClick={() => {
+            toggle(!on);
+            pick(undefined);
+          }}
+        >
           <Icon name="flame" /> 온기
         </button>
         <span role="status">
           {on && (
             <small className={s.note}>
-              {!places.length
-                ? '위치가 있는 방문 장소가 없어요.'
-                : !current
-                  ? '근처 후기를 찾고 있어요.'
-                  : !spots
-                    ? '후기를 불러오지 못했어요.'
-                    : spots.length
-                      ? `근처 2km · 후기 있는 가까운 ${spots.length}곳`
-                      : '근처 2km에 남겨진 후기가 없어요.'}
-              {current && !spots && <button onClick={() => retry(attempt + 1)}>다시 시도</button>}
+              {status === 'failed'
+                ? '후기를 불러오지 못했어요.'
+                : spots?.length
+                  ? view?.wide
+                    ? '확대하면 더 많은 후기가 보여요.'
+                    : `이 지도에 후기 있는 장소 ${spots.length}곳`
+                  : status === 'loading'
+                    ? '후기를 찾고 있어요.'
+                    : view?.wide
+                      ? '지도를 확대하면 주변 후기를 볼 수 있어요.'
+                      : '이 근처에는 후기가 없어요. 지도를 옮겨 보세요.'}
+              {status === 'failed' && <button onClick={() => retry(attempt + 1)}>다시 시도</button>}
             </small>
           )}
         </span>
       </div>
+      {bubbles?.map(({ spot, host }) =>
+        createPortal(
+          <button
+            type="button"
+            className={s.bubble}
+            data-mood={spot.mood}
+            aria-label={`${spot.name} ${spot.mood}, 후기 ${spot.reviews.length}개`}
+            onClick={() => pick(spot)}
+          >
+            <OniAvatar
+              size={32}
+              characterId={spot.reviews[0].author?.characterId}
+              backgroundId={spot.reviews[0].author?.backgroundId}
+            />
+            <span>
+              <b>
+                <span>{spot.name}</span> <i>{spot.mood}</i>
+              </b>
+              <small>{spot.reviews[0].text}</small>
+            </span>
+          </button>,
+          host,
+          spot.placeId,
+        ),
+      )}
       {open && (
         <section className={s.card} aria-label={open.name + ' 후기'}>
           <header>
