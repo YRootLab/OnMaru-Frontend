@@ -23,19 +23,19 @@ const CardButton = styled.button`
   align-items: center;
   border: 0;
   background: transparent;
-  color: #18262e;
+  color: var(--color-text-primary);
   font: inherit;
   cursor: pointer;
   border-radius: 16px;
   transition: background-color 160ms ease, transform 160ms ease;
 
   &:hover {
-    background: #f8f8f7;
+    background: var(--color-bg-surface);
     transform: translateY(-2px);
   }
 
   &:focus-visible {
-    outline: 2px solid #03ca60;
+    outline: 2px solid var(--color-action-primary);
     outline-offset: 2px;
   }
 
@@ -67,9 +67,9 @@ const SealFrame = styled.span<{ $unlocked: boolean; $challenge: boolean; $color:
       ? `3px solid ${$color}`
       : $challenge
         ? '1.5px dashed #765188'
-        : '1.5px dashed #a3adac'};
+        : '1.5px dashed var(--color-border-default)'};
   background: ${({ $unlocked, $challenge }) =>
-    $unlocked ? '#fffaf4' : $challenge ? '#f6f0fb' : '#f7f9f9'};
+    $unlocked ? 'color-mix(in srgb, #ff8840 8%, var(--color-bg-card))' : $challenge ? 'color-mix(in srgb, #6743c3 12%, var(--color-bg-card))' : 'var(--color-bg-surface)'};
 `;
 
 const ArtworkWrap = styled.span<{ $unlocked: boolean }>`
@@ -90,7 +90,7 @@ const ArtworkWrap = styled.span<{ $unlocked: boolean }>`
 
 const StampName = styled.span`
   margin-top: 15px;
-  color: #18262e;
+  color: var(--color-text-primary);
   font-size: 16px;
   font-weight: 700;
   line-height: 23px;
@@ -102,7 +102,7 @@ const StampName = styled.span`
 
 const Status = styled.span<{ $unlocked: boolean }>`
   margin-top: 6px;
-  color: ${({ $unlocked }) => ($unlocked ? '#008747' : '#50616a')};
+  color: ${({ $unlocked }) => ($unlocked ? 'var(--color-action-primary-text)' : 'var(--color-text-secondary)')};
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;

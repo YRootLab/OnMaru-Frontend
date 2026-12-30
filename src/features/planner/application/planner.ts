@@ -98,6 +98,9 @@ export type RoomMember = {
   displayName: string;
   role: 'OWNER' | 'MEMBER';
   online: boolean;
+  // Not sent by the server yet. Without them the avatar falls back to the first letter.
+  characterId?: string;
+  backgroundId?: string;
 };
 export type Signal =
   | { type: 'welcome'; self: string }

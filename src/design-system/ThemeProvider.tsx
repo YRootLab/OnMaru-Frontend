@@ -48,7 +48,7 @@ const OnmaruThemeContext = createContext<OnmaruThemeContextValue | null>(null)
 
 
 
-const createGlobalStyles = (theme: OnmaruTheme) => css`
+const createGlobalStyles = (theme: OnmaruTheme, mode: ColorMode) => css`
   ${theme.typography.fontFaces.dohyun}
 
   *, *::before, *::after {
@@ -81,7 +81,8 @@ const createGlobalStyles = (theme: OnmaruTheme) => css`
   }
 
 
-  :root {
+  /* The server-rendered light :root rule stays in the page after hydration, so the active mode must outrank it. */
+  :root, :root[data-theme='${mode}'] {
     --font-dohyun: ${theme.typography.fontFamily.dohyun};
 
     --color-bg-app:      ${theme.colors.bg.app};
@@ -104,6 +105,8 @@ const createGlobalStyles = (theme: OnmaruTheme) => css`
     --color-action-primary:         ${theme.colors.action.primary};
     --color-action-primary-hover:   ${theme.colors.action.primaryHover};
     --color-action-primary-pressed: ${theme.colors.action.primaryPressed};
+    /* Orange that stays readable as small text on cards and tints. */
+    --color-action-primary-text:    ${mode === 'dark' ? theme.colors.action.primaryHover : theme.colors.action.primaryPressed};
     --color-action-primary-bg:      ${theme.colors.action.primaryBg};
     --color-action-primary-subtle:  ${theme.colors.action.primarySubtle};
 
@@ -175,7 +178,7 @@ const createGlobalStyles = (theme: OnmaruTheme) => css`
   h1, h2, h3, h4, h5, h6 {
     font-family:  ${theme.typography.fontFamily.sans};
     line-height:  ${theme.typography.lineHeight.tight};
-    color:        ${theme.colors.text.primary};
+    color:        var(--color-text-primary);
   }
 
   h1, h2 {
@@ -319,7 +322,7 @@ export function OnmaruThemeProvider({
   return (
     <OnmaruThemeContext.Provider value={{ theme, mode, preference, toggleMode, setMode }}>
       <EmotionThemeProvider theme={theme}>
-        <Global styles={createGlobalStyles(theme)} />
+        <Global styles={createGlobalStyles(theme, mode)} />
         {children}
       </EmotionThemeProvider>
     </OnmaruThemeContext.Provider>

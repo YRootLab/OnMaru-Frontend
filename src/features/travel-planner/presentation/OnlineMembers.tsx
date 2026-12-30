@@ -1,11 +1,8 @@
+import { useAuth } from '@/features/auth';
+import { OniAvatar } from '@/features/profile/OniAvatar';
 import type { Roster } from '@/features/planner';
+import { memberTone } from '../application/memberTone';
 import styles from './OnlineMembers.module.css';
-
-function color(id: string) {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return hash % 2 ? styles.purple : styles.blue;
-}
 
 export function OnlineMembers({
   roster,
@@ -16,6 +13,7 @@ export function OnlineMembers({
   disabled: boolean;
   open: () => void;
 }) {
+  const { user } = useAuth();
   const online = (roster?.members ?? [])
     .filter((member) => member.online)
     .sort((a, b) => Number(b.memberId === roster?.self) - Number(a.memberId === roster?.self));
@@ -30,15 +28,22 @@ export function OnlineMembers({
     >
       {online.length ? (
         <>
-          {online.slice(0, 3).map(({ memberId, displayName }) => {
+          {online.slice(0, 3).map(({ memberId, displayName, ...member }) => {
             const self = memberId === roster?.self;
+            const profile = self && user?.characterId ? user : member;
             return (
               <span
                 key={memberId}
                 title={displayName}
-                className={self ? styles.self : color(memberId)}
+                className={self ? styles.self : styles[memberTone(memberId)]}
               >
-                {self ? '나' : Array.from(displayName.trim())[0] ?? '동'}
+                {profile.characterId ? (
+                  <OniAvatar characterId={profile.characterId} backgroundId={profile.backgroundId} />
+                ) : self ? (
+                  '나'
+                ) : (
+                  Array.from(displayName.trim())[0] ?? '동'
+                )}
               </span>
             );
           })}

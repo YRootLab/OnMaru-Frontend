@@ -3,7 +3,7 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
-  background: #f5f5f4;
+  background: var(--color-bg-surface);
 }
 .frame .status {
   position: absolute;
@@ -12,7 +12,7 @@
   max-width: calc(100% - 104px);
   max-height: 65%;
   overflow: auto;
-  background: white;
+  background: var(--color-bg-card);
   padding: 8px 12px;
   font-size: 13px;
   border-radius: 12px;
@@ -21,7 +21,7 @@
 }
 .frame .status button {
   margin-left: 10px;
-  color: var(--green);
+  color: var(--accent);
   font-weight: 700;
 }
 .frame button.pin {
@@ -34,6 +34,52 @@
   color: white;
   font-weight: 700;
   box-shadow: var(--lift);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.frame button.pin[data-enter] {
+  animation: pin-in 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.frame button.pin:is(:hover, :focus-visible, [data-hot]) {
+  transform: scale(1.2);
+}
+.frame button.pin:active {
+  transform: scale(1.05);
+}
+.pin:is(:hover, :focus-visible, [data-hot])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pin-ring 1.2s ease-out infinite;
+}
+.pin:is(:hover, :focus-visible, [data-hot]) span {
+  max-width: none;
+  color: white;
+  background: var(--pin);
+}
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.4);
+  }
+}
+@keyframes pin-ring {
+  from {
+    box-shadow: 0 0 0 0 var(--pin);
+    opacity: 0.6;
+  }
+  to {
+    box-shadow: 0 0 0 14px var(--pin);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame button.pin,
+  .pin::before {
+    transition: none;
+    animation: none !important;
+  }
 }
 .pin span {
   position: absolute;
@@ -43,7 +89,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ink);
-  background: white;
+  background: var(--color-bg-card);
   box-shadow: var(--card);
   border-radius: 10px;
   padding: 3px 9px;
@@ -66,10 +112,26 @@
   pointer-events: none;
   padding: 4px 9px;
   border-radius: 0 12px 12px;
-  background: #284e46;
+  background: #00668a;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
+  animation: peer-in 0.2s ease-out;
   color: white;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
+}
+.peer[data-tone='purple'] {
+  background: #6a439f;
+}
+@keyframes peer-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peer {
+    animation: none;
+  }
 }

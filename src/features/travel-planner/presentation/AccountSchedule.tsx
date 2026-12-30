@@ -10,6 +10,9 @@ interface ScheduleProps {
   page: Page;
   day: number;
   ready: boolean;
+  changed: ReadonlySet<string>;
+  hot?: string;
+  point: (stopId?: string) => void;
   collapsed: boolean;
   collapse: (collapsed: boolean) => void;
   select: (day: number) => void;
@@ -21,7 +24,7 @@ interface ScheduleProps {
 }
 
 export function AccountSchedule({
-  plan, page, day, ready, collapsed, collapse, select, pick, openSearch, exit, refresh, notice,
+  plan, page, day, ready, changed, hot, point, collapsed, collapse, select, pick, openSearch, exit, refresh, notice,
 }: ScheduleProps) {
   const current = page.days[day];
   const items = visits(plan, day);
@@ -63,8 +66,16 @@ export function AccountSchedule({
           const visit = current.stops[i];
           const leg = current.legs?.find((l) => l.fromStopId === stop.id);
           return (
-            <div key={stop.id}>
-              <div className={s.visit}>
+            <div key={stop.id} className={s.stop}>
+              {changed.has(stop.id) && (
+                <i key={visit.stopVersion} className={s.flash} aria-hidden="true" />
+              )}
+              <div
+                className={s.visit}
+                data-hot={hot === stop.id}
+                onMouseEnter={() => point(stop.id)}
+                onMouseLeave={() => point()}
+              >
                 <button onClick={() => pick(stop.id)}>
                   <Photo place={stop} />
                   <span>
@@ -83,9 +94,9 @@ export function AccountSchedule({
                   <Icon name="right" />
                 </button>
               </div>
-              {leg && (
+              {leg?.travelMin != null && (
                 <div className={s.leg}>
-                  {stop.mode} {leg.travelMin == null ? '시간 미정' : minutes(leg.travelMin)}
+                  {stop.mode} {minutes(leg.travelMin)}
                 </div>
               )}
             </div>
@@ -95,7 +106,6 @@ export function AccountSchedule({
         <button className={s.add} onClick={openSearch}>
           {ready ? '＋ 장소 추가' : '장소 둘러보기'}
         </button>
-        <small>계정 일정 · 버전 {page.meta.planRevision}</small>
       </div>
     </section>
   );

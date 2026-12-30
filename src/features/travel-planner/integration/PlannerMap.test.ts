@@ -57,6 +57,7 @@ it('matches the exact name and does not draw a route through an unknown location
   const pins: HTMLButtonElement[] = [];
   const removed = vi.fn(),
     line = vi.fn(),
+    hover = vi.fn(),
     select = vi.fn();
   vi.stubGlobal(
     'ResizeObserver',
@@ -97,7 +98,7 @@ it('matches the exact name and does not draw a route through an unknown location
   const position = await locate(a.name);
   expect(position).toEqual({ lat: 35, lng: 126 });
   const clear = drawRoute(
-    { relayout: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn() },
+    { relayout: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panTo: vi.fn() },
     document.createElement('div'),
     example,
     0,
@@ -108,9 +109,14 @@ it('matches the exact name and does not draw a route through an unknown location
     ],
     'pin',
     select,
+    hover,
+    new Set([a.day + ':' + a.id]),
   );
   expect(line).not.toHaveBeenCalled();
   expect(pins).toHaveLength(2);
+  expect(pins.map((pin) => 'enter' in pin.dataset)).toEqual([false, true]);
+  pins[1].dispatchEvent(new Event('mouseenter'));
+  expect(hover).toHaveBeenCalledWith(c.id);
   pins[1].click();
   expect(select).toHaveBeenCalledWith(c);
   clear();

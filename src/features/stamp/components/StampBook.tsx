@@ -26,9 +26,12 @@ const Root = styled.main`
   width: 100%;
   min-height: 100dvh;
   overflow-x: clip;
-  background: #ffffff;
+  background: var(--color-bg-app);
   color: ${TEXT};
   font-family: var(--font-ui);
+  /* Clears the shared floating header. */
+  padding-top: 68px;
+  @media (max-width: 767px) { padding: 0 0 calc(82px + env(safe-area-inset-bottom)); }
 
 
   .stamp-card-skeleton {
@@ -64,7 +67,7 @@ const Root = styled.main`
     [data-stamp-subtitle], [data-stamp-goal], [data-stamp-gift-detail], [data-stamp-divider] { display: none; }
     [data-stamp-count] { min-height: 38px; margin: 0; gap: 4px; align-self: center; align-items: center; white-space: nowrap; }
     [data-stamp-count] > button { height: 38px; }
-    [data-stamp-count] > * { font-size: 15px; color: #008747; }
+    [data-stamp-count] > * { font-size: 15px; color: var(--color-action-primary-text); }
     [data-stamp-count] > :last-child:not(:first-child) { margin-left: 5px; }
     [data-stamp-segments] { grid-column: 1 / -1; margin: 5px 0 19px; gap: 3px; }
     [data-stamp-segments] > * { height: 5px; }
