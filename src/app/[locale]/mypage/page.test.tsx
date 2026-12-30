@@ -129,7 +129,7 @@ describe('MyPage 닉네임 수정 및 검증 연동 (OnMaru-backend#640)', () =>
     vi.mocked(savedApi.listOdiiStories).mockRejectedValueOnce(new Error());
     vi.mocked(savedApi.listPlaces).mockRejectedValueOnce(new Error());
     render(<MyPage />);
-    await screen.findByText(/담은 소리와 북마크 목록/);
+    await screen.findByText(/담은 소리 · 북마크/);
     fireEvent.click(screen.getByText('다시 시도'));
     expect(await screen.findByText('다음 여행에 꺼내 볼 장소와 소리')).toBeTruthy();
   });
