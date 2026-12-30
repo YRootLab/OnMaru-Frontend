@@ -85,7 +85,7 @@ export default function DayScene() {
               key={frame + '-' + revision}
               style={
                 {
-                  animationDuration: index === 2 ? '4s' : 7000 / count + 'ms',
+                  animationDuration: index === 2 ? '3s' : 5250 / count + 'ms',
                   animationPlayState: playing ? 'running' : 'paused',
                   '--from': page / count,
                   '--to': (page + 1) / count,
