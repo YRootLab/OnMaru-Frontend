@@ -6,7 +6,6 @@ import { lightTheme } from '@/design-system/tokens';
 import {
   blank,
   conflicts,
-  dayColor,
   label,
   minutes,
   put,
@@ -16,7 +15,6 @@ import {
   visits,
   type Plan,
   type Stop,
-  type Place,
 } from '../domain/plan';
 import { savePlan, type PlannerServices } from '../application/planner';
 import { Sheet, Photo, Icon, transport, modes } from './Parts';
@@ -35,8 +33,6 @@ type Screen =
   | 'dates'
   | 'routes'
   | 'oni'
-  | 'nearby'
-  | 'place'
   | 'menu'
   | 'exclude'
   | 'excluded'
@@ -62,7 +58,6 @@ type Screen =
   | null;
 export default function Planner({
   initial,
-  catalog,
   services,
   api,
   loginHref,
@@ -71,7 +66,6 @@ export default function Planner({
   newTrip,
 }: {
   initial: Plan;
-  catalog: Place[];
   services: PlannerServices;
   api: PlannerApi;
   loginHref: string;
@@ -89,8 +83,6 @@ export default function Planner({
   const [insert, position] = useState<number>();
   const [removed, undo] = useState<{ stop: Stop; index: number }>();
   const [pending, setPending] = useState<Plan | undefined>(resume);
-  const [heat, setHeat] = useState(false);
-  const [live, setLive] = useState(false);
   const [preview, setPreview] = useState<Stop>();
   const [last, revert] = useState<{ plan: Plan; day: number; message: string }>();
   const [plans, load] = useState<Plan[]>([]);
@@ -138,8 +130,7 @@ export default function Planner({
     revert({
       plan,
       day: v.day,
-      message:
-        v.day === i ? v.name + ' 방문 순서를 바꿨어요' : v.name + ' · ' + (i + 1) + '일차로 옮겼어요',
+      message: v.day === i ? v.name + ' 방문 순서를 바꿨어요' : v.name + ' · ' + (i + 1) + '일차로 옮겼어요',
     });
     jump(i);
   }
@@ -155,11 +146,6 @@ export default function Planner({
     setPending(undefined);
     show('new');
   }
-  function switchMap() {
-    setLive(!live);
-    setHeat(false);
-    close();
-  }
   function library() {
     try {
       load(services.list());
@@ -173,8 +159,6 @@ export default function Planner({
     change(put(plan, v, editing || v.day !== day ? undefined : insert));
     jump(v.day);
   }
-  const sample = plan.id === initial.id;
-  const illustrated = sample && !live && current.every((v) => v.point);
   const other = preview && preview.day !== day;
   function grip(v: Stop, index: number, count: number) {
     if (preview?.id === v.id) {
@@ -196,7 +180,6 @@ export default function Planner({
       jump(last.day);
     }
   }
-  const layers = allDays ? [day + 1, day] : [day];
   const exitAccount = () => {
     if (planId) {
       const url = new URL(window.location.href);
@@ -229,13 +212,7 @@ export default function Planner({
             <button onClick={() => show('menu')}>여행 플래너</button>
             <button onClick={library}>내 플랜</button>
             <button className={s.people} aria-label="함께 여행하는 사람" onClick={() => show('team')}>
-              <span>나</span>
-              {plan.id === initial.id && (
-                <>
-                  <span>서</span>
-                  <span>민</span>
-                </>
-              )}
+              함께 편집
             </button>
             <button className={s.primary} onClick={() => show('review')}>
               <span>일정 </span>저장
@@ -341,6 +318,9 @@ export default function Planner({
                   <div className={s.emptyDay}>
                     <h2>{day === 0 ? '첫날' : day + 1 + '일차'}, 어디부터 갈까요?</h2>
                     <p>한옥이나 식당을 찾거나 지도에서 직접 골라요.</p>
+                    <button className={s.soft} onClick={createTrip}>
+                      공동 편집할 여행 만들기
+                    </button>
                   </div>
                 )}
                 {days.slice(day, plan.stops.length ? undefined : day + 1).map((i) => {
@@ -382,9 +362,7 @@ export default function Planner({
                                 <small>
                                   {overlap.has(v.id) ? '시간 겹침 · ' : ''}
                                   {v.category} · {minutes(v.duration)}
-                                  {v.cost > 0 && (
-                                    <b className={s.cost}>{v.cost.toLocaleString('ko-KR')}원</b>
-                                  )}
+                                  {v.cost > 0 && <b className={s.cost}>{v.cost.toLocaleString('ko-KR')}원</b>}
                                 </small>
                               </span>
                             </button>
@@ -487,72 +465,7 @@ export default function Planner({
               </div>
             </section>
             <section className={s.map} aria-label="여행 경로 지도">
-              {!illustrated ? (
-                <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} />
-              ) : (
-                layers.map((i) => {
-                  const items = visits(plan, i);
-                  return (
-                    <div key={i} className={s.layer} data-muted={i !== day} data-day={i}>
-                      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                        {items.map((v, k) => {
-                          const prev = items[k - 1]?.point;
-                          return prev && v.point ? (
-                            <line
-                              key={v.id}
-                              x1={prev[0]}
-                              y1={prev[1]}
-                              x2={v.point[0]}
-                              y2={v.point[1]}
-                              stroke={dayColor(plan, i)}
-                              strokeWidth="1.6"
-                              style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
-                              onClick={() => show('routes')}
-                              vectorEffect="non-scaling-stroke"
-                              strokeDasharray={i === day && i !== 1 ? undefined : '4 5'}
-                            />
-                          ) : null;
-                        })}
-                      </svg>
-                      {items.map(
-                        (v, k) =>
-                          v.point && (
-                            <button
-                              key={v.id}
-                              className={s.pin}
-                              style={{
-                                left: v.point[0] + '%',
-                                top: v.point[1] + '%',
-                                background:
-                                  i === 2
-                                    ? ['#d4df7b', '#ffd38b'][k % 2]
-                                    : ['#ffd38b', '#87dbc5', '#ffac97', '#b8b6fc', '#9cd7ff'][
-                                        (k + (i === 1 ? 3 : 0)) % 5
-                                      ],
-                              }}
-                              onClick={() => open(v, 'detail')}
-                            >
-                              {k + 1}
-                              <b data-left={v.point[0] < 40 || v.point[0] > 80}>{v.name}</b>
-                            </button>
-                          ),
-                      )}
-                    </div>
-                  );
-                })
-              )}
-              {illustrated && day === 0 && (
-                <div className={s.pointer}>
-                  <Icon name="cursor" />
-                  <span>서연</span>
-                </div>
-              )}
-              {heat && illustrated && (
-                <div className={s.heat}>
-                  <button onClick={() => setHeat(false)}>지도를 축소하면 주변 온기가 더 잘 보여요</button>
-                  <button onClick={() => setHeat(false)}>온기 끄기</button>
-                </div>
-              )}
+              <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} />
               <button
                 className={s.tools}
                 aria-expanded={screen === 'tools'}
@@ -566,48 +479,17 @@ export default function Planner({
               </button>
               {screen === 'tools' && (
                 <div className={s.toolbox}>
-                  {illustrated ? (
-                    <button
-                      onClick={() => {
-                        setHeat(!heat);
-                        close();
-                      }}
-                    >
-                      <Icon name="flame" />
-                      {heat ? '온기 끄기' : '온기 보기'}
-                    </button>
-                  ) : (
-                    <Link href="/map">
-                      <Icon name="flame" />
-                      지도마루 열기
-                    </Link>
-                  )}
-                  <button onClick={() => (illustrated ? show('nearby') : add(day))}>
+                  <Link href="/map">
+                    <Icon name="flame" />
+                    지도마루 열기
+                  </Link>
+                  <button onClick={() => add(day)}>
                     <Icon name="pin-near" />
                     주변 장소
                   </button>
                   <button onClick={() => add(day)}>
                     <Icon name="tool-search" />
                     관광지 검색
-                  </button>
-                  {sample && (
-                    <button onClick={switchMap}>
-                      <Icon name="location" />
-                      {live ? '예시 지도' : '실시간 지도'}
-                    </button>
-                  )}
-                </div>
-              )}
-              {screen === 'nearby' && (
-                <div className={s.near}>
-                  <button aria-label="닫기" onClick={close}>
-                    <Icon name="close" />
-                  </button>
-                  <strong>지도마루　/　주변 장소</strong>
-                  <h3>자만벽화마을</h3>
-                  <small>전주 한옥마을 인근　·　골목 산책</small>
-                  <button className={s.primary} onClick={() => show('place')}>
-                    이 플랜에 담기
                   </button>
                 </div>
               )}
@@ -648,7 +530,6 @@ export default function Planner({
               onHistory={() => show('history')}
               api={api}
               services={services}
-              catalog={catalog}
               day={day}
               close={close}
               choose={(p) => open(blank(p, day, current.slice(0, insert), crypto.randomUUID()), 'form')}
@@ -766,12 +647,7 @@ export default function Planner({
             <Sheet
               variant="compact"
               title={
-                day +
-                1 +
-                '일차　' +
-                label(plan.start, day) +
-                ' ' +
-                label(plan.start, day, true).split(' ')[1]
+                day + 1 + '일차　' + label(plan.start, day) + ' ' + label(plan.start, day, true).split(' ')[1]
               }
               close={close}
             >
@@ -868,11 +744,10 @@ export default function Planner({
               }}
             />
           )}
-          {(screen === 'history' || screen === 'oni' || screen === 'place') && (
+          {(screen === 'history' || screen === 'oni') && (
             <Oni
               plan={plan}
               day={day}
-              catalog={catalog}
               services={services}
               screen={screen}
               close={close}
@@ -892,11 +767,6 @@ export default function Planner({
               <button className={s.choice} onClick={() => show('routes')}>
                 이 구간을 지나는 일정
               </button>
-              {sample && (
-                <button className={s.choice} onClick={switchMap}>
-                  {live ? '예시 지도' : '실시간 지도'}
-                </button>
-              )}
               <button className={s.choice} onClick={() => add(day)}>
                 주변 장소
               </button>
@@ -926,14 +796,15 @@ export default function Planner({
           {screen === 'days' && <DayJump plan={plan} day={day} close={close} open={jump} />}
           {screen === 'team' && (
             <Sheet title="함께 여행하는 사람" close={close}>
-              <div className={s.choice}>나 · 여행을 만든 사람</div>
+              <button className={s.primary} onClick={createTrip}>
+                공동 편집할 여행 만들기
+              </button>
               <button className={s.choice} onClick={library}>
                 내 플랜
               </button>
               <button className={s.choice} onClick={() => show('menu')}>
                 여행 플래너 도구
               </button>
-              {plan.id === initial.id && <div className={s.choice}>서연 · 지민 (예시 동행)</div>}
               <p>이 브라우저에 저장한 일정은 공동 편집할 수 없어요. 계획표를 PDF로 저장해 공유하세요.</p>
               <button className={s.primary} onClick={() => show('week')}>
                 계획표 보기

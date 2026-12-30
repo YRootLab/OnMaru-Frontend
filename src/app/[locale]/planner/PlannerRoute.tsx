@@ -1,7 +1,7 @@
 'use client';
 import Planner from '@/features/travel-planner/presentation/Planner';
 import { services } from '@/features/travel-planner/infrastructure/browser';
-import type { Place, Plan } from '@/features/travel-planner/domain/plan';
+import type { Plan } from '@/features/travel-planner/domain/plan';
 import { plannerApi } from '@/features/planner/infrastructure/plannerApi';
 import { buildBackendKakaoLoginUrl } from '@/features/auth/api/kakaoAuth';
 export default function PlannerRoute({
@@ -11,7 +11,6 @@ export default function PlannerRoute({
   initial: Plan;
   resume?: Plan;
   newTrip?: boolean;
-  catalog: Place[];
   locale: string;
   planId?: string;
 }) {

@@ -57,12 +57,11 @@ function Calendar({
     </div>
   );
 }
-type View = 'oni' | 'history' | 'thread' | 'place' | 'today' | 'answer' | 'calendar';
+type View = 'oni' | 'history' | 'thread' | 'place' | 'today';
 type Props = {
   plan: Plan;
   day: number;
-  screen: 'oni' | 'history' | 'place';
-  catalog: Place[];
+  screen: 'oni' | 'history';
   services: PlannerServices;
   close: () => void;
   search: () => void;
@@ -84,61 +83,36 @@ function useExplorations(services: PlannerServices) {
   }
   return { recent, notice, load };
 }
-export function Oni({ screen, plan, day, catalog, services, apply, search, close }: Props) {
+export function Oni({ screen, plan, day, services, apply, search, close }: Props) {
   const [view, show] = useState<View>(screen);
-  const sample = plan.id === 'jeonju';
+
   const [text, type] = useState('');
-  const [checked, check] = useState([true, true]);
-  const [title, name] = useState('한옥마을 동쪽으로 걷기');
-  const [places, setPlaces] = useState([catalog[6], catalog[5], catalog[7]]);
-  const [place, pick] = useState(catalog[5]);
-  const [target, select] = useState(sample ? Math.min(2, plan.days - 1) : day);
+  const [title, name] = useState('');
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [place, pick] = useState<Place>();
+  const [target, select] = useState(day);
   const [start, arrive] = useState(600),
     [stay, duration] = useState(50);
   const [expand, toggle] = useState('');
   const [alert, notify] = useState('');
   const history = useExplorations(services);
-  const pair: Place[] = [
-    { ...catalog[5], category: '골목 산책', point: [29.7, 27.5] },
-    { ...catalog[7], photo: 3, category: '강변 정자', point: [63.1, 62.5] },
-  ];
-  const chosen = pair.filter((_, i) => checked[i]);
+
   const span =
     label(plan.start, 0) +
     ' – ' +
     (plan.start.slice(0, 7) === dateAt(plan.start, plan.days - 1).slice(0, 7)
       ? +dateAt(plan.start, plan.days - 1).slice(-2) + '일'
       : label(plan.start, plan.days - 1));
-  function insert(items: Place[], i: number, batch: boolean) {
-    const stops = items.map((p, n) => ({
-      ...blank(p, i, [], crypto.randomUUID()),
-      start: batch ? 600 + n * 60 : start,
-      duration: batch ? (p === pair[0] ? 50 : 30) : stay,
-    }));
-    const keep = plan.stops.filter(
-      (v) => !(v.id === 'sample-5' && v.day === i && items.some((p) => p.name === v.name)),
-    );
-    const updated = [...keep, ...stops].sort((a, b) => a.day - b.day || a.start - b.start);
-    apply(
-      { ...plan, stops: updated },
-      i,
-      items.length === 2 ? '두 곳을 추가했어요' : items[0].name + ' 추가했어요',
-    );
+  function insert(item: Place) {
+    const stop = { ...blank(item, target, [], crypto.randomUUID()), start, duration: stay };
+    const stops = [...plan.stops, stop].sort((a, b) => a.day - b.day || a.start - b.start);
+    apply({ ...plan, stops }, target, item.name + ' 추가했어요');
   }
-  function thread(second = false) {
-    name(second ? '전주에서 쉬어 갈 곳' : '한옥마을 동쪽으로 걷기');
-    setPlaces(second ? [catalog[10], catalog[11]] : [catalog[6], catalog[5], catalog[7]]);
-    show('thread');
-  }
-  const question = '가볍게 걷는 코스 추천해 줘';
-  if (view === 'oni' || view === 'answer') {
-    const answer = view === 'answer';
+  if (view === 'oni') {
     return (
       <Sheet variant="drawer" title="온이와 대화하기" close={close}>
         <div className={s.chatTop}>
-          <button onClick={() => (answer ? show('oni') : close())}>
-            {answer ? '〈  처음으로' : '닫기'}
-          </button>
+          <button onClick={close}>닫기</button>
           <button onClick={() => show('history')}>
             이전 대화 <Icon name="right" />
           </button>
@@ -146,126 +120,57 @@ export function Oni({ screen, plan, day, catalog, services, apply, search, close
         <div className={s.hero}>
           <Image src="/planner/oni.png" alt="온이" width={86} height={86} />
           <strong>{plan.title}</strong>
-          <h2>{answer ? '골목에서 강가까지' : '어떤 여행을 만들까요?'}</h2>
+          <h2>어떤 여행을 만들까요?</h2>
           <small>
             {span}　·　{plan.days}일간의 여행
           </small>
         </div>
-        {answer ? (
-          <>
-            <b className={s.bubble}>{question}</b>
-            <p>
-              벽화 골목을 걷고 강가에서 쉬어 가요.
-              <br />
-              가고 싶은 곳만 골라도 좋아요.
-            </p>
-            <div>
-              {pair.map((p, i) => (
-                <button
-                  className={s.suggestion}
-                  key={p.name}
-                  aria-pressed={checked[i]}
-                  onClick={() => check(checked.map((v, n) => (n === i ? !v : v)))}
-                >
-                  <span>
-                    {p.name}
-                    <small>
-                      {p.category}　·　{i ? 30 : 50}분
-                    </small>
-                  </span>
-                  <b>{checked[i] ? '✓' : '＋'}</b>
-                </button>
-              ))}
-            </div>
-            <small>
-              {chosen.length === 2
-                ? '두 곳　·　도보 10분 포함 1시간 30분'
-                : chosen.length
-                  ? '한 곳　·　' + (checked[0] ? 50 : 30) + '분'
-                  : '장소를 선택해 주세요.'}
-            </small>
-            <button className={s.primary} disabled={!chosen.length} onClick={() => show('calendar')}>
-              {chosen.length === 2 ? '두 곳' : '한 곳'} 추가할 날짜 선택
-            </button>
-            <small>선택한 장소와 시간만 일행에게 공유돼요.</small>
-            <button className={s.again} onClick={() => show('oni')}>
-              다시 물어보기
-            </button>
-          </>
-        ) : (
-          <>
-            <div className={s.prompts}>
-              {sample ? (
-                <>
-                  <button onClick={() => show('answer')}>
-                    {question}
-                    <Icon name="right" />
-                  </button>
-                  <button onClick={() => thread()}>
-                    한옥마을 동쪽으로 걷기
-                    <Icon name="right" />
-                  </button>
-                </>
-              ) : (
-                <Link href="/journey">
-                  온이와 여행 계획하기
-                  <Icon name="right" />
-                </Link>
-              )}
-              <button onClick={() => show('today')}>
-                오늘 일정과 출발 알림 보기
-                <Icon name="right" />
-              </button>
-            </div>
-            <form
-              className={s.ask}
-              onSubmit={(e) => {
-                e.preventDefault();
-                e.currentTarget.querySelector('a')?.click();
-              }}
-            >
-              <input
-                value={text}
-                onChange={(e) => type(e.target.value)}
-                placeholder="온이에게 물어보세요"
-                maxLength={500}
-              />
-              <Link
-                aria-label="온이에게 보내기"
-                href={{ pathname: '/journey', query: { query: text.trim() } }}
-                target="_blank"
-                rel="noopener"
-              >
-                <Icon name="send-oni" />
-              </Link>
-            </form>
-          </>
-        )}
+
+        <div className={s.prompts}>
+          <Link href="/journey">
+            온이와 여행 계획하기
+            <Icon name="right" />
+          </Link>
+
+          <button onClick={() => show('today')}>
+            선택한 날의 일정과 출발 알림 보기
+            <Icon name="right" />
+          </button>
+        </div>
+        <form
+          className={s.ask}
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.currentTarget.querySelector('a')?.click();
+          }}
+        >
+          <input
+            value={text}
+            onChange={(e) => type(e.target.value)}
+            placeholder="온이에게 물어보세요"
+            maxLength={500}
+          />
+          <Link
+            aria-label="온이에게 보내기"
+            href={{ pathname: '/journey', query: { query: text.trim() } }}
+            target="_blank"
+            rel="noopener"
+          >
+            <Icon name="send-oni" />
+          </Link>
+        </form>
       </Sheet>
     );
   }
-  if (view === 'calendar')
-    return (
-      <Sheet variant="calendar" title="어느 날에 담을까요?" close={close}>
-        <button className={s.recommend} onClick={() => show('answer')}>
-          〈　추천
-        </button>
-        <h2>어느 날에 담을까요?</h2>
-        <small>
-          {plan.title}　·　{span}
-        </small>
-        <Calendar plan={plan} choose={(i) => insert(chosen, i, true)} />
-        <small>여행 기간 안에서 날짜를 선택하면 일정에 담겨요.</small>
-      </Sheet>
-    );
+
   if (view === 'today') {
     const [first, next] = visits(plan, day);
     return (
-      <Sheet variant="compact" title={'오늘의 여정　·　' + label(plan.start, day)} close={close}>
+      <Sheet variant="compact" title={'선택한 날의 여정　·　' + label(plan.start, day)} close={close}>
         {first ? (
           <>
             <div className={s.soft}>
-              {time(first.start + Math.min(first.duration, 15))}　{first.name}에서 머물 시간이에요
+              {time(first.start)}　{first.name} 방문
             </div>
             {next && (
               <p>
@@ -310,7 +215,7 @@ export function Oni({ screen, plan, day, catalog, services, apply, search, close
     );
   }
   if (view === 'history') {
-    const has = sample || history.recent.length > 0;
+    const has = history.recent.length > 0;
     return (
       <Sheet title="내 탐색 기록" close={close}>
         <div className={s.records}>
@@ -333,16 +238,6 @@ export function Oni({ screen, plan, day, catalog, services, apply, search, close
             </>
           ) : (
             <>
-              {sample &&
-                ['한옥마을 동쪽으로 걷기', '전주에서 쉬어 갈 곳'].map((t, i) => (
-                  <button className={s.row} key={t} onClick={() => thread(!!i)}>
-                    <span>
-                      {t}
-                      <small>추천 장소 {3 - i}곳</small>
-                    </span>
-                    <Icon name="next-green" />
-                  </button>
-                ))}
               {history.recent.map((item) => (
                 <button
                   className={s.row}
@@ -374,12 +269,7 @@ export function Oni({ screen, plan, day, catalog, services, apply, search, close
     return (
       <Sheet title="대화 속 장소" close={() => show('history')}>
         <h2 className={s.thread}>{title}</h2>
-        {sample && title === '한옥마을 동쪽으로 걷기' && (
-          <>
-            <p>“산책하면서 사진도 찍고 싶어.”</p>
-            <strong>향교에서 벽화마을을 거쳐 한벽당까지 어때요?</strong>
-          </>
-        )}
+
         <div className={s.threadPlaces}>
           {places.map((p, i) => (
             <button
@@ -395,17 +285,15 @@ export function Oni({ screen, plan, day, catalog, services, apply, search, close
             </button>
           ))}
         </div>
-        <small style={{ textAlign: 'center' }}>장소만 동행에게 공유돼요.</small>
+        <small style={{ textAlign: 'center' }}>선택한 장소를 이 브라우저의 일정에 담을 수 있어요.</small>
       </Sheet>
     );
+  if (!place) return null;
   return (
-    <Sheet
-      title="일정에 담기"
-      close={() => (expand ? toggle('') : screen === 'place' ? close() : show('thread'))}
-    >
+    <Sheet title="일정에 담기" close={() => (expand ? toggle('') : show('thread'))}>
       <div className={s.when}>
         <h2>{place.name}</h2>
-        <small>산책　·　온이의 추천</small>
+        <small>{place.category}</small>
         <button onClick={() => toggle(expand === 'date' ? '' : 'date')}>
           방문 날짜
           <b>
@@ -458,11 +346,7 @@ export function Oni({ screen, plan, day, catalog, services, apply, search, close
         )}
       </div>
       {expand !== 'date' && (
-        <button
-          className={s.primary}
-          style={{ marginTop: 'auto' }}
-          onClick={() => insert([place], target, false)}
-        >
+        <button className={s.primary} style={{ marginTop: 'auto' }} onClick={() => insert(place)}>
           {target + 1}일차에 추가
         </button>
       )}
