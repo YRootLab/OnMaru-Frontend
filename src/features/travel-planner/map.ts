@@ -8,3 +8,4 @@ import type { Stop } from './domain/plan';
 export { drawRoute, initialize } from './infrastructure/map';
 export const resolveStops = (stops: Stop[]) => locateStops(stops, locate);
 export { bindMapCursors } from './infrastructure/mapCursors';
+export { drawWarmth, loadWarmth } from './infrastructure/warmth';
