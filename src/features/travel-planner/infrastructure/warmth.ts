@@ -72,20 +72,19 @@ export async function loadWarmth({ sw, ne, wide }: ReturnType<typeof warmthView>
   return (await Promise.all([...regions].map((code) => feed(code!)))).flat();
 }
 
-/** Puts one element per spot on the map. The caller renders the bubbles into them. */
-export function placeWarmth(map: KakaoMap, spots: WarmthSpot[]) {
+/** Puts the rendered bubbles on the map. Kakao measures them here, so they must not be empty. */
+export function placeWarmth(map: KakaoMap, bubbles: { spot: WarmthSpot; host: HTMLElement }[]) {
   const maps = window.kakao.maps;
-  const hosts = spots.map(() => document.createElement('div'));
-  const overlays = spots.map(
-    (spot, index) =>
+  const overlays = bubbles.map(
+    ({ spot, host }) =>
       new maps.CustomOverlay({
         map,
         position: new maps.LatLng(spot.lat, spot.lng),
-        content: hosts[index],
+        content: host,
         clickable: true,
         yAnchor: 1,
         zIndex: 1,
       }),
   );
-  return { hosts, clear: () => overlays.forEach((overlay) => overlay.setMap(null)) };
+  return () => overlays.forEach((overlay) => overlay.setMap(null));
 }
