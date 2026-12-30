@@ -14,7 +14,7 @@ env:
   NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
 
 jobs:
-  빌드-크기-검사:
+  build-size:
     name: 빌드 크기 회귀 검사
     runs-on: ubuntu-latest
     permissions:
@@ -65,7 +65,7 @@ jobs:
               body: `📈 빌드 크기 분석:\n\n- 총 빌드: **${buildSize}**\n- JavaScript: **${jsSize}**\n\n⚠️ 예상치 못한 크기 증가 여부를 확인하세요.`
             })
 
-  메모리-검사:
+  memory-check:
     name: 메모리 사용량 검사
     runs-on: ubuntu-latest
     steps:
