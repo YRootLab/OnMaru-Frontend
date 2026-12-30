@@ -221,3 +221,5 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 ## Actions 릴리스 검증 완료
 - #634와 #635에서 작업 ID 9개를 수정했다. 초안 생성 뒤 PR 댓글 권한 문제는 #640과 #642에서 실행 요약 링크로 해결했다.
 - master 54a567d3에서 [릴리스 초안 작업](https://github.com/YRootLab/OnMaru-Frontend/actions/runs/52695313973)이 성공했다. 기존 날짜의 초안은 덮어쓰지 않는다. 이슈 자동 라벨은 실제 이슈 이벤트 발생 시 확인한다.
+
+2026-12-30 fix/planner-place-lookup | 성심당 카카오 SDK 실조회 15건. 검색 버튼으로 지점 선택 후 custom.point 전달. 운영 저장은 WS 복구 후 검증.
