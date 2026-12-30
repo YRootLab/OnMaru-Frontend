@@ -321,3 +321,26 @@ export const Actions = styled.div`
     }
   }
 `;
+
+export const Recovery = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 16px 0 8px;
+  color: #56595e;
+  font-size: 14px;
+  line-height: 1.6;
+  button {
+    min-height: 40px;
+    padding: 0 4px;
+    background: transparent;
+    border: 0;
+    color: #242424;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    &:disabled { color: #686868; text-decoration: none; cursor: default; }
+  }
+`;
