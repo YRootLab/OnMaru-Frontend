@@ -283,3 +283,51 @@ describe('api contract foundation', () => {
     });
   });
 });
+
+it('renews stale CSRF once for concurrent callers after a long idle tab', async () => {
+  const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+  try {
+    const fetcher = vi.fn(async () => Response.json({ token: 't', headerName: 'X-CSRF-TOKEN' }));
+    const provider = createCsrfTokenProvider(fetcher, '/api/v1');
+    await provider.getToken();
+    now.mockReturnValue(24 * 60000);
+    await provider.getToken();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(31 * 60000);
+    await Promise.all([provider.getToken(), provider.getToken()]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  } finally {
+    now.mockRestore();
+  }
+});
+
+it('replays an exploration with a fresh CSRF header after CSRF_INVALID', async () => {
+  let issued = 0;
+  const headers: (string | null)[] = [];
+  const fetcher = async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (String(url).endsWith('/auth/csrf')) {
+      return Response.json({ token: 't' + ++issued, headerName: 'X-CSRF-TOKEN' });
+    }
+    headers.push(new Headers(init?.headers).get('X-CSRF-TOKEN'));
+    return headers.length === 1
+      ? Response.json({ code: 'CSRF_INVALID' }, { status: 403 })
+      : Response.json({ runId: 'r' });
+  };
+  resetApiClientForTests({ baseUrl: 'https://api.onmaru.test', fetcher });
+  await expect(apiRequest('/explorations', { method: 'POST', csrf: true, retry: false }))
+    .resolves.toEqual({ runId: 'r' });
+  expect(headers).toEqual(['t1', 't2']);
+});
+
+it('ignores delayed rejections of a superseded token during and after renewal', async () => {
+  const fetcher = vi.fn(async () => Response.json({ token: 't', headerName: 'X-CSRF-TOKEN' }));
+  const provider = createCsrfTokenProvider(fetcher, '/api/v1');
+  const stale = await provider.getToken();
+  provider.reset(stale);
+  const pending = provider.getToken();
+  provider.reset(stale);
+  expect(await provider.getToken()).toBe(await pending);
+  provider.reset(stale);
+  expect(await provider.getToken()).toBe(await pending);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

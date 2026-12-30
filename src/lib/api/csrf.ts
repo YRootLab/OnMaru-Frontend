@@ -17,6 +17,9 @@ function isCsrfToken(value: unknown): value is CsrfToken {
 }
 
 export function createCsrfTokenProvider(fetcher: typeof fetch, baseUrl: string) {
+  // 서버 쿠키 수명 30분보다 일찍 갱신한다.
+  const ttlMs = 25 * 60_000;
+  let expiresAt = 0;
   let cachedToken: CsrfToken | null = null;
   let pending: Promise<CsrfToken> | null = null;
 
@@ -41,14 +44,16 @@ export function createCsrfTokenProvider(fetcher: typeof fetch, baseUrl: string) 
 
   return {
     async getToken(): Promise<CsrfToken> {
-      if (cachedToken) return cachedToken;
+      if (cachedToken && Date.now() < expiresAt) return cachedToken;
       if (!pending) {
+        const startedAt = Date.now();
         const request = load();
         pending = request;
         void request.then(
           (token) => {
             if (pending !== request) return;
             cachedToken = token;
+            expiresAt = startedAt + ttlMs;
             pending = null;
           },
           () => {
@@ -58,7 +63,9 @@ export function createCsrfTokenProvider(fetcher: typeof fetch, baseUrl: string) 
       }
       return pending;
     },
-    reset(): void {
+    reset(rejected?: CsrfToken): void {
+      // 늦게 도착한 403이 이미 시작된 갱신이나 새 토큰을 지우지 않도록 한다.
+      if (rejected && (pending || rejected !== cachedToken)) return;
       cachedToken = null;
       pending = null;
     },

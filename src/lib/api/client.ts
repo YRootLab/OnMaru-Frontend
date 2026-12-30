@@ -185,7 +185,7 @@ async function handleUnauthorized(): Promise<void> {
           return;
         }
         if (res.status === 403 && data.code === 'CSRF_INVALID' && csrfAttempt === 0) {
-          csrfProvider.reset();
+          csrfProvider.reset(csrf);
           continue;
         }
         throw new Error('Refresh failed');
@@ -277,9 +277,10 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     if (options.idempotencyKey) {
       headers['Idempotency-Key'] = options.idempotencyKey;
     }
+    let csrf: Awaited<ReturnType<typeof csrfProvider.getToken>> | undefined;
     try {
       if (options.csrf) {
-        const csrf = await csrfProvider.getToken().catch(() => {
+        csrf = await csrfProvider.getToken().catch(() => {
           throw normalizeApiError(503, { code: 'CSRF_TOKEN_UNAVAILABLE' });
         });
         headers[csrf.headerName] = csrf.token;
@@ -313,8 +314,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
       if (!response.ok) {
         const error = normalizeApiError(response.status, payload, response.headers, text);
-        if (response.status === 403 && error.code === 'CSRF_INVALID' && options.csrf) {
-          csrfProvider.reset();
+        if (response.status === 403 && error.code === 'CSRF_INVALID' && csrf) {
+          csrfProvider.reset(csrf);
           if (!csrfRecoveryAttempted) {
             csrfRecoveryAttempted = true;
             continue;
