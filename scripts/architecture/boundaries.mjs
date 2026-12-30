@@ -76,6 +76,7 @@ const publicContracts = new Set([
   "src/features/stamp/public/server.ts",
   "src/features/travel-planner/public/editor.ts",
   "src/features/travel-planner/public/invitation.ts",
+  "src/features/travel-planner/public/journal.ts",
   "src/features/visit-review/public/forms.ts",
 ]);
 

@@ -25,6 +25,8 @@ import { useProfileEditor } from './useProfileEditor';
 import { ProfileSidebar, useProfileSidebar } from './ProfileSidebar';
 import { SavedJourneys, SavedExplorations } from './SavedJourneys';
 import { RecordNotice } from './RecordNotice';
+import { StampProvider } from './StampPreview';
+import { DiaryStrip, TravelNotes } from './TravelNotes';
 import { CollectionGrid } from './CollectionGrid';
 import { CollectionStart } from './EmptyState';
 import { SavedSounds, SavedPlaces } from './SavedPlacesAndSounds';
@@ -105,7 +107,7 @@ export default function MyPage() {
         </HeaderDescription>
       </PageHeader>
 
-      <MainGrid>
+      <StampProvider key={user.id}><MainGrid>
         <ProfileSidebar
           user={user} theme={theme} editor={editor} assets={assets} sidebar={sidebar}
           logout={logout} deleteAccount={deleteAccount}
@@ -113,7 +115,7 @@ export default function MyPage() {
         />
 
         <ActivityContent {...collections} activeTab={activeTab} setActiveTab={setActiveTab} />
-      </MainGrid>
+      </MainGrid></StampProvider>
     </PageContainer>
   );
 }
@@ -208,6 +210,7 @@ const ActivityContent = memo(function ActivityContent({
       ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
       {activeTab === 'ALL' && noCollections && sounds === 'ready' && places === 'ready' && <CollectionStart theme={theme} />}
 
+      {activeTab === 'ALL' && <DiaryStrip />}
       {/* 전체 탭의 분류별 미리보기 */}
       {activeTab === 'ALL' && !noCollections && <CollectionGrid groups={[
         { title: '북마크한 장소', open: () => showAll('BOOKMARK'),
@@ -236,7 +239,12 @@ const ActivityContent = memo(function ActivityContent({
           ...myWarmths.map(w => ({ id: 'w'+w.id, title: w.placeName, detail: w.text, time: w.createdAt })),
         ].sort((a,b) => new Date(b.time).getTime() - new Date(a.time).getTime()) },
       ]} />}
-      {activeTab === 'TIMELINE' && (
+      {activeTab === 'ALL' && <TravelNotes
+        places={bookmarks.map(p => [p.name, p.addr].join(' '))}
+        sounds={savedSounds.map(s => s.title)}
+        ready={places === 'ready' && sounds === 'ready'}
+      />}
+      {activeTab === 'TIMELINE'  && (
         <MonthlyTimeline />
       )}
 

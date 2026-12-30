@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { Link } from '@/i18n/navigation';
 import { readStampBook, type StampBookResponse } from '@/features/stamp/public/activity';
@@ -85,7 +85,7 @@ const Album = styled.section`
   }
 `;
 
-export function StampPreview() {
+function useBook() {
   const [book, setBook] = useState<StampBookResponse>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
@@ -101,6 +101,21 @@ export function StampPreview() {
       });
     return () => controller.abort();
   }, [attempt]);
+  return { book, failed, retry, setFailed };
+}
+
+const StampContext = createContext<ReturnType<typeof useBook> | null>(null);
+export function StampProvider({ children }: { children: ReactNode }) {
+  return <StampContext.Provider value={useBook()}>{children}</StampContext.Provider>;
+}
+export function useProfileStamps() {
+  const state = useContext(StampContext);
+  if (!state) throw Error('Missing stamp provider');
+  return state;
+}
+
+export function StampPreview() {
+  const { book, failed, retry, setFailed } = useProfileStamps();
   const recent = book?.stamps
     .filter((s) => s.collected)
     .sort((a, b) => (Date.parse(b.collectedAt || '') || 0) - (Date.parse(a.collectedAt || '') || 0))
@@ -113,18 +128,21 @@ export function StampPreview() {
         <span>전체 보기 →</span>
       </Link>
       {failed ? (
-        <div role="alert" style={{display:'flex', gap:10, alignItems:'center'}}>
-          <img src="/images/journey/oni-search-cutout.webp" alt="" style={{width:42, height:'auto', margin:0}} />
-          <div>온이가 도장을 찾지 못했어요.<br />{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setFailed(false);
-              retry((n) => n + 1);
-            }}
-          >
-            도장 다시 불러오기
-          </button></div>
+        <div role="alert" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <img src="/images/journey/oni-search-cutout.webp" alt="" style={{ width: 42, height: 'auto', margin: 0 }} />
+          <div>
+            온이가 도장을 찾지 못했어요.
+            <br />{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false);
+                retry((n) => n + 1);
+              }}
+            >
+              도장 다시 불러오기
+            </button>
+          </div>
         </div>
       ) : !book ? (
         <p role="status">도장을 불러오고 있어요.</p>

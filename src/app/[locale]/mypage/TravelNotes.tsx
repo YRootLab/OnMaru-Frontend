@@ -1,0 +1,191 @@
+import { useState } from 'react';
+import { Link } from '@/i18n/navigation';
+import { Artwork, useLatestDiary } from '@/features/travel-planner/public/journal';
+import { KOREA_REGION_PATHS, KOREA_MAP_VIEWBOX } from '@/shared/data/koreaMapPaths';
+import { compactStampName } from '@/features/stamp/public/artwork';
+import { useProfileStamps } from './StampPreview';
+import s from './TravelNotes.module.css';
+
+export function DiaryStrip() {
+  const { data, error, retry } = useLatestDiary();
+  const [index, turn] = useState(0);
+  const [expanded, expand] = useState(false);
+  if (error)
+    return (
+      <div className={s.note}>
+        여행 일기를 열지 못했어요. <button onClick={retry}>일기 다시 불러오기</button>
+      </div>
+    );
+  if (data === undefined)
+    return (
+      <div className={s.note} role="status">
+        여행 일기를 펼치고 있어요.
+      </div>
+    );
+  if (!data)
+    return (
+      <Link href="/planner" className={s.note}>
+        여행 플래너에서 첫 일기 남기기 →
+      </Link>
+    );
+  const page = data.pages[index];
+  return (
+    <section className={s.diary} aria-label="여행 일기">
+      <div className={s.art}>
+        <Artwork key={data.jobId + index} jobId={data.jobId} page={index} art={page} />
+      </div>
+      <div className={s.writing}>
+        <small>여행 일기　·　{data.trip.startDate.replaceAll('-', '. ')}</small>
+        <div aria-live="polite">
+          <h2>{page.title}</h2>
+          <p className={expanded ? '' : s.excerpt}>{page.body}</p>
+        </div>
+        <footer>
+          <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
+            {expanded ? '접기' : '일기 펼치기'}
+          </button>
+          {data.pages.length > 1 && (
+            <span>
+              <button aria-label="이전 장" disabled={!index} onClick={() => turn(index - 1)}>
+                ←
+              </button>
+              {index + 1} / {data.pages.length}
+              <button aria-label="다음 장" disabled={index === data.pages.length - 1} onClick={() => turn(index + 1)}>
+                →
+              </button>
+            </span>
+          )}
+        </footer>
+      </div>
+    </section>
+  );
+}
+
+const region: Record<string, string> = {
+  stamp_bukchon: 'seoul',
+  stamp_eunpyeong: 'seoul',
+  stamp_hwaseong: 'seoul',
+  stamp_gangneung: 'gangwon',
+  stamp_oeam: 'chungnam',
+  stamp_jeonju: 'jeonbuk',
+  stamp_unjoru: 'jeonnam',
+  stamp_andong: 'gyeongbuk',
+  stamp_yangdong: 'gyeongbuk',
+  stamp_jeju_seongup: 'jeju',
+};
+const topics = [
+  ['한옥 산책', /한옥|고택|한옥마을/],
+  ['궁궐과 유산', /궁궐|경복궁|창덕궁|향교|서원|문화재|사찰/],
+  ['자연 속 쉼', /정원|후원|숲|바다|수목원|호수/],
+  ['동네의 맛', /시장|카페|찻집|맛집|반과|음식/],
+] as const;
+export function interests(places: string[], sounds: string[]) {
+  return topics
+    .map(([name, match]) => ({ name, count: [...places, ...sounds].filter((t) => match.test(t)).length }))
+    .filter((t) => t.count)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+}
+export function TravelNotes({ places, sounds, ready }: { places: string[]; sounds: string[]; ready: boolean }) {
+  const { book } = useProfileStamps();
+  const stamps =
+    book?.stamps
+      .filter((t) => t.collected && t.triggerPlaceId && region[t.code])
+      .sort((a, b) => Date.parse(b.collectedAt || '') - Date.parse(a.collectedAt || '')) ?? [];
+  const visited = new Set(stamps.map((t) => region[t.code]));
+  const [selected, set] = useState('');
+  const active = visited.has(selected) ? selected : region[stamps[0]?.code];
+  const tags = interests(places, sounds);
+  return (
+    <div className={s.notes}>
+      {book && (
+        <section>
+          <h2>나의 한옥 발자취</h2>
+          <div className={s.atlas}>
+            <svg viewBox={KOREA_MAP_VIEWBOX} aria-label="방문 도장 지도" role="img">
+              {KOREA_REGION_PATHS.map((r) => (
+                <g
+                  key={r.id}
+                  onClick={() => visited.has(r.id) && set(r.id)}
+                  style={{ cursor: visited.has(r.id) ? 'pointer' : 'default' }}
+                >
+                  <path
+                    d={r.d}
+                    fill={active === r.id ? '#ff893c' : visited.has(r.id) ? '#ffc89e' : '#dce5de'}
+                    stroke="white"
+                    strokeWidth="5"
+                  />
+                  {visited.has(r.id) && (
+                    <circle cx={r.centroid.x} cy={r.centroid.y} r="16" stroke="white" strokeWidth="7" fill="#543a28" />
+                  )}
+                  <title>{r.label}</title>
+                </g>
+              ))}
+            </svg>
+            <div>
+              {visited.size ? (
+                Array.from(visited).map((id) => (
+                  <button key={id} aria-pressed={id === active} onClick={() => set(id)}>
+                    {KOREA_REGION_PATHS.find((r) => r.id === id)?.shortLabel}
+                  </button>
+                ))
+              ) : (
+                <Link href="/stamps">첫 방문 도장 찍기 →</Link>
+              )}
+            </div>
+          </div>
+          <div aria-live="polite">
+            {stamps
+              .filter((t) => region[t.code] === active)
+              .map((t) => (
+                <Link
+                  className={s.visit}
+                  key={t.code}
+                  href={'/map?mode=info&id=' + encodeURIComponent(t.triggerPlaceId!)}
+                >
+                  {compactStampName(t.code, t.name)}
+                  <small>
+                    {t.collectedAt && new Date(t.collectedAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}{' '}
+                    ↗
+                  </small>
+                </Link>
+              ))}
+          </div>
+        </section>
+      )}
+      {ready && (
+        <section className={s.taste}>
+          <h2>나의 여행 취향</h2>
+          <small>
+            북마크 {places.length}곳 · 담은 소리 {sounds.length}편 기준
+          </small>
+          {tags.length ? (
+            <>
+              <h3>
+                {tags[0].name}에<br />
+                마음이 가는 요즘
+              </h3>
+              {tags.map((t) => (
+                <div className={s.bar} key={t.name}>
+                  {t.name}
+                  <i style={{ width: (100 * t.count) / tags[0].count + '%' }} />
+                  <small>{t.count}건</small>
+                </div>
+              ))}
+              <Link
+                href={
+                  '/journey?query=' +
+                  encodeURIComponent(tags.map((t) => t.name).join(', ') + '을 즐길 수 있는 여행지를 추천해 줘')
+                }
+              >
+                이 취향으로 여정 찾기 →
+              </Link>
+            </>
+          ) : (
+            <p>마음에 드는 장소와 소리를 담으면 자주 고른 주제를 보여드려요.</p>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

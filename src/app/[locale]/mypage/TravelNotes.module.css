@@ -1,0 +1,178 @@
+.diary,
+.notes,
+.note {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.diary {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  background: #e9c58318;
+  border-radius: 16px;
+  overflow: hidden;
+  align-items: start;
+}
+.art {
+  position: relative;
+  min-height: 232px;
+  align-self: stretch;
+}
+.art > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.writing {
+  padding: 23px 26px 10px;
+  min-width: 0;
+}
+.diary h2,
+.taste h3 {
+  font:
+    700 23px/1.45 'Noto Serif KR',
+    serif;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+.diary p {
+  white-space: pre-line;
+  margin: 0 0 10px;
+}
+.excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.diary footer,
+.visit,
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.diary footer {
+  border-top: 1px solid #95805930;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.diary button,
+.note button,
+.atlas button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.diary button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.note {
+  padding: 12px 0;
+  border-bottom: 1px solid #8883;
+}
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 22px;
+}
+.notes section {
+  padding: 20px 22px;
+  border-top: 1px solid #8883;
+}
+.notes h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.notes a,
+.note {
+  color: inherit;
+  text-decoration: none;
+}
+.notes small,
+.diary small {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.atlas {
+  display: grid;
+  grid-template-columns: 60% 1fr;
+  align-items: center;
+}
+.atlas svg {
+  width: 100%;
+}
+.atlas button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0 10px;
+}
+.atlas button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 #ff893c;
+  background: #ff883314;
+}
+.visit {
+  min-height: 44px;
+  border-top: 1px solid #8882;
+}
+.taste {
+  background: linear-gradient(150deg, #88aa9616, transparent);
+}
+.taste h3 {
+  margin: 22px 0;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 90px 1fr 35px;
+  gap: 10px;
+  margin: 9px 0;
+  font-size: 13px;
+}
+.bar i {
+  height: 5px;
+  background: #83a597;
+  border-radius: 4px;
+}
+.bar:first-of-type i {
+  background: #ff893c;
+}
+.taste a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-weight: 700;
+}
+.notes a:hover,
+.note:hover,
+.diary button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .diary,
+  .notes {
+    grid-template-columns: 1fr;
+  }
+  .art {
+    min-height: 0;
+    aspect-ratio: 1.8;
+  }
+  .writing {
+    padding: 16px;
+  }
+  .notes section {
+    padding: 16px 8px;
+  }
+}
