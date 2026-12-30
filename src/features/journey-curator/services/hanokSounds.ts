@@ -2,10 +2,14 @@ import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { apiRequest } from '@/shared/api';
 import { homeRepository, type PopularSound } from '../api/homeApi';
 
+export function soundEpisodeTitle(item: PopularSound): string {
+  return item.story?.audioTitle?.trim() || item.audioTitle?.trim() || item.story?.title || item.title;
+}
+
 export function selectHanokSounds(items: PopularSound[]) {
   const titles = new Set<string>();
   return items.filter(item => {
-    const title = (item.story?.audioTitle || item.audioTitle || item.story?.title || item.title)?.trim();
+    const title = soundEpisodeTitle(item).trim();
     if (!title || !/한옥|고택|종택|전통\s*가옥|양반\s*가옥|기와집|초가집|hanok|historic house|traditional (?:house|home)|heritage/i.test(title)) return false;
     if (titles.has(title)) return false;
     titles.add(title);

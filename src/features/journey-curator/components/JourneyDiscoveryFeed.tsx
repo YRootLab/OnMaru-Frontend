@@ -2,7 +2,7 @@
 
 import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -12,6 +12,7 @@ import { useFreshItemIds } from '../presentation/hooks/useFreshItemIds';
 import { useRouter } from '@/i18n/navigation';
 import { useHomeJourney } from './useHomeJourney';
 import { useCourseCategories, useCuratedCourses, useFestivals, useLatestReviews, usePopularRegions, usePopularSounds } from '../hooks/useHomeData';
+import { soundEpisodeTitle } from '../services/hanokSounds';
 import { selectHomeFeaturedCourses } from '../services/homeCourseSelection';
 import { useAuthSessionStore, hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/public/session';
 import HomeReviewLetters from './HomeReviewLetters';
@@ -881,7 +882,6 @@ function CourseSection() {
 }
 
 function SoundSection() {
-  const locale = useLocale();
   const t = useTranslations('home');
   const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
   const userId = useAuthSessionStore(s => s.user?.id);
@@ -891,10 +891,7 @@ function SoundSection() {
   const status = useSorimaruAudioStore(s => s.soundStatus);
   useEffect(() => { if (userId) void hydrate(); }, [userId, hydrate]);
 
-  const soundTitle = (sound: (typeof popularSounds)[number]) =>
-    locale === 'en'
-      ? sound.story?.title?.trim() || sound.title
-      : sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
+  const soundTitle = soundEpisodeTitle;
   const uniqueSounds = popularSounds;
   const ranked = uniqueSounds.some(sound => (sound.score ?? 0) > 0);
   if (!soundsLoading && !soundsFailed && !uniqueSounds.length) return null;
