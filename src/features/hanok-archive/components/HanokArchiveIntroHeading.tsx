@@ -25,11 +25,15 @@ const Lead = styled.p`
 `;
 
 const Title = styled.h1`
+  --section-heading-size: clamp(24px,3.2vw,36px);
   width: fit-content;
   margin: 0 0 14px;
-  color: ${meok[900]};
+  background-image: linear-gradient(to right, #211e19, #403b35, #6a6158);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
   font-family: ${fontFamily.sans};
-  font-size: ${typographyRole.sectionTitle.fontSize};
+  font-size: var(--section-heading-size);
   font-weight: ${typographyRole.sectionTitle.fontWeight};
   letter-spacing: ${typographyRole.sectionTitle.letterSpacing};
   line-height: ${typographyRole.sectionTitle.lineHeight};
@@ -37,7 +41,7 @@ const Title = styled.h1`
   word-break: keep-all;
 
   [data-theme='dark'] & {
-    color: #ffffff;
+    background-image: linear-gradient(to right, #ffffff, #d9d9d7, #b0b8c1);
   }
 `;
 
