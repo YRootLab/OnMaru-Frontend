@@ -18,7 +18,12 @@ afterEach(() => {
 
 it('keeps partial empty search usable without adding anything before confirmation', async () => {
   const search = vi.fn().mockResolvedValue({ items: [], coverage: 'PARTIAL', hasMore: false });
-  const props = { api: { search } as unknown as Planner, query: '경기전', choose: vi.fn(), createCustom: vi.fn() };
+  const props = {
+    api: { search } as unknown as Planner,
+    query: '경기전',
+    choose: vi.fn(),
+    createCustom: vi.fn(),
+  };
   const view = render(<CatalogResults {...props} readOnly />);
   const add = await screen.findByRole('button', { name: '입력한 이름으로 직접 추가' });
   expect(screen.getByText(/온마루가 제공하는 장소 목록/)).toBeTruthy();
@@ -43,4 +48,54 @@ it('keeps live results browseable while disconnected and preserves the original 
   view.rerender(<CatalogResults {...props} />);
   fireEvent.click(item);
   expect(props.choose).toHaveBeenCalledWith(place);
+});
+
+it('selects a specific branch with its coordinates only after an explicit search', async () => {
+  const keywordSearch = vi.fn((_q, done) =>
+    done(
+      [
+        {
+          place_name: '성심당 본점',
+          x: '127.4',
+          y: '36.3',
+          road_address_name: '대전 중구',
+          category_group_code: 'FD6',
+        },
+      ],
+      'OK',
+    ),
+  );
+  vi.stubGlobal('kakao', {
+    maps: {
+      services: {
+        Places: class {
+          keywordSearch = keywordSearch;
+        },
+        Status: { OK: 'OK' },
+      },
+    },
+  });
+  const api = { search: vi.fn().mockResolvedValue({ items: [], coverage: 'PARTIAL' }) } as unknown as Planner;
+  const createCustom = vi.fn();
+  render(<CatalogResults api={api} choose={vi.fn()} createCustom={createCustom} query="성심당" />);
+  const button = await screen.findByRole('button', { name: /카카오맵에서/ });
+  expect(keywordSearch).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  fireEvent.click(await screen.findByRole('button', { name: /성심당 본점/ }));
+  expect(createCustom).toHaveBeenCalledWith(
+    expect.objectContaining({ name: '성심당 본점', category: 'FOOD', point: { lat: 36.3, lng: 127.4 } }),
+  );
+});
+
+it('retains manual entry and retries when the SDK becomes available', async () => {
+  vi.stubGlobal('kakao', undefined);
+  const api = { search: vi.fn().mockResolvedValue({ items: [], coverage: 'PARTIAL' }) } as unknown as Planner;
+  render(<CatalogResults api={api} choose={vi.fn()} createCustom={vi.fn()} query="성심당" />);
+  fireEvent.click(await screen.findByRole('button', { name: /카카오맵에서/ }));
+  await screen.findByRole('alert');
+  const keywordSearch = vi.fn((_q, done) => done([], 'ZERO_RESULT'));
+  vi.stubGlobal('kakao', { maps: { services: { Places: class { keywordSearch = keywordSearch } } } });
+  fireEvent.click(screen.getByRole('button', { name: /카카오맵에서/ }));
+  await screen.findByText('카카오맵 검색 결과 0곳');
+  expect(screen.getByRole('button', { name: /입력한 이름으로 직접 추가/ })).toBeTruthy();
 });

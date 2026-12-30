@@ -553,3 +553,5 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - 2026-12-30 플래너 연결 상태·재시도와 읽기 전용 안내, 장소 직접 입력, 모달 초점 복귀, 지도 버튼 터치 영역을 개선했습니다.
 
 - 같은 날짜 릴리즈를 재사용하고 GitHub Actions 실행 요약에 링크를 표시합니다.
+
+- 내 플랜에서 카카오맵으로 지점별 주소를 확인하고 좌표와 함께 장소를 선택할 수 있도록 개선.

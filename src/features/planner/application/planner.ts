@@ -37,6 +37,7 @@ export type Place = {
 };
 export type ManualVisit = {
   source: 'MANUAL';
+  point?: { lat: number; lng: number };
   name: string;
   category: 'HANOK' | 'FOOD' | 'CAFE' | 'STAY' | 'SIGHT' | 'OTHER';
 };
@@ -54,7 +55,7 @@ function visitReference(place: NewVisit) {
   }
   const manual = manualVisit(place.name, place.category);
   if (!manual || place.source !== 'MANUAL') throw new Error('Invalid manual place');
-  return { custom: { name: manual.name, kind: manual.category, point: null } };
+  return { custom: { name: manual.name, kind: manual.category, point: place.point ?? null } };
 }
 export type LeaseProof = { stopId: string; sessionId: string; leaseId: string };
 export type VisitInput = {

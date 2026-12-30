@@ -18,6 +18,9 @@ describe('planner commands', () => {
     expect(command.operations[0].place).toStrictEqual({
       custom: { name: '경기전', kind: 'OTHER', point: null },
     });
+    const point = { lat: 36.3, lng: 127.4 };
+    const located = appendVisit(page, day, { ...visit!, point }, 30, null, 'op2', 'visit2');
+    expect(located.operations[0].place).toStrictEqual({ custom: { name: '경기전', kind: 'OTHER', point } });
     expect(manualVisit('  ')).toBeUndefined();
     expect(manualVisit('a'.repeat(81))).toBeUndefined();
     expect(manualVisit('a\u0000b')).toBeUndefined();
