@@ -3,7 +3,7 @@
 import { useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { USE_MOCK } from '@/shared/api';
+import { USE_MOCK, isOnmaruApiError } from '@/shared/api';
 import { buildLoginUrl, providerUrl, type LoginProvider } from '../api/kakaoAuth';
 import { clearPrivateClientState, markSessionHint } from '../privateState';
 import { defaultMemberRepository } from '../api/memberApi';
@@ -139,6 +139,7 @@ export function useAuth() {
   }, [applyProfile, clearSession]);
 
   const endSession = useCallback(async (deleting: boolean) => {
+    let expired = false;
     try {
       if (!USE_MOCK) {
         if (deleting) {
@@ -148,9 +149,13 @@ export function useAuth() {
           await defaultMemberRepository.logout();
         }
       }
-    } catch {
-      toast.error(deleting ? '탈퇴 접수를 확인하지 못했어요. 다시 시도해 주세요.' : '로그아웃을 확인하지 못했어요. 다시 시도해 주세요.');
-      return;
+    } catch (error) {
+      // 401이면 서버 세션은 이미 끝났다. 이 브라우저에 남은 정보만 지운다.
+      expired = isOnmaruApiError(error) && error.status === 401;
+      if (!expired) {
+        toast.error(deleting ? '탈퇴 접수를 확인하지 못했어요. 다시 시도해 주세요.' : '로그아웃을 확인하지 못했어요. 다시 시도해 주세요.');
+        return;
+      }
     }
     try {
       clearPrivateClientState();
@@ -159,9 +164,10 @@ export function useAuth() {
       toast.error('브라우저의 저장 데이터를 모두 지우지 못했어요.');
     }
     resetConversationCache();
-    if (deleting) resetSession();
+    if (deleting && !expired) resetSession();
     else clearSession();
-    toast.success(deleting ? '탈퇴가 접수되어 모든 기기에서 로그아웃됐어요.' : '로그아웃했어요.');
+    if (deleting && expired) toast.error('로그인이 만료되어 탈퇴를 접수하지 못했어요. 다시 로그인한 뒤 시도해 주세요.');
+    else toast.success(deleting ? '탈퇴가 접수되어 모든 기기에서 로그아웃됐어요.' : '로그아웃했어요.');
     router.replace('/');
   }, [router, clearSession, resetSession]);
 
