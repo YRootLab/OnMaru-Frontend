@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { prepareMap } from '../prepareMap';
-import { desktopLinks, headerLinkEvents, isHeaderLinkActive, menuLinks, mobileTabs } from './headerNavigation';
+import {
+  desktopLinks,
+  headerLinkEvents,
+  isHeaderLinkActive,
+  menuLinks,
+  mobileMoreTabs,
+  mobilePrimaryTabs,
+  mobileTabs,
+} from './headerNavigation';
 
 vi.mock('../prepareMap', () => ({ prepareMap: vi.fn() }));
 
@@ -10,7 +18,10 @@ describe('header navigation', () => {
       '/sorimaru', '/hanok', '/', '/map', '/planner', '/discover', '/stamps', '/mypage',
     ]);
     expect(menuLinks[4].label).toBe('여행 플래너');
-    expect(mobileTabs(false).slice(-2).map(link => link.label)).toEqual(['플래너', '로그인']);
+    expect(mobilePrimaryTabs).toHaveLength(4);
+    expect(mobilePrimaryTabs.map(link => link.href)).toEqual(['/', '/map', '/hanok', '/planner']);
+    expect(mobileMoreTabs(false).map(link => link.href)).toEqual(['/sorimaru', '/discover', '/stamps', '/auth/login']);
+    expect(mobileMoreTabs(true).at(-1)?.href).toBe('/mypage');
     expect(mobileTabs(true).at(-1)?.href).toBe('/mypage');
     expect(mobileTabs(false).at(-1)?.href).toBe('/auth/login');
     expect(isHeaderLinkActive('/hanok/1', '/')).toBe(false);

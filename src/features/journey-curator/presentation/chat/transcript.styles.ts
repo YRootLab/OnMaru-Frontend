@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { surface } from "@/design-system/tokens";
+import { fontFamily, surface, typographyRole } from "@/design-system/tokens";
 
 export const Page = styled.main`
   min-height: 100dvh;
@@ -86,10 +86,11 @@ export const ChatHeader = styled.header`
 
 export const Title = styled.h1`
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  font-family: ${fontFamily.sans};
+  font-size: ${typographyRole.sectionTitle.fontSize};
+  font-weight: ${typographyRole.sectionTitle.fontWeight};
+  letter-spacing: ${typographyRole.sectionTitle.letterSpacing};
+  line-height: ${typographyRole.sectionTitle.lineHeight};
   color: #1a1a1a;
 
   [data-theme="dark"] & {

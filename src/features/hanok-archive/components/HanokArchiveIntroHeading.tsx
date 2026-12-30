@@ -3,7 +3,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
-import { lightPalette, meok } from '@/design-system/tokens';
+import { fontFamily, lightPalette, meok, typographyRole } from '@/design-system/tokens';
 
 const Lead = styled.p`
   font-size: clamp(0.875rem, 1.25vw, 1.05rem);
@@ -25,24 +25,19 @@ const Lead = styled.p`
 `;
 
 const Title = styled.h1`
-  /* ponytail: 예외 — Dohyun 폰트 아카이브 인트로 타이틀, 브랜드 감성 의도적 크기 */
-  --section-heading-size: clamp(24px,3.2vw,36px);
   width: fit-content;
   margin: 0 0 14px;
-  background-image: linear-gradient(to right, #211e19, #403b35, #6a6158);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  font-family: 'Dohyun', var(--font-dohyun), sans-serif;
-  font-size: var(--section-heading-size);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+  color: ${meok[900]};
+  font-family: ${fontFamily.sans};
+  font-size: ${typographyRole.sectionTitle.fontSize};
+  font-weight: ${typographyRole.sectionTitle.fontWeight};
+  letter-spacing: ${typographyRole.sectionTitle.letterSpacing};
+  line-height: ${typographyRole.sectionTitle.lineHeight};
   text-align: left;
   word-break: keep-all;
 
   [data-theme='dark'] & {
-    background-image: linear-gradient(to right, #ffffff, #d9d9d7, #b0b8c1);
+    color: #ffffff;
   }
 `;
 
