@@ -1051,8 +1051,6 @@ function PlaceChapter({
             {stampEligible && <EligibleStampCheckInLink placeId={place.ref.id} />}
             <a
               href={mapHref(place)}
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => onOpen?.()}
             >
               지도에서 보기{" "}
@@ -1070,6 +1068,7 @@ function PlaceChapter({
                   id: place.ref.id,
                   name: place.title,
                   category: place.category,
+                  addr: place.address ?? undefined,
                   image: place.image?.url,
                   lat: place.location?.latitude,
                   lng: place.location?.longitude,

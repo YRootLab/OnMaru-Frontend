@@ -405,7 +405,7 @@ export function useJourneyConversation(
     if (!trimmed || requestInFlightRef.current) return null;
     const selectionVersion = selectionVersionRef.current;
     requestInFlightRef.current = true;
-    setState((current) => ({ ...current, pendingQuery: trimmed, error: null }));
+    setState((current) => ({ ...current, pendingQuery: trimmed, progress: null, error: null }));
     try {
       const accepted = await repository.createExploration({ query: trimmed, idempotencyKey: createUuid() });
       if (selectionVersion !== selectionVersionRef.current) return null;
@@ -439,7 +439,7 @@ export function useJourneyConversation(
     });
     const selectionVersion = selectionVersionRef.current;
     requestInFlightRef.current = true;
-    setState((current) => ({ ...current, pendingQuery: trimmed, error: null }));
+    setState((current) => ({ ...current, pendingQuery: trimmed, progress: null, error: null }));
     try {
       const accepted = await repository.createTurn({
         explorationId: snapshot.explorationId,

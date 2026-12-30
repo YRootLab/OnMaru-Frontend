@@ -26,7 +26,7 @@ import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import { OniAvatar } from '@/features/profile/OniAvatar';
 import { CHARACTER_IDS, BACKGROUND_IDS, PROFILE_BACKGROUNDS, PROFILE_CHARACTER_NAMES } from '@/features/profile/assets';
 import { defaultMemberRepository } from '@/features/auth/api/memberApi';
-import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
+import { useBookmarkStore, useBookmarkSync } from '@/features/map/hooks/useBookmarkStore';
 import { loadWarmth } from '@/features/map/warmth/warmthRepo';
 import { formatRelativeTime } from '@/features/map/utils/formatters';
 import type { Warmth } from '@/features/map/types';
@@ -280,6 +280,7 @@ export default function MyPage() {
   const { theme } = useOnmaruTheme();
   const { user, isLoading, isLoggedIn, logout, deleteAccount } = useAuth();
 
+  useBookmarkSync();
   const bookmarks = useBookmarkStore((s) => s.bookmarks);
   const removeBookmark = useBookmarkStore((s) => s.removeBookmark);
 
@@ -322,8 +323,8 @@ export default function MyPage() {
   }, [loadSavedExplorations]);
 
   useEffect(() => {
-    hydrateSounds();
-  }, [hydrateSounds]);
+    if (user?.id) void hydrateSounds();
+  }, [hydrateSounds, user?.id]);
 
   useEffect(() => {
     if (!isLoading && !isLoggedIn) {
@@ -1104,10 +1105,10 @@ export default function MyPage() {
                         </div>
                         <button
                           type="button"
+                          aria-pressed="true"
                           aria-label={`${sound.title} 마음 담기 취소`}
                           onClick={() => {
                             removeSavedSound(sound.storyId);
-                            toast.success(`'${sound.title}' 소리를 목록에서 제거했어요.`);
                           }}
                           style={{
                             display: 'flex',
@@ -1123,7 +1124,7 @@ export default function MyPage() {
                             flexShrink: 0,
                           }}
                         >
-                          <HugeiconsIcon icon={Cancel01Icon} size={15} />
+                          <HugeiconsIcon icon={HeartIcon} size={18} color={c.action.primary} fill={c.action.primary} />
                         </button>
                       </CardListRow>
                     ))}
@@ -1149,7 +1150,7 @@ export default function MyPage() {
                       <CardListRow key={place.id} $hoverBg={`${c.action.primary}0D`}>
                         <HugeiconsIcon icon={Bookmark01Icon} size={18} color={c.action.primary} fill={c.action.primary} />
                         <Link
-                          href="/map"
+                          href={`/map?mode=info&id=${encodeURIComponent(place.id)}`}
                           style={{ flex: 1, minWidth: 0, textDecoration: 'none' }}
                         >
                           <div style={{ fontSize: '14px', fontWeight: 700, color: c.text.primary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -1170,7 +1171,6 @@ export default function MyPage() {
                             e.preventDefault();
                             e.stopPropagation();
                             removeBookmark(place.id);
-                            toast.success(`'${place.name}' 북마크를 삭제했어요.`);
                           }}
                           style={{
                             display: 'flex',

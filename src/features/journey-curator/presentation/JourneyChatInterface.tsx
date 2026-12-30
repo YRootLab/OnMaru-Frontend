@@ -12,7 +12,7 @@ import {
   ThumbsUpIcon,
 } from "@hugeicons/core-free-icons";
 import { surface } from "@/design-system/tokens";
-import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
+import { useBookmarkSync } from "@/features/map/hooks/useBookmarkStore";
 import type {
   ExplorationSummary,
   ExplorationTurn,
@@ -598,9 +598,17 @@ const SearchingCard = styled.div`
 
   .scene {
     min-width: 0;
-    border: 1px solid #e4e9e6;
+    border: 1px solid #ffeadb;
     border-radius: 15px;
     overflow: hidden;
+  }
+  &[data-finished="true"] {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    .scene { aspect-ratio: 1; }
+    .scene > div { height: 100%; }
+    .scene .oni { width: 36px; height: 48px; left: calc(50% - 18px); }
   }
   .status {
     display: grid;
@@ -630,9 +638,10 @@ const SearchingCard = styled.div`
 
 const SearchingHint = styled.p`
   margin: 0;
-  color: #6b6b70;
+  color: #a33e09;
   font-size: 14px;
   line-height: 1.55;
+  [data-theme="dark"] & { color: #ffb58c; }
 `;
 
 const SearchingTitle = styled.p`
@@ -1956,6 +1965,7 @@ export default function JourneyChatInterface({
       }
     } catch { /* Private browsing may block storage. */ }
   }, []);
+  useBookmarkSync();
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
   const isSending = isRunning || Boolean(pendingQuery);
@@ -1968,6 +1978,29 @@ export default function JourneyChatInterface({
     progress.runId === lastTurnForFresh.runId
       ? lastTurnForFresh.turnId
       : null;
+
+  const renderSearch = (finished: boolean) => {
+    const timeline = finished || progress?.finished ? progress : activeProgress;
+    return (
+      <SearchingCard data-finished={finished}>
+        <div className="scene">
+          <HanokMarketScene finished={finished} stage={timeline?.steps.find((step) => step.state === "active")?.stage} />
+        </div>
+        <div className="status">
+          <SearchingTitle>
+            <span>{finished ? "온이가 살펴본 여정이에요" : "온이가 골목을 둘러보고 있어요"}</span>
+          </SearchingTitle>
+          {timeline ? (
+            <SearchingTimelineArea>
+              <JourneyProgressTimeline progress={timeline} onToggle={onToggleProgress} />
+            </SearchingTimelineArea>
+          ) : (
+            <SearchingHint role="status">말씀하신 여행 조건을 읽고 있어요.</SearchingHint>
+          )}
+        </div>
+      </SearchingCard>
+    );
+  };
 
   const handleChipClick = (keyword: string) => {
     setDraft(keyword);
@@ -2191,6 +2224,7 @@ export default function JourneyChatInterface({
                   <Bubble $user>{turn.query}</Bubble>
                 </MessageGroup>
                 <MessageGroup data-message-role="assistant">
+                  {freshTurnId === turn.turnId && renderSearch(true)}
                   <AssistantResponse
                     turn={turn}
                     onAnswerClarification={(label, answer) =>
@@ -2208,7 +2242,7 @@ export default function JourneyChatInterface({
                 </MessageGroup>
               </div>
             ))}
-            {progress?.finished &&
+            {progress?.finished && !freshTurnId && !pendingQuery &&
               (progress.steps.length > 0 || turns.length === 0) && (
                 <MessageGroup data-message-role="assistant">
                   <JourneyProgressTimeline
@@ -2222,25 +2256,9 @@ export default function JourneyChatInterface({
                 <Bubble $user>{pendingQuery}</Bubble>
               </MessageGroup>
             )}
-            {(isRunning || Boolean(pendingQuery)) && (
+            {!freshTurnId && (isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
-                <SearchingCard>
-                  <div className="scene">
-                    <HanokMarketScene />
-                  </div>
-                  <div className="status">
-                    <SearchingTitle>
-                      <span>온이가 골목을 둘러보고 있어요</span>
-                    </SearchingTitle>
-                    {activeProgress ? (
-                      <SearchingTimelineArea>
-                        <JourneyProgressTimeline progress={activeProgress} />
-                      </SearchingTimelineArea>
-                    ) : (
-                      <SearchingHint role="status">말씀하신 여행 조건을 읽고 있어요.</SearchingHint>
-                    )}
-                  </div>
-                </SearchingCard>
+                {renderSearch(false)}
               </MessageGroup>
             )}
           </Transcript>

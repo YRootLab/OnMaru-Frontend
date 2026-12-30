@@ -290,7 +290,10 @@ const MobileChipsScroller = styled.div`
 
 const CHIPS_PANELS_GAP = 16;
 
+import { useBookmarkSync } from './hooks/useBookmarkStore';
+
 export default function MapPage() {
+  useBookmarkSync();
   const router = useRouter();
   const mode = useMapStore((s) => s.mode);
   const panelOpen = useMapStore((s) => s.panelOpen);
@@ -359,7 +362,7 @@ export default function MapPage() {
   const queryLat = searchParams?.get('lat') || null;
   const queryLng = searchParams?.get('lng') || null;
   const queryId = searchParams?.get('id') || null;
-  const stampPlace = searchParams?.get('stampPlace') || null;
+  const stampPlace = searchParams?.get('stampPlace') || (searchParams?.get('mode') === 'info' && (!queryLat || !queryLng) ? queryId : null);
   const queryTitle = searchParams?.get('title') || null;
   const queryAddr = searchParams?.get('addr') || null;
   const queryImage = searchParams?.get('image') || null;

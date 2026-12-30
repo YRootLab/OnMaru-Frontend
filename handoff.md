@@ -171,3 +171,7 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - #612 온이 탐색 동작과 작은 화면 정리. 여정 UI 29건, Spring JDBC 생성 경합 5건 통과. 로컬 Spring은 ONMARU_JOURNEY_EXPLORATION_STORE=jdbc 및 ONMARU_JOURNEY_WORKER_DRAIN_ENABLED=true 필요.
 
 - #612 사진 로드 후 출처 표시, 본문 순차 노출 후 피드백과 복사 표시, 장소 highlights와 AI highlight 병합. 여정 175개 테스트와 타입 검사 확인.
+
+## #612 여정 진행과 저장 연동 (fix/612-journey-order)
+- SSE 단계와 완료 요약을 답변 위에 연결하고 지도 상세 이동, 서버 북마크, 프로필 찜 해제를 수정했다.
+- tsc 통과. 공유 node_modules 경로를 해소한 임시 복사본에서 여정·지도·소리·저장 612건 통과. 로그인 계정으로 실저장 및 추천 전체 동선은 추가 확인 필요.

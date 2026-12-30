@@ -2,9 +2,10 @@ import Image from "next/image";
 import styled from "@emotion/styled";
 
 /** 실제 장소 사진이 아닌 탐색 장면. 배경과 온이를 분리해 캐릭터만 움직인다. */
-export default function HanokMarketScene() {
+export default function HanokMarketScene({ finished = false, stage }: { finished?: boolean; stage?: string } = {}) {
   return (
     <Scene
+      data-finished={finished}
       role="img"
       aria-label="온이가 한옥 골목과 전통시장을 둘러보며 여정을 준비하는 그림"
     >
@@ -13,13 +14,17 @@ export default function HanokMarketScene() {
         alt=""
         fill
         sizes="(max-width: 560px) 370px, 280px"
+        unoptimized
         priority
         className="background"
       />
+      {stage && !finished && <span key={stage} className="found" aria-hidden="true" />}
       <span className="oni" aria-hidden="true">
         <Image
           src="/images/journey/oni-search-cutout.webp"
           alt=""
+          unoptimized
+          priority
           width={180}
           height={240}
           sizes="70px"
@@ -36,8 +41,32 @@ const Scene = styled.div`
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 14px;
-  background: #f4f5f4;
+  background: radial-gradient(circle at 60% 45%, #fff9dc, #ffe4ce);
+  &[data-finished="true"] .oni, &[data-finished="true"] .oni img,
+  &[data-finished="true"] .oni::before { animation: none; }
+  &[data-finished="true"] .oni::before { opacity: 1; }
 
+  .found {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffcf60;
+    box-shadow: 0 0 8px #fff1aa;
+    opacity: 0;
+    pointer-events: none;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: found-place 1.25s ease-in-out;
+    }
+  }
+  @keyframes found-place {
+    0% { transform: translate(-28px, 0) scale(.3); }
+    28% { opacity: 1; transform: translate(-16px, -17px); }
+    68% { opacity: 1; transform: translate(22px, -12px); }
+    100% { transform: translate(35px, -24px) scale(.35); }
+  }
   .background {
     object-fit: cover;
     object-position: 50% 52%;
