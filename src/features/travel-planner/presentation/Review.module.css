@@ -269,9 +269,9 @@
 dialog.schedule,
 dialog.analysis,
 dialog.pdf {
-  width: 1090px;
-  height: 844px;
-  padding: 0 42px 24px;
+  width: min(940px, 100vw - 64px);
+  max-height: min(780px, 100dvh - 64px);
+  padding: 0 clamp(24px, 4vw, 36px) 20px;
   --stay: #507eff;
   --travel: #ff7646;
 }
@@ -409,7 +409,7 @@ dialog.pdf {
 }
 .rows {
   flex: 1;
-  min-height: 260px;
+  min-height: 200px;
   overflow: auto;
 }
 .schedule .row {
@@ -503,7 +503,7 @@ dialog.pdf {
   display: none;
 }
 dialog.analysis {
-  width: 1190px;
+  width: min(1040px, 100vw - 64px);
   --stay: var(--color-action-secondary);
   --travel: var(--color-action-primary);
 }
@@ -607,8 +607,9 @@ dialog.pdf {
 @media (max-width: 760px) {
   dialog.schedule,
   dialog.analysis {
+    width: 100vw;
+    max-height: 92dvh;
     padding: 0 18px 26px;
-    border-radius: 0;
   }
   .schedule > header,
   .analysis > header {
@@ -772,23 +773,6 @@ dialog.pdf {
     width: 100%;
     height: auto;
     position: static;
-  }
-  dialog.pdf {
-    --color-bg-card: #ffffff;
-    --color-bg-surface: #f0f0f0;
-    --color-text-primary: #191f28;
-    --color-text-secondary: #4e5968;
-    --color-border-subtle: #f0f0f0;
-    --color-border-default: #b0b8c1;
-    --color-action-primary: #ff5500;
-    --color-action-primary-text: #cc4300;
-    --color-action-primary-bg: #fff1e8;
-    --ink: #191f28;
-    --muted: #4e5968;
-    --accent: #cc4300;
-    --line: #f0f0f0;
-    --gray: #f0f0f0;
-    color-scheme: light;
   }
   body:has(.pdf) header {
     display: none !important;
