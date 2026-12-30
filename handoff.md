@@ -258,3 +258,6 @@ Phase 0~4를 feat/architecture-foundation에서 develop으로 통합한다. deve
 ## Phase 0~4 릴리스 이력
 
 추가 승인에 따라 develop의 PR #654를 release/architecture-654에서 PR #655로 master에 병합했다. master 3a1f8e72와 develop c3e820cf는 같은 파일 트리다. 운영 배포 실행은 GitHub Actions 52727675303에서 확인한다. PR #656은 이 병합 이력과 인수인계 기록을 develop에 동기화한다.
+
+- 여정 상세 설명 부분 실패 복구 및 회귀 검증 · AI #210 / BE #1061 / FE #657
+- FE #657 · 여정 185건 통과, 타입 검사 및 변경 파일 ESLint 통과 · 로컬 검증, 운영 배포 전

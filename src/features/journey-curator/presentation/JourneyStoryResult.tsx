@@ -22,6 +22,7 @@ import {
   Description,
   PlaceDetails,
   Actions,
+  Recovery,
 } from "./story/chapter.styles";
 import {
   Story,
@@ -43,6 +44,7 @@ function PlaceChapter({
   curated,
   reviews,
   stampEligible,
+  recovery,
 }: {
   place: PlaceResource;
   index: number;
@@ -52,6 +54,7 @@ function PlaceChapter({
   curated?: CurationPlace;
   reviews?: CurationReview[];
   stampEligible?: boolean;
+  recovery?: React.ReactNode;
 }) {
   const reduce = useReducedMotion();
   const gallery = usePlaceGallery(place);
@@ -110,6 +113,7 @@ function PlaceChapter({
         </motion.div>
         <PlaceRecommendation curated={curated} text={text} reduce={reduce} reason={reason} />
         <div>
+          {recovery}
           <Actions>
             {stampEligible && <EligibleStampCheckInLink placeId={place.ref.id} />}
             <a
@@ -187,7 +191,7 @@ function JourneyResultRun({
   query?: string | null;
 }) {
   const reduce = useReducedMotion() || !animate;
-  const { curation, curating } = useJourneyCuration(subscribeToCuration, explorationId, runId, query);
+  const { curation, curating, repairing, canRetry, retry } = useJourneyCuration(subscribeToCuration, explorationId, runId, query);
   const { items: eligibility } = useStampEligibilityBatch(places.map(({ ref }) => ref.id));
   const eligiblePlaceIds = new Set(eligibility.filter((item) => item.eligible).map((item) => item.placeId));
   const { rows, ready } = storyRows(places, curation?.places ?? [], curating);
@@ -233,6 +237,20 @@ function JourneyResultRun({
               onOpen={onOpenPlace}
               curated={curated}
               reviews={curation?.reviews?.[place.ref.id]}
+              recovery={!curated && !curating && explorationId && runId && index < (curation?.expectedPlaces ?? 5) && (
+                <Recovery role="status">
+                  {repairing ? "빠진 설명을 다시 불러오고 있어요." : (
+                    <>
+                      <span>이 장소의 상세 설명을 불러오지 못했어요.</span>
+                      {(curation?.retryableRanks?.includes(index + 1) ?? true) && (
+                        <button type="button" disabled={!canRetry} onClick={retry}>
+                          {canRetry ? "빠진 설명 다시 받기" : "잠시 후 재시도 가능"}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </Recovery>
+              )}
               stampEligible={eligiblePlaceIds.has(place.ref.id)}
             />
           ))}
