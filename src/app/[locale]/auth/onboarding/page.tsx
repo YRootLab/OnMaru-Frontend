@@ -140,6 +140,10 @@ const NicknameInput = styled.input`
   &:focus {
     border-color: var(--color-primary, #C84B00);
   }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary, #C84B00);
+    outline-offset: 2px;
+  }
 `;
 
 const NicknameHint = styled.p`
