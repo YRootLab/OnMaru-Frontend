@@ -60,10 +60,13 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
   const statMap = new Map<string, number>();
   if (Array.isArray(raw?.stats)) {
     raw.stats.forEach((s: any) => {
-      statMap.set(s.key, s.value);
+      if (Number.isFinite(s.value)) statMap.set(s.key, s.value);
     });
   }
 
+  if (!raw?.stats?.[0]?.label && !['REVIEWS_TOTAL','REPORTS_PENDING','REVIEWS_PUBLISHED','REVIEWS_HIDDEN','REVIEWS_REMOVED'].every(key => statMap.has(key))) {
+    throw new Error('관리자 집계 응답 누락');
+  }
   const stats: DashboardStatCard[] = Array.isArray(raw?.stats) && raw.stats[0]?.label
     ? raw.stats
     : [
@@ -107,7 +110,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
         id: r.id,
         nickname: r.author?.nickname || r.nickname || '익명 온마루',
         placeName: r.place?.name || r.placeName || r.content?.slice(0, 16) || '한옥 장소',
-        mood: r.mood ?? (r.score ?? 5),
+        mood: r.score ?? null,
         timeAgo: r.createdAt ? new Date(r.createdAt).toLocaleDateString('ko-KR') : '최근',
       }))
     : [];
@@ -357,14 +360,17 @@ export async function getUsers(query: UsersQuery = {}): Promise<CursorPageRespon
   const res = await apiRequest<CursorPageResponse<any>>('/admin/users', { params });
   const items: AdminUser[] = (res.items || []).map((u: any) => ({
     id: u.id,
-    email: u.email || `${String(u.id).slice(0, 8)}@onmaru.kr`,
+    email: u.email || '',
+    providerLabel: u.providers?.split(',').map((key: string) => ({
+      KAKAO: '카카오', NAVER: '네이버', APPLE: '애플', GOOGLE: '구글', ONMARU_QA: '테스트', LOCAL: '일반', EMAIL: '일반',
+    } as Record<string, string>)[key] ?? '기타').join(' · ') || '연결 정보 없음',
     nickname: u.nickname || `회원_${String(u.id).slice(0, 6)}`,
     role: (u.role as AdminRole) || 'USER',
     status: (u.status as any) || 'ACTIVE',
     reviewCount: Number(u.reviewCount ?? 0),
-    reportCount: Number(u.reportCount ?? 0),
-    createdAt: u.createdAt || new Date().toISOString(),
-    lastLoginAt: u.lastLoginAt,
+    reportCount: Number(u.reportCount ?? NaN),
+    createdAt: u.createdAt || '',
+    lastLoginAt: u.lastSeenAt ?? u.lastLoginAt ?? null,
   }));
 
   return {

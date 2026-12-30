@@ -6,6 +6,11 @@ import AdminDataPipelinePage from './page';
 
 const refresh = vi.fn();
 
+vi.mock('@/shared/api', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/shared/api')>(),
+  apiRequest: async () => ({ items: [{ source: 'JOURNEY', code: 'AI_TIMEOUT', count: 12, latest: null }] }),
+}));
+
 vi.mock('@/features/admin/hooks/useAdminAuth', () => ({
   useAdminAuth: () => ({ isAdmin: true }),
 }));
@@ -46,11 +51,13 @@ describe('AdminDataPipelinePage', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nullable backend sections as pending measurement instead of zero', () => {
+  it('renders nullable backend sections as pending measurement instead of zero', async () => {
     render(<AdminDataPipelinePage />);
 
-    expect(screen.getByText('집계 준비 중')).toBeTruthy();
-    expect(screen.getByText('계측 준비 중')).toBeTruthy();
+    expect(await screen.findByText('AI_TIMEOUT')).toBeTruthy();
+    expect(screen.getByText('12건')).toBeTruthy();
+    expect(screen.getByText('콘텐츠 집계 미제공')).toBeTruthy();
+    expect(screen.getByText('쿼터 사용량 미수집')).toBeTruthy();
     expect(screen.getByText('5분 32초')).toBeTruthy();
     expect(screen.getByText('누적 실패 실행 9회')).toBeTruthy();
   });
