@@ -7,8 +7,8 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
 import { logger } from '@/lib/log';
 import { lightPalette, palette, meok } from '@/design-system/tokens';
-import { useSorimaruPlaceStory } from '@/features/sorimaru-audio/hooks/useSorimaruPlaceStory';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { useSorimaruPlaceStory } from '@/features/sorimaru-audio/public/explore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
 import { usePlaceDetail } from '@/features/map/hooks/usePlaceDetail';
@@ -17,9 +17,7 @@ import {
   mapInfoCategoryToPlaceCategory,
   selectInfoMarkerItems,
 } from '@/features/map/services/infoMarker.service';
-import { useStampStore } from '@/features/stamp/presentation/useStampStore';
-import { useStampCheckIn } from '@/features/stamp/presentation/useStampCheckIn';
-import { useStampEligibility } from '@/features/stamp/presentation/useStampEligibility';
+import { useStampStore, useStampCheckIn, useStampEligibility } from '@/features/stamp/public/activity';
 import { calculateTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';

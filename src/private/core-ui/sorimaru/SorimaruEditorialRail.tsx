@@ -7,13 +7,14 @@ import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons';
-import type { SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
-import { editorialRailCardViewModel } from '@/features/sorimaru-audio/presentation/sorimaruEditorialRailViewModel';
-import { SORIMARU_THEME_CATEGORIES } from '@/features/sorimaru-audio/data/sorimaruCategoryData';
+import { type SorimaruStorySummary, SORIMARU_THEME_CATEGORIES } from '@/features/sorimaru-audio';
+import {
+  editorialRailCardViewModel,
+  SorimaruRequestErrorState,
+} from '@/features/sorimaru-audio/public/explore';
 import { SORIMARU_RAIL_VISIBLE_BUFFER, getVisibleRailPositions } from './sorimaruEditorialRailModel';
 import { palette, meok, surface, typographyRole } from '@/design-system/tokens';
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
-import { SorimaruRequestErrorState } from '@/features/sorimaru-audio/presentation/SorimaruRequestErrorState';
 
 interface SorimaruEditorialRailProps {
   stories: SorimaruStorySummary[];

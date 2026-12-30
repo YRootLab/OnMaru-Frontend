@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { togglePlaceSave } from '../../application/useCases';
+import { togglePlaceSave } from '../../discovery';
 
 export interface UsePlaceSaveOptions {
   placeId: string;

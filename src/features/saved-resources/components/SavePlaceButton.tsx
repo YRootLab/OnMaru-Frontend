@@ -7,7 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Bookmark01Icon } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner';
 import { meok } from '@/design-system/tokens';
-import { hasAuthenticatedUser } from '@/features/auth/privateState';
+import { hasAuthenticatedUser } from '@/features/auth/public/session';
 import { defaultSavedResourcesRepository, type SavedResourcesRepository } from '../api/savedResourcesApi';
 
 type SavePlaceButtonProps = {

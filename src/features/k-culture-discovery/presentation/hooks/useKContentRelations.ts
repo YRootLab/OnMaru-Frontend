@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getKContents } from '../../application/useCases';
+import { getKContents } from '../../discovery';
 import type { KContentRelation } from '../../domain/types';
 
 export interface UseKContentRelationsResult {

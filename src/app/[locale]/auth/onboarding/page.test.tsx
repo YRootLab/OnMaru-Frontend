@@ -3,8 +3,8 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OnboardingPage from './page';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import { defaultMemberRepository } from '@/features/auth/api/memberApi';
+import { useAuthSessionStore } from '@/features/auth/public/session';
+import { defaultMemberRepository } from '@/features/auth/public/member';
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => {
   const actual = await importOriginal<typeof import('next/navigation')>();

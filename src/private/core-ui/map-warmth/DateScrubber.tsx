@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PauseIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, surface, typographyRole } from '@/design-system/tokens';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { useMapStore } from '@/features/map/public/stores';
 import { SNAP_CSS } from './sheetLayout';
 import type { SheetSnap } from '@/features/map/types';
 

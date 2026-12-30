@@ -1,5 +1,5 @@
 import { distanceInMeters } from '../utils/geo';
-import type { SorimaruStorySummary } from '../../sorimaru-audio/domain/sorimaruStory';
+import type { SorimaruStorySummary } from '@/features/sorimaru-audio';
 
 export type Point = { lat: number; lng: number };
 export type Stop = Point & {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
-import { useAuthSessionStore } from "@/features/auth/store/useAuthSessionStore";
-import { useBookmarkSync } from "@/features/map/hooks/useBookmarkStore";
+import { buildBackendKakaoLoginUrl } from "@/features/auth";
+import { useAuthSessionStore } from "@/features/auth/public/session";
+import { useBookmarkSync } from "@/features/map/public/stores";
 import { canCancel, isActive } from "../domain/journeyProgress";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
 import HanokMarketScene from "./HanokMarketScene";

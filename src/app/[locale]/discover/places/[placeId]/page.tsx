@@ -1,9 +1,9 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import PlaceDetailView from '@/features/k-culture-discovery/presentation/components/PlaceDetailView';
+import { PlaceDetailView } from '@/features/k-culture-discovery/public/views';
 import JsonLd from '@/shared/components/JsonLd';
 import { buildLocalizedUrl, OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
-import { fetchDiscoveryPlaceDetail } from '@/features/k-culture-discovery/infrastructure/discoverySource';
+import { fetchDiscoveryPlaceDetail } from '@/features/k-culture-discovery';
 
 const getPlaceDetailSafely = cache(async (placeId: string) => {
   try {

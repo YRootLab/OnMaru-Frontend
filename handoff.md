@@ -259,5 +259,12 @@ Phase 0~4를 feat/architecture-foundation에서 develop으로 통합한다. deve
 
 추가 승인에 따라 develop의 PR #654를 release/architecture-654에서 PR #655로 master에 병합했다. master 3a1f8e72와 develop c3e820cf는 같은 파일 트리다. 운영 배포 실행은 GitHub Actions 52727675303에서 확인한다. PR #656은 이 병합 이력과 인수인계 기록을 develop에 동기화한다.
 
+## Phase 5
+
+feat/architecture-zero, develop 7a905cc4 기준 실제 경계 위반 359건. Orca 4개 작업과 기능별 공개 API 전환을 병렬 진행한다. 기존 위반 예외는 최종 검사 후 제거한다.
+
+Phase 5 체크포인트. Orca 네 작업 완료. 37개 명시적 public 계약을 등록하고 기능 내부 이름 내보내기만 허용했다. 예전 검사 결과와 공통 위반 0, 구 검사기의 새 계약 참조 167, 새 검사기에서 빈 기준선으로 0. 빌드와 격리 브라우저 16건 통과. 단위 검사 및 화면 차이 재확인 중.
+
+Phase 5 최종 결과는 docs/architecture/phase5-results.md에 기록했다. 빌드·타입·ESLint·빈 기준선 검사 및 브라우저 16건 통과. 전체 Vitest에서 실패한 두 파일은 수정 후 검사기와 함께 26건 통과. 커밋, PR, 배포는 진행하지 않았다.
 - 여정 상세 설명 부분 실패 복구 및 회귀 검증 · AI #210 / BE #1061 / FE #657
 - FE #657 · 여정 185건 통과, 타입 검사 및 변경 파일 ESLint 통과 · 로컬 검증, 운영 배포 전

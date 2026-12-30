@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Global, css } from '@emotion/react';
 import gsap from 'gsap';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { mapIconSvg } from '@/features/map/utils/mapIconSvg';
+import { mapIconSvg, escapeHtml } from '@/features/map/public/geometry';
 import {
   lightPalette,
   darkPalette,
@@ -12,20 +12,20 @@ import {
   surface,
   typographyRole, } from '@/design-system/tokens';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
-import { paintOverlays, type OverlaySpec } from '@/features/map/hooks/overlay';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { escapeHtml } from '@/features/map/utils/formatters';
+import { paintOverlays, type OverlaySpec } from '@/features/map/public/sdk';
+import { useMapStore } from '@/features/map/public/stores';
 import type { HeatSpot, CongestionLevel } from '@/features/map/types';
 import HeatCanvas from './HeatCanvas';
-import { levelOf } from '@/features/map/warmth/congestion';
-import { selectHeatSpotsForDay } from '@/features/map/warmth/heatPresentation';
-import { heatSpotClusterKey, warmthRevealTarget } from '@/features/map/domain/warmthVisibility';
 import {
+  levelOf,
+  selectHeatSpotsForDay,
+  heatSpotClusterKey,
+  warmthRevealTarget,
   compareText,
   medianOf,
   quietestWeekday,
   weekdayPattern,
-} from '@/features/map/warmth/weekPattern';
+} from '@/features/map/public/warmth';
 
 
 

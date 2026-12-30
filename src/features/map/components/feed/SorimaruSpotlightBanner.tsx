@@ -25,7 +25,7 @@ const SkeletonBar = styled.div<{ $w: string; $h: string; $radius?: string }>`
     background-size: 200% 100%;
   }
 `;
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 
 const CardContainer = styled.div`

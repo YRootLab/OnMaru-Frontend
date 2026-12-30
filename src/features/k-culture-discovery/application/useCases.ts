@@ -1,13 +1,3 @@
-import {
-  fetchDiscoveryTopics,
-  fetchDiscoveryPlaces,
-  fetchDiscoveryPlaceDetail,
-  fetchDiscoveryWorks,
-  fetchDiscoveryWorkDetail,
-  fetchKContents,
-  savePlace,
-  unsavePlace,
-} from '../infrastructure/discoverySource';
 import type {
   DiscoveryTopic,
   DiscoveryPlaceDetail,
@@ -19,36 +9,26 @@ import type {
   KContentsPage,
 } from '../domain/types';
 
-export async function getDiscoveryTopics(): Promise<DiscoveryTopic[]> {
-  return fetchDiscoveryTopics();
+export interface DiscoverySource {
+  fetchDiscoveryTopics(): Promise<DiscoveryTopic[]>;
+  fetchDiscoveryPlaces(params?: DiscoveryPlacesParams): Promise<DiscoveryPlacesPage>;
+  fetchDiscoveryPlaceDetail(placeId: string): Promise<DiscoveryPlaceDetail | null>;
+  fetchDiscoveryWorks(params?: DiscoveryWorksParams): Promise<DiscoveryWorksPage>;
+  fetchDiscoveryWorkDetail(workId: string): Promise<WorkDetail | null>;
+  fetchKContents(placeId: string): Promise<KContentsPage>;
+  savePlace(placeId: string): Promise<void>;
+  unsavePlace(placeId: string): Promise<void>;
 }
 
-export async function getDiscoveryPlaces(
-  params?: DiscoveryPlacesParams,
-): Promise<DiscoveryPlacesPage> {
-  return fetchDiscoveryPlaces(params);
-}
-
-export async function getDiscoveryPlaceDetail(
-  placeId: string,
-): Promise<DiscoveryPlaceDetail | null> {
-  return fetchDiscoveryPlaceDetail(placeId);
-}
-
-export async function getDiscoveryWorks(
-  params?: DiscoveryWorksParams,
-): Promise<DiscoveryWorksPage> {
-  return fetchDiscoveryWorks(params);
-}
-
-export async function getDiscoveryWorkDetail(workId: string): Promise<WorkDetail | null> {
-  return fetchDiscoveryWorkDetail(workId);
-}
-
-export async function getKContents(placeId: string): Promise<KContentsPage> {
-  return fetchKContents(placeId);
-}
-
-export async function togglePlaceSave(placeId: string, currentlySaved: boolean): Promise<void> {
-  return currentlySaved ? unsavePlace(placeId) : savePlace(placeId);
+export function createDiscoveryUseCases(source: DiscoverySource) {
+  return {
+    getDiscoveryTopics: () => source.fetchDiscoveryTopics(),
+    getDiscoveryPlaces: (params?: DiscoveryPlacesParams) => source.fetchDiscoveryPlaces(params),
+    getDiscoveryPlaceDetail: (placeId: string) => source.fetchDiscoveryPlaceDetail(placeId),
+    getDiscoveryWorks: (params?: DiscoveryWorksParams) => source.fetchDiscoveryWorks(params),
+    getDiscoveryWorkDetail: (workId: string) => source.fetchDiscoveryWorkDetail(workId),
+    getKContents: (placeId: string) => source.fetchKContents(placeId),
+    togglePlaceSave: (placeId: string, currentlySaved: boolean) =>
+      currentlySaved ? source.unsavePlace(placeId) : source.savePlace(placeId),
+  };
 }

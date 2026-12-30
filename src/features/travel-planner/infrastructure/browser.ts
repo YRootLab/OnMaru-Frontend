@@ -1,4 +1,4 @@
-import { conversationHttpRepository } from '@/features/journey-curator/infrastructure/conversationHttpRepository';
+import { conversationHttpRepository } from '@/features/journey-curator/public/history';
 import type { PlannerServices } from '../application/planner';
 import type { Plan } from '../domain/plan';
 

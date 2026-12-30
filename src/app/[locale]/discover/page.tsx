@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import KCultureDiscovery from '@/features/k-culture-discovery/KCultureDiscovery';
-import type { TopicCode } from '@/features/k-culture-discovery/domain/types';
+import type { TopicCode } from '@/features/k-culture-discovery';
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
 const pageMetadata: Metadata = {

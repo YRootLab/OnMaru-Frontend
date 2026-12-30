@@ -3,7 +3,7 @@ import type {
   RoomDetailResponse,
   JoinRoomResponse,
   InviteResponse,
-} from '@/features/map/collaboration/types';
+} from '@/features/map/public/room';
 import { validToken, type Collaboration, type Lease, type Change } from '../application/contracts';
 import { issued, remember } from './issued';
 

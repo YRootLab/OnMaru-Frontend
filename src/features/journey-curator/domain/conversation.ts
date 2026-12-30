@@ -1,5 +1,5 @@
 import type { JourneyBoard, JourneyProposal, ResourceRef } from '../types/exploration.types';
-import type { JourneyNeedState, JourneyRunSnapshot, JourneySchemaVersion } from '../api/journeyContract';
+import type { JourneyNeedState, JourneyRunSnapshot, JourneySchemaVersion } from './journeyContract';
 
 export type ExplorationSummary = {
   explorationId: string;

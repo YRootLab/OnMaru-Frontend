@@ -7,11 +7,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, FlameIcon, UsersIcon, Leaf01Icon, CheckIcon, Search01Icon } from '@hugeicons/core-free-icons';
 import { meok, palette, surface, fontSize, ringShadow } from '@/design-system/tokens';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { useCreateVisitReview } from '@/features/visit-review/presentation/useCreateVisitReview';
-import { RAIL_INSET, RAIL_WIDTH } from '@/features/map/components/MapNavRail';
+import { useMapStore } from '@/features/map/public/stores';
+import { useCreateVisitReview } from '@/features/visit-review/public/forms';
+import { RAIL_INSET, RAIL_WIDTH } from '@/features/map/public/navigation';
 import type { Warmth } from '@/features/map/types';
-import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
+import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/public/session';
 import { isOnmaruApiError } from '@/shared/api/errors';
 import MoodSelector, { type MoodValue } from './MoodSelector';
 

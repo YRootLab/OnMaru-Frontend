@@ -2,13 +2,12 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { preconnect, preload } from 'react-dom';
-import MapShell from '@/features/map/MapShell';
-import { KAKAO_SDK_SRC } from '@/features/map/infrastructure/kakaoSdk';
+import MapShell from '@/features/map/public/shell';
+import { KAKAO_SDK_SRC } from '@/features/map/public/sdk';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
-import { MapCollabProvider } from '@/features/map/collaboration/MapCollabProvider';
-import { mapCollabApi } from '@/features/map/collaboration/api';
+import { MapCollabProvider, mapCollabApi } from '@/features/map/public/room';
 
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

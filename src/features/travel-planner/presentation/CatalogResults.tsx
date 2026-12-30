@@ -7,7 +7,7 @@ import {
   type Planner,
   type Place,
 } from '@/features/planner/application/planner';
-import { useCatalog } from '@/features/planner/presentation/usePlanner';
+import { useCatalog } from '@/features/planner/public/editor';
 import { categories, fromCatalog } from '../application/account';
 import { Thumb } from './VisitPanel';
 import s from './Visits.module.css';

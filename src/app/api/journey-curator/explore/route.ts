@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { TourApiClient } from '@/lib/tour-api/tourApiClient';
-import { distanceInMeters, isTraditionalPlace } from '@/features/map/utils/geo';
-import { toHttps, formatRegionAddress } from '@/features/map/utils/formatters';
-import { HanokDetailService } from '@/features/hanok-archive/services/hanokDetail.service';
-import { sorimaruApiAdapter } from '@/features/sorimaru-audio/api/sorimaruApi';
+import {
+  distanceInMeters,
+  isTraditionalPlace,
+  toHttps,
+  formatRegionAddress,
+} from '@/features/map/public/geometry';
+import { HanokDetailService } from '@/features/hanok-archive/public/details';
+import { sorimaruApiAdapter } from '@/features/sorimaru-audio/public/stories';
 import type {
   DistanceBand,
   Evidence,
@@ -12,12 +16,10 @@ import type {
   JourneyLeg,
   PlaceResource,
   RegionResource,
-} from '@/features/journey-curator/types/exploration.types';
-import type {
   HanokDoganEntry,
   NearbyAudioStory,
   NearbyFoodPlace,
-} from '@/features/journey-curator/types/enrichment.types';
+} from '@/features/journey-curator';
 
 
 

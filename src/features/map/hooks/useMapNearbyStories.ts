@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { useMapStore } from './useMapStore';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { sorimaruRepository } from '@/features/sorimaru-audio/infrastructure/sorimaruHttpRepository';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import { sorimaruRepository } from '@/features/sorimaru-audio';
 
 // Threshold: only refetch if the map center moved more than ~1.5km
 const MIN_DISTANCE_KM = 1.5;

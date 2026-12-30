@@ -22,7 +22,7 @@ import type { HanokFilterState } from '@/features/hanok-archive/sections/hanokFi
 import { HanokAtmosphereBackground } from '@/shared/components/HanokBackground';
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty';
 import HanokArchiveIntroHeading from '@/features/hanok-archive/components/HanokArchiveIntroHeading';
-import SeasonGateway, { type SeasonGatewayData } from '@/features/seasons/presentation/SeasonGateway';
+import { SeasonGateway, type SeasonGatewayData } from '@/features/seasons/public/views';
 
 const loadDogamDetailModal = () => import('@/features/hanok-archive/components/HanokDogamDetailModal');
 const HanokDogamDetailModal = dynamic(loadDogamDetailModal, { ssr: false });

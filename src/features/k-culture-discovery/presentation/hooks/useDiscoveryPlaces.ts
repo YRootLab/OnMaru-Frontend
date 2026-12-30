@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getDiscoveryPlaces } from '../../application/useCases';
+import { getDiscoveryPlaces } from '../../discovery';
 import { isOnmaruApiError } from '@/shared/api/errors';
 import type {
   DiscoveryPlaceSummary,

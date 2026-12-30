@@ -25,9 +25,8 @@ import {
   toggleCollapsed,
   type JourneyProgress,
 } from '../../domain/journeyProgress';
-import { conversationHttpRepository } from '../../infrastructure/conversationHttpRepository';
-import type { RunAccepted } from '../../api/journeyApi';
-import type { JourneyRunSnapshot, JourneySseFrame } from '../../api/journeyContract';
+import { conversationRepository } from '../../journeyDependencies';
+import type { RunAccepted, JourneyRunSnapshot, JourneySseFrame } from '../../domain/journeyContract';
 import { generateUUID } from '@/lib/uuid';
 
 const createUuid = generateUUID;
@@ -107,7 +106,7 @@ export type JourneyConversationState = {
 
 export function useJourneyConversation(
   activeExplorationId: string | null,
-  repository: ConversationRepository = conversationHttpRepository,
+  repository: ConversationRepository = conversationRepository,
   historyEnabled = true,
 ) {
   const [historyFailed, setHistoryFailed] = useState(false);

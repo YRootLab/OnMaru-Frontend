@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import JourneyHome from '@/features/journey-curator/components/JourneyHome';
-import HomeFaqSection from '@/features/journey-curator/components/HomeFaqSection';
+import { JourneyHome, HomeFaqSection } from '@/features/journey-curator/public/home';
 import JsonLd from '@/shared/components/JsonLd';
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 

@@ -25,7 +25,7 @@ import { focusMapTarget } from './utils/focusTarget';
 import { snapshotFromMap } from './hooks/useKakaoMap';
 import { useMapData } from './hooks/useMapData';
 import { useMapNearbyStories } from './hooks/useMapNearbyStories';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import BottomSheet from './components/BottomSheet';
 import CategoryChips from './components/CategoryChips';
 import DetailPanel from './components/DetailPanel';
@@ -49,12 +49,12 @@ import { CollabPinsOverlay } from './collaboration/CollabPinsOverlay';
 import { CollabCursorsOverlay } from './collaboration/CollabCursorsOverlay';
 import { CollabParticipants } from './collaboration/CollabParticipants';
 import { useCollabActive } from './collaboration/MapCollabProvider';
-import { useStampStore } from '@/features/stamp/presentation/useStampStore';
+import { useStampStore } from '@/features/stamp/public/activity';
 
 const WriteButton = dynamic(() => import('@/private/core-ui/map-warmth/WriteButton'), { loading: () => null });
 const WarmthLegend = dynamic(() => import('@/private/core-ui/map-warmth/WarmthLegend'), { loading: () => null });
 const LocalMiniPlayer = dynamic(() => import('@/private/core-ui/sorimaru/LocalMiniPlayer').then(mod => mod.LocalMiniPlayer));
-const StampSealAnimation = dynamic(() => import('@/features/stamp/components/StampSealAnimation'));
+const StampSealAnimation = dynamic(() => import('@/features/stamp/public/animation'));
 
 const FloatingPanelsContainer = styled(motion.div, transientProps)`
   position: absolute;

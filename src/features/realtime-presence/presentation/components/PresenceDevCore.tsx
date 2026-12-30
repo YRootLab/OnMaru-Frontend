@@ -1,10 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IPresenceTransport } from '../../application/presence.port';
-import { usePresenceRoom } from '../../application/usePresenceRoom';
-import { createMockPresenceTransport } from '../../infrastructure/mockPresenceTransport';
-import { createConfiguredPresenceTransport } from '../../infrastructure/presenceTransportFactory';
+import { usePresenceRoom } from '../hooks/usePresenceRoom';
 import { LivePresenceBadge } from './LivePresenceBadge';
 import { WarmthReactionButton } from './WarmthReactionButton';
 import {
@@ -15,23 +13,15 @@ import type { MotionParams } from '../../domain/presence.motion';
 
 interface PresenceDevCoreProps {
   roomId: string;
-  transport?: IPresenceTransport;
+  transport: IPresenceTransport;
   motionParams?: Partial<MotionParams>;
 }
 
 export default function PresenceDevCore({
   roomId,
-  transport: externalTransport,
+  transport,
   motionParams,
 }: PresenceDevCoreProps) {
-  const transport = useMemo(
-    () =>
-      externalTransport ??
-      createConfiguredPresenceTransport() ??
-      createMockPresenceTransport({ initialCount: 2, countChangeIntervalMs: 5_000 }),
-    [externalTransport],
-  );
-
   const { connection, snapshot, sendWarmth } = usePresenceRoom(roomId, transport);
   const enqueueRef = useRef<((e: WarmthParticleEvent) => void) | null>(null);
   const [open, setOpen] = useState(false);

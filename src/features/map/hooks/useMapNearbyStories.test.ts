@@ -4,10 +4,10 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useMapNearbyStories } from './useMapNearbyStories';
 import { useMapStore } from './useMapStore';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { sorimaruRepository } from '@/features/sorimaru-audio/infrastructure/sorimaruHttpRepository';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import { sorimaruRepository } from '@/features/sorimaru-audio';
 
-vi.mock('@/features/sorimaru-audio/infrastructure/sorimaruHttpRepository', () => ({
+vi.mock('@/features/sorimaru-audio', () => ({
   sorimaruRepository: {
     listNearbyStories: vi.fn(),
     searchStoriesByKeyword: vi.fn(),

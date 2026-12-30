@@ -3,9 +3,12 @@
 import { create } from 'zustand';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import { defaultSavedResourcesRepository as api } from '@/features/saved-resources/api/savedResourcesApi';
-import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
+import {
+  useAuthSessionStore,
+  hasAuthenticatedUser,
+  showLoginRequiredToast,
+} from '@/features/auth/public/session';
+import { defaultSavedResourcesRepository as api } from '@/features/saved-resources';
 
 export interface BookmarkedPlace {
   id: string;

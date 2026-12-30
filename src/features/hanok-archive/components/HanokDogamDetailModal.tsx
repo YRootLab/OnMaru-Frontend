@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useRef } from 'react';
-import { mapLink } from '@/features/map/domain/mapLink';
+import { mapLink } from '@/features/map/public/geometry';
 import { useLocale, useTranslations } from 'next-intl';
 import HanokDetailFrame, { SeasonIcon } from './HanokDetailFrame';
 import { cleanTourApiHtml, extractHomepageUrl } from '../services/hanokDetailContent';
@@ -12,7 +12,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, Award01Icon, BookOpen01Icon, Building01Icon, Calendar01Icon, Car01Icon, CheckIcon, ChevronDownIcon, ChevronRightIcon, Clock01Icon, Copy01Icon, GlobeIcon, InformationCircleIcon, LandmarkIcon, Layers01Icon, MapPinIcon, Navigation01Icon, PhoneIcon, SparklesIcon } from '@hugeicons/core-free-icons';
 import { inferStructureTags, extractHeritageGrade, inferSeasonTags } from '@/features/hanok-archive/utils/villageInsights';
 import { palette, typographyRole } from '@/design-system/tokens';
-import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
+import { useBookmarkStore } from '@/features/map/public/stores';
 import type { Village } from '@/features/hanok-archive/types';
 import { filterLabel } from '@/features/hanok-archive/filterLabels';
 import { useHanokAudioGuide } from '@/features/hanok-archive/hooks/useHanokAudioGuide';

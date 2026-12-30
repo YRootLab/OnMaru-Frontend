@@ -2,18 +2,22 @@
 
 import { notFound, useSearchParams, useRouter } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { usePresenceRoom } from '@/features/realtime-presence/application/usePresenceRoom';
-import { createMockPresenceTransport } from '@/features/realtime-presence/infrastructure/mockPresenceTransport';
-import type { MockPresenceTransportScenarios } from '@/features/realtime-presence/infrastructure/mockPresenceTransport';
-import type { IPresenceTransport } from '@/features/realtime-presence/application/presence.port';
-import { LivePresenceBadge } from '@/features/realtime-presence/presentation/components/LivePresenceBadge';
-import { WarmthReactionButton } from '@/features/realtime-presence/presentation/components/WarmthReactionButton';
 import {
+  usePresenceRoom,
+  LivePresenceBadge,
+  WarmthReactionButton,
   type FrameStats,
   type WarmthParticleEvent,
   WarmthParticleCanvas,
-} from '@/features/realtime-presence/presentation/components/WarmthParticleCanvas';
-import { DEFAULT_MOTION, MOTION_LIMITS, type MotionParams } from '@/features/realtime-presence/domain/presence.motion';
+} from '@/features/realtime-presence/public/widgets';
+import {
+  createMockPresenceTransport,
+  type MockPresenceTransportScenarios,
+  type IPresenceTransport,
+  DEFAULT_MOTION,
+  MOTION_LIMITS,
+  type MotionParams,
+} from '@/features/realtime-presence';
 import type { RefObject } from 'react';
 
 if (process.env.NODE_ENV === 'production') notFound();

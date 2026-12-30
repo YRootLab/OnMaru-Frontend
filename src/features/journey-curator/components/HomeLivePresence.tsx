@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import styled from '@emotion/styled';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { palette, ringShadow, surface } from '@/design-system/tokens';
-import type { IPresenceTransport } from '@/features/realtime-presence/application/presence.port';
-import { usePresenceRoom } from '@/features/realtime-presence/application/usePresenceRoom';
-import { createConfiguredPresenceTransport } from '@/features/realtime-presence/infrastructure/presenceTransportFactory';
-import { ROOM_ID_HANOK_ARCHIVE } from '@/features/realtime-presence/domain/presence.rooms';
-import { getTodayVisitorsText } from '@/features/realtime-presence/presentation/badgeLogic';
+import {
+  type IPresenceTransport,
+  createConfiguredPresenceTransport,
+  ROOM_ID_HANOK_ARCHIVE,
+} from '@/features/realtime-presence';
+import { usePresenceRoom, getTodayVisitorsText } from '@/features/realtime-presence/public/widgets';
 
 const SectionHeader = styled(SharedSectionHeading)`
   margin-bottom: 16px;

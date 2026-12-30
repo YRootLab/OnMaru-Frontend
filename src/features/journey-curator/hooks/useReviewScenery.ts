@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadCanonicalPlaceDetail } from '@/features/map/services/canonicalPlaceDetail.service';
+import { loadCanonicalPlaceDetail } from '@/features/map/public/places';
 import { useViewportActivation } from '@/shared/hooks/useViewportActivation';
 import type { HomeReview } from '../api/homeApi';
 import { photoPostcards } from '../services/photoPostcards';

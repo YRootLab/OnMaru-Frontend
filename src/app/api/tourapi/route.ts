@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { fetchBackendHanoksAsArchive } from '@/features/hanok-archive/infrastructure/backendHanokSource';
+import { fetchBackendHanoksAsArchive } from '@/features/hanok-archive/public/catalog';
 
 export async function GET() {
   try {

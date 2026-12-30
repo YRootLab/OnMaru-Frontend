@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import styled from '@emotion/styled';
 import { palette, surface } from '@/design-system/tokens';
-import type { ScriptLine } from '@/features/sorimaru-audio/types/sorimaru.types';
+import type { ScriptLine } from '@/features/sorimaru-audio';
 
 import { useTranscriptFollow } from './useTranscriptFollow';
 

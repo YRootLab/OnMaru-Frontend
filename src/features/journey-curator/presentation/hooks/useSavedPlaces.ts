@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { hasAuthenticatedUser } from '@/features/auth/privateState';
-import { useBookmarkStore, type BookmarkedPlace } from '@/features/map/hooks/useBookmarkStore';
-import { defaultSavedResourcesRepository } from '@/features/saved-resources/api/savedResourcesApi';
+import { hasAuthenticatedUser } from '@/features/auth/public/session';
+import { useBookmarkStore, type BookmarkedPlace } from '@/features/map/public/stores';
+import { defaultSavedResourcesRepository } from '@/features/saved-resources';
 
 export interface SavedPlaceCard {
   id: string;

@@ -1,14 +1,11 @@
 'use client';
 
+import { stampAccount } from '../stampAccount';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { isOnmaruApiError } from '@/shared/api/errors';
-import { runHanokCheckIn } from '../application/checkInHanok';
 import { resolveAwardStamps, stampErrorMessage, stampRetryAfter } from '../domain/stampRules';
-import { browserPositionProvider, GeolocationClientError } from '../infrastructure/browserGeolocation';
-import { getStampClientSession } from '../infrastructure/stampClientSession';
-import { defaultStampRepository } from '../infrastructure/stampRepository';
 import { executeStampCheckIn } from './stampCheckInController';
 import { refreshStampRewardsAfterActivity } from './useStampRewards';
 import { useStampSession } from './useStampSession';
@@ -32,7 +29,7 @@ export function useStampCheckIn() {
 
   const checkIn = useCallback(async (placeId: string, beforeLogin?: () => void) => {
     if (pending.current || authLoading || (retryAt && Date.now() < retryAt)) return;
-    const signal = getStampClientSession(accountId);
+    const signal = stampAccount.session(accountId);
     if (isLoggedIn && !signal) return;
     pending.current = true;
     setCheckingIn(true);
@@ -41,12 +38,7 @@ export function useStampCheckIn() {
         loggedIn: isLoggedIn,
         placeId,
         signal: signal ?? undefined,
-        runCheckIn: (targetPlaceId) => runHanokCheckIn(targetPlaceId, {
-          repository: defaultStampRepository,
-          positionProvider: browserPositionProvider,
-          createId: () => crypto.randomUUID(),
-          signal: signal ?? undefined,
-        }),
+        runCheckIn: (targetPlaceId) => stampAccount.checkIn(targetPlaceId, signal ?? undefined),
         recordSuccess: (targetPlaceId, summary) => useStampStore.getState().recordSuccessfulCheckIn(targetPlaceId, summary),
         refreshBook,
         resolveAwards: (response) => resolveAwardStamps(useStampStore.getState().catalog, response.newAwards),
@@ -75,7 +67,7 @@ export function useStampCheckIn() {
       return outcome.kind;
     } catch (error) {
       if (signal?.aborted) return;
-      const stampError = isOnmaruApiError(error) || error instanceof GeolocationClientError
+      const stampError = isOnmaruApiError(error) || stampAccount.isPositionError(error)
         ? error
         : { code: 'SERVICE_UNAVAILABLE', requestId: null };
       if (stampError.code === 'NOT_FOUND') setUnavailablePlaceId(placeId);

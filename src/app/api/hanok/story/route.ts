@@ -4,7 +4,7 @@ import type {
   HanokStoryResponse,
   HanokStorySource,
   HanokStoryTimelineItem,
-} from '@/features/hanok-archive/types/hanokStory';
+} from '@/features/hanok-archive/public/catalog';
 
 interface StoryRequest {
   contentId?: unknown;

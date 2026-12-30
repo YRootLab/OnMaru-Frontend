@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { useAuthSessionStore } from '@/features/auth/public/session';
 import { resetApiCsrfToken } from '@/lib/api/client';
 
 let session = new AbortController();

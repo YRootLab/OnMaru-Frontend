@@ -1,9 +1,9 @@
 'use client';
 
-import {mapCollabApi} from '@/features/map/collaboration/api';
-import {api as collaboration} from '@/features/travel-planner/collaboration/infrastructure/api';
-import {adminRefresh, adminLogout} from '@/features/admin/api/adminAuth.api';
-import {createJourneyThreadsRepository, type JourneyThreadSummary} from '@/features/journey-curator/api/journeyThreadsApi';
+import {mapCollabApi} from '@/features/map/public/room';
+import {api as collaboration} from '@/features/travel-planner';
+import {adminRefresh, adminLogout} from '@/features/admin';
+import {createJourneyThreadsRepository, type JourneyThreadSummary} from '@/features/journey-curator/public/history';
 const threads = createJourneyThreadsRepository();
 import { useEffect, useState, type FormEvent } from 'react';
 

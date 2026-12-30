@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import WorkDetailView from '@/features/k-culture-discovery/presentation/components/WorkDetailView';
+import { WorkDetailView } from '@/features/k-culture-discovery/public/views';
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
-import { fetchDiscoveryWorkDetail } from '@/features/k-culture-discovery/infrastructure/discoverySource';
+import { fetchDiscoveryWorkDetail } from '@/features/k-culture-discovery';
 
 export async function generateMetadata({
   params,

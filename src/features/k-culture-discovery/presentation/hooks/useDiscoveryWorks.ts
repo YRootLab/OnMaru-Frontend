@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getDiscoveryWorks } from '../../application/useCases';
+import { getDiscoveryWorks } from '../../discovery';
 import { isOnmaruApiError } from '@/shared/api/errors';
 import type { WorkSummary, DiscoveryWorksParams, WorkType } from '../../domain/types';
 

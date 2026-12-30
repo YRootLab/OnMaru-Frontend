@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import Script from 'next/script';
-import { KAKAO_SDK_SRC } from '@/features/map/hooks/useKakaoMap';
+import { KAKAO_SDK_SRC } from '@/features/map/public/sdk';
 import styled from '@emotion/styled';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -12,7 +12,7 @@ import { lightPalette, meok, surface, typographyRole } from '@/design-system/tok
 import type { Village } from '@/features/hanok-archive/types';
 import { filterLabel } from '@/features/hanok-archive/filterLabels';
 import { createKakaoResourceScope, type KakaoResourceScope } from './kakaoMapResources';
-import { safeImageUrl } from '@/features/map/utils/formatters';
+import { safeImageUrl } from '@/features/map/public/geometry';
 import {
   createKakaoMap,
   fitKakaoMapBounds,

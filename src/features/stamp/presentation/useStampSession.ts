@@ -1,14 +1,12 @@
 'use client';
 
+import { stampAccount } from '../stampAccount';
+import { stampCatalog } from '../stampCatalog';
 import { useCallback, useEffect } from 'react';
-import { loadPersonalStampBook } from '../application/loadStampBook';
 import type { StampBookResponse, StampCatalogResponse } from '../domain/models';
-import { browserLegacyStampStorage } from '../infrastructure/legacyStampStorage';
-import { defaultStampRepository } from '../infrastructure/stampRepository';
-import { getStampClientSession, subscribeStampAccountChange } from '../infrastructure/stampClientSession';
 import { useStampStore } from './useStampStore';
 
-subscribeStampAccountChange(() => useStampStore.getState().clearPrivateState());
+stampAccount.onChange(() => useStampStore.getState().clearPrivateState());
 const loadingBooks = new WeakMap<AbortSignal, Promise<StampBookResponse | null>>();
 let bookRequest = 0;
 
@@ -35,7 +33,7 @@ export function useStampSession({
   const refreshCatalog = useCallback(async () => {
     useStampStore.getState().setCatalogLoading(true);
     try {
-      const nextCatalog = await defaultStampRepository.getCatalog();
+      const nextCatalog = await stampCatalog.load();
       useStampStore.getState().setCatalog(nextCatalog);
       return nextCatalog;
     } catch (error) {
@@ -47,16 +45,12 @@ export function useStampSession({
   }, []);
 
   const refreshBook = useCallback(async () => {
-    const signal = getStampClientSession(accountId);
+    const signal = stampAccount.session(accountId);
     if (!signal) return null;
     const requestVersion = ++bookRequest;
     useStampStore.getState().setBookLoading(true);
     try {
-      const nextBook = await loadPersonalStampBook(
-        defaultStampRepository,
-        browserLegacyStampStorage,
-        signal,
-      );
+      const nextBook = await stampAccount.loadBook(signal);
       signal.throwIfAborted();
       if (requestVersion === bookRequest) useStampStore.getState().setBook(nextBook);
       return nextBook;
@@ -79,7 +73,7 @@ export function useStampSession({
   }, [initialCatalog, refreshCatalog]);
 
   useEffect(() => {
-    const signal = getStampClientSession(accountId);
+    const signal = stampAccount.session(accountId);
     if (authLoading || !loggedIn || !signal || useStampStore.getState().book || loadingBooks.has(signal)) return;
     const pending = refreshBook().finally(() => loadingBooks.delete(signal));
     loadingBooks.set(signal, pending);

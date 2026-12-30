@@ -1,12 +1,11 @@
 'use client';
 
 import { Link } from '@/i18n/navigation';
-import { mapLink } from '@/features/map/domain/mapLink';
+import { mapLink } from '@/features/map/public/geometry';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { useSorimaruAudioPlayer } from '@/features/sorimaru-audio/hooks/useSorimaruAudioPlayer';
-import { useSorimaruImage } from '@/features/sorimaru-audio/hooks/useSorimaruImage';
+import { useSorimaruAudioStore, useSorimaruAudioPlayer } from '@/features/sorimaru-audio/public/player';
+import { useSorimaruImage } from '@/features/sorimaru-audio/public/explore';
 import { SorimaruRoadview } from './SorimaruRoadview';
 import { PlayerTranscriptPanel } from './PlayerTranscriptPanel';
 

@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { useAuthSessionStore } from '@/features/auth/public/session';
 import JourneyChatInterface, { type ClarificationAnswer } from './JourneyChatInterface';
 import { useJourneyConversation } from './hooks/useJourneyConversation';
 import { useJourneyCredits } from './hooks/useJourneyCredits';
 import { createJourneyReactionReporter } from '../application/journeyReactionReporter';
 import type { JourneyReactionType } from '../domain/journeyReaction';
-import { conversationHttpRepository } from '../infrastructure/conversationHttpRepository';
+import { conversationRepository, creditsRepository } from '../journeyDependencies';
 
 function readExplorationId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -22,8 +22,8 @@ function readInitialQuery(): string | null {
 export default function JourneyChatPage() {
   const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(null);
   const memberId = useAuthSessionStore(state => state.user?.id);
-  const conversation = useJourneyConversation(memberId ? selectedExplorationId : null, conversationHttpRepository, Boolean(memberId));
-  const credits = useJourneyCredits(Boolean(memberId));
+  const conversation = useJourneyConversation(memberId ? selectedExplorationId : null, conversationRepository, Boolean(memberId));
+  const credits = useJourneyCredits(Boolean(memberId), creditsRepository);
   const lastTurn = conversation.turns[conversation.turns.length - 1];
   useEffect(() => {
     if (lastTurn && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(lastTurn.response.status)) void credits.refresh();
@@ -32,7 +32,7 @@ export default function JourneyChatPage() {
 
   // 사용자 반응(issue #475)은 UI를 막지 않고 묶어서 보내며, 실패해도 무시한다.
   const reactionReporter = useMemo(
-    () => createJourneyReactionReporter({ repository: conversationHttpRepository }),
+    () => createJourneyReactionReporter({ repository: conversationRepository }),
     [],
   );
   useEffect(() => {

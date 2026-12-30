@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import GuideEditor from '@/features/trip-pocket/presentation/GuideEditor';
+import GuideEditor from '@/features/trip-pocket';
 import { withLocalizedMetadata } from '@/shared/utils/seo';
 
 const pageMetadata: Metadata = {

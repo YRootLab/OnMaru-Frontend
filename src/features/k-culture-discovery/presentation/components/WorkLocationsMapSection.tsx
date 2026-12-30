@@ -13,7 +13,7 @@ import {
   MapPinIcon,
 } from '@hugeicons/core-free-icons';
 import { meok, lightPalette, ringShadow, fontSize } from '@/design-system/tokens';
-import { KAKAO_SDK_SRC } from '@/features/map/hooks/useKakaoMap';
+import { KAKAO_SDK_SRC } from '@/features/map/public/sdk';
 import { useWorkLocations, type WorkLocationItem } from '../hooks/useWorkLocations';
 import { useTourApiImage } from '../hooks/useTourApiImage';
 import { getLocalizedRegionName } from '../utils/regionLabel';

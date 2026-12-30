@@ -1,4 +1,4 @@
-import type { JourneyRunEngine, JourneyRunOutcome, JourneyRunStage, JourneyRunStatus, JourneyRunSnapshot } from '../api/journeyContract';
+import type { JourneyRunEngine, JourneyRunOutcome, JourneyRunStage, JourneyRunStatus, JourneyRunSnapshot } from './journeyContract';
 import { getStageForStepKey, STAGE_ORDER, VISIBLE_STAGES, type ItemStepKey, type VisibleStage } from './journeyStepCopy';
 
 /** 이 시간 동안 아무 신호(heartbeat 또는 단계 프레임)가 없으면 "연결을 다시 확인하고 있어요"를 보여 준다. */

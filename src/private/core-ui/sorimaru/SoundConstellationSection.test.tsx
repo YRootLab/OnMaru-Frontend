@@ -3,9 +3,8 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SorimaruRepository } from '@/features/sorimaru-audio/application/SorimaruRepository';
-import type { SorimaruStoryPage } from '@/features/sorimaru-audio/domain/sorimaruStory';
-import { useSorimaruRegionStories } from '@/features/sorimaru-audio/presentation/hooks/useSorimaruRegionStories';
+import type { SorimaruRepository, SorimaruStoryPage } from '@/features/sorimaru-audio';
+import { useSorimaruRegionStories } from '@/features/sorimaru-audio/public/explore';
 import type { SoundConstellationSectionProps } from './SoundConstellationSection';
 import { SoundConstellationSection } from './SoundConstellationSection';
 

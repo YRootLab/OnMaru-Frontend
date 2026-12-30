@@ -5,7 +5,7 @@ import {
   useSelectedTrip,
   useTrips,
   useVisitDraft,
-} from '@/features/planner/presentation/usePlanner';
+} from '@/features/planner/public/editor';
 import type {
   PlannerActions as Planner,
   Trip,
