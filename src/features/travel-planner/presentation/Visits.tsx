@@ -18,7 +18,7 @@ function Timing({ stop, save, close }: Omit<Props, 'plan'>) {
   const invalid =
     !validClock || v.duration < 1 || !Number.isInteger(v.duration) || v.start + v.duration > 1440;
   return (
-    <Panel custom title="방문 시각" height={435} close={close}>
+    <Panel custom title="방문 시각" height={0} close={close}>
       <div className={s.clock}>
         <h2>방문 시각</h2>
         <input
@@ -260,7 +260,7 @@ export function VisitForm({ plan, initial, editing, close, save }: FormProps) {
     );
   if (step === 'review')
     return (
-      <Panel height={760} title="방문 시간 확인" close={() => go('place')}>
+      <Panel height={0} title="방문 시간 확인" close={() => go('place')}>
         <div className={s.info}>
           <h3>{v.name}</h3>
           <p>{[v.category, v.address].filter(Boolean).join('　·　')}</p>

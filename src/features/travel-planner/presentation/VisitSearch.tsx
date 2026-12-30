@@ -16,7 +16,7 @@ import s from './Visits.module.css';
 import { codes, provider, Search, Rows, Read, Pages, ExpandedCategory } from './VisitSearchResults';
 import { labels, useVisitSearch, type SearchState } from './useVisitSearch';
 import { useRecentPlaceSearches } from './useRecentPlaceSearches';
-import { RecentPlaceSearches } from './RecentPlaceSearches';
+import { RecentPlaceSearches, ShowRecentSearches } from './RecentPlaceSearches';
 
 type Props = {
   api: Planner;
@@ -65,7 +65,7 @@ function renderHome(
   onHistory: Props['onHistory'],
 ) {
   return (
-    <Panel title={title} close={close}>
+    <Panel search title={title} close={close}>
       <button className={s.search} onClick={national}>
         <Icon name="search" />
         전국 지역, 한옥, 상호 검색
@@ -117,15 +117,16 @@ function renderNational(
 ) {
   return (
     <Panel
+      search
       title={query.trim() ? '관광지 검색' : '장소 찾기'}
       close={home}
-      height={query.trim() ? 622 : 765}
+      height={query.trim() || landmarks.length ? 760 : 0}
     >
       <Search query={query} set={search} placeholder="전국 지역, 한옥, 상호 검색" />
-      {query.trim() && <button type="button" className={s.soft} onClick={() => search('')}>최근 검색어 보기</button>}
+      {query.trim() && <ShowRecentSearches show={() => search('')} />}
       {query.trim() ? (
         <>
-          <div style={{ height: 22 }} />
+          <div style={{ height: 8 }} />
           <CatalogResults
             key={query.trim()}
             api={api}
@@ -149,35 +150,40 @@ function renderNational(
       ) : (
         <>
           <RecentPlaceSearches history={history} select={search} />
-          <div className={s.info}>
-            <h3>한옥을 중심으로 둘러보기</h3>
-            <p>가고 싶은 곳 주변의 식당과 숙소를 찾아보세요.</p>
-          </div>
-          <div style={{ marginTop: 18 }}>
-            {landmarks.map(({ id, name, address }) => (
-              <button
-                className={s.hit + ' ' + s.nearby}
-                key={id}
-                onClick={() => {
-                  focus(name);
-                  go('landmark');
-                }}
-              >
-                <Thumb place={{ name, category: '한옥' }} />
-                <span>
-                  {name}
-                  <small>{address}</small>
-                </span>
-                <Icon name="right" />
-              </button>
-            ))}
-          </div>
+          {!!landmarks.length && (
+            <>
+              <div className={s.info}>
+                <h3>한옥을 중심으로 둘러보기</h3>
+                <p>가고 싶은 곳 주변의 식당과 숙소를 찾아보세요.</p>
+              </div>
+              <div style={{ marginTop: 18 }}>
+                {landmarks.map(({ id, name, address }) => (
+                  <button
+                    className={s.hit + ' ' + s.nearby}
+                    key={id}
+                    onClick={() => {
+                      focus(name);
+                      go('landmark');
+                    }}
+                  >
+                    <Thumb place={{ name, category: '한옥' }} />
+                    <span>
+                      {name}
+                      <small>{address}</small>
+                    </span>
+                    <Icon name="right" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
       {!query.trim() && (
         <>
           <button
             className={s.soft + ' ' + s.bottom}
+            style={landmarks.length ? undefined : { marginTop: 28 }}
             onClick={() => {
               zoom(undefined);
               go('regions');
@@ -196,7 +202,7 @@ function renderNational(
 
 function renderRegions({ national, query, search, locate, near, category, regionOnly, cell, zoom }: SearchState) {
   return (
-    <Panel title="지역 변경" height={760} close={national}>
+    <Panel search title="지역 변경" height={760} close={national}>
       <Search query={query} set={search} placeholder="시·군·구로 직접 찾기" />
       {query.trim() ? (
         <Read key={query} run={queries.regions(query)}>
@@ -262,7 +268,7 @@ function renderRegions({ national, query, search, locate, near, category, region
 
 function renderLandmark({ national, landmark, choose, locate, near }: SearchState) {
   return (
-    <Panel title="주변 장소" close={national} height={765}>
+    <Panel search title="주변 장소" close={national} height={765}>
       <Read run={queries.landmark(landmark)}>
         {(value) =>
           value ? (
@@ -312,7 +318,7 @@ function renderLandmark({ national, landmark, choose, locate, near }: SearchStat
 
 function renderCoverage({ go, area, national }: SearchState) {
   return (
-    <Panel title="이 지역의 장소 정보" height={760} close={() => go('near')}>
+    <Panel search title="이 지역의 장소 정보" height={760} close={() => go('near')}>
       <div className={s.info}>
         <h3>{area.name}</h3>
         <p>상호와 위치를 찾을 수 있는 업종이에요.</p>
@@ -345,7 +351,7 @@ function renderCoverage({ go, area, national }: SearchState) {
 
 function renderExternal({ go, query, search, turn }: SearchState) {
   return (
-    <Panel title="카카오맵에서 확인" close={() => go('near')} height={760}>
+    <Panel search title="카카오맵에서 확인" close={() => go('near')} height={760}>
       <Search query={query} set={search} placeholder="상호 또는 주소 검색" />
       <div className={s.info}>
         <h3>카카오에 검색어를 보내요</h3>
@@ -374,7 +380,7 @@ function renderExternal({ go, query, search, turn }: SearchState) {
 
 function renderResults({ go, query, index, turn, manual }: SearchState) {
   return (
-    <Panel height={760} title="카카오맵 검색 결과" close={() => go('external')}>
+    <Panel search height={760} title="카카오맵 검색 결과" close={() => go('external')}>
       <div className={s.info}>
         <h3>{query}</h3>
         <p>카카오맵　·　확인 전용</p>
@@ -430,7 +436,7 @@ function renderNearby({
   index, choose, turn, regionOnly, day, go, manual,
 }: SearchState) {
   return (
-    <Panel height={760} close={home} title={category === 2 && !query ? title : nearbyTitle}>
+    <Panel search height={760} close={home} title={category === 2 && !query ? title : nearbyTitle}>
       <Search
         query={query}
         set={search}

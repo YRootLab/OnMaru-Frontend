@@ -6,7 +6,7 @@ import { Sheet, Icon } from './Parts';
 import { AccountChat } from './AccountChat';
 import { CatalogResults } from './CatalogResults';
 import { useRecentPlaceSearches } from './useRecentPlaceSearches';
-import { RecentPlaceSearches } from './RecentPlaceSearches';
+import { RecentPlaceSearches, ShowRecentSearches } from './RecentPlaceSearches';
 import s from './Planner.module.css';
 
 type TeamProps = Pick<ComponentProps<typeof PlannerCollaboration>, 'liveMembers' | 'refreshMembers'>;
@@ -110,7 +110,7 @@ export function AccountSearch({
           onChange={(e) => search(e.target.value)}
         />
       </label>
-      {query.trim() && <button type="button" onClick={() => search('')}>최근 검색어 보기</button>}
+      {query.trim() && <ShowRecentSearches show={() => search('')} />}
       {query.trim() ? (
         <CatalogResults
           key={query.trim()}
