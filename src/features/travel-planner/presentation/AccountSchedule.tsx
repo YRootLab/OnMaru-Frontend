@@ -106,7 +106,6 @@ export function AccountSchedule({
         <button className={s.add} onClick={openSearch}>
           {ready ? '＋ 장소 추가' : '장소 둘러보기'}
         </button>
-        <small>계정 일정 · 버전 {page.meta.planRevision}</small>
       </div>
     </section>
   );
