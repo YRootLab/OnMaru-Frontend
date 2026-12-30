@@ -131,7 +131,7 @@ const Caret = styled(motion.span)`
   height: 1.05em;
   margin-left: 3px;
   vertical-align: -0.15em;
-  background: #c4572a;
+  background: #ff5500;
   border-radius: 1px;
 `;
 
@@ -218,8 +218,32 @@ const Chapter = styled(motion.article, {
   scroll-margin-top: 96px;
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-arrival="true"] { animation: journeySectionIn 220ms ease-out; }
-    @keyframes journeySectionIn { from { opacity: 0; transform: translateY(3px); } }
+    [data-arrival="true"] > * {
+      animation: journeySectionIn 380ms cubic-bezier(.22,.68,.25,1) backwards;
+    }
+    [data-arrival="true"] > :nth-child(2) { animation-delay: 65ms; }
+    [data-arrival="true"] > :nth-child(3) { animation-delay: 115ms; }
+    @keyframes journeySectionIn {
+      from { opacity: .12; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+  & [data-text-only] {
+    gap: 24px;
+    max-width: 860px;
+    overflow-wrap: anywhere;
+    & > section { gap: 24px; }
+    & > section > div { max-width: none; margin-top: 0; gap: 10px; }
+    & > section p { line-height: 1.85; text-wrap: pretty; }
+    @media (min-width: 961px) {
+      & > section:has([data-title]):has([data-reason]) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+        column-gap: 42px;
+        align-items: start;
+        & > :last-child:not([data-reason]) { grid-column: 1 / -1; }
+        & [data-title] p { font-size: 24px; line-height: 1.5; text-wrap: balance; }
+      }
+    }
   }
   & > [data-chapter-rule] {
     grid-column: 1 / -1;
@@ -228,22 +252,25 @@ const Chapter = styled(motion.article, {
     align-items: baseline;
     gap: 14px;
     padding-top: 18px;
-    border-top: 1px solid rgba(61, 51, 39, 0.16);
+    border-top: 2px solid #1f1d1a;
   }
   & > [data-chapter-rule] .position {
-    color: #8d3d1d;
-    font-size: 20px;
-    font-weight: 600;
+    color: #1f1d1a;
+    font-size: clamp(34px, 4vw, 44px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   & > [data-chapter-rule] small {
     margin-left: 3px;
-    color: #716c65;
-    font-size: 14px;
-    font-weight: 400;
+    color: #737378;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: normal;
   }
-  [data-theme="dark"] & > [data-chapter-rule] .position { color: #ffb489; }
+  [data-theme="dark"] & > [data-chapter-rule] .position { color: #f5f1ea; }
   [data-theme="dark"] & > [data-chapter-rule] small { color: #c8c2ba; }
 
   /* 사진은 첫 행에 고정한다. order를 쓰면 아래 행(본문·버튼)보다 뒤로 밀린다. */
@@ -334,14 +361,15 @@ const GalleryThumbnails = styled.div`
     background: #f5f5f4;
     cursor: pointer;
   }
-  button[aria-pressed='true'] { border-color: #fb5d1f; }
+  button[aria-pressed='true'] { border-color: #ff5500; }
   img { width: 100%; height: 100%; object-fit: cover; }
 `;
 
 const EditorialLabel = styled.strong`
   display: block;
   margin-bottom: 10px;
-  color: #8a5b3d;
+  color: #232120;
+  [data-theme="dark"] & { color: #fff; }
   font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -403,32 +431,16 @@ const DeepAside = styled(motion.aside)`
   @media (max-width: 960px) { position: static; }
 `;
 
-const AsideCard = styled.div`
-  padding: 18px 20px;
-  border: none;
-  border-radius: 16px;
-  background: #f8f8f7;
-  [data-theme="dark"] & {
-    background: rgba(255, 255, 255, 0.04);
-  }
-`;
-
-const NearbyRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  span {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: none;
-    background: #fff;
-    color: #2b2925;
-    font-size: 14px;
-  }
-  [data-theme="dark"] & span {
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(240, 236, 228, 0.9);
-  }
+const VisitGuide = styled.section`
+  min-width: 0;
+  padding: 2px 20px;
+  border: 1px solid rgba(90,65,43,.14);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  & > div { padding: 18px 0; }
+  & > div + div { border-top: 1px solid rgba(90,65,43,.12); }
+  [data-theme="dark"] &,
+  [data-theme="dark"] & > div + div { border-color: rgba(255,255,255,.16); }
 `;
 
 const WhyBlock = styled.div`
@@ -453,7 +465,7 @@ const ExperienceList = styled.ul`
     line-height: 1.65;
     word-break: keep-all;
   }
-  li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: #c4572a; }
+  li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: #ff5500; }
 `;
 
 const Body = styled(motion.div)`
@@ -482,11 +494,11 @@ const PlaceName = styled.h3`
     border-bottom: 1px solid transparent;
     transition: border-color 160ms ease, color 160ms ease;
   }
-  a svg { color: #b8a99a; flex-shrink: 0; }
-  a:hover { color: #9a3f19; border-bottom-color: rgba(154, 63, 25, 0.35); }
-  a:hover svg { color: #9a3f19; }
-  a:hover .n { color: #9a3f19; }
-  a:focus-visible { outline: 2px solid #c4572a; outline-offset: 3px; border-radius: 4px; }
+  a svg { color: #ff5500; flex-shrink: 0; }
+  a:hover { color: #bc4000; border-bottom-color: rgba(154, 63, 25, 0.35); }
+  a:hover svg { color: #bc4000; }
+  a:hover .n { color: #bc4000; }
+  a:focus-visible { outline: 2px solid #ff5500; outline-offset: 3px; border-radius: 4px; }
 
   [data-theme="dark"] & {
     color: #f5f1ea;
@@ -499,7 +511,7 @@ const Meta = styled.p`
   gap: 2px 10px;
   align-items: center;
   margin: 6px 0 0;
-  color: #8a5b3d;
+  color: #383532;
   font-size: 15px;
   font-weight: 600;
 
@@ -588,13 +600,13 @@ const Actions = styled.div`
   }
   a:hover,
   button:hover {
-    background: rgba(196, 87, 42, 0.07);
-    border-color: rgba(196, 87, 42, 0.35);
+    background: rgba(255, 85, 0, 0.07);
+    border-color: rgba(255, 85, 0, 0.35);
   }
   button[aria-pressed="true"] {
-    background: rgba(196, 87, 42, 0.12);
-    border-color: rgba(196, 87, 42, 0.5);
-    color: #9a3f19;
+    background: rgba(255, 85, 0, 0.12);
+    border-color: rgba(255, 85, 0, 0.5);
+    color: #bc4000;
   }
   .linklike {
     padding: 0;
@@ -620,7 +632,7 @@ const TasteTitle = styled.p`
   margin: 0;
   font-size: 20px;
   line-height: 1.45;
-  color: #9a3f19;
+  color: #bc4000;
   font-weight: 700;
   letter-spacing: -0.02em;
   word-break: keep-all;
@@ -637,8 +649,8 @@ const VibeRow = styled.div`
   span {
     padding: 4px 11px;
     border-radius: 999px;
-    background: #fbf3ea;
-    color: #6b4a2b;
+    background: #fff2eb;
+    color: #a13900;
     font-size: 13px;
   }
   [data-theme="dark"] & span {
@@ -652,7 +664,7 @@ const Note = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 16px;
   min-width: 0;
-  max-width: 88ch;
+  max-width: 100%;
   padding: 16px 0 0;
   border-top: 1px solid #e9e2da;
   & > div {
@@ -660,7 +672,7 @@ const Note = styled.div`
   }
   strong {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 8px;
     font-size: 14px;
     color: #55555a;
   }
@@ -741,7 +753,7 @@ const PendingRecommendation = styled.div`
     content: "";
     width: 24px;
     height: 2px;
-    background: #bc572c;
+    background: #ff5500;
     transform-origin: left;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -794,7 +806,7 @@ const Compare = styled(motion.section)`
     color: inherit;
     text-decoration: none;
   }
-  a:focus-visible { outline: 2px solid #c4572a; outline-offset: 2px; border-radius: 8px; }
+  a:focus-visible { outline: 2px solid #ff5500; outline-offset: 2px; border-radius: 8px; }
   .num {
     color: #1f1d1a;
     font-size: 30px;
@@ -806,7 +818,7 @@ const Compare = styled(motion.section)`
   .body { display: grid; gap: 4px; min-width: 0; }
   .n { font-size: 17px; font-weight: 700; color: #1f1d1a; word-break: keep-all; }
   .t { font-size: 15px; color: #55555a; line-height: 1.5; word-break: keep-all; }
-  .tags { display: flex; gap: 10px; color: #8a5b3d; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .tags { display: flex; gap: 10px; color: #383532; font-size: 14px; font-weight: 600; white-space: nowrap; }
   .closing {
     margin: 14px 0 0;
     color: #2b2925;
@@ -919,7 +931,8 @@ function PlaceChapter({
   const hasEditorialStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.whyForYou);
 
   const hasDeepStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.narrative);
-  const hasDeepAside = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length || reviews?.length || curated?.sources?.length);
+  const hasGuide = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length);
+  const hasDeepAside = Boolean(hasGuide || reviews?.length || curated?.sources?.length);
 
 
   return (
@@ -969,12 +982,15 @@ function PlaceChapter({
           )}
         </Gallery>
       ) : null}
-      <Body data-chapter-body variants={reduce ? undefined : bodyVariants}>
+      <Body data-text-only={hasImage ? undefined : true} data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
           <Meta>
 
             {category && <span className="chip">{category}</span>}
             {location && <span>{location}</span>}
+            {[category, ...(location ? location.split(" · ") : [])]
+              .filter((tag): tag is string => Boolean(tag))
+              .map((tag) => <span key={tag}>#{tag.replace(/\s+/g, "")}</span>)}
 
           </Meta>
           {place.address && <Address>{place.address}</Address>}
@@ -985,7 +1001,7 @@ function PlaceChapter({
         {(curated?.tasteTitle || curated?.whyForYou || reason || curated?.highlight || curated?.bestFor) && (
           <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
             {curated?.tasteTitle ? (
-              <motion.div>
+              <motion.div data-title>
                 <TasteTitle>{curated.tasteTitle}</TasteTitle>
                 {curated.vibeTags.length > 0 && (
                   <VibeRow>
@@ -997,7 +1013,7 @@ function PlaceChapter({
               </motion.div>
             ) : null}
             {(curated?.whyForYou || reason) && (
-              <WhyBlock>
+              <WhyBlock data-reason>
                 <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
                 <Why>{curated?.whyForYou || reason}</Why>
               </WhyBlock>
@@ -1095,15 +1111,20 @@ function PlaceChapter({
             )}
           </DeepMain>}
           {hasDeepAside && <DeepAside>
-            {curated?.experienceMoments?.length ? (
-              <AsideCard><EditorialLabel>이곳에서 즐겨볼 만한 경험</EditorialLabel><ExperienceList>{curated.experienceMoments.map((item) => <li key={item}>{item}</li>)}</ExperienceList></AsideCard>
-            ) : null}
-            {curated?.practicalTips?.length ? (
-              <AsideCard><EditorialLabel>방문 전에 알아둘 점</EditorialLabel><ExperienceList>{curated.practicalTips.map((item) => <li key={item}>{item}</li>)}</ExperienceList></AsideCard>
-            ) : null}
-            {curated?.nearbySuggestions?.length ? (
-              <AsideCard><EditorialLabel>함께 살펴보면 좋은 곳</EditorialLabel><NearbyRow>{curated.nearbySuggestions.map((item) => <span key={item}>{item}</span>)}</NearbyRow></AsideCard>
-            ) : null}
+            {hasGuide && (
+              <VisitGuide aria-label="방문 안내">
+                {([
+                  ["이곳에서 즐길 거리", curated?.experienceMoments],
+                  ["방문 전 참고하세요", curated?.practicalTips],
+                  ["함께 둘러볼 곳", curated?.nearbySuggestions],
+                ] as const).map(([label, items]) => items?.length ? (
+                  <div key={label}>
+                    <EditorialLabel>{label}</EditorialLabel>
+                    <ExperienceList>{items.map((item) => <li key={item}>{item}</li>)}</ExperienceList>
+                  </div>
+                ) : null)}
+              </VisitGuide>
+            )}
         {reviews && reviews.length > 0 && (
           <Reviews>
             <strong>다녀온 분들의 블로그 후기</strong>
