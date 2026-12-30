@@ -139,10 +139,24 @@ export interface SsePresenceTransportOptions {
  * - EventSource 브라우저 내장 자동 재연결 차단 (에러 시 즉시 close 후 상태 머신에 위임)
  * - 온기 전송: POST /api/v1/realtime/warmth (fire-and-forget, 에러/429 조용히 무시)
  */
+function normalizePresenceBaseUrl(rawBaseUrl: string): string {
+  if (typeof window === 'undefined' || !rawBaseUrl) return rawBaseUrl;
+  try {
+    const parsed = new URL(rawBaseUrl);
+    const isLocalHost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+    if (isLocalHost && parsed.origin !== window.location.origin && parsed.pathname.startsWith('/api/proxy')) {
+      return parsed.pathname;
+    }
+  } catch {
+    // Already a relative path (e.g. '/api/proxy')
+  }
+  return rawBaseUrl;
+}
+
 export function createSsePresenceTransport(
   options: SsePresenceTransportOptions = {},
 ): IPresenceTransport {
-  const baseUrl = options.baseUrl ?? (process.env.NEXT_PUBLIC_API_URL || '');
+  const baseUrl = normalizePresenceBaseUrl(options.baseUrl ?? (process.env.NEXT_PUBLIC_API_URL || ''));
   const eventSourceFactory =
     options.eventSourceFactory ??
     ((url: string) => new EventSource(url));
