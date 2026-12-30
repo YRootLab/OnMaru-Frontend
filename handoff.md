@@ -147,3 +147,5 @@ TypeScript, Next.js and Vitest were resolved from a lockfile install in an isola
 
 ## #499 · #488
 CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·여정 테스트 191건 및 타입 검사 통과. BE #1042를 먼저 반영한다.
+
+# 재방문 웹푸시 feature/490-push · FE #490 / BE #1042 구현 및 검증
