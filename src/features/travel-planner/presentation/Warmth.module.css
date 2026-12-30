@@ -142,3 +142,14 @@ button.chip:is(:hover, :focus-visible) {
     max-height: calc(100% - 32px);
   }
 }
+/* The planner floats its actions on this row, so the note and card move below them. */
+@media (min-width: 761px) {
+  :global([data-map-actions]) .bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  :global([data-map-actions]) .card {
+    top: 120px;
+    max-height: min(380px, 100% - 144px);
+  }
+}

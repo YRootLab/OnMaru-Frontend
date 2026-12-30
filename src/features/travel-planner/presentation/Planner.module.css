@@ -297,6 +297,64 @@
   background: #e2f3fc;
   color: #00668a;
 }
+/* Wider screens drop the bar: menu links sit atop the panel, actions float over the map. */
+@media screen and (min-width: 761px) {
+  .header {
+    position: relative;
+    z-index: 2;
+    height: 0;
+    /* Keeps the actions left of the map tools button. */
+    padding: 0 76px 0 20px;
+    gap: 8px;
+    align-items: flex-start;
+    border: 0;
+  }
+  .header > button {
+    flex: none;
+    height: 36px;
+    margin-top: 8px;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .header > .people,
+  .header .primary,
+  .header[data-collapsed='true'] > button {
+    align-items: center;
+    width: auto;
+    height: 44px;
+    min-height: 44px;
+    margin-top: 24px;
+    padding: 0 14px;
+    border-radius: 14px;
+    box-shadow: var(--lift);
+  }
+  .header > .people,
+  .header[data-collapsed='true'] > button:not(.primary) {
+    background: var(--color-bg-card);
+  }
+  .header[data-collapsed='true'] {
+    justify-content: flex-end;
+  }
+  .header[data-collapsed='true'] > .people {
+    margin-left: 0;
+  }
+  .header + .workspace .panel {
+    padding-top: 44px;
+  }
+  .header + .workspace .title {
+    padding-top: 4px;
+  }
+}
+/* Narrow maps also hold the warmth toggle, so the save label shrinks visually. */
+@media screen and (min-width: 761px) and (max-width: 840px) {
+  .header .primary span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .workspace {
   display: flex;
   min-height: 0;
@@ -356,19 +414,29 @@
 }
 .title h1,
 .title input {
-  font-size: 23px;
+  font-size: 18px;
   letter-spacing: 0.015em;
-  font-weight: 700;
+  font-weight: 600;
   min-width: 0;
   overflow: hidden;
 }
 .title h1 button {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   max-width: 100%;
   white-space: nowrap;
+  border-bottom: 1px solid var(--color-border-default);
+}
+.title h1 button span {
   overflow: hidden;
   text-overflow: ellipsis;
-  border-bottom: 1px solid var(--color-border-default);
+}
+.title h1 button img {
+  flex: none;
+}
+.title h1 button[data-unnamed='true'] {
+  color: var(--muted);
 }
 .title h1 button:hover {
   color: var(--accent);
@@ -1066,7 +1134,7 @@
   }
   .title h1,
   .title input {
-    font-size: 22px;
+    font-size: 18px;
   }
   .title > button {
     width: 80px;
