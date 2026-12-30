@@ -9,6 +9,9 @@ import type { Plan, Place } from '../domain/plan';
 import { Icon, categories, icons } from './Parts';
 import { Panel, Thumb } from './VisitPanel';
 import { CatalogResults } from './CatalogResults';
+import { KakaoResults } from './KakaoResults';
+import { useKeyword } from './useKeyword';
+import type { Around, LocalPlace } from '../keyword';
 import s from './Visits.module.css';
 import { codes, provider, Search, Rows, Read, Pages, ExpandedCategory } from './VisitSearchResults';
 import { labels, useVisitSearch, type SearchState } from './useVisitSearch';
@@ -23,6 +26,20 @@ type Props = {
   plan: Plan;
   onHistory?: () => void;
 };
+
+const fromLocal = (p: LocalPlace): Place => ({
+  name: p.name,
+  address: p.address,
+  lat: p.point?.lat,
+  lng: p.point?.lng,
+  manual: true,
+  category: categoryNames[p.category],
+});
+
+const groups: Partial<Record<Category, string>> = { FOOD: 'FD6', CAFE: 'CE7', STAY: 'AD5' };
+function NearbyKakao({ query, around, choose }: { query: string; around: Around; choose: Props['choose'] }) {
+  return <KakaoResults lookup={useKeyword(query, true, around)} choose={(p) => choose(fromLocal(p))} />;
+}
 
 // Return the same Panel element type across transitions to preserve focus and scroll behavior.
 export function Add({ api, day, choose, close, onHistory, plan }: Props) {
@@ -108,16 +125,7 @@ function renderNational(
             key={query.trim()}
             api={api}
             query={query.trim()}
-            chooseLocal={(p) =>
-              choose({
-                name: p.name,
-                address: p.address,
-                lat: p.point?.lat,
-                lng: p.point?.lng,
-                manual: true,
-                category: categoryNames[p.category],
-              })
-            }
+            chooseLocal={(p) => choose(fromLocal(p))}
             choose={(p) => choose({ ...fromCatalog(p), address: p.address })}
             reset={() => search('')}
           />
@@ -446,7 +454,20 @@ function renderNearby({
           value ? (
             <>
               {value.result.items.some((p) => Number(p.distanceM) > 500) && <b>1km까지 넓혀 찾은 곳</b>}
-              <Rows items={value.result.items} choose={choose} />
+              {value.result.items.length || index > 1 ? (
+                <Rows items={value.result.items} choose={choose} />
+              ) : (
+                <NearbyKakao
+                  query={query.trim() || (category ? labels[category] : '관광지')}
+                  around={{
+                    lat: value.point.lat,
+                    lng: value.point.lng,
+                    radius: region ? 10000 : 1000,
+                    group: groups[codes[category]],
+                  }}
+                  choose={choose}
+                />
+              )}
               <Pages page={index} turn={turn} more={value.result.hasMore} />
               {value.point.regionCode && !region && query && (
                 <button

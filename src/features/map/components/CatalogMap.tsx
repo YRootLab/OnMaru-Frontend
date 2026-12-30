@@ -6,7 +6,6 @@ export default function CatalogMap() {
   const map = useMapStore(s => s.map);
   const items = useCatalog(s => s.items);
   const selected = useCatalog(s => s.selected);
-  const page = useCatalog(s => s.request?.page ?? 1);
   useEffect(() => {
     if (!map || !items.length) return;
     const maps = window.kakao.maps;
@@ -18,7 +17,7 @@ export default function CatalogMap() {
       const pin = document.createElement('button');
       pin.className = 'om-catalog-pin';
       pin.type = 'button';
-      pin.textContent = String((page - 1) * 10 + i + 1);
+      pin.textContent = String(i + 1);
       pin.setAttribute('aria-label', item.name + ' 선택');
       const active = selected === item.placeId;
       pin.setAttribute('aria-pressed', String(active));
@@ -39,6 +38,6 @@ export default function CatalogMap() {
       map.setBounds(bounds, 104, 55, mobile ? window.innerHeight * 0.53 : 72, mobile ? 46 : 545);
     }
     return () => overlays.forEach(o => o.setMap(null));
-  }, [map, items, selected, page]);
+  }, [map, items, selected]);
   return null;
 }

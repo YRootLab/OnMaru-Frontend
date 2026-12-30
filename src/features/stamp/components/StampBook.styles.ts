@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
 
-export const GREEN = '#008747';
-export const BRIGHT_GREEN = '#03ca60';
-export const TEXT = '#18262e';
-export const TEXT_SUBTLE = '#50616a';
-export const DIVIDER = '#e4e9e8';
+export const ACCENT = 'var(--color-action-primary-text)';
+export const PROGRESS = 'var(--color-progress-bar)';
+export const TEXT = 'var(--color-text-primary)';
+export const TEXT_SUBTLE = 'var(--color-text-secondary)';
+export const DIVIDER = 'var(--color-border-subtle)';
 
 export const RetryButton = styled.button`
   height: 44px;
@@ -12,9 +12,9 @@ export const RetryButton = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #d9d9d7;
+  border: 1px solid var(--color-border-default);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--color-bg-card);
   color: ${TEXT};
   font: inherit;
   cursor: pointer;

@@ -38,6 +38,7 @@ function install() {
       window.testMap = this;
     }
     setCenter() {}
+    panTo() {}
     setLevel() {}
     setBounds() {}
     relayout() {}
@@ -72,6 +73,7 @@ function install() {
         extend() {}
       },
       Polyline: class {
+        setPath() {}
         setMap() {}
       },
       event: {

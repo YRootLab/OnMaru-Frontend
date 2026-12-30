@@ -50,7 +50,7 @@ it('keeps live results browseable while disconnected and preserves the original 
   expect(props.choose).toHaveBeenCalledWith(place);
 });
 
-it('selects a specific branch with its coordinates only after an explicit search', async () => {
+it('finds a specific branch on Kakao without an extra click and keeps its coordinates', async () => {
   const keywordSearch = vi.fn((_q, done) =>
     done(
       [
@@ -78,9 +78,6 @@ it('selects a specific branch with its coordinates only after an explicit search
   const api = { search: vi.fn().mockResolvedValue({ items: [], coverage: 'PARTIAL' }) } as unknown as Planner;
   const createCustom = vi.fn();
   render(<CatalogResults api={api} choose={vi.fn()} createCustom={createCustom} query="성심당" />);
-  const button = await screen.findByRole('button', { name: /카카오맵에서/ });
-  expect(keywordSearch).not.toHaveBeenCalled();
-  fireEvent.click(button);
   fireEvent.click(await screen.findByRole('button', { name: /성심당 본점/ }));
   expect(createCustom).toHaveBeenCalledWith(
     expect.objectContaining({ name: '성심당 본점', category: 'FOOD', point: { lat: 36.3, lng: 127.4 } }),
@@ -91,7 +88,6 @@ it('retains manual entry and retries when the SDK becomes available', async () =
   vi.stubGlobal('kakao', undefined);
   const api = { search: vi.fn().mockResolvedValue({ items: [], coverage: 'PARTIAL' }) } as unknown as Planner;
   render(<CatalogResults api={api} choose={vi.fn()} createCustom={vi.fn()} query="성심당" />);
-  fireEvent.click(await screen.findByRole('button', { name: /카카오맵에서/ }));
   await screen.findByRole('alert');
   const keywordSearch = vi.fn((_q, done) => done([], 'ZERO_RESULT'));
   vi.stubGlobal('kakao', { maps: { services: { Places: class { keywordSearch = keywordSearch } } } });

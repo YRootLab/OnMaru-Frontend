@@ -1,3 +1,5 @@
+import { createGlide } from '@/features/map/public/geometry';
+import { memberTone } from '../application/memberTone';
 import { validPoint, type CursorChannel, type Position } from '@/features/planner';
 import type { KakaoMap } from '@/features/map/types';
 
@@ -7,9 +9,13 @@ export function bindMapCursors(map: KakaoMap, canvas: HTMLElement, channel: Curs
   const peers = new Map<string, {
     label: HTMLElement;
     overlay: { setMap(value: null): void; setPosition(value: unknown): void };
+    glide: ReturnType<typeof createGlide>;
   }>();
   function clear() {
-    peers.forEach(({ overlay }) => overlay.setMap(null));
+    peers.forEach(({ overlay, glide }) => {
+      glide.stop();
+      overlay.setMap(null);
+    });
     peers.clear();
   }
   const off = channel.listen(change => {
@@ -17,22 +23,24 @@ export function bindMapCursors(map: KakaoMap, canvas: HTMLElement, channel: Curs
     const { memberId, displayName, position } = change;
     const peer = peers.get(memberId);
     if (!position) {
+      peer?.glide.stop();
       peer?.overlay.setMap(null);
       peers.delete(memberId);
       return;
     }
-    const point = new maps.LatLng(position.lat, position.lng);
     if (peer) {
-      peer.overlay.setPosition(point);
+      peer.glide.to(position);
       if (peer.label.textContent !== displayName) peer.label.textContent = displayName;
     } else if (peers.size < 20) {
       const label = document.createElement('span');
       label.className = style;
+      label.dataset.tone = memberTone(memberId);
       label.textContent = displayName;
       const overlay = new maps.CustomOverlay({
-        map, position: point, content: label, xAnchor: 0, yAnchor: 0, zIndex: 8,
+        map, position: new maps.LatLng(position.lat, position.lng), content: label, xAnchor: 0, yAnchor: 0, zIndex: 8,
       });
-      peers.set(memberId, { overlay, label });
+      const glide = createGlide(position, (p) => overlay.setPosition(new maps.LatLng(p.lat, p.lng)));
+      peers.set(memberId, { overlay, label, glide });
     }
   });
 

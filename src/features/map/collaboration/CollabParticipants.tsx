@@ -1,6 +1,7 @@
 'use client';
 
 import styled from '@emotion/styled';
+import { css, keyframes } from '@emotion/react';
 import { useCollab } from './MapCollabProvider';
 import { palette, meok, ringShadow } from '@/design-system/tokens';
 
@@ -25,7 +26,11 @@ const Panel = styled.div`
   @media (max-width: 1023px) { top: auto; bottom: calc(58px + max(12px, env(safe-area-inset-bottom)) + 8px); right: 14px; }
 `;
 
+const enter = keyframes`from { opacity: 0; transform: translateX(12px); }`;
+const pulse = keyframes`to { box-shadow: 0 0 0 7px transparent; }`;
+
 const Header = styled.div`
+  @media (prefers-reduced-motion: no-preference) { animation: ${enter} 0.25s ease-out; }
   display: flex; align-items: center; gap: 6px;
   background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 6px 10px;
@@ -37,6 +42,11 @@ const Dot = styled.span<{ $color: string; $online?: boolean }>`
   width: 8px; height: 8px; border-radius: 50%;
   background: ${({ $online, $color }) => ($online === false ? '#9ca3af' : $color)};
   flex-shrink: 0;
+  transition: background 0.3s ease;
+  ${({ $online, $color }) => $online !== false && css`
+    box-shadow: 0 0 0 0 ${$color}80;
+    @media (prefers-reduced-motion: no-preference) { animation: ${pulse} 2s ease-out infinite; }
+  `}
 `;
 
 const Name = styled.span`

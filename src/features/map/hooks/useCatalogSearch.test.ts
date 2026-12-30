@@ -42,6 +42,22 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_MAP_SEARCH_MODE', '');
 });
 
+it('카탈로그에 없는 명소를 카카오 결과로 채우고 같은 장소는 한 번만 보여준다', async () => {
+  const hits = [
+    { id: '1', place_name: '경복궁', x: '126.977', y: '37.579', category_group_name: '관광명소' },
+    { id: '2', place_name: '토속촌', x: '126.971', y: '37.577' },
+  ];
+  class Places { keywordSearch(_: string, done: (h: unknown, s: string) => void) { done(hits, 'OK'); } }
+  vi.stubGlobal('window', { kakao: { maps: { services: { Places, Status: { OK: 'OK' } } } } });
+  vi.mocked(apiRequest).mockResolvedValueOnce({ hasMore: true, items: [
+    { placeId: 'p1', name: '토속촌', lat: 37.577, lng: 126.971 },
+    { placeId: 'p2', name: '경복궁', lat: 35.1, lng: 129 },
+  ] });
+  await search('경복궁');
+  vi.unstubAllGlobals();
+  expect(useCatalog.getState().items.map((p) => p.placeId)).toEqual(['kakao:1', 'kakao:2', 'p2']);
+});
+
 it('통합 검색 404 이후에는 운영 중인 검색으로 이어간다', async () => {
   const response = { items: [{ placeId: 'p1', name: '성심당', category: 'HANOK_CAFE',
     coordinates: { lat: 36.3, lng: 127.4 } }] };

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useMapStore } from '../hooks/useMapStore';
 import { useCollab } from './MapCollabProvider';
+import { createGlide } from '../utils/glide';
 import { escapeHtml } from '../utils/formatters';
 import { mapIconSvg } from '../utils/mapIconSvg';
 import { palette } from '@/design-system/tokens';
@@ -40,6 +41,7 @@ export function CollabCursorsOverlay() {
   const ctx = useCollab();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const overlaysRef = useRef<Map<string, any>>(new Map());
+  const glidesRef = useRef(new WeakMap<object, ReturnType<typeof createGlide>>());
 
   // 내 마우스 → sendCursor
   useEffect(() => {
@@ -85,7 +87,7 @@ export function CollabCursorsOverlay() {
 
       const existing = overlaysRef.current.get(memberId);
       if (existing) {
-        existing.setPosition(new window.kakao.maps.LatLng(lat, lng));
+        glidesRef.current.get(existing)?.to({ lat, lng });
       } else {
         try {
           const el = buildCursorEl(displayName.slice(0, 20), memberId);
@@ -97,6 +99,8 @@ export function CollabCursorsOverlay() {
           });
           overlay.setMap(map);
           overlaysRef.current.set(memberId, overlay);
+          glidesRef.current.set(overlay, createGlide({ lat, lng }, (point) =>
+            overlay.setPosition(new window.kakao.maps.LatLng(point.lat, point.lng))));
         } catch { /* skip */ }
       }
     });

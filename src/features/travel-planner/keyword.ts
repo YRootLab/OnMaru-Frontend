@@ -1,1 +1,1 @@
-export { keyword } from './infrastructure/keyword';
+export { keyword, type Around, type LocalPlace } from './infrastructure/keyword';
