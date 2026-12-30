@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { defaultMemberRepository, type MemberProfile } from '../api/memberApi';
 
 /*
-  카카오 로그인 세션의 단일 소스(single source of truth).
+  소셜 로그인 세션의 단일 소스(single source of truth).
 
   세션 쿠키(__Host-onmaru-session)는 HttpOnly라 JS로 읽을 수 없으므로 로그인
   여부는 항상 GET /members/me 응답으로만 판단한다(200 = 로그인, 401 = 비로그인).
@@ -60,12 +60,13 @@ export const useAuthSessionStore = create<AuthSessionState>((set, get) => ({
       return;
     }
     set({ hasLoadedOnce: true });
+    const pending = get();
     try {
       const profile = await defaultMemberRepository.getMyProfile();
-      set({ user: toAuthUser(profile) });
+      if (get() === pending) set({ user: toAuthUser(profile) });
     } catch {
       // 401 등 — 비로그인이 맞다. 자동 재시도하지 않는다(가이드 §1-5).
-      set({ user: null });
+      if (get() === pending) set({ user: null });
     }
   },
 

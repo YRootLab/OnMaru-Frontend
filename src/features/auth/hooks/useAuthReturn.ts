@@ -12,9 +12,9 @@ import { useAuthSessionStore } from '../store/useAuthSessionStore';
 import { isOnboardingComplete } from '../services/onboarding';
 
 /*
-  카카오 로그인 복귀 감지 — 가이드 §1-2.
+  로그인 복귀 감지 — 가이드 §1-2.
 
-  백엔드가 카카오 콜백을 대신 받고, 끝나면 `{returnTo}?auth=success|failed`로
+  백엔드가 소셜 로그인 콜백을 대신 받고, 끝나면 `{returnTo}?auth=success|failed`로
   브라우저를 돌려보낸다. 콜백 전용 페이지 대신 이 전역 핸들러가 루트에 마운트되어
   모든 페이지에서 `?auth=` 쿼리를 파싱한다.
 
@@ -67,7 +67,7 @@ export function useAuthReturn(): void {
         }
       } else {
         // 실패해도 게스트 상태는 보존된다 — 안내 후 재시도 가능.
-        toast.error('카카오 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.');
+        toast.error('로그인에 실패했어요. 잠시 후 다시 시도해 주세요.');
       }
       if (cancelled) return;
 

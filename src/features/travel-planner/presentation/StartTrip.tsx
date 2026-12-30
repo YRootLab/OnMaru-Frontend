@@ -3,7 +3,7 @@ import type { PlannerActions } from '@/features/planner/application/planner';
 import { status } from '@/features/planner/public/editor';
 import { hasAuthenticatedUser } from '@/features/auth/public/session';
 import { dateAt, label, type Plan } from '../domain/plan';
-import { Sheet, Icon } from './Parts';
+import { Sheet } from './Parts';
 import s from './Planner.module.css';
 
 function useStart(api: PlannerActions, plan: Plan, account: (id: string) => void) {
@@ -106,11 +106,8 @@ export function StartTrip({
           {busy ? '여행 만드는 중…' : '계정에 여행 만들기'}
         </button>
       ) : (
-        <a className={s.kakao} href={href.href}>
-          <span>
-            <Icon name="kakao-login" />
-          </span>
-          카카오로 계속하기
+        <a className={s.primary} href={loginHref.startsWith('/') ? href.pathname + href.search : href.href}>
+          로그인하고 계속하기
         </a>
       )}
       <button className={s.backDate} disabled={busy} onClick={back}>

@@ -180,7 +180,7 @@ function DeleteAccount({
       {confirmingDelete ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '16px', borderRadius: '16px', backgroundColor: `${c.error.primary}10`, border: `1px solid ${c.error.primary}30` }}>
           <p style={{ margin: 0, fontSize: '12.5px', color: c.error.primary, lineHeight: 1.5 }}>
-            정말 떠나시겠어요? 계정 정보는 즉시 삭제되며 작성하신 기록은 보존됩니다.
+            탈퇴를 신청하면 모든 기기에서 로그아웃되고 계정 삭제 절차가 시작됩니다. 계속할까요?
           </p>
           <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
             <button
