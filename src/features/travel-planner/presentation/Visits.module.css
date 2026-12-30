@@ -632,6 +632,7 @@ dialog.panel {
 @media (max-width: 600px) {
   .panel[data-search='true'] {
     --search-height: min(760px, 100dvh);
+    margin: auto auto 0;
   }
   .panel,
   .panel[data-wide='true'] {
