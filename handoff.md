@@ -223,3 +223,5 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - master 54a567d3에서 [릴리스 초안 작업](https://github.com/YRootLab/OnMaru-Frontend/actions/runs/52695313973)이 성공했다. 기존 날짜의 초안은 덮어쓰지 않는다. 이슈 자동 라벨은 실제 이슈 이벤트 발생 시 확인한다.
 
 2026-12-30 fix/planner-place-lookup | 성심당 카카오 SDK 실조회 15건. 검색 버튼으로 지점 선택 후 custom.point 전달. 운영 저장은 WS 복구 후 검증.
+
+- 운영 지도에서 전주 풍패지관 선택 시 좌표 메서드 오류 재현. 실제 SDK의 x, y 속성으로 보정하고 브라우저에서 확인한다.

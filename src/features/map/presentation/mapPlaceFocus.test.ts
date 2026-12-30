@@ -22,7 +22,7 @@ describe('focusPlaceInVisibleMap', () => {
     const coordsFromContainerPoint = vi.fn(() => adjustedCenter);
     const map = {
       getProjection: () => ({
-        containerPointFromCoords: () => ({ getX: () => 300, getY: () => 200 }),
+        containerPointFromCoords: () => ({ x: 300, y: 200 }),
         coordsFromContainerPoint,
       }),
       panTo: vi.fn(),

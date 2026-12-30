@@ -555,3 +555,5 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - 같은 날짜 릴리즈를 재사용하고 GitHub Actions 실행 요약에 링크를 표시합니다.
 
 - 내 플랜에서 카카오맵으로 지점별 주소를 확인하고 좌표와 함께 장소를 선택할 수 있도록 개선.
+
+- 지도에서 장소 선택 시 카카오 지도 좌표를 올바르게 읽어 상세 패널 옆으로 지도가 이동하도록 수정했습니다.

@@ -17,8 +17,8 @@ interface VisibleMapCenterOptions {
 }
 
 interface ScreenPoint {
-  getX(): number;
-  getY(): number;
+  x: number;
+  y: number;
 }
 
 interface MapProjection {
@@ -72,7 +72,7 @@ export function focusPlaceInVisibleMap({
   const projection = map.getProjection();
   const targetPoint = projection.containerPointFromCoords(target);
   const adjustedCenter = projection.coordsFromContainerPoint(
-    createPoint(targetPoint.getX() - offset, targetPoint.getY()),
+    createPoint(targetPoint.x - offset, targetPoint.y),
   );
   map.panTo(adjustedCenter);
 }
