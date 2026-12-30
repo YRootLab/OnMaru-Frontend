@@ -23,6 +23,11 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Search01Icon, RotateCcwIcon, UserXIcon, Cancel01Icon, InformationCircleIcon, AlertCircleIcon } from '@hugeicons/core-free-icons'
 
+function memberDate(value?: string | null) {
+  return value && Number.isFinite(Date.parse(value))
+    ? new Date(value).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) : '기록 없음';
+}
+
 export default function AdminUsersPage() {
   const { user: currentUser, isAdmin } = useAdminAuth();
 
@@ -81,8 +86,8 @@ export default function AdminUsersPage() {
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchNick = u.nickname.toLowerCase().includes(q);
-          const matchEmail = u.email.toLowerCase().includes(q);
-          if (!matchNick && !matchEmail) return false;
+          const matchProvider = (u.providerLabel ?? '').toLowerCase().includes(q);
+          if (!matchNick && !matchProvider) return false;
         }
 
         if (roleFilter !== 'ALL' && u.role !== roleFilter) return false;
@@ -212,12 +217,12 @@ export default function AdminUsersPage() {
       ),
     },
     {
-      key: 'email',
-      label: '이메일',
+      key: 'providerLabel',
+      label: '가입 경로',
       width: 220,
       minWidth: 200,
       render: (row) => (
-        <span style={{ fontSize: '12px', color: meok[600], whiteSpace: 'nowrap' }}>{row.email}</span>
+        <span style={{ fontSize: '12px', color: meok[600], whiteSpace: 'nowrap' }}>{row.providerLabel ?? '확인 불가'}</span>
       ),
     },
     {
@@ -291,7 +296,7 @@ export default function AdminUsersPage() {
             whiteSpace: 'nowrap',
           }}
         >
-          {row.reportCount}건
+          {Number.isFinite(row.reportCount) ? `${row.reportCount}건` : '—'}
         </span>
       ),
     },
@@ -302,7 +307,7 @@ export default function AdminUsersPage() {
       minWidth: 120,
       render: (row) => (
         <span style={{ fontSize: '12px', color: meok[500], whiteSpace: 'nowrap' }}>
-          {new Date(row.createdAt).toLocaleDateString('ko-KR')}
+          {memberDate(row.createdAt)}
         </span>
       ),
     },
@@ -313,7 +318,7 @@ export default function AdminUsersPage() {
       minWidth: 120,
       render: (row) => (
         <span style={{ fontSize: '12px', color: meok[500], whiteSpace: 'nowrap' }}>
-          {new Date(row.lastLoginAt).toLocaleDateString('ko-KR')}
+          {memberDate(row.lastLoginAt)}
         </span>
       ),
     },
@@ -434,7 +439,7 @@ export default function AdminUsersPage() {
           />
           <input
             type="text"
-            placeholder="닉네임 또는 이메일 검색"
+            placeholder="닉네임 또는 가입 경로 검색"
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -513,7 +518,7 @@ export default function AdminUsersPage() {
         </button>
 
         <div style={{ marginLeft: 'auto', fontSize: '13px', color: meok[500] }}>
-          조회 <strong style={{ color: meok[900] }}>{filteredUsers.length}</strong>명
+          전체 {totalCount ?? "—"}명 · 현재 목록 <strong style={{ color: meok[900] }}>{filteredUsers.length}</strong>명
         </div>
       </div>
 
@@ -608,7 +613,7 @@ export default function AdminUsersPage() {
             </div>
 
             <div style={{ fontSize: '13px', color: meok[700] }}>
-              대상: <strong>{suspendTarget.nickname}</strong> ({suspendTarget.email})
+              대상: <strong>{suspendTarget.nickname}</strong> ({suspendTarget.providerLabel ?? '확인 불가'})
             </div>
 
             {}
@@ -773,8 +778,8 @@ export default function AdminUsersPage() {
                 <strong style={{ color: meok[900] }}>{activityTarget.nickname}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: meok[500] }}>이메일</span>
-                <span style={{ color: meok[700] }}>{activityTarget.email}</span>
+                <span style={{ color: meok[500] }}>가입 경로</span>
+                <span style={{ color: meok[700] }}>{activityTarget.providerLabel ?? '확인 불가'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: meok[500] }}>현재 권한 / 상태</span>
@@ -790,7 +795,7 @@ export default function AdminUsersPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: meok[500] }}>피신고 누적 횟수</span>
                 <strong style={{ color: activityTarget.reportCount > 0 ? palette.danpung[500] : meok[700] }}>
-                  {activityTarget.reportCount} 건
+                  {Number.isFinite(activityTarget.reportCount) ? `${activityTarget.reportCount}건` : '—'}
                 </strong>
               </div>
               {activityTarget.suspendReason && (

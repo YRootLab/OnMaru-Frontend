@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { apiRequest } from '@/shared/api';
 import { AlertCircleIcon, CheckmarkCircle01Icon, RefreshCwIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { meok, palette } from '@/design-system/tokens';
@@ -18,10 +19,42 @@ const cardStyle: React.CSSProperties = {
 };
 
 function formatDateTime(value: string | null): string {
-  if (!value) return '이력 없음';
+  if (!value || !Number.isFinite(Date.parse(value))) return '이력 없음';
   return new Intl.DateTimeFormat('ko-KR', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul',
   }).format(new Date(value));
+}
+
+type FailureGroup = { source: 'JOURNEY' | 'SYNC' | 'SYNC_ITEM'; code: string; count: number; latest: string | null };
+
+function FailureHistory() {
+  const [items, setItems] = React.useState<FailureGroup[] | null>();
+  React.useEffect(() => {
+    let active = true;
+    apiRequest<{ items: FailureGroup[] }>('/admin/pipelines/failure-summary', { cache: 'no-store' })
+      .then(data => { if (active) setItems(Array.isArray(data.items) ? data.items : null); })
+      .catch(() => { if (active) setItems(null); });
+    return () => { active = false; };
+  }, []);
+  return (
+    <section style={cardStyle}>
+      <h3 style={{ margin: 0, fontSize: 16 }}>누적 실패 이력</h3>
+      <p style={{ color: meok[600], fontSize: 13 }}>보관 중인 여정 진단과 동기화 기록 기준입니다. 네트워크 오류는 서버에 기록된 경우만 포함됩니다.</p>
+      {items === undefined ? '조회 중…' : items === null ? '실패 이력을 불러오지 못했습니다.' : !items.length ? '저장된 실패 기록이 없습니다.' : (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', textAlign: 'left', fontSize: 13 }}>
+            <thead><tr><th>구분</th><th>오류 코드</th><th>누적 건수</th><th>최근 발생</th></tr></thead>
+            <tbody>{items.map(item => (
+              <tr key={item.source + ':' + item.code} style={{ height: 38 }}>
+                <td>{{ JOURNEY: 'AI 여정', SYNC: '동기화 실행', SYNC_ITEM: '동기화 항목' }[item.source]}</td>
+                <td>{item.code}</td><td>{item.count.toLocaleString('ko-KR')}건</td><td>{formatDateTime(item.latest)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
 }
 
 function LoadingConsole() {
@@ -39,6 +72,7 @@ function LoadingConsole() {
 export default function AdminDataPipelinePage() {
   const { isAdmin } = useAdminAuth();
   const pipeline = useAdminPipeline();
+  const [revision, setRevision] = React.useState(0);
 
   if (!isAdmin) {
     return (
@@ -53,7 +87,7 @@ export default function AdminDataPipelinePage() {
     return (
       <div style={{ ...cardStyle, padding: '48px 24px', textAlign: 'center' }}>
         <EmptyState title={message.title} description={message.description} icon={<HugeiconsIcon icon={AlertCircleIcon} size={48} color={palette.danpung[500]} strokeWidth={1.8} />} />
-        <button type="button" onClick={pipeline.refresh} style={{ marginTop: '18px', height: '38px', padding: '0 16px' }}>다시 시도</button>
+        <button type="button" onClick={() => { setRevision(n => n + 1); pipeline.refresh(); }} style={{ marginTop: '18px', height: '38px', padding: '0 16px' }}>다시 시도</button>
       </div>
     );
   }
@@ -76,6 +110,7 @@ export default function AdminDataPipelinePage() {
         </button>
       </div>
 
+      <FailureHistory key={revision} />
       {errorMessage && <div style={{ padding: '12px 16px', borderRadius: '10px', backgroundColor: '#f5f5f4', color: meok[700], fontSize: '13px' }}><strong>{errorMessage.title}</strong> {errorMessage.description}</div>}
 
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
@@ -113,11 +148,11 @@ export default function AdminDataPipelinePage() {
       <section style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
         <div style={cardStyle}>
           <h3 style={{ margin: 0, fontSize: '15px', color: meok[900] }}>콘텐츠 수집 현황</h3>
-          {status.contentStats == null ? <div style={{ padding: '42px 0', textAlign: 'center', color: meok[500], fontSize: '13px' }}>집계 준비 중</div> : <div style={{ marginTop: '20px', display: 'grid', gap: '10px', fontSize: '13px' }}><div>한옥마을 <strong>{status.contentStats.villageCount ?? '집계되지 않음'}</strong></div><div>한옥숙소 <strong>{status.contentStats.stayCount ?? '집계되지 않음'}</strong></div><div>추천 루트 <strong>{status.contentStats.routeCount ?? '집계되지 않음'}</strong></div></div>}
+          {status.contentStats == null ? <div style={{ padding: '42px 0', textAlign: 'center', color: meok[500], fontSize: '13px' }}>콘텐츠 집계 미제공</div> : <div style={{ marginTop: '20px', display: 'grid', gap: '10px', fontSize: '13px' }}><div>한옥마을 <strong>{status.contentStats.villageCount ?? '집계되지 않음'}</strong></div><div>한옥숙소 <strong>{status.contentStats.stayCount ?? '집계되지 않음'}</strong></div><div>추천 루트 <strong>{status.contentStats.routeCount ?? '집계되지 않음'}</strong></div></div>}
         </div>
         <div style={cardStyle}>
           <h3 style={{ margin: 0, fontSize: '15px', color: meok[900] }}>TourAPI 쿼터 현황</h3>
-          {status.apiUsage == null ? <div style={{ padding: '42px 0', textAlign: 'center', color: meok[500], fontSize: '13px' }}>계측 준비 중</div> : <div style={{ marginTop: '20px', color: meok[700], fontSize: '13px' }}>사용량 {status.apiUsage.used ?? '계측되지 않음'} / {status.apiUsage.limit ?? '한도 미제공'}</div>}
+          {status.apiUsage == null ? <div style={{ padding: '42px 0', textAlign: 'center', color: meok[500], fontSize: '13px' }}>쿼터 사용량 미수집</div> : <div style={{ marginTop: '20px', color: meok[700], fontSize: '13px' }}>사용량 {status.apiUsage.used ?? '계측되지 않음'} / {status.apiUsage.limit ?? '한도 미제공'}</div>}
         </div>
       </section>
 
