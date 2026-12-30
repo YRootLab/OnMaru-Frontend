@@ -44,7 +44,12 @@
     "openSource": "开源许可",
     "copyright": "© OnMaru. All rights reserved.",
     "watermark": "传承韩屋的气息与声音",
-    "mascotAlt": "怀抱珍贵之物的吉祥物Oni"
+    "mascotAlt": "怀抱珍贵之物的吉祥物Oni",
+    "explore": "探索",
+    "myTrips": "我的旅行",
+    "planner": "旅行规划",
+    "stamps": "印章册",
+    "activity": "旅行与活动"
   },
   "common": {
     "retry": "重试",
