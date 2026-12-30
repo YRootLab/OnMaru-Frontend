@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/features/auth';
+import { sanitizeInternalNextPath } from '@/features/auth/public/session';
 import s from './Login.module.css';
 
 import DayScene from './DayScene';
@@ -68,7 +69,13 @@ export default function LoginPage() {
               type="button"
               disabled={busy}
               onClick={() => {
-                if (completeMockKakaoLogin()) router.push('/mypage');
+                if (completeMockKakaoLogin()) {
+                  const rawNext = typeof window !== 'undefined'
+                    ? new URLSearchParams(window.location.search).get('next')
+                    : null;
+                  const target = sanitizeInternalNextPath(rawNext, { stripLocale: true, fallback: '/mypage' });
+                  router.push(target);
+                }
               }}
             >
               개발용 빠른 로그인
