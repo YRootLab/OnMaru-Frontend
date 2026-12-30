@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { sorimaruApiAdapter } from './sorimaruApi';
 import type { SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
 import { CONSTELLATION_NODES, ConstellationNode } from '@/private/core-ui/sorimaru/constellationData';
@@ -22,11 +23,11 @@ class RecommendationAdapter {
     // 모든 추천은 백엔드 `/api/recommendation?keyword=...`으로 위임
     // 백엔드가 Whale.Be 또는 Sorimaru를 선택해서 반환
 
-    const page = await sorimaruApiAdapter.listStories({ language: 'ko-KR', limit: 20 });
-    const keyword = node.keyword.trim().toLocaleLowerCase('ko-KR');
+    const page = await sorimaruApiAdapter.listStories({ language: currentContentLanguage(), limit: 20 });
+    const keyword = node.keyword.trim().toLocaleLowerCase(currentContentLanguage());
     const stories = page.items.filter((story) =>
       [story.title, story.audioTitle, story.category, story.region.name, ...story.contentTags]
-        .some((value) => value.toLocaleLowerCase('ko-KR').includes(keyword)),
+        .some((value) => value.toLocaleLowerCase(currentContentLanguage()).includes(keyword)),
     );
 
     if (stories.length === 0) {

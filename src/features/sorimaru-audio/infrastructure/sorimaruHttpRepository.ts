@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { apiRequest } from '@/shared/api';
 import type { SorimaruRepository } from '../application/SorimaruRepository';
 import type { SorimaruListQuery } from '../domain/sorimaruStory';
@@ -32,27 +33,27 @@ export function createSorimaruHttpRepository(request: SorimaruBackendRequester =
       })), options);
     },
 
-    getStoryDetail(storyId: string, language = 'ko-KR', options?: { force?: boolean }) {
+    getStoryDetail(storyId: string, language = currentContentLanguage(), options?: { force?: boolean }) {
       return cache.read(sorimaruQueryKeys.detail(storyId, language), async () =>
         mapStoryDetail(await request(`odii/stories/${encodeURIComponent(storyId)}`, { language })), options);
     },
 
-    listRegionGroups(language = 'ko-KR', options?: { force?: boolean }) {
+    listRegionGroups(language = currentContentLanguage(), options?: { force?: boolean }) {
       return cache.read(sorimaruQueryKeys.regions(language), async () =>
         mapRegionGroups(await request('odii/regions', { language })), options);
     },
 
-    searchStoriesByKeyword(keyword: string, language = 'ko-KR', options?: { force?: boolean }) {
+    searchStoriesByKeyword(keyword: string, language = currentContentLanguage(), options?: { force?: boolean }) {
       return cache.read(sorimaruQueryKeys.keyword(keyword, language), async () =>
         mapStoryPage(await request('/api/stories', { keyword, language })), options);
     },
 
-    listNearbyStories(lat: number, lng: number, radius: number, language = 'ko-KR', options?: { force?: boolean }) {
+    listNearbyStories(lat: number, lng: number, radius: number, language = currentContentLanguage(), options?: { force?: boolean }) {
       return cache.read(sorimaruQueryKeys.nearby(lat, lng, radius, language), async () =>
         mapStoryPage(await request('/api/stories/nearby', { lat, lng, radius, limit: 30, language })), options);
     },
 
-    getRecommendations(keyword: string, language = 'ko-KR', options?: { force?: boolean }) {
+    getRecommendations(keyword: string, language = currentContentLanguage(), options?: { force?: boolean }) {
       return cache.read(sorimaruQueryKeys.recommendations(keyword, language), async () =>
         mapStoryPage(await request('/api/recommendation', { keyword, language })), options);
     },

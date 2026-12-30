@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { apiRequest } from '@/shared/api';
 import { homeRepository, type PopularSound } from '../api/homeApi';
 
@@ -21,7 +22,7 @@ export async function loadHanokSounds() {
   // Older servers return MISSING for theme codes. Never label search results as popular.
   try {
     const result = await apiRequest<{ items: NonNullable<PopularSound['story']>[] }>('/api/stories', {
-      method: 'GET', params: { keyword: '한옥', language: 'ko-KR', limit: 20 }, cache: 'no-store',
+      method: 'GET', params: { keyword: '한옥', language: currentContentLanguage(), limit: 20 }, cache: 'no-store',
     });
     return { items: selectHanokSounds([...items, ...result.items.map(story => ({
       storyId: story.storyId, title: story.title, story,
