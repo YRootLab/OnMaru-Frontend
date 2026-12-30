@@ -374,10 +374,10 @@ export default function PolicyModal({ initialTab = 'privacy', onClose }: PolicyM
                     <li><strong>필수 수집 항목:</strong> 기기 식별값, 접속 로그, 서비스 이용 기록, 브라우저 환경 정보</li>
                     <li><strong>선택 수집 항목:</strong> 위치 정보(현재 위치 기반 주변 한옥 및 스테이 탐색 시), 저장/북마크 목록</li>
                   </ul>
-                  <h4>카카오 소셜 로그인 (선택)</h4>
+                  <h4>소셜 로그인 (선택)</h4>
                   <ul>
-                    <li><strong>수집 항목:</strong> 카카오 닉네임, 프로필 이미지 URL (카카오 계정 동의 항목 기준)</li>
-                    <li><strong>처리 방법:</strong> 카카오 OAuth 인증 성공 시 서버에서 HttpOnly 세션 쿠키 발급. 카카오 액세스 토큰은 서버 내에서만 사용되며 브라우저에 전달되지 않습니다.</li>
+                    <li><strong>수집 항목:</strong> 로그인 제공자와 제공자가 발급한 고유 식별자</li>
+                    <li><strong>처리 방법:</strong> 서버가 로그인 후 HttpOnly 세션 쿠키를 발급합니다. Google·네이버·Apple의 갱신 토큰은 탈퇴 시 연결 해제를 위해 암호화해 보관하고 폐기 확인 후 삭제합니다.</li>
                     <li><strong>보유 기간:</strong> 세션 만료 또는 로그아웃 시 즉시 파기</li>
                   </ul>
                   <h4>AI 여정 큐레이션 (선택)</h4>
@@ -392,7 +392,7 @@ export default function PolicyModal({ initialTab = 'privacy', onClose }: PolicyM
                     서비스는 원칙적으로 이용자의 개인정보를 회원 탈퇴 시 또는 수집·이용 목적이 달성될 때까지 보유하며, 법령에 따른 보존 의무가 있는 경우 해당 기간 동안 안전하게 보관합니다.
                   </p>
                   <ul>
-                    <li>카카오 로그인 세션 쿠키: 세션 만료 또는 로그아웃 시 즉시 삭제</li>
+                    <li>로그인 세션 쿠키: 세션 만료 또는 로그아웃 시 즉시 삭제</li>
                     <li>서비스 이용 로그: 최대 1년 보관 후 파기</li>
                     <li>북마크·저장 목록: 회원 탈퇴 요청 즉시 파기</li>
                   </ul>
@@ -427,7 +427,7 @@ export default function PolicyModal({ initialTab = 'privacy', onClose }: PolicyM
                     <li>실시간 남중고도 처마 일조량 시뮬레이션 및 7단계 부재 조립 3D 뷰어</li>
                     <li>K-컬처 및 지역 헤리티지 기반의 1박 2일 테마 여정 큐레이션</li>
                     <li><strong>AI 이야기길 (여정 큐레이터):</strong> Google Gemini 기반 AI가 사용자 키워드와 무드를 분석해 맞춤형 한옥 여정 코스를 생성합니다. 생성된 여정은 저장 및 공유할 수 있습니다.</li>
-                    <li><strong>카카오 소셜 로그인:</strong> 카카오 계정을 통한 간편 로그인을 지원합니다. 로그인 시 카카오 닉네임과 프로필 이미지가 서비스 내 프로필에 사용됩니다.</li>
+                    <li><strong>소셜 로그인:</strong> 로그인 화면에서 선택한 제공자의 계정으로 가입합니다. 다른 제공자로 로그인하면 별도 계정이 생성됩니다.</li>
                   </ul>
                 </Section>
 

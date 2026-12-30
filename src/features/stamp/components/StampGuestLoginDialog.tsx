@@ -52,7 +52,7 @@ export function StampGuestLoginDialog({ onLogin, onDismiss }: {
       <Title id="stamp-login-title">로그인하고 기록을 남겨요</Title>
       <Copy>한옥과 수결 조건은 누구나 볼 수 있어요.<br />로그인 후에만 방문을 기록해요.</Copy>
       <Actions>
-        <Login type="button" onClick={onLogin}>카카오로 로그인</Login>
+        <Login type="button" onClick={onLogin}>로그인하기</Login>
         <Dismiss type="button" onClick={dismiss}>나중에 로그인하고 둘러보기</Dismiss>
       </Actions>
     </Dialog>

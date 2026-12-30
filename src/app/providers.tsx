@@ -5,7 +5,7 @@ import { Toaster } from 'sonner'
 import { ApolloProvider } from '@apollo/client/react'
 import { OnmaruThemeProvider, useOnmaruTheme } from '@/design-system/ThemeProvider'
 import { EmotionRegistry } from '@/design-system/EmotionRegistry'
-import { useAuthReturn } from '@/features/auth'
+import { useAuthReturn, useSessionEndSync } from '@/features/auth'
 import RouteScrollManager from '@/shared/navigation/RouteScrollManager'
 import { apolloClient } from '@/lib/graphql/client'
 
@@ -15,10 +15,11 @@ function ThemedToaster() {
 }
 
 /*
-  카카오 로그인 복귀 감지 — 모든 페이지에서 `{returnTo}?auth=success|failed`를
+  소셜 로그인 복귀 감지 — 모든 페이지에서 `{returnTo}?auth=success|failed`를
   파싱한다(가이드 §1-2). useSearchParams는 정적 렌더 시 Suspense 경계가 필요하다.
 */
 function AuthReturnHandler() {
+  useSessionEndSync()
   useAuthReturn()
   return null
 }

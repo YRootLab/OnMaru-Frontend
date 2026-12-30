@@ -4,8 +4,6 @@ import { useLocale } from 'next-intl';
 import { useAuth } from '@/features/auth';
 import { validToken, type Collaboration } from '../application/contracts';
 import s from './controls.module.css';
-import Image from 'next/image';
-import kakao from '../../presentation/visit-assets/kakao.svg';
 
 const pending = 'onmaru.planner.invite';
 function useJoin(api: Collaboration) {
@@ -125,7 +123,7 @@ export function Join({ api }: { api: Collaboration }) {
           (c.valid ? (
             <>
               <button
-                className={c.isLoggedIn ? s.primary : s.kakao}
+                className={s.primary}
                 disabled={c.busy}
                 onClick={c.existing ? c.reopen : c.accept}
               >
@@ -136,12 +134,7 @@ export function Join({ api }: { api: Collaboration }) {
                 ) : c.isLoggedIn ? (
                   '참여하고 일정 열기'
                 ) : (
-                  <>
-                    <span className={s.bubble}>
-                      <Image alt="" src={kakao} width={10} height={8} unoptimized />
-                    </span>
-                    카카오로 계속하기
-                  </>
+                  '로그인하고 계속하기'
                 )}
               </button>
               {!c.existing && (

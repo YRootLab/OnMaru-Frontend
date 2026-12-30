@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useAuth } from '@/features/auth';
 import { sanitizeInternalNextPath } from '@/features/auth/public/session';
+import { providers, type LoginProvider, useAuth } from '@/features/auth';
 import s from './Login.module.css';
 
 import DayScene from './DayScene';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginWithKakao, completeMockKakaoLogin } = useAuth();
+  const { beginLogin, completeMockKakaoLogin } = useAuth();
 
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -21,12 +21,12 @@ export default function LoginPage() {
     return () => window.removeEventListener('pageshow', reset);
   }, []);
 
-  function start() {
+  function start(provider: LoginProvider) {
     if (busy) return;
     setBusy(true);
     setFailed(false);
     try {
-      loginWithKakao();
+      beginLogin(provider);
     } catch {
       setBusy(false);
       setFailed(true);
@@ -55,10 +55,15 @@ export default function LoginPage() {
             다시 가고 싶은 한옥과 오래 듣고 싶은 소리,
             <br />내 여정에 차곡차곡 담아 보세요.
           </p>
-          <button className={s.kakao} type="button" onClick={start} disabled={busy}>
+          <button className={s.kakao} type="button" onClick={() => start('kakao')} disabled={busy}>
             <KakaoBubbleIcon />
-            {busy ? '카카오로 이동 중…' : '카카오로 시작하기'}
+            카카오로 시작하기
           </button>
+          {providers.filter((item) => item.enabled).map(({ id, label }) => (
+            <button key={id} className={s[id]} type="button" onClick={() => start(id)} disabled={busy}>
+              {label}
+            </button>
+          ))}
           {failed && <p role="alert">로그인을 시작하지 못했어요. 다시 시도해 주세요.</p>}
           <Link href="/" className={s.home}>
             로그인 없이 둘러보기
