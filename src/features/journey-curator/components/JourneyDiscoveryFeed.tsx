@@ -2,6 +2,7 @@
 
 import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -758,6 +759,7 @@ export default function JourneyDiscoveryFeed() {
 }
 
 function CourseSection() {
+  const t = useTranslations('home');
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
   const { data: courseCategories } = useCourseCategories();
@@ -793,8 +795,8 @@ function CourseSection() {
   return (
     <section id="courses">
       <CourseHeading>
-        <SharedSectionHeading title="이번 주 추천 코스" />
-        <div role="group" aria-label="추천 코스 보기 방식">
+        <SharedSectionHeading title={t('weeklyCoursesTitle')} />
+        <div role="group" aria-label={t('courseViewModeLabel')}>
           {[false,true].map(value => <button type="button" key={String(value)} aria-pressed={cover === value}
             onClick={() => {
               setCover(value);
@@ -804,20 +806,20 @@ function CourseSection() {
               <rect x="2" y="2" width="14" height={value ? 14 : 10} rx="1.5"/>
               <path d={value ? 'M5 12h7' : 'M2 16h11'}/>
             </svg>
-            {value ? '표지형' : '앨범형'}
+            {value ? t('viewCover') : t('viewAlbum')}
           </button>)}
         </div>
       </CourseHeading>
 
-      <RailNavigation label="카테고리 필터" compact>
-        <CategoryFilterRow data-rail-viewport role="group" aria-label="카테고리 필터">
+      <RailNavigation label={t('categoryFilterLabel')} compact>
+        <CategoryFilterRow data-rail-viewport role="group" aria-label={t('categoryFilterLabel')}>
           <CategoryChip
             type="button"
             aria-pressed={selectedCategory === undefined}
             $active={selectedCategory === undefined}
             onClick={() => { setSelectedCategory(undefined); }}
           >
-            전체
+            {t('categoryAll')}
           </CategoryChip>
           {categoryFilters.map((cat) => (
             <CategoryChip
@@ -827,7 +829,7 @@ function CourseSection() {
               aria-pressed={selectedCategory === cat.code}
               onClick={() => { setSelectedCategory(selectedCategory === cat.code ? undefined : cat.code); }}
             >
-              {cat.label}
+              {t.has(`categories.${cat.code}`) ? t(`categories.${cat.code}`) : cat.label}
             </CategoryChip>
           ))}
         </CategoryFilterRow>

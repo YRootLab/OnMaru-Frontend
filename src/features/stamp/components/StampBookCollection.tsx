@@ -6,7 +6,7 @@ import type { StampBookModel } from '../presentation/stampBookModel';
 import { STAMP_CODES } from '../presentation/stampArtwork';
 import { StampSkeleton } from './StampBookSkeleton';
 import StampCard from './StampCard';
-import { TEXT, DIVIDER } from './StampBook.styles';
+import { TEXT, DIVIDER, PrimaryActionButton } from './StampBook.styles';
 
 const MainContent = styled.section`
   min-width: 0;
@@ -86,22 +86,10 @@ const HeroDescription = styled.p`
   [data-stamp-hero-mobile] { display: none; }
 `;
 
-const HeroButton = styled.button`
+const HeroButton = styled(PrimaryActionButton)`
   width: 220px;
   height: 54px;
   margin-top: 64px;
-  border: 0;
-  border-radius: 13px;
-  background: #ffffff;
-  color: #191f28;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:hover {
-    background: #f5f5f4;
-  }
 
   @media (max-width: 620px) {
     width: 180px;

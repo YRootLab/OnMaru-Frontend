@@ -224,6 +224,7 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
     </div>
 
     <div className={styles.intro}>
+      <h1 id="season-title" className={styles.heroTitle}>한옥의 사계.</h1>
       <div className={styles.fourSeasonsOniRow} aria-hidden="true">
         {(['spring', 'summer', 'autumn', 'winter'] as const).map((seasonKey) => {
           const oni = SEASON_ONI[seasonKey];
@@ -244,7 +245,6 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
           );
         })}
       </div>
-      <h1 id="season-title" className={styles.heroTitle}>한옥의 사계.</h1>
       <p className={styles.introLead}>집은 같은 자리에, 계절은 다시 찾아옵니다.</p>
       <p className={styles.seasonNotice}>지금은 {scenes.find((scene) => scene.id === currentId)?.name}, 다음은 {nextSeason.name}이에요. 계절이 바뀌면 다시 걸어 보세요.</p>
       <p>봄에서 겨울까지 네 계절의 한옥을 걸어보세요. 장소는 실제 관광정보를 확인하고, 이미지와 계절의 관계는 구분해 전합니다.</p>
