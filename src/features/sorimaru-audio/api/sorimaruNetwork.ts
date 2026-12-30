@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import type { SorimaruRepository } from '../application/SorimaruRepository';
 import type { SorimaruRegionGroups } from '../domain/sorimaruStory';
 import { sorimaruRepository } from '../infrastructure/sorimaruHttpRepository';
@@ -19,7 +20,7 @@ export function createSorimaruNetworkClient(repository: SorimaruRepository = sor
 export const sorimaruNetworkClient = createSorimaruNetworkClient();
 
 export function fetchSorimaruRegionGroups(
-  language = 'ko-KR',
+  language = currentContentLanguage(),
   repository: SorimaruRepository = sorimaruRepository,
 ): Promise<SorimaruRegionGroupsResponse> {
   return repository.listRegionGroups(language);

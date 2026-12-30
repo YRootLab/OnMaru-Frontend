@@ -1,3 +1,4 @@
+import { currentApiLocale } from '@/shared/utils/apiLocale';
 import type { JourneyBoard, PlaceResource, ResourceRef } from '../types/exploration.types';
 import type { HanokDoganEntry, NearbyAudioStory, NearbyFoodPlace } from '../types/enrichment.types';
 
@@ -52,7 +53,7 @@ export async function fetchExplorationBoard(
   try {
     const res = await fetch('/api/journey-curator/explore', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Accept-Language': currentApiLocale() },
       body: JSON.stringify({
         query,
         ...(refine
