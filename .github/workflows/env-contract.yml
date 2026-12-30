@@ -20,7 +20,7 @@ on:
       - '.env.production'
 
 jobs:
-  환경변수-검사:
+  env-contract:
     name: 환경변수 계약 검증
     runs-on: ubuntu-latest
     steps:
