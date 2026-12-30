@@ -98,7 +98,7 @@ function renderHome(
       )}
       {onHistory && (
         <button className={s.history + ' ' + s.soft} onClick={onHistory}>
-          <Image src="/planner/oni.png" width={52} height={52} alt="" />
+          <Image src="/planner/oni_select.png" width={52} height={52} alt="" />
           온이와 대화한 장소 보기
         </button>
       )}
