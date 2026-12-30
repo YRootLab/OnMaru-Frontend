@@ -8,6 +8,7 @@ type Props = {
   planId: string;
   dayId: string;
   title: string;
+  readOnly: boolean;
   choose: (p: Place) => void;
   close: () => void;
 };
@@ -92,8 +93,11 @@ export function AccountChat(props: Props) {
             <>
               <p>{result.answer}</p>
               {!result.items.length && <small>추천 장소가 없어요.</small>}
+              {props.readOnly && result.items.length > 0 && (
+                <small role="status">실시간 연결 후 추천 장소를 일정에 담을 수 있어요.</small>
+              )}
               {result.items.map((v) => (
-                <button key={v.placeId} className={s.course} onClick={() => props.choose(v)}>
+                <button key={v.placeId} disabled={props.readOnly} className={s.course} onClick={() => props.choose(v)}>
                   <span>
                     {v.name}
                     <small>{v.address}</small>

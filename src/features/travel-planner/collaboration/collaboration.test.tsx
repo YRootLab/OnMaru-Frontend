@@ -184,6 +184,15 @@ it('shows only online members, puts self first and clears on disconnect', () => 
   expect(button.textContent).toBe('동행 관리');
 });
 
+it('keeps the member list without claiming zero people online when presence is unavailable', async () => {
+  vi.stubGlobal('React', React);
+  const api = fixture();
+  render(<Participants api={api} roomId="room" planId="trip" />);
+  await screen.findByText('서연');
+  expect(screen.getByText('실시간 접속 상태를 확인할 수 없어요.')).toBeTruthy();
+  expect(screen.queryByText(/명이 이 일정을 보고/)).toBeNull();
+  expect(screen.queryByText(/오프라인/)).toBeNull();
+});
 it('updates the open participant panel when another editor joins or disconnects', async () => {
   vi.stubGlobal('React', React);
   const api = fixture();
