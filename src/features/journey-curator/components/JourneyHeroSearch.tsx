@@ -2,7 +2,7 @@
 
 import JourneySnow from "../presentation/JourneySnow";
 import React, { useState, useRef, useEffect } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { useHomeJourney } from "./useHomeJourney";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -14,19 +14,15 @@ import {
   CloudRainIcon,
   SproutIcon,
   LoaderCircleIcon,
-  Cancel01Icon,
 } from "@hugeicons/core-free-icons";
 import {
-  palette,
   fontSize,
   ringShadow,
 } from "@/design-system/tokens";
-import { useJourneyStore } from "../store/useJourneyStore";
 import {
   HOME_HERO_PLACEHOLDER,
   HOME_HERO_TITLE,
 } from "./homePresentationContracts";
-import { useAuth } from "@/features/auth";
 import { useIsAppleDevice } from "@/shared/hooks/useIsAppleDevice";
 import type { MoodId } from "../types/journey.types";
 
@@ -595,7 +591,7 @@ const Input = styled.input`
   border: none;
   background: transparent;
   outline: none;
-  caret-color: ${palette.juhong[500]};
+  caret-color: #ff8a3d;
   font-family: inherit;
   font-size: calc(${fontSize.base} - 1px);
   font-weight: 500;
@@ -604,7 +600,7 @@ const Input = styled.input`
 
   [data-theme="dark"] & {
     color: #ffffff;
-    caret-color: ${palette.juhong[400]};
+    caret-color: #ff8a3d;
   }
 
   &::placeholder {
@@ -750,7 +746,7 @@ const MoodChip = styled.button<{ $active: boolean }>`
   }
 
   svg {
-    color: ${({ $active }) => ($active ? `${palette.juhong[400]}` : "#6b7280")};
+    color: ${({ $active }) => ($active ? "#ff8a3d" : "#6b7280")};
     transition:
       color 0.2s ease,
       transform 0.2s ease;
@@ -763,7 +759,7 @@ const MoodChip = styled.button<{ $active: boolean }>`
     transform: translateY(-2px);
 
     svg {
-      color: ${palette.juhong[500]};
+      color: #ff8a3d;
       transform: scale(1.1);
     }
 
@@ -773,7 +769,7 @@ const MoodChip = styled.button<{ $active: boolean }>`
       box-shadow: ${({ $active }) => ($active ? ringShadow.dark.focusJuhong : ringShadow.dark.buttonHoverGlow)};
 
       svg {
-        color: ${palette.juhong[400]};
+        color: #ff8a3d;
       }
     }
   }
@@ -793,56 +789,6 @@ const MoodChip = styled.button<{ $active: boolean }>`
     padding: 8px 14px;
     font-size: 12.5px;
     gap: 5px;
-  }
-`;
-
-const RefineChipsContainer = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 14px;
-`;
-
-const RefineChip = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  border: none;
-  box-shadow: ${ringShadow.light.button};
-  background: rgba(0, 0, 0, 0.04);
-  color: #4b5563;
-  font-family: inherit;
-  font-size: ${fontSize.xs};
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.18s ease;
-
-  [data-theme="dark"] & {
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: ${ringShadow.dark.button};
-    color: #d1d5db;
-  }
-
-  &:hover {
-    background: rgba(0, 0, 0, 0.07);
-    color: #111827;
-    box-shadow: ${ringShadow.light.buttonHoverGlow};
-    transform: translateY(-1px);
-
-    [data-theme="dark"] & {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      box-shadow: ${ringShadow.dark.buttonHoverGlow};
-    }
-  }
-
-  &:active {
-    transform: scale(0.96);
   }
 `;
 
@@ -875,22 +821,12 @@ export default function JourneyHeroSearch({
   searchFormRef,
   moodChipsRef,
 }: JourneyHeroSearchProps) {
-  const currentQuery = useJourneyStore((s) => s.currentQuery);
-  const setQuery = useJourneyStore((s) => s.setQuery);
-  const activeMood = useJourneyStore((s) => s.activeMood);
-  const selectMood = useJourneyStore((s) => s.selectMood);
-  const refinePlan = useJourneyStore((s) => s.refinePlan);
-  const cancelRun = useJourneyStore((s) => s.cancelRun);
-  const currentPlan = useJourneyStore((s) => s.currentPlan);
-  const isGenerating = useJourneyStore((s) => s.isGenerating);
-  const hasSearched = useJourneyStore((s) => s.hasSearched);
+  const [currentQuery, setQuery] = useState("");
+  const [activeMood, selectMood] = useState<string | null>(null);
+  const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
   const { moods } = useMoodOptions();
   const isApple = useIsAppleDevice();
-  const [isCancelling, setIsCancelling] = useState(false);
-  const [isNavigating, setIsNavigating] = useState(false);
   const [oniVideoError, setOniVideoError] = useState(false);
-  const { isLoggedIn, isLoading: isAuthLoading } = useAuth();
-  const router = useRouter();
   const oniVideoRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -921,7 +857,7 @@ export default function JourneyHeroSearch({
     measurer.style.fontSize = s.fontSize;
     measurer.style.fontWeight = s.fontWeight;
     measurer.style.letterSpacing = s.letterSpacing;
-  }, [hasSearched]);
+  }, []);
 
   useEffect(() => {
     const trimmed = currentQuery || "";
@@ -969,63 +905,14 @@ export default function JourneyHeroSearch({
     }
   }, []);
 
-  const defaultSuggestions = [
-    "+ 전통 찻집 더보기",
-    "+ 비 오는 날 코스",
-    "+ 걷는 시간 줄이기",
-    "+ 역사 해설 포함",
-  ];
-
-  const suggestions = currentPlan?.refineSuggestions?.length
-    ? currentPlan.refineSuggestions
-    : defaultSuggestions;
-
-  const guardAuth = (text: string) => {
-    if (isAuthLoading) return false;
-    if (!isLoggedIn) {
-      try {
-        sessionStorage.setItem("journey:home-draft", JSON.stringify({ text, expires: Date.now() + 600000 }));
-      } catch { /* Storage may be unavailable. */ }
-      router.push("/journey");
-      return false;
-    }
-    return true;
-  };
-
-  const navigateToJourney = (url: string) => {
-    // Next navigation must not be placed inside View Transitions' synchronous
-    // callback: some Chromium builds keep the document in a pending state.
-    // The destination screen owns the actual loading/progress experience.
-    router.push(url);
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isGenerating) return;
-    const query = currentQuery.trim();
-    if (!query || !guardAuth(query)) return;
-    setIsNavigating(true);
-    navigateToJourney(`/journey?query=${encodeURIComponent(query)}`);
-  };
-
-  const handleRefineClick = (text: string) => {
-    if (isGenerating) return;
-    refinePlan(text);
-  };
-
-  const handleCancel = async () => {
-    setIsCancelling(true);
-    try {
-      await cancelRun();
-    } finally {
-      setIsCancelling(false);
-    }
+    openJourney(currentQuery);
   };
 
   return (
-    <Container $compact={hasSearched}>
-      {!hasSearched && (
-        <>
+    <Container $compact={false}>
+
           <Title>{HOME_HERO_TITLE}</Title>
 
           <Subtitle>
@@ -1033,10 +920,8 @@ export default function JourneyHeroSearch({
             <br />
             한옥과 주변 볼거리, 생생한 소리를 엮어 꼭 맞는 일정을 만들어 드려요.
           </Subtitle>
-        </>
-      )}
 
-      <SearchFormWrapper $compact={hasSearched}>
+      <SearchFormWrapper $compact={false}>
         <span
           ref={textMeasurerRef}
           style={{
@@ -1052,10 +937,10 @@ export default function JourneyHeroSearch({
           {currentQuery || ""}
         </span>
 
-        {!hasSearched && (
-          <OniTrack $compact={hasSearched} $isTyping={Boolean(currentQuery)}>
+
+          <OniTrack $compact={false} $isTyping={Boolean(currentQuery)}>
             <OniWalkerContainer
-              $compact={hasSearched}
+              $compact={false}
               $isTyping={Boolean(currentQuery)}
               $typingLeft={typingX ?? undefined}
               aria-hidden="true"
@@ -1105,12 +990,11 @@ export default function JourneyHeroSearch({
               </OniVideoBox>
             </OniWalkerContainer>
           </OniTrack>
-        )}
 
         <SearchForm
           ref={handleFormRef}
           onSubmit={handleSubmit}
-          $compact={hasSearched}
+          $compact={false}
         >
           <JourneySnow rim />
           <Input
@@ -1121,28 +1005,9 @@ export default function JourneyHeroSearch({
             placeholder={HOME_HERO_PLACEHOLDER}
             aria-label="여행하고 싶은 한옥이나 지역 입력"
           />
-          {isGenerating ? (
-            <SubmitButton
-              type="button"
-              $disabled={isCancelling}
-              $compact={hasSearched}
-              onClick={handleCancel}
-              aria-label="생성 취소"
-            >
-              {isCancelling ? (
-                <HugeiconsIcon
-                  icon={LoaderCircleIcon}
-                  size={16}
-                  style={{ animation: "spin 1s linear infinite" }}
-                />
-              ) : (
-                <HugeiconsIcon icon={Cancel01Icon} size={16} />
-              )}
-            </SubmitButton>
-          ) : (
             <SubmitButton
               type="submit"
-              $compact={hasSearched}
+              $compact={false}
               disabled={isNavigating || isAuthLoading}
               aria-label="맞춤 코스 찾기"
             >
@@ -1156,7 +1021,6 @@ export default function JourneyHeroSearch({
                 }
               />
             </SubmitButton>
-          )}
         </SearchForm>
         {isNavigating && (
           <SearchTransitionStatus role="status" aria-live="polite">
@@ -1165,24 +1029,6 @@ export default function JourneyHeroSearch({
         )}
       </SearchFormWrapper>
 
-      {hasSearched && (
-        <>
-          <RefineChipsContainer>
-            {suggestions.map((item, idx) => (
-              <RefineChip
-                key={`${item}-${idx}`}
-                type="button"
-                disabled={isGenerating}
-                onClick={() => handleRefineClick(item)}
-              >
-                {item.startsWith("+") ? item : `+ ${item}`}
-              </RefineChip>
-            ))}
-          </RefineChipsContainer>
-        </>
-      )}
-
-      {!hasSearched && (
         <MoodChipsContainer ref={moodChipsRef}>
           {moods.map((mood) => {
             const isActive = activeMood === mood.id;
@@ -1190,9 +1036,9 @@ export default function JourneyHeroSearch({
               <MoodChip
                 key={mood.id}
                 type="button"
+                disabled={isAuthLoading || isNavigating}
                 $active={isActive}
                 onClick={() => {
-                  {
                     const moodQuery = mood.query || mood.label;
                     const typed = currentQuery.trim();
                     const isPreviousMoodQuery = moods.some(
@@ -1204,12 +1050,8 @@ export default function JourneyHeroSearch({
                       !moodQuery.includes(typed)
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
-                    if (!guardAuth(combinedQuery)) return;
                     selectMood(mood.id);
-                    navigateToJourney(
-                      `/journey?query=${encodeURIComponent(combinedQuery)}`,
-                    );
-                  }
+                    openJourney(combinedQuery);
                 }}
               >
                 <span style={{ display: "inline-flex", alignItems: "center" }}>
@@ -1220,7 +1062,6 @@ export default function JourneyHeroSearch({
             );
           })}
         </MoodChipsContainer>
-      )}
     </Container>
   );
 }

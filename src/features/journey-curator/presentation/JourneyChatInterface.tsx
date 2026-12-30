@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
-import JourneySnow from "./JourneySnow";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -238,15 +237,15 @@ const Rail = styled.div`
   }
   button:hover {
     background: #fff1e8;
-    border-color: rgba(181, 82, 41, 0.35);
+    border-color: rgba(255, 138, 61, 0.35);
   }
   button[data-primary] {
-    background: #b55229;
-    border-color: #b55229;
-    color: #fff;
+    background: #ff8a3d;
+    border-color: #ff8a3d;
+    color: #252322;
   }
   button[data-primary]:hover {
-    background: #963e1b;
+    background: #ff9a57;
   }
   .count {
     font-size: 13px;
@@ -578,24 +577,25 @@ const MessageGroup = styled.article<{ $user?: boolean }>`
 
 const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
+  box-shadow: 0 1px 3px #22213608, inset 0 0 0 1px #33304616;
   padding: 10px 15px;
   border-radius: ${({ $user }) => ($user ? "18px 18px 4px 18px" : "18px 18px 18px 4px")};
-  background: ${({ $user }) => ($user ? "#fbe7d9" : "#f1f1ef")};
-  color: ${({ $user }) => ($user ? "#542d1e" : "#242424")};
+  background: ${({ $user }) => ($user ? "rgba(255,255,255,.88)" : "#f1f1ef")};
+  color: ${({ $user }) => ($user ? "#242329" : "#242424")};
   font-size: 15px;
   line-height: 1.65;
   white-space: pre-wrap;
 
   [data-theme="dark"] & {
-    background: ${({ $user }) => ($user ? "#713d2a" : surface.dark.card)};
+    background: ${({ $user }) => ($user ? "#36363e" : surface.dark.card)};
     color: ${({ $user }) => ($user ? "#fff" : "#f5f5f5")};
   }
 `;
 
 const Trail = styled.svg`
   width: 112px;
-  color: #c68c66;
-  fill: #bd6e43;
+  color: #ff8a3d;
+  fill: #ff8a3d;
   @media (prefers-reduced-motion: no-preference) {
     g > g { animation: paw-print 3.6s ease-out infinite both; }
     @keyframes paw-print {
@@ -675,7 +675,7 @@ const SearchingCard = styled.div`
 
 const SearchingHint = styled.p`
   margin: 0;
-  color: #89472a;
+  color: #57545d;
   font-size: 14px;
   line-height: 1.55;
   [data-theme="dark"] & { color: #ffb58c; }
@@ -877,11 +877,11 @@ const QuickCircleButton = styled.button`
   &:hover {
     transform: scale(1.08);
     background: #fff;
-    color: #b55229;
+    color: #ff8a3d;
   }
 
   &.saved {
-    background: #b55229;
+    background: #ff8a3d;
     color: #fff;
   }
 
@@ -892,11 +892,11 @@ const QuickCircleButton = styled.button`
 
     &:hover {
       background: ${surface.dark.elevated};
-      color: #c36942;
+      color: #ff8a3d;
     }
 
     &.saved {
-      background: #c36942;
+      background: #ff8a3d;
       color: #fff;
     }
   }
@@ -994,9 +994,9 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid ${({ $active }) => ($active ? "#b55229" : "transparent")};
+  border: 1px solid ${({ $active }) => ($active ? "#ff8a3d" : "transparent")};
   background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
-  color: ${({ $active }) => ($active ? "#b55229" : "#737373")};
+  color: ${({ $active }) => ($active ? "#ff8a3d" : "#737373")};
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
@@ -1007,9 +1007,9 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   }
 
   [data-theme="dark"] & {
-    border-color: ${({ $active }) => ($active ? "#c36942" : "transparent")};
+    border-color: ${({ $active }) => ($active ? "#ff8a3d" : "transparent")};
     background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "transparent")};
-    color: ${({ $active }) => ($active ? "#c36942" : "rgba(216, 229, 255, 0.6)")};
+    color: ${({ $active }) => ($active ? "#ff8a3d" : "rgba(216, 229, 255, 0.6)")};
 
     &:hover {
       background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "rgba(255, 255, 255, 0.08)")};
@@ -1211,7 +1211,7 @@ const ComposerInner = styled.div`
 `;
 const CreditNotice = styled.span<{ $exhausted: boolean }>`
   [data-theme="dark"] & { color: ${({ $exhausted }) => ($exhausted ? "#ffce9f" : "inherit")}; }
-  color: ${({ $exhausted }) => ($exhausted ? "#86512f" : "inherit")};
+  color: ${({ $exhausted }) => ($exhausted ? "#494751" : "inherit")};
   font-weight: ${({ $exhausted }) => ($exhausted ? 600 : 500)};
 `;
 
@@ -1364,7 +1364,7 @@ const Input = styled.input`
   border: none;
   background: transparent;
   outline: none;
-  caret-color: #b55229;
+  caret-color: #ff8a3d;
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -1378,7 +1378,7 @@ const Input = styled.input`
 
   [data-theme="dark"] & {
     color: #f5f5f5;
-    caret-color: #c36942;
+    caret-color: #ff8a3d;
 
     &::placeholder {
       color: rgba(255, 255, 255, 0.4);
@@ -1397,8 +1397,8 @@ const SendButton = styled.button`
   padding: 0 18px;
   border: 0;
   border-radius: 9999px;
-  background: #b55229;
-  color: #fff;
+  background: #ff8a3d;
+  color: #252322;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -1409,7 +1409,7 @@ const SendButton = styled.button`
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover:not(:disabled) {
-    background: #963e1b;
+    background: #ff9a57;
 
   }
 
@@ -1424,10 +1424,10 @@ const SendButton = styled.button`
   }
 
   [data-theme="dark"] & {
-    background: #c36942;
+    background: #ff8a3d;
 
     &:hover:not(:disabled) {
-      background: #963e1b;
+      background: #ff9a57;
     }
   }
 
@@ -2402,7 +2402,6 @@ export default function JourneyChatInterface({
               )}
 
               <Composer onSubmit={submit}>
-                <JourneySnow rim />
                 <Input
                   ref={inputRef}
                   value={draft}

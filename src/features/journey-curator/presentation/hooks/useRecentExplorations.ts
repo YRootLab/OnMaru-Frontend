@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { hasAuthenticatedUser } from '@/features/auth/privateState';
+import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import { conversationHttpRepository } from '../../infrastructure/conversationHttpRepository';
 import type { ExplorationSummary } from '../../domain/conversation';
 
@@ -10,18 +10,19 @@ import type { ExplorationSummary } from '../../domain/conversation';
  * 비인증 사용자에게는 조회하지 않고 빈 배열로 둬, 이전 세션의 목록이 남지 않게 한다.
  */
 export function useRecentExplorations(limit = 6): ExplorationSummary[] {
-  const [items, setItems] = useState<ExplorationSummary[]>([]);
+  const userId = useAuthSessionStore(state => state.user?.id);
+  const [result, setResult] = useState<{ userId: string; items: ExplorationSummary[] } | null>(null);
   useEffect(() => {
-    if (!hasAuthenticatedUser()) {
-      setItems([]);
+    if (!userId) {
+      setResult(null);
       return;
     }
     let active = true;
     conversationHttpRepository
       .listExplorations({ limit })
-      .then((page) => { if (active) setItems(page.items); })
-      .catch(() => { if (active) setItems([]); });
+      .then((page) => { if (active) setResult({ userId, items: page.items }); })
+      .catch(() => { if (active) setResult(null); });
     return () => { active = false; };
-  }, [limit]);
-  return items;
+  }, [limit, userId]);
+  return result && result.userId === userId ? result.items : [];
 }

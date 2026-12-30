@@ -9,7 +9,7 @@ import { HeartIcon, RotateCcwIcon, VolumeHighIcon } from '@hugeicons/core-free-i
 
 import { useFreshItemIds } from '../presentation/hooks/useFreshItemIds';
 import { useRouter } from '@/i18n/navigation';
-import { useJourneyStore } from '../store/useJourneyStore';
+import { useHomeJourney } from './useHomeJourney';
 import { useCourseCategories, useCuratedCourses, useFestivals, useLatestReviews, usePopularRegions, usePopularSounds } from '../hooks/useHomeData';
 import { selectHomeFeaturedCourses } from '../services/homeCourseSelection';
 import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
@@ -745,8 +745,7 @@ const CourseHeading = styled.div`
 
 export default function JourneyDiscoveryFeed() {
   const router = useRouter();
-  const setQuery = useJourneyStore((s) => s.setQuery);
-  const submitSearch = useJourneyStore((s) => s.submitSearch);
+  const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
   const [day, setDay] = useState(0);
   useEffect(() => {
     const update = () => setDay(koreaDay(Date.now()));
@@ -784,11 +783,6 @@ export default function JourneyDiscoveryFeed() {
     try { setCover(localStorage.getItem('onmaru:course-view') === 'cover'); } catch { /* Storage disabled */ }
   }, []);
   useEffect(() => { courseViewportRef.current?.scrollTo({ left: 0 }); }, [selectedCategory]);
-
-  const handleSelectCourse = (query: string) => {
-    setQuery(query);
-    submitSearch(query);
-  };
 
   const renderCourseCard = (course: (typeof featuredCourses)[number], key: string) => (
     <CourseCard
@@ -1029,7 +1023,7 @@ export default function JourneyDiscoveryFeed() {
         <section>
           <SectionHeader
             title="인기 지역"
-            subtitle="방문 후기가 많이 쌓인 지역을 둘러보세요."
+            subtitle="후기가 많은 지역을 고르면 온이가 여정을 추천해요."
           />
 
           <RegionGrid>
@@ -1044,7 +1038,8 @@ export default function JourneyDiscoveryFeed() {
                 <HomeFeedFailure compact unavailable={regionsUnavailable} onRetry={retryRegions} />
               )
               : popularRegions.map((region) => (
-            <RegionCard key={region.region.regionCode} onClick={() => handleSelectCourse(region.region.name)}>
+            <RegionCard key={region.region.regionCode} type="button" disabled={isAuthLoading || isNavigating}
+              onClick={() => openJourney(`${region.region.name}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘`)}>
               <RegionName>{region.region.name}</RegionName>
               <RegionSub>후기 {region.reviewCount}개</RegionSub>
             </RegionCard>

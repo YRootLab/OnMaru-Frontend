@@ -39,50 +39,49 @@ function DragScroller({ children, ariaLabel }: { children: ReactNode; ariaLabel:
   );
 }
 
+const JourneyGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  @media (max-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 610px) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+`;
+
 const JourneyCard = styled(Link)`
-  flex: 0 0 min(280px, 78vw);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 20px;
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: ${ringShadow.light.card};
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 17px 20px;
+  border: 1px solid #e9e6e2;
+  border-radius: 15px;
+  background: #fff;
   text-decoration: none;
   color: inherit;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover { transform: translateY(-2px); box-shadow: ${ringShadow.light.cardHoverGlow}; }
-
+  transition: background 180ms ease, border-color 180ms ease;
+  strong {
+    font-size: 16px;
+    line-height: 1.45;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  span { font-size: 13px; color: #65615e; line-height: 1.5; }
+  svg { grid-column: 2; grid-row: 1 / 3; color: #88796d; }
+  &:hover, &:focus-visible { background: #fff9f3; border-color: #debfab; }
+  &:focus-visible { outline: 2px solid #98522f; outline-offset: 2px; }
   [data-theme='dark'] & {
     background: ${surface.dark.surface};
-    box-shadow: ${ringShadow.dark.card};
-    &:hover { box-shadow: ${ringShadow.dark.cardHoverGlow}; }
+    border-color: #404044;
+    span, svg { color: #c3bfba; }
+    &:hover { border-color: #be947a; }
   }
+  @media(max-width:610px) { padding: 13px 16px; gap: 4px 12px; }
 `;
 
-const JourneyTitle = styled.span`
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-`;
-
-const JourneyPreview = styled.span`
-  color: #8b95a1;
-  font-size: 13px;
-  line-height: 1.5;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-
-  [data-theme='dark'] & { color: #a1a1aa; }
-`;
+const journeyDate = new Intl.DateTimeFormat('ko-KR', {
+  month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul',
+});
 
 const PlaceCard = styled(Link)`
   flex: 0 0 168px;
@@ -162,15 +161,25 @@ export default function HomePersonalizedBlocks() {
     <>
       {journeys.length > 0 && (
         <section>
-          <SectionHeader title="이어서 볼 여정" subtitle="최근 나눈 대화를 이어가 보세요." />
-          <DragScroller ariaLabel="이어서 볼 여정">
-            {journeys.map((journey) => (
-              <JourneyCard key={journey.explorationId} href={`/journey?exploration=${encodeURIComponent(journey.explorationId)}`} role="listitem" draggable={false}>
-                <JourneyTitle>{journey.title}</JourneyTitle>
-                <JourneyPreview>{journey.lastUserQueryPreview ?? '여정 대화'}</JourneyPreview>
-              </JourneyCard>
-            ))}
-          </DragScroller>
+          <SectionHeader title="이어서 볼 여정" subtitle="최근 질문을 선택하면 지난 대화로 돌아가요." />
+          <JourneyGrid>
+            {journeys.map((journey) => {
+              const question = journey.lastUserQueryPreview?.trim() || journey.title || '지난 여정';
+              const updated = Date.parse(journey.updatedAt);
+              const detail = journey.latestRunStatus === 'FAILED' ? '추천 실패'
+                : journey.candidateCount > 0 ? `추천 ${journey.candidateCount}곳` : null;
+              return (
+                <JourneyCard key={journey.explorationId} title={question}
+                  href={`/journey?exploration=${encodeURIComponent(journey.explorationId)}`}>
+                  <strong>{question}</strong>
+                  <span>{[Number.isFinite(updated) && journeyDate.format(updated), detail].filter(Boolean).join(' · ')}</span>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="m7 4 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </JourneyCard>
+              );
+            })}
+          </JourneyGrid>
         </section>
       )}
 
