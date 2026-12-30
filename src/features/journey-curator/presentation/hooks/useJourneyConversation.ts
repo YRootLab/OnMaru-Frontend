@@ -109,6 +109,7 @@ export function useJourneyConversation(
   activeExplorationId: string | null,
   repository: ConversationRepository = conversationHttpRepository,
 ) {
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [state, setState] = useState<JourneyConversationState>({
     explorations: [],
     activeExplorationId,
@@ -147,6 +148,7 @@ export function useJourneyConversation(
 
   const refreshSidebar = useCallback(async () => {
     const page = await repository.listExplorations({ limit: 20 });
+    setHistoryFailed(false);
     explorationsRef.current = page.items;
     setState((current) => ({ ...current, explorations: page.items }));
   }, [repository]);
@@ -541,7 +543,8 @@ export function useJourneyConversation(
 
   useEffect(() => {
     void refreshSidebar().catch(() => {
-      setState((current) => ({ ...current, loading: false, error: '대화 목록을 불러오지 못했어요.' }));
+      setHistoryFailed(true);
+      setState((current) => ({ ...current, loading: false }));
     });
   }, [refreshSidebar]);
 
@@ -569,6 +572,7 @@ export function useJourneyConversation(
 
   return {
     ...state,
+    historyFailed,
     loadConversation,
     startConversation,
     sendTurn,

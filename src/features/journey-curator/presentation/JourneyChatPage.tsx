@@ -127,6 +127,8 @@ export default function JourneyChatPage() {
       loadingOlder={conversation.loadingOlder}
       hasOlderTurns={conversation.hasOlderTurns}
       error={conversation.error}
+      historyFailed={conversation.historyFailed}
+      onRetryHistory={conversation.refreshSidebar}
       onSelectConversation={selectConversation}
       onDeleteConversation={deleteConversation}
       onLoadOlder={() => void conversation.loadOlderTurns()}

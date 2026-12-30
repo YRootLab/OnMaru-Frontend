@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useId, useRef, useState } from "react";
+import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -57,6 +57,8 @@ type Props = {
   loading: boolean;
   loadingOlder: boolean;
   hasOlderTurns: boolean;
+  historyFailed?: boolean;
+  onRetryHistory?: () => Promise<void>;
   error: string | null;
   onSelectConversation: (explorationId: string | null) => void;
   onDeleteConversation?: (explorationId: string) => void;
@@ -1143,18 +1145,32 @@ const ComposerArea = styled.div`
 `;
 
 const ComposerError = styled.p`
-  margin: 0;
-  width: fit-content;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 7px 12px;
-  border: 1px solid #f3c7b3;
-  border-radius: 14px;
-  background: #fff5f0;
-  color: #8a2f12;
-  font-size: 15px;
-  line-height: 1.55;
+  margin: 0 12px;
+  color: #a63813;
+  font-size: 14px;
+  line-height: 1.5;
   word-break: keep-all;
+  [data-theme="dark"] & { color: #ffb898; }
+`;
+
+const LoginAction = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 24px;
+  background: #fee500;
+  color: #191919;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover { background: #f5dc00; }
+  &:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+  @media(max-width: 420px) { padding: 0 10px; font-size: 13px; }
 `;
 
 const ComposerInner = styled.div`
@@ -1340,18 +1356,17 @@ const SendButton = styled.button`
   background: #ff5500;
   color: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
   box-sizing: border-box;
   cursor: pointer;
-  box-shadow: 0 4px 14px 0 rgba(255, 85, 0, 0.38);
+  box-shadow: none;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover:not(:disabled) {
     background: #e64c00;
-    transform: scale(1.04);
-    box-shadow: 0 6px 18px 0 rgba(255, 85, 0, 0.48);
+
   }
 
   &:active:not(:disabled) {
@@ -1945,6 +1960,8 @@ export default function JourneyChatInterface({
   loadingOlder,
   hasOlderTurns,
   error,
+  historyFailed,
+  onRetryHistory,
   onSelectConversation,
   onDeleteConversation,
   onLoadOlder,
@@ -1959,6 +1976,19 @@ export default function JourneyChatInterface({
   const [drawerPinned, setDrawerPinned] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
+  const [retrying, setRetrying] = useState(false);
+  const needsLogin = error === "로그인이 필요해요.";
+  useEffect(() => {
+    try {
+      const key = "journey:login:" + window.location.pathname;
+      const saved = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      if (saved) {
+        const { text, expires } = JSON.parse(saved);
+        if (typeof text === "string" && expires > Date.now()) setDraft(text);
+      }
+    } catch { /* Private browsing may block storage. */ }
+  }, []);
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
   const isSending = isRunning || Boolean(pendingQuery);
@@ -1979,6 +2009,15 @@ export default function JourneyChatInterface({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (needsLogin) {
+      const path = window.location.pathname;
+      try {
+        sessionStorage.setItem("journey:login:" + path,
+          JSON.stringify({ text: draft, expires: Date.now() + 600000 }));
+      } catch { /* Login still works without storage. */ }
+      window.location.assign(buildBackendKakaoLoginUrl(path));
+      return;
+    }
     const query = draft.trim();
     if (
       !query ||
@@ -2062,9 +2101,21 @@ export default function JourneyChatInterface({
             >
               새 대화
             </NewChatButton>
-            {!explorations.length && (
+            {historyFailed ? (
               <EmptyHistory role="status">
-                {loading ? "대화를 불러오고 있어요." : error ? "대화 기록을 확인할 수 없어요." : "첫 질문을 보내면 여기에 대화가 남아요."}
+                대화 목록을 불러오지 못했어요.
+                <button type="button" disabled={retrying} style={{display:"block",marginTop:8,color:"inherit",textDecoration:"underline",cursor:"pointer"}}
+                  onClick={async () => {
+                    setRetrying(true);
+                    try { await onRetryHistory?.(); } catch { /* Keep retry available. */ }
+                    finally { setRetrying(false); }
+                  }}>
+                  {retrying ? "불러오는 중…" : "다시 시도"}
+                </button>
+              </EmptyHistory>
+            ) : !explorations.length && (
+              <EmptyHistory role="status">
+                {loading ? "대화를 불러오고 있어요." : "첫 질문을 보내면 여기에 대화가 남아요."}
               </EmptyHistory>
             )}
             <ConversationList>
@@ -2230,17 +2281,7 @@ export default function JourneyChatInterface({
 
           <ComposerArea>
             <ComposerInner>
-              {error && (
-                <ComposerError role="alert">
-                  {error}
-                  {error === "로그인이 필요해요." && (
-                    <a style={{ color: "inherit", marginInlineStart: 10, fontWeight: 600 }}
-                      href={buildBackendKakaoLoginUrl(typeof window === "undefined" ? "/ko/journey" : window.location.pathname)}>
-                      카카오 로그인
-                    </a>
-                  )}
-                </ComposerError>
-              )}
+              {error && !needsLogin && <ComposerError role="alert">{error}</ComposerError>}
               {(activeExplorationId || pendingQuery) && (
                 <ComposerChipsRow aria-label="추천 질문 키워드">
                   {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
@@ -2266,7 +2307,14 @@ export default function JourneyChatInterface({
                     isSending || credits?.remainingMonthlyCredits === 0
                   }
                 />
-                {cancelable ? (
+                {needsLogin ? (
+                  <LoginAction type="submit">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <path fill="currentColor" d="M8 1.5C3.9 1.5.6 4 .6 7.1c0 2 1.4 3.8 3.6 4.8l-.9 3 3.5-2.2 1.2.1c4.1 0 7.4-2.5 7.4-5.7S12.1 1.5 8 1.5Z"/>
+                    </svg>
+                    카카오 로그인
+                  </LoginAction>
+                ) : cancelable ? (
                   <SendButton type="button" onClick={() => void onCancel()}>
                     취소
                   </SendButton>
@@ -2281,7 +2329,8 @@ export default function JourneyChatInterface({
               </Composer>
 
               <ComposerNotice>
-                {!creditsLoading && credits && (
+                {needsLogin && <span role="status">로그인 후 질문을 보낼 수 있어요.</span>}
+                {!needsLogin && !creditsLoading && credits && (
                   <CreditNotice
                     $exhausted={
                       credits.remainingMonthlyCredits === 0 ||
@@ -2291,7 +2340,7 @@ export default function JourneyChatInterface({
                     {creditNoticeText(credits)}
                   </CreditNotice>
                 )}
-                {!creditsLoading && creditsUnavailable && (
+                {!needsLogin && !creditsLoading && creditsUnavailable && (
                   <CreditNotice $exhausted={false}>
                     추천 횟수를 확인할 수 없어요.
                   </CreditNotice>

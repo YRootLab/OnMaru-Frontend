@@ -165,3 +165,5 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - #612 로컬 여정 검증. NEXT_PUBLIC_JOURNEY_REAL_API=true로 대화와 큐레이션 실 API 사용. 입력창 그림자 축소. Vitest 173건 통과. 운영 프록시 게스트 목록 200, 회원 401, 생성 403 CSRF_INVALID. 회원 로그인 및 실제 추천 본문 확인 필요.
 
 - #612 로컬 3000 → 8080 → 8000. 격리 DB journey612, Flyway 79건. 게스트 생성 CSRF 통과 후 401, 질문 복원과 로그인 링크 Playwright 확인. 회원 세션과 검색 끝단 미검증. AI 단독 북촌문화센터 본문 3개 생성. readiness OUT_OF_SERVICE 조사 필요.
+
+- #612 하단 로그인 액션 통합, 목록 오류와 재시도 분리, 로그인 질문 임시 보관. Vitest 173건과 로컬 비회원 Chrome 검증 통과.
