@@ -6,6 +6,7 @@
     "dev": "next dev",
     "dev:prod-api": "node scripts/dev-prod-api.mjs",
     "build": "next build",
+    "postbuild": "node scripts/check-production-auth.mjs",
     "start": "next start",
     "test:architecture": "vitest run --config vitest.config.mts scripts/architecture src/shared/api src/shared/components/SectionErrorFallback",
     "check:architecture": "node scripts/architecture/boundaries.mjs && node scripts/architecture/inventory.mjs",

@@ -62,14 +62,13 @@ export default function LoginPage() {
           <Link href="/" className={s.home}>
             로그인 없이 둘러보기
           </Link>
-          {process.env.NODE_ENV !== 'production' && (
+          {process.env.NODE_ENV === 'development' && (
             <button
               className={s.dev}
               type="button"
               disabled={busy}
               onClick={() => {
-                completeMockKakaoLogin();
-                router.push('/mypage');
+                if (completeMockKakaoLogin()) router.push('/mypage');
               }}
             >
               개발용 빠른 로그인

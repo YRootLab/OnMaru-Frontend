@@ -43,18 +43,6 @@ export function useAdminAuth() {
     };
   }, []);
 
-  const DEFAULT_ADMIN: AdminUser = {
-    id: 'admin_usr_001',
-    email: 'admin@onmaru.kr',
-    nickname: '온마루지기',
-    role: 'ADMIN',
-    status: 'ACTIVE',
-    reviewCount: 42,
-    reportCount: 0,
-    createdAt: '2026-01-01T09:00:00Z',
-    lastLoginAt: new Date().toISOString(),
-  };
-
   useEffect(() => {
     if (bootstrapped.current) return;
     bootstrapped.current = true;
@@ -64,8 +52,18 @@ export function useAdminAuth() {
       return;
     }
 
-    if (USE_MOCK) {
-      setUser(DEFAULT_ADMIN);
+    if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
+      setUser({
+        id: 'admin_usr_001',
+        email: 'admin@onmaru.kr',
+        nickname: '온마루지기',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        reviewCount: 42,
+        reportCount: 0,
+        createdAt: '2026-01-01T09:00:00Z',
+        lastLoginAt: new Date().toISOString(),
+      });
       setIsLoading(false);
       return;
     }
@@ -85,7 +83,7 @@ export function useAdminAuth() {
       const { accessToken, user: loggedInUser } = await adminLogin(email, password);
       loginCompleted = true;
       setAccessToken(accessToken);
-      if (USE_MOCK) {
+      if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
         setUser(loggedInUser);
         return { ok: true };
       }
