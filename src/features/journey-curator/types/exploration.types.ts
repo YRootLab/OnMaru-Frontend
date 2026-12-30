@@ -87,6 +87,7 @@ export interface PlaceResource {
   summary: string | null;
   image: ImageAsset | null;
   images?: PlaceImageReference[];
+  highlights?: string[];
   referenceLinks?: PlaceReferenceLink[];
   location: GeoPoint | null;
   address?: string | null;

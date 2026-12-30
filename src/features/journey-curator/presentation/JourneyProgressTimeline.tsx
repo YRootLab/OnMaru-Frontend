@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
-import { surface } from '@/design-system/tokens';
+
 import { isStale, type JourneyProgress, type JourneyProgressStep } from '../domain/journeyProgress';
 import { getConversationProgressCopy, getPreparingCopy, getStepCopy, getStepDoneCopy, getTerminalNotices, type TerminalNoticeInput } from '../domain/journeyStepCopy';
 
@@ -30,7 +30,7 @@ type Props = {
   hideBubble?: boolean;
 };
 
-export default function JourneyProgressTimeline({ progress, onToggle, hideBubble }: Props) {
+export default function JourneyProgressTimeline({ progress, hideBubble }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function JourneyProgressTimeline({ progress, onToggle, hideBubble
   }, [progress.finished]);
 
   if (progress.finished) {
-    return <FinishedView progress={progress} onToggle={onToggle} />;
+    return <FinishedView progress={progress} />;
   }
 
   const stale = progress.reconnecting || isStale(progress, now);
@@ -52,7 +52,6 @@ export default function JourneyProgressTimeline({ progress, onToggle, hideBubble
     <Wrap>
       {!hideBubble && (
         <ProgressBubble>
-          <BubbleDot aria-hidden>✦</BubbleDot>
           <span>{stale ? RECONNECT_COPY : conversationCopy}</span>
         </ProgressBubble>
       )}
@@ -68,7 +67,7 @@ export default function JourneyProgressTimeline({ progress, onToggle, hideBubble
   );
 }
 
-function FinishedView({ progress, onToggle }: { progress: JourneyProgress; onToggle?: () => void }) {
+function FinishedView({ progress }: { progress: JourneyProgress }) {
   const notices = getTerminalNotices({
     status: progress.status as TerminalNoticeInput['status'],
     outcome: progress.outcome,
@@ -76,22 +75,9 @@ function FinishedView({ progress, onToggle }: { progress: JourneyProgress; onTog
     retryAfterMs: progress.retryAfterMs,
     engine: progress.engine,
   });
-  const expanded = !progress.collapsed;
-
+  if (!notices.length) return null;
   return (
     <Wrap>
-      {progress.steps.length > 0 && (
-        <ToggleButton type="button" aria-expanded={expanded} onClick={onToggle}>
-          {expanded ? '정리 과정 접기' : '정리 과정 보기'}
-        </ToggleButton>
-      )}
-      {expanded && (
-        <StepList aria-label="진행 단계">
-          {progress.steps.map((step) => (
-            <StepItem key={step.stage} step={step} />
-          ))}
-        </StepList>
-      )}
       {notices.map((notice) => (
         <Notice key={notice}>{notice}</Notice>
       ))}
@@ -125,30 +111,16 @@ const Wrap = styled.div`
 `;
 
 const ProgressBubble = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 11px 14px;
-  border: 1px solid #ededeb;
-  border-radius: 16px 16px 16px 4px;
-  background: #fff;
-  color: #242424;
-  font-size: 15px;
-  line-height: 1.55;
-
-  [data-theme='dark'] & {
-    background: ${surface.dark.surface};
-    border-color: rgba(255, 255, 255, 0.08);
-    color: #f5f5f5;
-  }
+  color: #57545d;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  [data-theme='dark'] & { color: #ffb58c; }
 `;
 
-const BubbleDot = styled.span`
-  flex: 0 0 auto;
-  color: #ff5500;
-  font-size: 14px;
+const appear = keyframes`
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 `;
 
 const StepList = styled.ol`
@@ -166,6 +138,20 @@ const StepRow = styled.li`
   gap: 10px;
   font-size: 14px;
 
+  position: relative;
+  line-height: 1.6;
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: calc(50% + 8px);
+    height: calc(100% - 10px);
+    border-left: 1px solid #ffcdac;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ${appear} 220ms ease-out;
+  }
+  [data-theme='dark'] &[data-state] { color: #ffe4d1; }
   &[data-state='done'] {
     color: #6b6b70;
   }
@@ -180,18 +166,20 @@ const StepRow = styled.li`
 `;
 
 const StepMark = styled.span`
+  flex: none;
+  box-sizing: border-box;
   width: 14px;
   height: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ff5500;
+  color: #ff8a3d;
   font-size: 12px;
   font-weight: 700;
 
   &[data-spinning='true'] {
-    border: 2px solid rgba(255, 85, 0, 0.25);
-    border-top-color: #ff5500;
+    border: 2px solid rgba(255, 138, 61, 0.25);
+    border-top-color: #ff8a3d;
     border-radius: 50%;
     animation: ${spin} 0.9s linear infinite;
   }
@@ -206,17 +194,6 @@ const StepMark = styled.span`
 const StaleLine = styled.p`
   margin: 0;
   color: #888;
-`;
-
-const ToggleButton = styled.button`
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #ff5500;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 `;
 
 const Notice = styled.p`

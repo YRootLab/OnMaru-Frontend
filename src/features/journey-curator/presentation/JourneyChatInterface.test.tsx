@@ -206,6 +206,21 @@ describe("JourneyChatInterface", () => {
     ).toBe(true);
   });
 
+  it.each([true, false])("allows drafting during history restore or recommendation (restore=%s)", (restore) => {
+    const markup = renderToStaticMarkup(
+      <JourneyChatInterface
+        explorations={[]} activeExplorationId="last" turns={[]}
+        pendingQuery={restore ? null : "서울 산책"} progress={null}
+        loading={restore} loadingOlder={false} hasOlderTurns={false} error={null}
+        onSelectConversation={vi.fn()} onLoadOlder={vi.fn()}
+        onSend={async () => undefined} onCancel={async () => undefined}
+      />,
+    );
+    expect(markup).toContain(restore ? "지난 여정을 펼치고 있어요" : "온이와 친구들이 골목을 둘러보고 있어요");
+    expect(markup).toContain("다음 질문 미리 쓰기");
+    expect(markup.match(/<input[^>]*aria-label="여행 질문"[^>]*>/)?.[0]).not.toContain("disabled");
+  });
+
   it("presents a focused conversation canvas for a new journey", () => {
     const markup = renderToStaticMarkup(
       <JourneyChatInterface
@@ -300,9 +315,9 @@ describe("JourneyChatInterface", () => {
 
     it("disables sending immediately after a question is submitted, before the run starts", () => {
       const markup = renderChat({ pendingQuery: "서울 한옥 추천해줘" });
-      expect(markup).toContain("온이가 어울리는 여정을 살펴보고 있어요");
+      expect(markup).toContain("온이와 친구들이 골목을 둘러보고 있어요");
       expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>보내기<\/button>/);
-      expect(markup).toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
+      expect(markup).not.toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
     });
 
     it("shows the remaining credit badge and disables the composer at zero", () => {
@@ -383,7 +398,7 @@ describe("JourneyChatInterface", () => {
       expect(markup).toContain("이대로 찾아줘");
     });
 
-    it("renders reported unverified conditions and evidence sources", () => {
+    it("renders reported unverified conditions and evidence sources after the story", () => {
       const place = {
         ref: { type: "PLACE", id: "p1" },
         title: "한옥",
@@ -397,7 +412,7 @@ describe("JourneyChatInterface", () => {
       };
       const markup = renderChat({
         turns: [
-          turn({
+          { ...turn({
             board: {
               resources: [
                 place,
@@ -420,7 +435,7 @@ describe("JourneyChatInterface", () => {
             },
             unverifiedConditionsStatus: "REPORTED",
             unverifiedConditions: ["반려동물 동반 여부"],
-          }),
+          }), runId: null },
         ],
       });
       expect(markup).toContain("확인되지 않은 조건");
@@ -442,7 +457,7 @@ describe("JourneyChatInterface", () => {
   });
 
   describe("place card fields", () => {
-    const renderWithBoard = (resources: unknown[]) =>
+    const renderWithBoard = (resources: unknown[], runId: string | null = null, query = "서울 궁궐 추천해줘") =>
       renderToStaticMarkup(
         <JourneyChatInterface
           explorations={[]}
@@ -451,9 +466,9 @@ describe("JourneyChatInterface", () => {
             [
               {
                 turnId: "turn-1",
-                query: "서울 궁궐 추천해줘",
+                query,
                 createdAt: "2026-11-26T00:00:00Z",
-                runId: "run-1",
+                runId,
                 response: {
                   status: "COMPLETED",
                   outcome: "INITIAL_BOARD",
@@ -504,6 +519,43 @@ describe("JourneyChatInterface", () => {
     it("hides the region item when no RegionResource title is available", () => {
       const markup = renderWithBoard([place()]);
       expect(markup).not.toContain("kr-11");
+    });
+
+    it("shows an explicit count difference and keeps the source description visible", () => {
+      const summary = "궁궐을 따라 천천히 걸어보세요. ".repeat(10).trim();
+      const markup = renderWithBoard([place({ summary })], null, "서울 궁궐 추천좀 4곳");
+      expect(markup).toContain("요청하신 4곳 중 1곳");
+      expect(markup).toContain(summary);
+      expect(markup).not.toContain("<summary>장소 소개");
+      expect(renderWithBoard([place()], null, "2박 3일 여행")).not.toContain("요청하신");
+    });
+
+    it("does not infer the requested region from the first address", () => {
+      const markup = renderWithBoard([place({ address: "강원특별자치도 강릉시 진리해변길 143" })], null, "한옥 조용한 곳 가고싶어.");
+      expect(markup).toContain("말씀하신 분위기에 맞는 곳");
+      expect(markup).not.toContain("강원에서");
+      expect(markup).toContain("진리해변길 143");
+    });
+
+    it("holds incomplete chapters when the turn has a curation stream", () => {
+      const markup = renderWithBoard([place({ address: "서울 종로구 사직로 161" })], "run-1");
+      expect(markup).toContain("첫 번째 장소를 소개할게요");
+      expect(markup).not.toContain("서울 종로구 사직로 161");
+      expect(markup).not.toContain("도움이 되었어요");
+      expect(markup).not.toContain("답변 복사하기");
+    });
+
+    it("keeps unique backend highlights without AI curation", () => {
+      const markup = renderWithBoard([place({ highlights: ["마당 산책", "마당 산책 ", "누마루"] })]);
+      expect(markup.match(/마당 산책/g)).toHaveLength(1);
+      expect(markup).toContain("누마루");
+    });
+
+    it("waits for the photo to load before crediting it", () => {
+      const markup = renderWithBoard([place({ image: { url: "/photo.webp", sourceName: "사진 제공처" } })]);
+      expect(markup).toContain("/photo.webp");
+      expect(markup).not.toContain("사진 제공처");
+      expect(markup).toContain("도움이 되었어요");
     });
 
     it("shows the address when the place has one", () => {
@@ -559,7 +611,7 @@ describe("JourneyChatInterface", () => {
       turnId: "turn-1",
       query: "서울 궁궐 추천해줘",
       createdAt: "2026-11-26T00:00:00Z",
-      runId: "run-1",
+      runId: null,
       response: {
         status: "COMPLETED",
         outcome: "INITIAL_BOARD",

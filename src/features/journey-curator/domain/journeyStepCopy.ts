@@ -135,6 +135,7 @@ const INTAKE_ERROR_COPY: Readonly<Record<string, string>> = {
     '온마루 AI는 한옥·고택·전통시장·역사 문화 산책 여정을 안내해 드려요. 실시간 날씨·교통이나 일반 맛집 대신 여행 지역과 원하는 한옥·전통 공간 분위기를 말씀해 주세요.',
   PRIVACY_REDACT_REQUIRED: '전화번호나 이메일 같은 개인정보를 빼고 여행 조건만 입력해 주세요.',
   SAFETY_BLOCKED: '입력할 수 없는 표현이 포함되어 있어요. 여행 지역과 원하는 분위기를 평이한 문장으로 입력해 주세요.',
+  CSRF_INVALID: '새로고침 후 다시 보내 주세요.',
   AUTH_REQUIRED: '로그인이 필요해요.',
   VALIDATION_ERROR: '입력 형식을 다시 확인해 주세요.',
   VERSION_CONFLICT: '대화 상태가 바뀌어 새로 불러왔어요. 다시 한 번 보내 주세요.',

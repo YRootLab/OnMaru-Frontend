@@ -1,7 +1,10 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
+import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { defaultSavedResourcesRepository as api } from '@/features/saved-resources/api/savedResourcesApi';
 import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
 
 export interface BookmarkedPlace {
@@ -15,60 +18,83 @@ export interface BookmarkedPlace {
   savedAt: number;
 }
 
+type Place = Omit<BookmarkedPlace, 'savedAt'>;
+
 interface BookmarkState {
   bookmarks: BookmarkedPlace[];
-  toggleBookmark: (place: Omit<BookmarkedPlace, 'savedAt'>) => boolean;
+  toggleBookmark: (place: Place) => Promise<void>;
   isBookmarked: (id: string) => boolean;
-  removeBookmark: (id: string) => void;
+  removeBookmark: (id: string) => Promise<void>;
   clearAllBookmarks: () => void;
 }
 
-export const useBookmarkStore = create<BookmarkState>()(
-  persist(
-    (set, get) => ({
-      bookmarks: [],
+let generation = 0;
+let request = 0;
+const busy = new Set<string>();
+const owner = () => useAuthSessionStore.getState().user?.id;
 
-      toggleBookmark: (place) => {
-        if (!hasAuthenticatedUser()) {
-          showLoginRequiredToast();
-          return false;
-        }
-        const { bookmarks } = get();
-        const exists = bookmarks.some((b) => b.id === place.id);
-        if (exists) {
-          set({ bookmarks: bookmarks.filter((b) => b.id !== place.id) });
-          return false;
-        } else {
-          set({
-            bookmarks: [
-              {
-                ...place,
-                savedAt: Date.now(),
-              },
-              ...bookmarks,
-            ],
-          });
-          return true;
-        }
-      },
+export const useBookmarkStore = create<BookmarkState>((set, get) => ({
+  bookmarks: [],
+  toggleBookmark: (place) => update(place.id, get().isBookmarked(place.id) ? undefined : place),
+  isBookmarked: (id) => get().bookmarks.some((b) => b.id === id),
+  removeBookmark: (id) => update(id),
+  clearAllBookmarks: () => {
+    generation++;
+    busy.clear();
+    set({ bookmarks: [] });
+  },
+}));
 
-      isBookmarked: (id) => {
-        return get().bookmarks.some((b) => b.id === id);
-      },
+useAuthSessionStore.subscribe((next, prev) => {
+  if (next.user?.id !== prev.user?.id) useBookmarkStore.getState().clearAllBookmarks();
+});
 
-      removeBookmark: (id) => {
-        set({ bookmarks: get().bookmarks.filter((b) => b.id !== id) });
-      },
+async function refresh() {
+  if (!owner()) return;
+  const token = ++request;
+  const session = generation;
+  const bookmarks: BookmarkedPlace[] = [];
+  let cursor: string | undefined;
+  try {
+    do {
+      const page = await api.listPlaces({ limit: 50, cursor });
+      if (token !== request || session !== generation) return;
+      for (const item of page.items) {
+        bookmarks.push({
+          id: item.placeId, name: item.name, category: item.category ?? undefined,
+          image: item.thumbnailUrl ?? undefined, addr: item.regionName ?? undefined,
+          savedAt: Date.parse(item.savedAt),
+        });
+      }
+      cursor = page.hasMore ? page.nextCursor ?? undefined : undefined;
+    } while (cursor);
+    useBookmarkStore.setState({ bookmarks });
+  } catch {
+    if (token === request && session === generation) toast.error('저장한 장소를 불러오지 못했어요.');
+  }
+}
 
-      clearAllBookmarks: () => set({ bookmarks: [] }),
-    }),
-    {
-      name: 'onmaru-place-bookmarks',
-      storage: createJSONStorage(() => (typeof window !== 'undefined' ? localStorage : {
-        getItem: () => null,
-        setItem: () => {},
-        removeItem: () => {},
-      })),
-    },
-  ),
-);
+async function update(id: string, place?: Place) {
+  if (!owner() || !hasAuthenticatedUser()) return showLoginRequiredToast();
+  if (busy.has(id)) return;
+  busy.add(id);
+  const session = generation;
+  try {
+    const result = place ? await api.savePlace(id) : await api.unsavePlace(id);
+    if (session !== generation) return;
+    useBookmarkStore.setState(({ bookmarks }) => {
+      const rest = bookmarks.filter((b) => b.id !== id);
+      return { bookmarks: place && result ? [{ ...place, savedAt: Date.parse(result.savedAt) }, ...rest] : rest };
+    });
+    void refresh();
+  } catch {
+    if (session === generation) toast.error('저장 상태를 변경하지 못했어요. 다시 시도해 주세요.');
+  } finally {
+    if (session === generation) busy.delete(id);
+  }
+}
+
+export function useBookmarkSync() {
+  const id = useAuthSessionStore((s) => s.user?.id);
+  useEffect(() => { if (id) void refresh(); }, [id]);
+}

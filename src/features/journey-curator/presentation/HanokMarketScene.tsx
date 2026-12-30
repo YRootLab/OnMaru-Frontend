@@ -1,10 +1,17 @@
 import Image from "next/image";
+import { useReducedMotion } from "framer-motion";
 import styled from "@emotion/styled";
 
 /** 실제 장소 사진이 아닌 탐색 장면. 배경과 온이를 분리해 캐릭터만 움직인다. */
-export default function HanokMarketScene() {
+export default function HanokMarketScene({ finished = false, stage }: { finished?: boolean; stage?: string } = {}) {
+  const reduce = useReducedMotion();
+  const animate = !finished && !reduce;
+  const lead = !stage || stage === "INTERPRETING" ? "listener"
+    : stage === "GENERATING" || stage === "VALIDATING" ? "guide" : "scout";
   return (
     <Scene
+      data-finished={finished}
+      data-lead={lead}
       role="img"
       aria-label="온이가 한옥 골목과 전통시장을 둘러보며 여정을 준비하는 그림"
     >
@@ -13,20 +20,31 @@ export default function HanokMarketScene() {
         alt=""
         fill
         sizes="(max-width: 560px) 370px, 280px"
+        unoptimized
         priority
         className="background"
       />
+      {!finished && <>
+        <span className="friend listener" aria-hidden="true">
+          <Image src={animate ? "/images/journey/listen_no_bg-motion.webp" : "/images/journey/oni-listen_no_bg.webp"} alt="" width={127} height={190} unoptimized />
+        </span>
+        <span className="friend guide" aria-hidden="true">
+          <Image src={animate ? "/images/journey/holding-motion.webp" : "/images/journey/oni-holding.webp"} alt="" width={251} height={190} unoptimized />
+        </span>
+      </>}
       <span className="oni" aria-hidden="true">
         <Image
-          src="/images/journey/oni-search-cutout.webp"
+          src={animate ? "/images/journey/search-motion.webp" : "/images/journey/oni-search-cutout.webp"}
           alt=""
+          unoptimized
+          priority
           width={180}
           height={240}
           sizes="70px"
         />
       </span>
-      <span className="focus focus-hanok" aria-hidden="true" />
-      <span className="focus focus-market" aria-hidden="true" />
+
+
     </Scene>
   );
 }
@@ -37,8 +55,45 @@ const Scene = styled.div`
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 14px;
-  background: #f4f5f4;
+  background: radial-gradient(circle at 60% 45%, #fff9dc, #ffe4ce);
+  &[data-finished="true"] .oni, &[data-finished="true"] .oni img,
+  &[data-finished="true"] .oni::before { animation: none; }
+  &[data-finished="true"] .oni::before { opacity: 1; }
 
+  .friend {
+    position: absolute;
+    bottom: 9%;
+    height: 35%;
+    z-index: 2;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 3px 2px #4c302746);
+  }
+  .listener { left: 17%; height: 38%; }
+  .guide { right: 4%; height: 43%; }
+  .friend img { width: auto; height: 100%; display: block; }
+  &[data-finished="false"] .oni {
+    width: 36%;
+    height: 61%;
+    left: 32%;
+    bottom: 9%;
+  }
+  &[data-finished="false"] .oni::before { animation: none; }
+  &[data-finished="false"][data-lead="scout"] .oni::before,
+  &[data-lead="listener"] .listener::before,
+  &[data-lead="guide"] .guide::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    right: 12%;
+    width: 13px;
+    height: 16px;
+    background: #fff7b5;
+    opacity: 1;
+    clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation: oni-discovery 2.8s ease-out infinite;
+  }
+  .guide { transition: filter 650ms ease; }
+  &[data-lead="guide"] .guide { filter: drop-shadow(-6px -2px 7px #ffd895); }
   .background {
     object-fit: cover;
     object-position: 50% 52%;
@@ -52,7 +107,7 @@ const Scene = styled.div`
     width: 70px;
     height: 94px;
     transform-origin: 50% 100%;
-    animation: oni-explore 8s ease-in-out infinite;
+
   }
   .oni::after {
     content: "";
@@ -72,101 +127,27 @@ const Scene = styled.div`
     height: 100%;
     object-fit: contain;
     transform-origin: 50% 90%;
-    animation: oni-steps 8s ease-in-out infinite;
+
   }
 
-  .focus {
+  .oni::before {
+    content: "";
     position: absolute;
-    width: 14px;
-    height: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    border-radius: 50%;
-    background: #f56434;
-    box-shadow:
-      0 0 0 5px rgba(245, 100, 52, 0.18),
-      0 2px 6px rgba(27, 28, 30, 0.2);
+    right: -3px;
+    top: 4px;
+    width: 17px;
+    height: 20px;
+    background: #fff4af;
+    clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 36%);
     opacity: 0;
-    animation: explore-find 5.2s ease-in-out infinite;
-  }
-  .focus-hanok {
-    left: 27%;
-    top: 45%;
-  }
-  .focus-market {
-    right: 19%;
-    top: 38%;
-    animation-delay: 2.6s;
-  }
 
-  @keyframes oni-explore {
-    0%,
-    100% {
-      transform: translate(-22px, 2px) rotate(-3deg);
-    }
-    18% {
-      transform: translate(-12px, -3px) rotate(1deg);
-    }
-    28%,
-    38% {
-      transform: translate(-8px, 0) rotate(-2deg);
-    }
-    53% {
-      transform: translate(9px, -3px) rotate(2deg);
-    }
-    65%,
-    75% {
-      transform: translate(20px, 0) rotate(3deg);
-    }
-    88% {
-      transform: translate(-2px, -2px) rotate(-1deg);
-    }
   }
-  @keyframes oni-steps {
-    0%,
-    18%,
-    28%,
-    38%,
-    53%,
-    65%,
-    75%,
-    88%,
-    100% {
-      transform: rotate(0);
-    }
-    8%,
-    47%,
-    84% {
-      transform: rotate(-5deg) translateY(-3px);
-    }
-    13%,
-    58%,
-    92% {
-      transform: rotate(4deg) translateY(-2px);
-    }
+  @keyframes oni-discovery {
+    0%, 55%, 100% { opacity: 0; transform: scale(.3); }
+    17% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+    36% { opacity: .95; transform: translateY(-8px) scale(.85); }
   }
-  @keyframes explore-find {
-    0%,
-    8%,
-    80%,
-    100% {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    20%,
-    55% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .oni,
-    .oni img,
-    .focus {
-      animation: none;
-    }
-    .focus {
-      opacity: 1;
-    }
+    .oni, .oni img, .oni::before, .friend::before { animation: none !important; }
   }
 `;

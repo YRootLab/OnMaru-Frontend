@@ -9,6 +9,8 @@ import { hasAuthenticatedUser } from '@/features/auth/privateState';
 import { saveOdiiStory, unsaveOdiiStory } from '@/features/sorimaru-audio/api/odiiEngagementApi';
 import { defaultSavedResourcesRepository } from '@/features/saved-resources/api/savedResourcesApi';
 
+let savedVersion = 0;
+
 interface SorimaruAudioState {
   currentStory: SorimaruStoryDetail | null;
   availableStories: SorimaruStorySummary[];
@@ -175,13 +177,21 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
   setSearchQuery: (searchQuery: string) => set({ searchQuery }),
   toggleBookmark: () => set((state) => ({ isBookmarked: !state.isBookmarked })),
   hydrateSavedStories: async () => {
+    const version = ++savedVersion;
     if (!hasAuthenticatedUser()) {
       set({ savedStories: [] });
       return;
     }
     try {
-      const response = await defaultSavedResourcesRepository.listOdiiStories({ limit: 50 });
-      set({ savedStories: response.items.map((item) => ({
+      const items = [];
+      let cursor: string | undefined;
+      do {
+        const page = await defaultSavedResourcesRepository.listOdiiStories({ limit: 50, cursor });
+        if (version !== savedVersion || !hasAuthenticatedUser()) return;
+        items.push(...page.items);
+        cursor = page.hasMore ? page.nextCursor ?? undefined : undefined;
+      } while (cursor);
+      set({ savedStories: items.map((item) => ({
         storyId: item.storyId,
         title: item.title,
         audioTitle: item.title,
@@ -195,7 +205,7 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
         savedByMe: true,
       })) });
     } catch {
-      set({ savedStories: [] });
+      if (version === savedVersion) toast.error('담은 소리를 불러오지 못했어요.');
     }
   },
   toggleSavedStory: (story: SorimaruStorySummary) => {
@@ -217,10 +227,11 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
       });
   },
   removeSavedStory: (storyId: string) => {
+    savedVersion++;
     const previous = get().savedStories;
     set({ savedStories: previous.filter((saved) => saved.storyId !== storyId) });
     void unsaveOdiiStory(storyId).catch(() => {
-      set({ savedStories: previous });
+      void get().hydrateSavedStories();
       toast.error('찜 상태를 저장하지 못했습니다.');
     });
   },
