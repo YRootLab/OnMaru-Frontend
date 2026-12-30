@@ -181,3 +181,10 @@ Backlog for follow-up improvements that are useful but not required to resume th
 - `NEXT_PUBLIC_SORIMARU_API_KEY` 정리: 앱 코드에서는 쓰지 않지만 `scripts/validate-env-contract.mjs`가 Odii 키의 별칭으로 인정한다. `ODII_API_KEY`를 설정한 뒤 제거한다.
 - 카카오 개발자 콘솔에서 지도 키의 허용 도메인이 `onmaru.site`와 `www.onmaru.site`로 제한됐는지 확인한다.
 - `master`에서 계속 실패하는 워크플로 8개를 점검한다: `require-checks`, `performance-regression`, `slack-notification`, `label-manager`, `label-colors`, `env-contract`, `issue-labeler`, `draft-release`.
+
+## 2026-12-30 플래너·수결첩 운영 검증 후속 과제
+
+- 플래너 실시간 연결: 2026-12-30 운영 검증에서 테스트 회원 두 명의 WebSocket 연결이 모두 HTTP 400으로 실패했다. 백엔드 프록시의 업그레이드 설정 반영 여부를 확인한 뒤 101 응답, 동시 편집, 편집 잠금, 재연결을 다시 검증한다.
+- 지역 검색 범위 조회(`getPlannerRegionCoverage`)의 401 응답이 전달받은 OpenAPI 명세와 다르다. 응답과 명세 중 어느 쪽을 고칠지 백엔드와 정한다.
+- 60일 일정의 목록·지도 동시 반영 p95가 로컬 합성 시험에서 약 1.5초였다. 운영 환경에서 다시 측정하고 주별 조회와 지도 반영 시간을 나눠 확인한다.
+- 자격을 갖춘 실제 계정으로 수결첩 방문 인증, 청취 적립, 보상 수령과 장착을 확인한다. 비로그인 차단 확인만으로 회원 기능이 동작한다고 판단하지 않는다.
