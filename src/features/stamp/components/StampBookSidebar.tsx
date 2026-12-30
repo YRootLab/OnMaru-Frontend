@@ -3,7 +3,7 @@ import Image from 'next/image';
 import styled from '@emotion/styled';
 import type { StampBookModel } from '../presentation/stampBookModel';
 import { StampSkeleton } from './StampBookSkeleton';
-import { ACCENT, PROGRESS, TEXT, TEXT_SUBTLE, DIVIDER, RetryButton } from './StampBook.styles';
+import { ACCENT, PROGRESS, TEXT, TEXT_SUBTLE, DIVIDER, PrimaryActionButton, RetryButton } from './StampBook.styles';
 
 const Sidebar = styled.aside`
   min-width: 0;
@@ -196,28 +196,11 @@ const GiftSecondary = styled.span`
   line-height: 22px;
 `;
 
-const ConditionButton = styled.button`
+const ConditionButton = styled(PrimaryActionButton)`
   &[data-applied="true"] { background: var(--color-bg-card); color: var(--color-action-primary-text); }
   width: 100%;
   min-height: 52px;
   margin-top: 35px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--color-action-primary);
-  color: #ffffff;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--color-action-primary-hover);
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${TEXT};
-    outline-offset: 2px;
-  }
 `;
 
 interface SidebarProps {

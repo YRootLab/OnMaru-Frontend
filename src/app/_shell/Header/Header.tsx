@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import styled from "@emotion/styled";
@@ -102,7 +103,7 @@ const HeaderContainer = styled("header", transientProps)<LandingProps>`
     pointer-events: auto;
     visibility: visible;
     transition: none;
-    overflow: hidden;
+    overflow: visible;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -344,11 +345,11 @@ const LoginChevron = styled.span`
   }
 `;
 
-function HomeLogo({ resetJourney, priority }: { resetJourney: () => void; priority?: boolean }) {
+function HomeLogo({ resetJourney, priority, label }: { resetJourney: () => void; priority?: boolean; label: string }) {
   return (
     <LogoLink
       href="/"
-      aria-label="온마루 홈으로 이동"
+      aria-label={label}
       onClick={resetJourney}
     >
       <Image
@@ -369,6 +370,7 @@ function HomeLogo({ resetJourney, priority }: { resetJourney: () => void; priori
 }
 
 export default function Header() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const isMapPage = pathname.startsWith("/map");
   const isLandingPage = pathname === "/";
@@ -407,7 +409,7 @@ export default function Header() {
       <MobileStatusBlur $isLanding={usesDarkSurface} aria-hidden="true" />
 
       <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage || pathname === "/planner"}>
-        <HomeLogo resetJourney={resetJourney} />
+        <HomeLogo resetJourney={resetJourney} label={t("goHome")} />
       </MobileTopBar>
 
       <HeaderContainer
@@ -423,7 +425,7 @@ export default function Header() {
         />
 
         <LeftSection $isMapPage={isMapPage}>
-          <HomeLogo resetJourney={resetJourney} priority />
+          <HomeLogo resetJourney={resetJourney} priority label={t("goHome")} />
         </LeftSection>
 
         <DesktopNavigation
@@ -437,7 +439,7 @@ export default function Header() {
           <LoginButton
             href={accountHref}
             $isLanding={usesDarkSurface}
-            aria-label={isLoggedIn ? "마이페이지" : "로그인"}
+            aria-label={isLoggedIn ? t("myPage") : t("login")}
             style={
               isLoggedIn
                 ? {
@@ -458,7 +460,7 @@ export default function Header() {
             ) : (
               <>
                 <LoginLabel data-testid="desktop-profile-label">
-                  로그인
+                  {t("login")}
                 </LoginLabel>
                 <LoginChevron
                   data-testid="desktop-profile-chevron"
@@ -515,9 +517,9 @@ export default function Header() {
           account={isLoggedIn ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <OniAvatar characterId={user?.characterId} backgroundId={user?.backgroundId} size={22} />
-              {user?.displayName ?? "마이페이지"}
+              {user?.displayName ?? t("myPage")}
             </span>
-          ) : "로그인"}
+          ) : t("login")}
         />
       </HeaderContainer>
     </>

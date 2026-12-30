@@ -237,8 +237,11 @@ export const TabItem = styled.button<{ active?: boolean }>`
   display:         flex;
   flex-direction:  column;
   align-items:     center;
-  gap:             4px;
-  padding:         8px 16px;
+  gap:             ${({ theme }) => (theme as OnmaruTheme).spacing[1]};
+  padding:         ${({ theme }) => {
+    const t = theme as OnmaruTheme
+    return `${t.spacing[2]} ${t.spacing[4]}`
+  }};
   background:      none;
   cursor:          pointer;
   font-family:     ${({ theme }) => (theme as OnmaruTheme).typography.fontFamily.sans};
@@ -328,7 +331,6 @@ export const sectionHeaderCss = (theme: OnmaruTheme) => css`
   letter-spacing: -0.02em;
   color:       ${theme.colors.text.primary};
   line-height: ${theme.typography.lineHeight.tight};
-  letter-spacing: -0.02em;
 `
 
 
@@ -415,8 +417,8 @@ export function ThemeModeSwitch() {
             css={css`
               display: inline-flex;
               align-items: center;
-              gap: 4px;
-              padding: 6px 12px;
+              gap: ${theme.spacing[1]};
+              padding: ${theme.spacing[1.5]} ${theme.spacing[3]};
               border: none;
               border-radius: ${theme.borderRadius.full};
               background: ${active ? theme.colors.bg.card : 'transparent'};

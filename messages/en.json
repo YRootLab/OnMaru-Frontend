@@ -29,11 +29,35 @@
     "hanok": "Hanok",
     "discover": "K-Culture",
     "sorimaru": "Audio",
+    "planner": "Planner",
+    "plannerFull": "Trip Planner",
+    "stamps": "Stamps",
+    "activity": "Trips & Activity",
+    "more": "More",
     "myPage": "My Page",
     "login": "Log in",
     "menu": "Menu",
     "mainNav": "Main navigation",
     "goHome": "Go to OnMaru home"
+  },
+  "home": {
+    "heroTitle": "Where would you like to wander?",
+    "heroSubtitleLine1": "Tell us the mood or region you have in mind,",
+    "heroSubtitleLine2": "and we will weave hanok stays, nearby sights, and vivid sounds into your itinerary.",
+    "heroPlaceholder": "Tell us a region or atmosphere you want to explore",
+    "weeklyCoursesTitle": "Recommended Courses This Week",
+    "courseViewModeLabel": "Course view mode",
+    "viewCover": "Cover",
+    "viewAlbum": "Album",
+    "categoryFilterLabel": "Category filter",
+    "categoryAll": "All",
+    "categories": {
+      "HANOK_STAY": "Hanok Stay",
+      "CULTURE_ART": "Culture & Art",
+      "TRADITIONAL_FOOD": "Traditional Food",
+      "HANOK_EXPERIENCE": "Hanok Experience",
+      "LOCAL_SCENE": "Local Life"
+    }
   },
   "footer": {
     "ariaLabel": "Service information and policies",
