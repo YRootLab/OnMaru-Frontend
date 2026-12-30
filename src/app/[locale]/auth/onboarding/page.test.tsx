@@ -42,6 +42,8 @@ describe('onboarding server authority (#844)', () => {
     vi.spyOn(defaultMemberRepository, 'updateMyProfile').mockResolvedValue({ id: 'm-1', displayName: '길손', onboardingCompleted: true });
     render(<OnboardingPage />);
     fireEvent.click(screen.getByRole('button', { name: '온마루 시작하기' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '건너뛰기' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
     expect(useAuthSessionStore.getState().user?.onboardingCompleted).toBe(true);
     expect(localStorage.getItem('onmaru_onboarding_v1_m-1')).toBeNull();
@@ -83,6 +85,8 @@ describe('onboarding server authority (#844)', () => {
 
     fireEvent.click(submit);
     fireEvent.click(submit);
+    await waitFor(() => expect(screen.getByRole('button', { name: '건너뛰기' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
     expect(updateSpy).toHaveBeenCalledTimes(1);
   });
