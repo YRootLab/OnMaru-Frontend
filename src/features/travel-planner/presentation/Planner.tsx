@@ -309,6 +309,7 @@ export default function Planner({
                 )}
                 {!plan.stops.length && (
                   <div className={s.emptyDay}>
+                    {day === 0 && <Image src="/planner/oni_first_day.png" width={80} height={130} alt="" />}
                     <h2>{day === 0 ? '첫날' : day + 1 + '일차'}, 어디부터 갈까요?</h2>
                     <p>한옥이나 식당을 찾거나 지도에서 직접 골라요.</p>
                     <button className={s.soft} onClick={createTrip}>
