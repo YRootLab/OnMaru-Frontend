@@ -23,14 +23,21 @@ export const browserPositionProvider: PositionProvider = {
       reject(new GeolocationClientError('GEOLOCATION_UNSUPPORTED'));
       return;
     }
-    navigator.geolocation.getCurrentPosition(
+    const locate = (highAccuracy: boolean) => navigator.geolocation.getCurrentPosition(
       (position) => resolve({
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
         accuracyMeters: position.coords.accuracy,
       }),
-      (error) => reject(new GeolocationClientError(geolocationErrorCode(error))),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
+      (error) => {
+        if (highAccuracy && (error.code === error.TIMEOUT || error.code === error.POSITION_UNAVAILABLE)) {
+          locate(false);
+          return;
+        }
+        reject(new GeolocationClientError(geolocationErrorCode(error)));
+      },
+      { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 10_000 : 8_000, maximumAge: 0 },
     );
+    locate(true);
   }),
 };
