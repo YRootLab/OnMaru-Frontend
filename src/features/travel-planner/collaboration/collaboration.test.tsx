@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-li
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Collaboration } from './application/contracts';
 import { Participants } from './presentation/Participants';
+import { OnlineMembers } from '../presentation/OnlineMembers';
 import { Join } from './presentation/Join';
 import { Memo } from './presentation/Memo';
 import { issued, remember } from './infrastructure/issued';
@@ -12,7 +13,9 @@ import { useReservation } from './presentation/useReservation';
 const replace = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
 vi.mock('next-intl', () => ({ useLocale: () => 'ko' }));
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ isLoading: false, isLoggedIn: true }) }));
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ isLoading: false, isLoggedIn: true }),
+}));
 
 const token = 'a'.repeat(43);
 function fixture(): Collaboration {
@@ -25,9 +28,11 @@ function fixture(): Collaboration {
     memo: vi.fn(),
     list: vi.fn().mockResolvedValue([]),
     changes: vi.fn().mockResolvedValue({ items: [], hasMore: false }),
-    invite: vi
-      .fn()
-      .mockResolvedValue({ id: 'link', token, expiresAt: new Date(Date.now() + 60000).toISOString() }),
+    invite: vi.fn().mockResolvedValue({
+      id: 'link',
+      token,
+      expiresAt: new Date(Date.now() + 60000).toISOString(),
+    }),
     revoke: vi.fn().mockResolvedValue(undefined),
     join: vi.fn().mockResolvedValue({ planId: 'trip', alreadyMember: false }),
     reserve: vi.fn().mockResolvedValue(undefined),
@@ -60,7 +65,10 @@ it('can revoke a previous link without persisting its token or copying it again'
 it('opens an existing membership only after confirmation', async () => {
   vi.stubGlobal('React', React);
   const api = fixture();
-  vi.mocked(api.join).mockResolvedValue({ planId: 'trip', alreadyMember: true });
+  vi.mocked(api.join).mockResolvedValue({
+    planId: 'trip',
+    alreadyMember: true,
+  });
   location.hash = 'invite=' + token;
   render(<Join api={api} />);
   fireEvent.click(await screen.findByText('참여하고 일정 열기'));
@@ -83,7 +91,10 @@ it('requires confirmation before transferring ownership', async () => {
   fireEvent.click(screen.getByText('방장 이관'));
   expect(api.manage).not.toHaveBeenCalled();
   await act(async () => fireEvent.click(screen.getByText('방장 이관')));
-  expect(api.manage).toHaveBeenCalledWith('room', { type: 'transfer', memberId: 'friend' });
+  expect(api.manage).toHaveBeenCalledWith('room', {
+    type: 'transfer',
+    memberId: 'friend',
+  });
 });
 
 it('shows availability only after the selected lease clears', async () => {
@@ -112,7 +123,9 @@ it('sends versioned memo under lease and reuses the operation ID after response 
       refresh={refresh}
     />,
   );
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: '일정 메모' } });
+  fireEvent.change(screen.getByRole('textbox'), {
+    target: { value: '일정 메모' },
+  });
   fireEvent.click(screen.getByText('메모 저장'));
   await screen.findByText(/저장 여부를 확인하지/);
   expect(refresh).not.toHaveBeenCalled();
@@ -134,7 +147,10 @@ it('retains the issued invitation when copy fails and revokes it on request', as
   vi.stubGlobal('React', React);
   const api = fixture();
   const writeText = vi.fn().mockRejectedValueOnce(Error()).mockResolvedValue(undefined);
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText },
+    configurable: true,
+  });
   render(<Participants api={api} roomId="room" planId="trip" />);
   await screen.findByText('서연');
   fireEvent.click(screen.getByText('친구 초대'));
@@ -144,9 +160,62 @@ it('retains the issued invitation when copy fails and revokes it on request', as
   await screen.findByText('초대 링크를 복사했어요.');
   expect(api.invite).toHaveBeenCalledTimes(1);
   expect(writeText).toHaveBeenCalledWith(location.origin + '/ko/planner/invite#invite=' + token);
+  fireEvent.click(screen.getByText('나중에'));
+  expect(replace).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('초대 링크 해제'));
   await screen.findByText('초대 링크를 해제했어요.');
   expect(api.revoke).toHaveBeenCalledWith('room', 'link');
+});
+
+it('shows only online members, puts self first and clears on disconnect', () => {
+  vi.stubGlobal('React', React);
+  const open = vi.fn();
+  const members = ['강', '김', '이', '최', '윤'].map((displayName, i) => ({
+    displayName, memberId: String(i), online: i !== 1, role: 'MEMBER' as const,
+  }));
+  const view = render(
+    <OnlineMembers roster={{ roomId: 'room', self: '3', members }} disabled={false} open={open} />,
+  );
+  const button = screen.getByRole('button', { name: '동행 관리' });
+  expect(button.textContent).toBe('나강이+1');
+  fireEvent.click(button);
+  expect(open).toHaveBeenCalledOnce();
+  view.rerender(<OnlineMembers disabled={false} open={open} />);
+  expect(button.textContent).toBe('동행 관리');
+});
+
+it('updates the open participant panel when another editor joins or disconnects', async () => {
+  vi.stubGlobal('React', React);
+  const api = fixture();
+  const member = {
+    memberId: 'other',
+    displayName: '동행',
+    role: 'EDITOR',
+    online: true,
+  };
+  const props = { api, roomId: 'room', planId: 'trip' };
+  const view = render(<Participants {...props} liveMembers={[member]} />);
+  await screen.findByText('친구 초대');
+  expect(screen.getByText('접속 중')).toBeTruthy();
+  view.rerender(<Participants {...props} liveMembers={[{ ...member, online: false }]} />);
+  expect(screen.getByText('오프라인')).toBeTruthy();
+  expect(screen.queryByText('접속 중')).toBeNull();
+});
+
+it('opens the creator’s own plan without consuming the invitation', async () => {
+  vi.stubGlobal('React', React);
+  const api = fixture();
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: vi.fn() },
+    configurable: true,
+  });
+  render(<Participants api={api} roomId="room" planId="trip" />);
+  await screen.findByText('서연');
+  fireEvent.click(screen.getByText('친구 초대'));
+  fireEvent.click(screen.getByText('초대 링크 복사'));
+  fireEvent.click(await screen.findByText('바로 이동'));
+  expect(replace).toHaveBeenCalledWith('/ko/planner?planId=trip');
+  expect(api.join).not.toHaveBeenCalled();
 });
 
 it('opens only a resolved trip after explicit acceptance', async () => {

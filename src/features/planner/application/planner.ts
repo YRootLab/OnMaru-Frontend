@@ -71,12 +71,22 @@ export type Preview = {
     visits: { visitKey: string; arrivalMin: number | null; departureMin: number | null }[];
   }[];
 };
+export type RoomMember = {
+  memberId: string;
+  displayName: string;
+  role: 'OWNER' | 'MEMBER';
+  online: boolean;
+};
 export type Signal =
+  | { type: 'welcome'; self: string }
+  | { type: 'membersChanged' }
+  | { type: 'presence'; memberId: string; online: boolean }
   | { type: 'ready'; revision: number; sessionId: string }
   | { type: 'head'; revision: number }
   | { type: 'closed' };
 
 export interface Planner {
+  roomMembers?(roomId: string, signal: AbortSignal): Promise<RoomMember[]>;
   cursors?(trip: Trip): import('./cursors').CursorChannel;
   list(cursor?: string, signal?: AbortSignal): Promise<{ items: Trip[]; nextCursor: string | null }>;
   read(id: string, day?: string, signal?: AbortSignal): Promise<Page>;

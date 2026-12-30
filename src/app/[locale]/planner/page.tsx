@@ -1,5 +1,4 @@
 import PlannerRoute from './PlannerRoute';
-import { catalog, example } from '@/features/travel-planner/infrastructure/example';
 export const metadata = { title: '여행 플래너 — 온마루' };
 export default async function Page({
   params,
@@ -26,8 +25,16 @@ export default async function Page({
       key={selected ?? (newTrip === '1' ? 'new' : resume?.id)}
       newTrip={!selected && newTrip === '1'}
       resume={resume}
-      initial={example}
-      catalog={catalog}
+      initial={
+        resume ?? {
+          id: crypto.randomUUID(),
+          title: '새 여행',
+          start: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()),
+          days: 1,
+          colors: [],
+          stops: [],
+        }
+      }
       planId={selected}
       locale={locale}
     />

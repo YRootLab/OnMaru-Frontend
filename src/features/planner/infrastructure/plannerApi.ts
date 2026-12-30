@@ -1,7 +1,7 @@
 import { apiRequest, getApiV1BaseUrl, USE_MOCK, type ApiRequestOptions } from '@/lib/api/client';
 import { isRecord } from '@/lib/api/errors';
 import { createCursorChannel } from './cursorChannel';
-import type { Planner, PlannerActions, RoomPlan, PlanAnswer } from '../application/planner';
+import type { Planner, PlannerActions, RoomPlan, PlanAnswer, RoomMember } from '../application/planner';
 
 function request<T>(path: string, options: ApiRequestOptions) {
   if (USE_MOCK) return Promise.reject(new Error('Planner API unavailable'));
@@ -42,6 +42,25 @@ function forTrip(trip: object) {
 }
 
 export const plannerApi: PlannerActions = {
+  async roomMembers(roomId, signal) {
+    const result = await request<{ room: { id: string; status: string }; members: RoomMember[] }>(
+      '/map-rooms/' + encodeURIComponent(roomId),
+      { signal, headers: { 'X-Onmaru-Planner': '1' } },
+    );
+    if (
+      result?.room?.id !== roomId ||
+      result.room.status !== 'ACTIVE' ||
+      !Array.isArray(result.members) ||
+      result.members.length > 20 ||
+      !result.members.every(
+        (m) =>
+          typeof m?.memberId === 'string' && m.memberId &&
+          typeof m.displayName === 'string' && m.displayName.trim() &&
+          typeof m.online === 'boolean' && (m.role === 'OWNER' || m.role === 'MEMBER'),
+      )
+    ) throw Error('Invalid room membership');
+    return [...new Map(result.members.map((m) => [m.memberId, m])).values()];
+  },
   cursors: trip => forTrip(trip).channel,
   async createRoom() {
     const result = await request<{ schemaVersion: string; room: { id: string } }>('/map-rooms', {
@@ -176,6 +195,20 @@ export const plannerApi: PlannerActions = {
         welcomed = isRecord(frame.payload.room) && frame.payload.room.id === trip.roomId;
         const me = frame.payload.me;
         self = welcomed && isRecord(me) && typeof me.memberId === 'string' ? me.memberId : '';
+        if (self) receive({ type: 'welcome', self });
+        return;
+      }
+      if (!welcomed || (frame.payload.roomId !== undefined && frame.payload.roomId !== trip.roomId)) return;
+      if (frame.type === 'PRESENCE') {
+        const { memberId, online } = frame.payload;
+        if (typeof memberId !== 'string' || !memberId || typeof online !== 'boolean') return;
+        pointers.presence(socket, memberId, online);
+        receive({ type: 'presence', memberId, online });
+        return;
+      }
+      if (frame.type === 'EVENT' && frame.payload.eventType === 'MEMBER_JOINED') {
+        receive({ type: 'membersChanged' });
+        return;
       }
       if (welcomed && frame.type === 'CURSORS') {
         pointers.receive(socket, frame.payload.cursors);

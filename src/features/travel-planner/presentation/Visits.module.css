@@ -422,22 +422,9 @@ dialog.panel {
   margin-top: 10px;
   color: var(--ink);
 }
-.inner .sample {
-  min-height: 62px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 700;
-}
 .memo > span {
   padding-left: 26px;
   background: url('./visit-assets/memo.svg') no-repeat left center;
-}
-.sample > span {
-  padding-right: 28px;
-  padding-left: clamp(0px, 6vw, 44px);
-  background: url('./visit-assets/plus.svg') no-repeat right center;
 }
 .panel[aria-label='카카오맵에서 확인'] .info {
   margin-top: 78px;

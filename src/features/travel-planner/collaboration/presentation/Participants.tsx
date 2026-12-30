@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Panel, Thumb } from '../../presentation/VisitPanel';
 import { Icon } from '../../presentation/Parts';
@@ -14,6 +15,8 @@ import s from './controls.module.css';
 import v from '../../presentation/Visits.module.css';
 
 export type TeamProps = {
+  liveMembers?: readonly Member[];
+  refreshMembers?: () => void;
   roomId: string;
   planId: string;
   plan?: Plan;
@@ -22,15 +25,29 @@ export type TeamProps = {
   find?: () => void;
   selectStop?: (id: string) => void;
 };
-type Screen = 'people' | 'invite' | 'locked' | 'available' | 'changes' | 'manage';
-const heights = { people: 500, invite: 344, locked: 374, available: 294, changes: 457, manage: 420 };
+type Screen = 'people' | 'invite' | 'copied' | 'locked' | 'available' | 'changes' | 'manage';
+const heights = {
+  people: 500,
+  invite: 410,
+  copied: 270,
+  locked: 374,
+  available: 294,
+  changes: 457,
+  manage: 420,
+};
 const actions = {
   transfer: '방장 이관',
   remove: '동행 내보내기',
   leave: '여행에서 나가기',
   close: '공동 여행 닫기',
 };
-function useParticipants(api: Collaboration, room: string, plan: string, locale: string) {
+function useParticipants(
+  api: Collaboration,
+  room: string,
+  plan: string,
+  locale: string,
+  refreshMembers?: () => void,
+) {
   const [panel, show] = useState<Screen>('people');
   const [members, setMembers] = useState<Member[]>([]);
   const [owner, setOwner] = useState(false);
@@ -127,7 +144,7 @@ function useParticipants(api: Collaboration, room: string, plan: string, locale:
       url.hash = new URLSearchParams({ invite: active.token }).toString();
       try {
         await navigator.clipboard.writeText(url.href);
-        setMessage('초대 링크를 복사했어요.');
+        show('copied');
       } catch {
         setMessage('복사할 수 없어요. 클립보드 권한을 확인하고 다시 시도해 주세요.');
       }
@@ -150,6 +167,7 @@ function useParticipants(api: Collaboration, room: string, plan: string, locale:
         exit?.();
         return;
       }
+      refreshMembers?.();
       await load();
       go('people');
     }, '변경 여부를 확인할 수 없어요. 참여자를 다시 조회해 주세요.');
@@ -183,6 +201,8 @@ function useParticipants(api: Collaboration, room: string, plan: string, locale:
 }
 export function Participants({
   api,
+  liveMembers,
+  refreshMembers,
   roomId,
   planId,
   plan,
@@ -191,13 +211,17 @@ export function Participants({
   find,
   selectStop,
 }: TeamProps & { api: Collaboration }) {
-  const c = useParticipants(api, roomId, planId, useLocale());
+  const locale = useLocale();
+  const router = useRouter();
+  const state = useParticipants(api, roomId, planId, locale, refreshMembers);
+  const c = { ...state, members: liveMembers ?? state.members };
   const selected = c.selected;
   const stop = plan?.stops.find((p) => p.id === selected?.stopId);
   const name = c.members.find((m) => m.memberId === selected?.holderId)?.displayName || '동행자';
   const titles = {
     people: '함께 여행하는 사람',
     invite: '친구와 함께 계획하기',
+    copied: '초대 링크를 복사했어요.',
     locked: name + '님이 편집 중이에요',
     available: '이제 수정할 수 있어요',
     changes: '변경 기록',
@@ -205,6 +229,26 @@ export function Participants({
   };
   const body = (
     <div className={s.content} aria-busy={c.busy}>
+      {c.panel === 'copied' && (
+        <>
+          {!close && <strong>초대 링크를 복사했어요.</strong>}
+          <p role="status">공동 편집 일정으로 바로 이동할까요?</p>
+          <div className={v.actions}>
+            <button className={v.soft} onClick={() => c.go('invite')}>
+              나중에
+            </button>
+            <button
+              className={v.primary}
+              onClick={() => {
+                close?.();
+                router.replace('/' + locale + '/planner?planId=' + encodeURIComponent(planId));
+              }}
+            >
+              바로 이동
+            </button>
+          </div>
+        </>
+      )}
       {c.panel === 'people' && (
         <>
           {c.members.length > 0 && (
@@ -233,13 +277,8 @@ export function Participants({
                 <span>
                   {m.displayName || '동행자'}
                   <small>
-                    {lease
-                      ? (visit?.name || '방문') + ' 편집 중'
-                      : owner
-                        ? '여행을 만든 사람'
-                        : m.online
-                          ? '접속 중'
-                          : '오프라인'}
+                    {owner && '여행을 만든 사람 · '}
+                    {lease ? (visit?.name || '방문') + ' 편집 중' : m.online ? '접속 중' : '오프라인'}
                   </small>
                 </span>
                 {lease && <Icon name="right" />}
@@ -438,7 +477,7 @@ export function Participants({
       wide
       title={titles[c.panel]}
       height={heights[c.panel]}
-      close={c.panel === 'people' ? close : c.open}
+      close={c.panel === 'people' || c.panel === 'copied' ? close : c.open}
     >
       {body}
     </Panel>

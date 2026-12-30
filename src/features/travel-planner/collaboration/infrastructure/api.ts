@@ -85,9 +85,9 @@ export const api: Collaboration = {
     return page;
   },
   async invite(key) {
-    const { invite } = await request<InviteResponse>(room(key) + '/invites', { method: 'POST' });
-    if (!validToken(invite.token) || !id(invite.id) || !(Date.parse(invite.expiresAt) > Date.now()))
-      throw Error();
+    const { invite: raw } = await request<InviteResponse>(room(key) + '/invites', { method: 'POST' });
+    const invite = { ...raw, id: id(raw.inviteId ?? raw.id ?? '') };
+    if (!validToken(invite.token) || !(Date.parse(invite.expiresAt) > Date.now())) throw Error();
     remember(key, [invite, ...issued(key)]);
     return invite;
   },

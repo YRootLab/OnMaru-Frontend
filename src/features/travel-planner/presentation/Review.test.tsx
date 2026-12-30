@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { example } from '../infrastructure/example';
+import { example } from '../__fixtures__/example';
 import { Dates, DayJump } from './Dates';
 import { Review } from './Review';
 beforeEach(() => {
