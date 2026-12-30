@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Planner } from '@/features/planner/application/planner';
 import { CatalogResults } from './CatalogResults';
@@ -35,6 +35,20 @@ it('keeps partial empty search usable without adding anything before confirmatio
   expect(props.createCustom).toHaveBeenCalledWith({ source: 'MANUAL', name: '경기전', category: 'SIGHT' });
   expect(props.choose).not.toHaveBeenCalled();
   expect(search).toHaveBeenCalledTimes(1);
+});
+
+it('records a completed search, including empty results, but never a failed request', async () => {
+  const remember = vi.fn();
+  const api = { search: vi.fn().mockResolvedValue({ items: [], coverage: 'PARTIAL' }) } as unknown as Planner;
+  const view = render(<CatalogResults api={api} query="서울숲" choose={vi.fn()} onSearched={remember} />);
+  await screen.findByText('검색 결과가 없어요');
+  await waitFor(() => expect(remember).toHaveBeenCalledWith('서울숲'));
+  view.unmount();
+  remember.mockClear();
+  const failed = { search: vi.fn().mockRejectedValue(new Error('offline')) } as unknown as Planner;
+  render(<CatalogResults api={failed} query="실패한 검색" choose={vi.fn()} onSearched={remember} />);
+  await screen.findByRole('alert');
+  expect(remember).not.toHaveBeenCalled();
 });
 
 it('keeps live results browseable while disconnected and preserves the original catalog selection', async () => {
