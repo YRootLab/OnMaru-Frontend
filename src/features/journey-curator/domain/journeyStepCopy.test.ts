@@ -45,10 +45,10 @@ describe('journeyStepCopy', () => {
     expect(getErrorCopy('RATE_LIMITED')).toBe('잠시 뒤에 다시 시도해 주세요.');
   });
 
-  it('uses the connection-unstable copy for generic failures', () => {
-    expect(getTerminalNotices({ status: 'FAILED', outcome: null, errorCode: 'AI_TIMEOUT', retryAfterMs: 0, engine: 'LLM' }))
-      .toEqual(['잠시 연결이 불안정해요. 다시 시도해 주세요.']);
-    expect(getErrorCopy('AI_TIMEOUT')).toBe('잠시 연결이 불안정해요. 다시 시도해 주세요.');
+  it('explains timeout once even when the fallback failed', () => {
+    expect(getTerminalNotices({ status: 'FAILED', outcome: null, errorCode: 'AI_TIMEOUT', retryAfterMs: 0, engine: 'BASELINE' }))
+      .toEqual(['추천을 준비하는 데 시간이 오래 걸려 중단됐어요.']);
+    expect(getErrorCopy('AI_TIMEOUT')).toBe('추천을 준비하는 데 시간이 오래 걸려 중단됐어요.');
   });
 
   it('never falls back to the generic summary when a completed answer is empty', () => {

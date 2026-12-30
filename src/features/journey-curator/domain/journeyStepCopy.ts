@@ -59,7 +59,7 @@ const RESULT_COPY = {
   NO_RESULTS: '조건에 맞는 장소를 찾지 못했어요. 조건을 넓히거나 바꿔 보세요.',
   CLARIFICATION_REQUIRED: '조금만 더 알려 주시면 더 잘 찾을 수 있어요.',
   BASELINE: '지금은 간단하게 추천해 드리고 있어요.',
-  FAILED: '잠시 연결이 불안정해요. 다시 시도해 주세요.',
+  FAILED: '여행지 추천을 마치지 못했어요.',
   RATE_LIMITED_RETRY: '잠시 뒤에 다시 시도해 주세요.',
   CANCELLED: '추천을 멈췄어요.',
 } as const;
@@ -127,7 +127,14 @@ export function getClarificationCopy(): string {
 /** 실패한 턴 말풍선에 쓰는 문구. */
 export function getErrorCopy(errorCode: string | null | undefined): string {
   if (errorCode === 'RATE_LIMITED') return RESULT_COPY.RATE_LIMITED_RETRY;
-  return RESULT_COPY.FAILED;
+  switch (errorCode) {
+    case 'AI_TIMEOUT': return '추천을 준비하는 데 시간이 오래 걸려 중단됐어요.';
+    case 'AI_INVALID_RESPONSE': return '추천 결과를 확인할 수 없어 보여드리지 못했어요.';
+    case 'AI_SERVICE_UNAVAILABLE': return '지금은 AI 추천 서비스에 연결할 수 없어요.';
+    case 'AI_QUOTA_EXCEEDED': return 'AI 추천 요청이 많아요. 잠시 후 다시 시도해 주세요.';
+    case 'AUTH_REQUIRED': return '로그인 시간이 만료됐어요. 다시 로그인해 주세요.';
+    default: return RESULT_COPY.FAILED;
+  }
 }
 
 const INTAKE_ERROR_COPY: Readonly<Record<string, string>> = {
@@ -173,7 +180,7 @@ export type TerminalNoticeInput = {
 /** 실행이 끝난 뒤 진행 기록 아래에 붙이는 안내 문구들. */
 export function getTerminalNotices(input: TerminalNoticeInput): string[] {
   const notices: string[] = [];
-  if (input.engine === 'BASELINE') notices.push(RESULT_COPY.BASELINE);
+  if (input.status === 'COMPLETED' && input.engine === 'BASELINE') notices.push(RESULT_COPY.BASELINE);
 
   if (input.status === 'CANCELLED') {
     notices.push(RESULT_COPY.CANCELLED);
@@ -182,7 +189,7 @@ export function getTerminalNotices(input: TerminalNoticeInput): string[] {
       const seconds = Math.max(1, Math.ceil(input.retryAfterMs / 1000));
       notices.push(input.retryAfterMs > 0 ? `${seconds}초 뒤에 다시 시도할 수 있어요.` : RESULT_COPY.RATE_LIMITED_RETRY);
     } else {
-      notices.push(RESULT_COPY.FAILED);
+      notices.push(getErrorCopy(input.errorCode));
     }
   } else if (input.outcome === 'NO_RESULTS') {
     notices.push(RESULT_COPY.NO_RESULTS);
