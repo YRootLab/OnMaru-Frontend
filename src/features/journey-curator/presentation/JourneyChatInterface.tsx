@@ -238,15 +238,15 @@ const Rail = styled.div`
   }
   button:hover {
     background: #fff1e8;
-    border-color: rgba(255, 85, 0, 0.35);
+    border-color: rgba(181, 82, 41, 0.35);
   }
   button[data-primary] {
-    background: #ff5500;
-    border-color: #ff5500;
+    background: #b55229;
+    border-color: #b55229;
     color: #fff;
   }
   button[data-primary]:hover {
-    background: #e64c00;
+    background: #963e1b;
   }
   .count {
     font-size: 13px;
@@ -580,14 +580,14 @@ const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
   padding: 10px 15px;
   border-radius: ${({ $user }) => ($user ? "18px 18px 4px 18px" : "18px 18px 18px 4px")};
-  background: ${({ $user }) => ($user ? "#FF5500" : "#f1f1ef")};
-  color: ${({ $user }) => ($user ? "#fff" : "#242424")};
+  background: ${({ $user }) => ($user ? "#fbe7d9" : "#f1f1ef")};
+  color: ${({ $user }) => ($user ? "#542d1e" : "#242424")};
   font-size: 15px;
   line-height: 1.65;
   white-space: pre-wrap;
 
   [data-theme="dark"] & {
-    background: ${({ $user }) => ($user ? "#CC4300" : surface.dark.card)};
+    background: ${({ $user }) => ($user ? "#713d2a" : surface.dark.card)};
     color: ${({ $user }) => ($user ? "#fff" : "#f5f5f5")};
   }
 `;
@@ -595,7 +595,7 @@ const Bubble = styled.div<{ $user?: boolean }>`
 const Trail = styled.svg`
   width: 112px;
   color: #c68c66;
-  fill: #d96524;
+  fill: #bd6e43;
   @media (prefers-reduced-motion: no-preference) {
     g > g { animation: paw-print 3.6s ease-out infinite both; }
     @keyframes paw-print {
@@ -675,7 +675,7 @@ const SearchingCard = styled.div`
 
 const SearchingHint = styled.p`
   margin: 0;
-  color: #a33e09;
+  color: #89472a;
   font-size: 14px;
   line-height: 1.55;
   [data-theme="dark"] & { color: #ffb58c; }
@@ -877,11 +877,11 @@ const QuickCircleButton = styled.button`
   &:hover {
     transform: scale(1.08);
     background: #fff;
-    color: #ff5500;
+    color: #b55229;
   }
 
   &.saved {
-    background: #ff5500;
+    background: #b55229;
     color: #fff;
   }
 
@@ -892,11 +892,11 @@ const QuickCircleButton = styled.button`
 
     &:hover {
       background: ${surface.dark.elevated};
-      color: #ff6a10;
+      color: #c36942;
     }
 
     &.saved {
-      background: #ff6a10;
+      background: #c36942;
       color: #fff;
     }
   }
@@ -994,9 +994,9 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid ${({ $active }) => ($active ? "#FF5500" : "transparent")};
+  border: 1px solid ${({ $active }) => ($active ? "#b55229" : "transparent")};
   background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
-  color: ${({ $active }) => ($active ? "#FF5500" : "#737373")};
+  color: ${({ $active }) => ($active ? "#b55229" : "#737373")};
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
@@ -1007,9 +1007,9 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   }
 
   [data-theme="dark"] & {
-    border-color: ${({ $active }) => ($active ? "#FF6A10" : "transparent")};
+    border-color: ${({ $active }) => ($active ? "#c36942" : "transparent")};
     background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "transparent")};
-    color: ${({ $active }) => ($active ? "#FF6A10" : "rgba(216, 229, 255, 0.6)")};
+    color: ${({ $active }) => ($active ? "#c36942" : "rgba(216, 229, 255, 0.6)")};
 
     &:hover {
       background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "rgba(255, 255, 255, 0.08)")};
@@ -1364,7 +1364,7 @@ const Input = styled.input`
   border: none;
   background: transparent;
   outline: none;
-  caret-color: #ff5500;
+  caret-color: #b55229;
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -1378,7 +1378,7 @@ const Input = styled.input`
 
   [data-theme="dark"] & {
     color: #f5f5f5;
-    caret-color: #ff6a10;
+    caret-color: #c36942;
 
     &::placeholder {
       color: rgba(255, 255, 255, 0.4);
@@ -1397,7 +1397,7 @@ const SendButton = styled.button`
   padding: 0 18px;
   border: 0;
   border-radius: 9999px;
-  background: #ff5500;
+  background: #b55229;
   color: #fff;
   font: inherit;
   font-size: 14px;
@@ -1409,7 +1409,7 @@ const SendButton = styled.button`
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover:not(:disabled) {
-    background: #e64c00;
+    background: #963e1b;
 
   }
 
@@ -1424,10 +1424,10 @@ const SendButton = styled.button`
   }
 
   [data-theme="dark"] & {
-    background: #ff6a10;
+    background: #c36942;
 
     &:hover:not(:disabled) {
-      background: #e65a00;
+      background: #963e1b;
     }
   }
 

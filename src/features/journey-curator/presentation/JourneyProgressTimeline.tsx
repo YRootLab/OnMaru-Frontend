@@ -111,7 +111,7 @@ const Wrap = styled.div`
 `;
 
 const ProgressBubble = styled.div`
-  color: #a33e09;
+  color: #89472a;
   font-size: 14px;
   line-height: 1.6;
   word-break: keep-all;
@@ -173,13 +173,13 @@ const StepMark = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ff5500;
+  color: #b55229;
   font-size: 12px;
   font-weight: 700;
 
   &[data-spinning='true'] {
-    border: 2px solid rgba(255, 85, 0, 0.25);
-    border-top-color: #ff5500;
+    border: 2px solid rgba(181, 82, 41, 0.25);
+    border-top-color: #b55229;
     border-radius: 50%;
     animation: ${spin} 0.9s linear infinite;
   }

@@ -131,7 +131,7 @@ const Caret = styled(motion.span)`
   height: 1.05em;
   margin-left: 3px;
   vertical-align: -0.15em;
-  background: #ff5500;
+  background: #b55229;
   border-radius: 1px;
 `;
 
@@ -361,7 +361,7 @@ const GalleryThumbnails = styled.div`
     background: #f5f5f4;
     cursor: pointer;
   }
-  button[aria-pressed='true'] { border-color: #ff5500; }
+  button[aria-pressed='true'] { border-color: #b55229; }
   img { width: 100%; height: 100%; object-fit: cover; }
 `;
 
@@ -465,7 +465,7 @@ const ExperienceList = styled.ul`
     line-height: 1.65;
     word-break: keep-all;
   }
-  li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: #ff5500; }
+  li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; border-radius: 50%; background: #b55229; }
 `;
 
 const Body = styled(motion.div)`
@@ -494,11 +494,11 @@ const PlaceName = styled.h3`
     border-bottom: 1px solid transparent;
     transition: border-color 160ms ease, color 160ms ease;
   }
-  a svg { color: #ff5500; flex-shrink: 0; }
+  a svg { color: #b55229; flex-shrink: 0; }
   a:hover { color: #bc4000; border-bottom-color: rgba(154, 63, 25, 0.35); }
   a:hover svg { color: #bc4000; }
   a:hover .n { color: #bc4000; }
-  a:focus-visible { outline: 2px solid #ff5500; outline-offset: 3px; border-radius: 4px; }
+  a:focus-visible { outline: 2px solid #b55229; outline-offset: 3px; border-radius: 4px; }
 
   [data-theme="dark"] & {
     color: #f5f1ea;
@@ -512,7 +512,7 @@ const Meta = styled.p`
   color: #55555a;
   word-break: keep-all;
   strong { font-weight: 650; color: #242424; }
-  strong + span::before { content: "·"; margin: 0 8px; color: #ff5500; }
+  strong + span::before { content: "·"; margin: 0 8px; color: #b55229; }
   [data-theme="dark"] & { color: #ddd; strong { color: #fff; } }
 `;
 
@@ -610,12 +610,12 @@ const Actions = styled.div`
   }
   a:hover,
   button:hover {
-    background: rgba(255, 85, 0, 0.07);
-    border-color: rgba(255, 85, 0, 0.35);
+    background: rgba(181, 82, 41, 0.07);
+    border-color: rgba(181, 82, 41, 0.35);
   }
   button[aria-pressed="true"] {
-    background: rgba(255, 85, 0, 0.12);
-    border-color: rgba(255, 85, 0, 0.5);
+    background: rgba(181, 82, 41, 0.12);
+    border-color: rgba(181, 82, 41, 0.5);
     color: #bc4000;
   }
   [data-theme="dark"] & {
@@ -754,7 +754,7 @@ const PendingRecommendation = styled.div`
     content: "";
     width: 24px;
     height: 2px;
-    background: #ff5500;
+    background: #b55229;
     transform-origin: left;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -807,7 +807,7 @@ const Compare = styled(motion.section)`
     color: inherit;
     text-decoration: none;
   }
-  a:focus-visible { outline: 2px solid #ff5500; outline-offset: 2px; border-radius: 8px; }
+  a:focus-visible { outline: 2px solid #b55229; outline-offset: 2px; border-radius: 8px; }
   .num {
     color: #1f1d1a;
     font-size: 30px;

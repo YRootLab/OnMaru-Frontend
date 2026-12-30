@@ -10,6 +10,7 @@ export default function HanokMarketScene({ finished = false, stage }: { finished
     <Scene
       data-finished={finished}
       data-lead={lead}
+      data-stage={stage ?? "INTERPRETING"}
       role="img"
       aria-label="온이가 한옥 골목과 전통시장을 둘러보며 여정을 준비하는 그림"
     >
@@ -91,15 +92,31 @@ const Scene = styled.div`
     animation: oni-discovery 2.8s ease-out infinite;
   }
   @media (prefers-reduced-motion: no-preference) {
-    &[data-lead="listener"] .listener { animation: listen 3s ease-in-out infinite; }
-    &[data-lead="guide"] .guide { animation: light 3s ease-in-out infinite; }
+    &[data-stage="INTERPRETING"] .listener { animation: listen 1.65s ease-in-out infinite; }
+    &[data-stage="RETRIEVING"] .oni img { animation: oni-steps 1.9s ease-in-out infinite; }
+    &[data-stage="SELECTING_EVIDENCE"] .oni img { animation: inspect 1.55s ease-in-out infinite; }
+    &[data-stage="SELECTING_EVIDENCE"] .listener { animation: listen 1.55s .22s ease-in-out infinite; }
+    &[data-stage="GENERATING"] .guide { animation: light 1.7s ease-in-out infinite; }
+    &[data-stage="VALIDATING"] .friend,
+    &[data-stage="VALIDATING"] .oni img { animation: nod 1.55s ease-in-out infinite; }
+    &[data-stage="VALIDATING"] .oni img { animation-delay: .16s; }
+    &[data-stage="VALIDATING"] .guide { animation-delay: .32s; }
+
+  }
+  @keyframes inspect {
+    0%, 100% { transform: none; }
+    32%, 58% { transform: rotate(-9deg) scale(1.04,.9); }
+  }
+  @keyframes nod {
+    0%, 50%, 100% { transform: none; }
+    24% { transform: scale(1.02,.91); }
   }
   @keyframes listen {
     0%, 70%, 100% { transform: none; }
-    28%, 46% { transform: rotate(6deg) scaleY(.96); }
+    28%, 46% { transform: rotate(10deg) scaleY(.95); }
   }
   @keyframes light {
-    50% { filter: drop-shadow(-8px -4px 8px #ffd384); transform: rotate(-3deg); }
+    50% { filter: drop-shadow(-8px -4px 8px #ffd384); transform: rotate(-7deg); }
   }
   .background {
     object-fit: cover;
@@ -134,7 +151,7 @@ const Scene = styled.div`
     height: 100%;
     object-fit: contain;
     transform-origin: 50% 90%;
-    animation: oni-steps 6s ease-in-out infinite;
+
   }
 
   .oni::before {
@@ -156,9 +173,9 @@ const Scene = styled.div`
     70%, 76% { transform: rotate(3deg) scaleY(.98); }
   }
   @keyframes oni-discovery {
-    0%, 47%, 64%, 100% { opacity: 0; transform: scale(.3); }
-    52% { opacity: 1; transform: translateY(-4px) scale(1.1); }
-    59% { opacity: .95; transform: translateY(-8px) scale(.85); }
+    0%, 55%, 100% { opacity: 0; transform: scale(.3); }
+    17% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+    36% { opacity: .95; transform: translateY(-8px) scale(.85); }
   }
   @media (prefers-reduced-motion: reduce) {
     .oni, .oni img, .oni::before, .friend::before { animation: none !important; }

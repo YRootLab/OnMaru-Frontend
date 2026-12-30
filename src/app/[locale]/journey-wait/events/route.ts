@@ -6,9 +6,10 @@ export function GET(request: Request) {
   const frames = [
     ...VISIBLE_STAGES.map((stage,i)=>["run.stage",{runId:"demo",sequence:i+1,stage,status:"RUNNING"}]),
     ["run.terminal",{status:"COMPLETED",outcome:"PROPOSAL"}],
-    ...["비 오는 날에는 서울 서촌을 천천히 걸어보세요. ",
-      "경복궁역에서 출발해 필운대로 쪽으로 걸으면 낮은 기와지붕과 골목이 이어져요.\n\n",
-      "비가 굵어지면 통인시장 아케이드에서 잠시 쉬어 가도 좋아요."].map(text=>["demo.text",text]),
+    ["demo.text","비 오는 날에는 서울 서촌을 천천히 걸어보세요. "],
+    ["demo.text","기와 아래로 떨어지는 빗소리를 듣다가 따뜻한 실내에서 쉬어 갈 수 있는 두 곳을 골랐어요."],
+    ["demo.place", {id:"seochon",title:"서촌 골목",photo:"1-harmony",category:"골목 산책",reason:"필운대로를 따라 낮은 담장과 기와지붕을 바라보며 걸어보세요. 주택가에서는 조용히 걸어 주세요."}],
+    ["demo.place", {id:"suseong",title:"상촌재",photo:"5-maru",category:"한옥",reason:"골목을 지나 전통 한옥의 마루와 온돌을 살펴보세요. 방문 전 관람 시간을 확인해 주세요."}],
     ["demo.end",null],
   ];
   let timer: ReturnType<typeof setTimeout>;
@@ -20,9 +21,9 @@ export function GET(request: Request) {
         const [event,data]=frames[index++];
         controller.enqueue(new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
         if(index===frames.length) controller.close();
-        else timer=setTimeout(next,index<6?2400:700);
+        else timer=setTimeout(next,[0, 1250, 1550, 1300, 1400, 1050, 100, 240, 350, 950][index] ?? 150);
       }
-      timer=setTimeout(next,1300);
+      timer=setTimeout(next,350);
       request.signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});
     },
     cancel(){clearTimeout(timer)}
