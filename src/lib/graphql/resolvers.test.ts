@@ -55,6 +55,15 @@ describe('GraphQL resolvers', () => {
     expect(mocks.fetchDiscoveryWorks).toHaveBeenCalledWith({ type: 'MOVIE', q: undefined, releaseYear: undefined, sort: undefined, cursor: 'work-start', limit: 7 });
   });
 
+  it('opens a home TourAPI place through its canonical detail when Discovery lacks it', async () => {
+    mocks.fetchDiscoveryPlaceDetail.mockRejectedValue({ status: 404, code: 'NOT_FOUND' });
+    mocks.getHanokDetail.mockResolvedValue({ item: { title: 'Geumseong Lasa' }, addr: 'Geoje',
+      overview: 'A vintage cafe', images: ['https://example.com/photo.jpg'], lat: 34.8, lng: 128.5 });
+    await expect(resolvers.Query.discoveryPlace(null, { id: 'p-tourapi-2892133' }, { locale: 'en' }))
+      .resolves.toMatchObject({ placeId: 'p-tourapi-2892133', name: 'Geumseong Lasa', description: 'A vintage cafe' });
+    expect(mocks.getHanokDetail).toHaveBeenLastCalledWith('p-tourapi-2892133', null, 'en');
+  });
+
   it('returns null only for detail 404s and propagates other API errors', async () => {
     mocks.fetchDiscoveryPlaceDetail.mockRejectedValue({ status: 404, code: 'NOT_FOUND' });
     await expect(resolvers.Query.discoveryPlace(null, { id: 'missing' })).resolves.toBeNull();

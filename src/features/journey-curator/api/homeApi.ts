@@ -127,7 +127,7 @@ export function createHomeRepository(request: RequestFn = apiRequest): HomeRepos
     listPopularSounds(input = {}) {
       return request<PopularSoundsResponse>('/home/popular-sounds', {
         method: 'GET',
-        params: { category: input.category, limit: input.limit ?? 7, window: input.window ?? 'week', language: input.language ?? 'ko-KR' },
+        params: { category: input.category, limit: input.limit ?? 7, window: input.window ?? 'week', language: input.language ?? currentContentLanguage() },
         cache: 'no-store',
       });
     },
