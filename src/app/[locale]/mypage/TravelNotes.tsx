@@ -24,22 +24,22 @@ function DiarySample() {
   const [index, turn] = useState(0);
   const page = samplePages[index];
   return (
-    <section className={s.diary} aria-label="AI 여행 일기 예시">
+    <section className={s.diary} aria-label="AI 그림일기">
       <div className={s.sampleArt}>
         <span role="img" aria-label={page.art} style={{ backgroundPosition: index ? '98.45% 0.92%' : '1.55% 0.92%' }} />
-        <small className={s.badge}>AI 여행 일기 예시</small>
+        <small className={s.badge}>AI 그림일기</small>
       </div>
       <div className={s.writing}>
         <div aria-live="polite">
           <h2>{page.title}</h2>
           <p>{page.body}</p>
         </div>
-        <p className={s.hint}>플래너에 저장한 일정으로 나만의 그림일기를 만들 수 있어요.</p>
+        <p className={s.hint}>내 여행도 이렇게 그림일기로 남길 수 있어요.</p>
         <footer>
-          <Link className={s.start} href="/planner">여행 플래너 열기</Link>
-          <div className={s.pages} role="group" aria-label="예시 선택">
+          <Link className={s.start} href="/planner">플래너에 일정 담기</Link>
+          <div className={s.pages} role="group" aria-label="그림일기 미리보기">
             {samplePages.map((sample, i) => (
-              <button key={sample.title} type="button" aria-label={`예시 ${i + 1}장`}
+              <button key={sample.title} type="button" aria-label={`미리보기 ${i + 1}장`}
                 aria-pressed={i === index} onClick={() => turn(i)}>
                 {String(i + 1).padStart(2, '0')}
               </button>
