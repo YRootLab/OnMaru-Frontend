@@ -210,7 +210,7 @@ function JourneyResultRun({
   return (
     <>
     <Story aria-label={english ? "Recommended places" : "추천 장소"}>
-      {english && <p role="note">Place names, addresses and source descriptions may appear in their original language. Recommendations are written in English.</p>}
+      {english && <p role="note">AI descriptions are provided in English when available. Place names, addresses and source descriptions may remain in Korean.</p>}
       {lead && (
         <StreamingLead
           text={lead}
