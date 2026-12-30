@@ -106,7 +106,7 @@ export function createHomeRepository(request: RequestFn = apiRequest): HomeRepos
     listCuratedCourses(category?: string) {
       return request<HomeCursorPage<CuratedCourse>>('/home/curated-courses', {
         method: 'GET',
-        params: { limit: 40, ...(category ? { category } : {}) },
+        params: { weekly: true, limit: 40, ...(category ? { category } : {}) },
         cache: 'no-store',
       });
     },

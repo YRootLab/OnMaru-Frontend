@@ -1,14 +1,14 @@
 ﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { StampArtwork } from './StampArtwork';
 import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, CheckIcon, Award01Icon } from '@hugeicons/core-free-icons'
 import type { StampDef } from '../types';
-import { meok, surface } from '@/design-system/tokens';
+import { lightTheme, meok, surface } from '@/design-system/tokens';
 import { stampAudio } from '../utils/sound';
 import { compactStampName, getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
 import { originatedInsideOpenNativeDialog, trapDialogTab } from '../presentation/trapDialogTab';
@@ -40,8 +40,9 @@ const SealCard = styled.div`
   background: #ffffff;
   padding: 36px 26px 30px;
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
+  box-shadow: ${lightTheme.shadow.xl};
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
 
   [data-theme='dark'] & {
     background: ${surface.dark.app};
@@ -115,7 +116,7 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collec
   align-items: center;
   justify-content: center;
   color: ${({ $color }) => $color};
-  box-shadow: 0 8px 32px rgba(234, 88, 12, 0.25);
+  box-shadow: ${lightTheme.shadow.md};
   background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(255, 255, 255, 0.95)')};
   opacity: 0;
 
@@ -127,7 +128,6 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collec
 
   [data-theme='dark'] & {
     background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(21, 21, 21, 0.85)')};
-    box-shadow: 0 8px 32px rgba(234, 88, 12, 0.4);
   }
 
   &::before {
@@ -236,7 +236,7 @@ const ConfirmBtn = styled.button<{ $color: string }>`
   justify-content: center;
   gap: 7px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: ${lightTheme.shadow.sm};
   transition: opacity 0.2s ease, transform 0.1s ease;
 
   &:hover {
@@ -271,8 +271,6 @@ export default function StampSealAnimation({
   const [isClosing, setIsClosing] = useState(false);
   const artwork = stamp ? getStampArtwork(stamp.id, collected) : null;
   const color = safeStampColor(stamp?.color ?? '');
-  const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
-  const shownArtwork = artwork && failedArtwork !== artwork ? artwork : null;
   const handleClose = useCallback(() => {
     if (closingRef.current || !overlayRef.current || !cardRef.current) return;
     if (!celebrate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -427,28 +425,17 @@ export default function StampSealAnimation({
           })}
 
           {}
-          <SealStampRing ref={ringRef} $color={color} $hasArtwork={Boolean(shownArtwork)} $collected={collected}>
-            {shownArtwork ? (
-              <Image
-                src={shownArtwork}
-                alt=""
-                fill
-                sizes="120px"
-                unoptimized
-                priority
-                onError={() => setFailedArtwork(shownArtwork)}
-              />
-            ) : (
-              <HanziSealText>{stamp.sealText}</HanziSealText>
-            )}
+          <SealStampRing ref={ringRef} $color={color} $hasArtwork={Boolean(artwork)} $collected={collected}>
+            <StampArtwork stamp={stamp} color={collected} size={120}
+              fallback={<HanziSealText>{stamp.sealText}</HanziSealText>} />
           </SealStampRing>
         </SealStage>
 
         <StampDesc>{stamp.condition || stamp.description}</StampDesc>
         {stamp.requiredCount && <StampDesc>필요 권역 {stamp.requiredCount}곳</StampDesc>}
         {acquiredAt && <StampDesc>획득일 {new Date(acquiredAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}</StampDesc>}
-        {triggerPlaceId && <StampDesc><Link href={`/map?stampPlace=${encodeURIComponent(triggerPlaceId)}`}>첫 방문 장소 보기</Link></StampDesc>}
-        {!collected && stamp.id === 'stamp_night_hanok' && <StampDesc><Link href="/map">지도에서 인증 장소 찾기</Link></StampDesc>}
+        {triggerPlaceId && <StampDesc><Link onClick={handleClose} href={`/map?stampPlace=${encodeURIComponent(triggerPlaceId)}`}>첫 방문 장소 보기</Link></StampDesc>}
+        {!collected && <StampDesc><Link onClick={handleClose} href="/map?mode=info&category=hanok">지도에서 인증 장소 찾기</Link></StampDesc>}
 
         <ConfirmBtn $color={color} onClick={handleClose}>
           <HugeiconsIcon icon={CheckIcon} size={16} strokeWidth={2.5} />

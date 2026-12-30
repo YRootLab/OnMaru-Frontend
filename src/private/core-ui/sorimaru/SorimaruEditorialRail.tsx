@@ -510,7 +510,7 @@ const EditorialRailCard = React.memo<EditorialRailCardProps>(
         $isActive={isActive}
         draggable={false}
         onMouseDown={(event) => event.preventDefault()}
-        aria-label={`${story.title}${isActive ? ' 현재 선택됨' : ''}`}
+        aria-label={`${copy.title}${isActive ? ' 현재 선택됨' : ''}`}
       >
         <CardSurface $isActive={isActive}>
           <CardImageLayer
@@ -561,7 +561,7 @@ const EditorialRailCard = React.memo<EditorialRailCardProps>(
             {copy.badgeText}
           </p>
           <CardTitle>
-            {story.title}
+            {copy.title}
           </CardTitle>
           <CardSub>
             {copy.subtitle}

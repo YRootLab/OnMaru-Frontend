@@ -29,7 +29,11 @@ describe('stamp asset manifest', () => {
     }
     expect(getStampArtwork('stamp_future', false)).toBeNull();
     expect(getStampArtwork('stamp_future', true)).toBeNull();
-    for (const code of REWARD_CODES) expect(getStampRewardArtwork(code)).toBeNull();
+    expect(REWARD_CODES.map(getStampRewardArtwork)).toEqual([
+      '/images/stamps/smile-oni.png',
+      '/images/stamps/night-hanok-hero.png',
+      '/images/stamps/travel-postcard.png',
+    ]);
   });
 
   it('keeps the Figma collection order and short stamp labels', () => {

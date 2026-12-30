@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    server: { deps: { inline: ['next-intl'] } },
     exclude: ['**/node_modules/**', '**/e2e/**'],
   },
 });

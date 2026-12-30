@@ -5,7 +5,6 @@ import Image from 'next/image';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { RefreshCwIcon } from '@hugeicons/core-free-icons';
-import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import OniSearchEmpty from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
 import { useStampStore } from '../presentation/useStampStore';
@@ -20,7 +19,7 @@ import { getRegionGoalDescription } from '../presentation/regionGoalCopy';
 import { StampRewardDialog } from './StampRewardDialog';
 import StampLeaderboard from './StampLeaderboard';
 import StampCard from './StampCard';
-import StampSealAnimation from './StampSealAnimation';
+import { StampFlow, type StampPanel } from '../presentation/StampFlow';
 import { StampGuestLoginDialog } from './StampGuestLoginDialog';
 
 const GREEN = '#008747';
@@ -37,8 +36,6 @@ const Root = styled.main`
   color: ${TEXT};
   font-family: var(--font-ui);
 
-  /* 전역 헤더(top 14px + 46px) 자리 */
-  @media (min-width: 768px) { padding-top: 66px; }
 
   .stamp-card-skeleton {
     width: 100%;
@@ -50,13 +47,16 @@ const Root = styled.main`
     gap: 12px;
   }
 
-  @media (max-width: 900px) {
-    .stamp-card-skeleton { min-height: 116px; padding-top: 0; gap: 4px; }
+  @media (max-width: 1120px) {
+    .stamp-card-skeleton { min-height: 95px; padding-top: 1px; gap: 6px; }
+    .stamp-card-skeleton > :first-child { width: 58px; height: 58px; }
+    [data-stamp-count] > span:last-child::before { content: '·　'; }
+    [data-stamp-count] span span { display: none; }
     [data-stamp-layout] {
       min-height: 0;
       grid-template-columns: minmax(0, 1fr);
-      row-gap: 8px;
-      padding: 16px 16px 40px;
+      row-gap: 0;
+      padding: 19px 16px 40px;
     }
     [data-stamp-sidebar], [data-stamp-main] { display: contents; }
     [data-stamp-intro] {
@@ -68,33 +68,31 @@ const Root = styled.main`
     }
     h1 { font-size: 26px; }
     [data-stamp-subtitle], [data-stamp-goal], [data-stamp-gift-detail], [data-stamp-divider] { display: none; }
-    [data-stamp-count] { min-height: 44px; margin: 0; gap: 4px; align-self: center; align-items: center; white-space: nowrap; }
+    [data-stamp-count] { min-height: 38px; margin: 0; gap: 4px; align-self: center; align-items: center; white-space: nowrap; }
+    [data-stamp-count] > button { height: 38px; }
     [data-stamp-count] > * { font-size: 15px; color: #008747; }
     [data-stamp-count] > :last-child:not(:first-child) { margin-left: 5px; }
-    [data-stamp-segments] { grid-column: 1 / -1; margin: 4px 0 10px; }
+    [data-stamp-segments] { grid-column: 1 / -1; margin: 5px 0 19px; gap: 3px; }
     [data-stamp-segments] > * { height: 5px; }
     [data-stamp-hero] { grid-row: 2; min-height: 163px; aspect-ratio: 358 / 163; border-radius: 17px; }
-    [data-stamp-hero-oni] { right: -8px; bottom: -5px; width: min(48%, 280px); opacity: 1; }
+    [data-stamp-hero-oni] { right: -8px; bottom: -8px; width: min(45.25%, 280px); opacity: 1; }
     [data-stamp-hero-copy] { width: 68%; padding: 16px 0 16px 15px; }
     [data-stamp-hero-copy] h2 { font-size: 21px; }
     [data-stamp-hero-copy] p { font-size: 14px; line-height: 21px; }
     [data-stamp-hero-copy] [data-stamp-hero-desktop] { display: none; }
     [data-stamp-hero-copy] [data-stamp-hero-mobile] { display: inline; }
-    [data-stamp-hero-copy] button { width: 164px; height: 45px; margin-top: 16px; font-size: 15px; }
-    [data-stamp-gift] { grid-row: 3; min-height: 64px; margin: 0; padding: 8px 16px; }
+    [data-stamp-hero-copy] button { width: 164px; height: 45px; margin-top: 21px; font-size: 15px; }
+    [data-stamp-gift] { grid-row: 3; min-height: 64px; margin: 5px 0 0; padding: 8px 16px; }
     [data-stamp-gift] strong { font-size: 15px; line-height: 22px; }
     [data-stamp-gift] img { top: 2px; right: 12px; }
-    [data-stamp-gift] [data-stamp-gift-track] { margin-top: 8px; }
+    [data-stamp-gift] [data-stamp-gift-track] { width:calc(100% - 66px); margin-top: 12px; }
     [data-stamp-collection] { grid-row: 4; }
-    [data-stamp-collection] header { margin: 4px 0 0; padding: 0; border-bottom: 0; }
-    [data-stamp-collection] h2 { font-size: 20px; }
-    [data-stamp-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 0; padding-top: 8px; }
-    [data-stamp-condition] { grid-row: 5; margin-top: 7px; }
+    [data-stamp-collection] header { margin: 13px 0 0; padding: 0; border-bottom: 0; }
+    [data-stamp-collection] h2 { font-size: 20px; line-height: 28px; }
+    [data-stamp-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px 6px; padding-top: 15px; }
+    [data-stamp-condition] { grid-row: 5; margin-top: 13px; }
   }
 
-  @media (max-width: 560px) {
-    [data-stamp-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
 `;
 
 const Layout = styled.div`
@@ -131,7 +129,7 @@ const Title = styled.h1`
 `;
 
 const Subtitle = styled.p`
-  margin: 4px 0 0;
+  margin: 12px 0 0;
   color: ${TEXT_SUBTLE};
   font-size: 17px;
   font-weight: 500;
@@ -140,10 +138,9 @@ const Subtitle = styled.p`
 `;
 
 const CountRow = styled.div`
-  margin-top: 48px;
-  min-height: 56px;
+  margin-top: 39px;
+  min-height: 67px; align-items: center;
   display: flex;
-  align-items: baseline;
   gap: 14px;
 `;
 
@@ -181,7 +178,7 @@ const ProgressSegment = styled.span<{ $active: boolean }>`
 `;
 
 const SidebarSectionTitle = styled.h2`
-  margin: 23px 0 0;
+  margin: 28px 0 0;
   color: ${TEXT};
   font-size: 21px;
   font-weight: 700;
@@ -223,7 +220,7 @@ const GoalDescription = styled.p`
 
 const SidebarDivider = styled.div`
   height: 1px;
-  margin-top: 84px;
+  margin-top: 93px;
   background: ${DIVIDER};
 
   @media (max-width: 1120px) {
@@ -240,8 +237,7 @@ const GiftCard = styled.button`
   text-align: left;
   cursor: pointer;
   margin-top: 27px;
-  padding: 18px 16px;
-  display: block;
+  padding: 18px 16px; display: flex; flex-direction: column;
   overflow: hidden;
   border-radius: 14px;
   background: #edf8f1;
@@ -295,13 +291,14 @@ const GiftPrimary = styled.strong`
 
 const GiftSecondary = styled.span`
   display: block;
-  margin-top: 14px;
+  margin-top: 19px;
   color: ${TEXT_SUBTLE};
   font-size: 15px;
   line-height: 22px;
 `;
 
 const ConditionButton = styled.button`
+  &[data-applied="true"] { background: white; color: #008747; }
   width: 100%;
   min-height: 52px;
   margin-top: 35px;
@@ -374,7 +371,7 @@ const HeroCopy = styled.div`
   position: relative;
   z-index: 3;
   width: min(58%, 440px);
-  padding: 48px 0 34px 34px;
+  padding: 55px 0 34px 34px;
   color: #ffffff;
 
   @media (max-width: 620px) {
@@ -426,8 +423,8 @@ const HeroButton = styled.button`
 `;
 
 const CollectionHeader = styled.header`
-  margin-top: 35px;
-  padding-bottom: 20px;
+  margin-top: 43px;
+  padding-bottom: 22px;
   border-bottom: 1px solid ${DIVIDER};
 `;
 
@@ -444,8 +441,8 @@ const StampsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   justify-items: center;
-  gap: 17px 2px;
-  padding-top: 15px;
+  gap: 17px 6px;
+  padding-top: 24px;
 
   @media (min-width: 1121px) and (max-width: 1319px) {
     grid-template-columns: repeat(4, minmax(112px, 1fr));
@@ -455,10 +452,6 @@ const StampsGrid = styled.div`
     grid-template-columns: repeat(4, minmax(112px, 1fr));
   }
 
-  @media (max-width: 560px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 8px;
-  }
 `;
 
 const ErrorShell = styled.div`
@@ -519,19 +512,23 @@ export function StampBookView({
     .slice()
     .sort((left, right) => getStampDisplayOrder(left.id) - getStampDisplayOrder(right.id));
   const nightStamp = stamps.find((stamp) => stamp.id === 'stamp_night_hanok') ?? null;
-  const activeModalCollected = activeModalStamp
-    ? stamps.find((stamp) => stamp.id === activeModalStamp.id)?.collected ?? null
-    : null;
+  const [panel, setPanel] = useState<StampPanel>(null);
+  const applied = rewardProgress?.rewards.some(gift => gift.code === 'smile_profile' && gift.equipped);
+  const cover = rewardProgress?.rewards.some(gift => gift.code === 'hanok_cover' && gift.equipped);
+  const gifts = () => onOpenRewards && !personalStateLocked ? onOpenRewards() : setPanel('gifts');
   const nextGift = rewardProgress?.rewards.find((reward) => reward.state !== 'CLAIMED');
   const remainingDays = nextGift && rewardProgress ? Math.max(0, nextGift.requiredDays - rewardProgress.visitDays) : 0;
   const giftRatio = nextGift && rewardProgress ? Math.min(1, rewardProgress.visitDays / nextGift.requiredDays) : Number(Boolean(rewardProgress));
 
   const openNightConditions = () => {
-    if (nightStamp) onOpenStamp(nightStamp);
+    if (nightStamp) setPanel('night');
   };
 
   return (
     <Root aria-busy={loading || undefined}>
+      <StampFlow panel={panel} setPanel={setPanel} collection={collection} activeStamp={activeModalStamp}
+        celebrate={celebrate} closeStamp={onCloseStamp} guest={personalStateLocked} onLogin={onRequestLogin}
+        onGifts={gifts} ranking={ranking} applied={applied} />
       <Layout data-stamp-layout>
         <Sidebar data-stamp-sidebar>
           <div data-stamp-intro>
@@ -544,7 +541,7 @@ export function StampBookView({
             ) : (
               <>
                 <Count>{String(unlockedCount).padStart(2, '0')}</Count>
-                <CountTotal>/ {totalCount}개</CountTotal>
+                <CountTotal>/ {totalCount}<span>개</span></CountTotal>
                 <ProgressPercent>{progressPercent}%</ProgressPercent>
               </>
             )}
@@ -566,32 +563,34 @@ export function StampBookView({
           <GoalDescription>
             {loading ? <StampSkeleton $width={200} $height={46} /> : personalStateLocked
               ? '로그인하고 나의 방문 권역을 확인해 보세요.'
-              : getRegionGoalDescription(remainingRegions, requiredRegionCount)}
+              : remainingRegions === 3 && stamps.some(s => s.id === 'stamp_bukchon' && s.collected) && stamps.some(s => s.id === 'stamp_eunpyeong' && s.collected)
+                ? '북촌과 은평은 같은 서울 권역이에요.\n새 권역 세 곳을 더 찾아보세요.'
+                : getRegionGoalDescription(remainingRegions, requiredRegionCount)}
           </GoalDescription>
           </div>
 
           <SidebarDivider data-stamp-divider />
-          {onOpenRewards && <GiftCard id="stamp-rewards" data-stamp-gift type="button" onClick={onOpenRewards}>
+          <GiftCard id="stamp-rewards" data-stamp-gift type="button" onClick={gifts}>
             <GiftLead>
               {rewardProgress
-                ? `누적 ${rewardProgress.visitDays}일 · ${remainingDays ? `다음 선물까지 ${remainingDays}일` : '방문 선물 확인하기'} ›`
+                ? `누적 ${rewardProgress.visitDays}일 · ${remainingDays ? remainingDays === 1 && nextGift?.requiredDays === 30 ? '첫 선물까지 하루' : `다음 선물까지 ${remainingDays}일` : '방문 선물 확인하기'} ›`
                 : '누적 방문 선물 확인하기 ›'}
             </GiftLead>
             <GiftProgressTrack data-stamp-gift-track $ratio={giftRatio} aria-hidden="true" />
             <GiftOni src="/images/stamps/smile-oni.png" alt="" width={60} height={60} />
             <GiftPrimary data-stamp-gift-detail>30일　눈웃음온이 프로필</GiftPrimary>
             <GiftSecondary data-stamp-gift-detail>90일　한옥마을 표지　·　120일　풍류 엽서</GiftSecondary>
-          </GiftCard>}
+          </GiftCard>
 
-          <ConditionButton data-stamp-condition type="button" onClick={openNightConditions} disabled={!nightStamp}>
-            달빛 야행인 획득 조건 보기
+          <ConditionButton data-stamp-condition data-applied={applied && nextGift?.state !== 'AVAILABLE'} type="button" onClick={nextGift?.state === 'AVAILABLE' || applied ? gifts : nightStamp?.collected ? () => setPanel('areas') : openNightConditions} disabled={!nightStamp}>
+            {nextGift?.state === 'AVAILABLE' ? `${nextGift.requiredDays}일 선물 받기` : applied ? '눈웃음온이 프로필 적용 완료' : nightStamp?.collected ? '다음 한옥 찾기' : '달빛 야행인 획득 조건 보기'}
           </ConditionButton>
         </Sidebar>
 
         <MainContent data-stamp-main>
           <Hero data-stamp-hero>
             <HeroBackground
-              src="/images/stamps/night-hanok-hero.png"
+              src={cover ? '/images/stamps/cover.png' : nightStamp?.collected ? '/images/stamps/dusk.png' : '/images/stamps/night-hanok-hero.png'}
               alt="달빛 아래 전주 한옥마을"
               fill
               sizes="(max-width: 1120px) 100vw, 800px"
@@ -600,20 +599,20 @@ export function StampBookView({
             <HeroShade />
             <HeroOni
               data-stamp-hero-oni
-              src="/images/stamps/lantern-oni.png"
-              alt="청사초롱을 든 온이"
+              src={cover ? '/images/stamps/tea.png' : '/images/stamps/lantern-oni.png'}
+              alt={cover ? '다도쉼온이' : '청사초롱을 든 온이'}
               width={540}
               height={540}
               priority
             />
             <HeroCopy data-stamp-hero-copy>
-              <HeroTitle>전주에 달이 뜨면</HeroTitle>
+              <HeroTitle>{nightStamp?.collected ? '전주의 밤을 담았어요' : '전주에 달이 뜨면'}</HeroTitle>
               <HeroDescription>
-                <span data-stamp-hero-desktop>청사초롱온이와 달빛 야행인을 모아 보세요.</span>
-                <span data-stamp-hero-mobile>청사초롱온이와 밤 산책</span>
+                <span data-stamp-hero-desktop>{nightStamp?.collected ? `청사초롱온이와 함께 찍은 ${unlockedCount}번째 인장` : '청사초롱온이와 달빛 야행인을 모아 보세요.'}</span>
+                <span data-stamp-hero-mobile>{nightStamp?.collected ? '달빛 야행인 획득 완료' : '청사초롱온이와 밤 산책'}</span>
               </HeroDescription>
               <HeroButton type="button" onClick={openNightConditions} disabled={!nightStamp}>
-                획득 조건 보기
+                {nightStamp?.collected ? '다시 체험하기' : '획득 조건 보기'}
               </HeroButton>
             </HeroCopy>
           </Hero>
@@ -630,7 +629,7 @@ export function StampBookView({
               </div>
             )) : stamps.map((stamp) => (
               <StampCard
-                key={stamp.id}
+                bookArtwork key={stamp.id}
                 stamp={stamp}
                 collected={stamp.collected ?? undefined}
                 onClick={() => onOpenStamp(stamp)}
@@ -638,19 +637,11 @@ export function StampBookView({
               />
             ))}
           </StampsGrid>
-          {ranking}
           </div>
         </MainContent>
       </Layout>
 
-      <StampSealAnimation
-        stamp={activeModalStamp}
-        collected={celebrate || Boolean(activeModalCollected)}
-        celebrate={celebrate}
-        acquiredAt={activeModalCollected?.collectedAt ?? undefined}
-        triggerPlaceId={activeModalCollected?.placeId}
-        onClose={onCloseStamp}
-      />
+
     </Root>
   );
 }
@@ -774,8 +765,8 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
       ranking={<StampRankings key={user?.id ?? 'guest'} loggedIn={isLoggedIn} login={loginWithKakao} />}
       personalStateLocked={!isLoggedIn}
     />
-    {rewards.enabled && isLoggedIn && (showRewards || rewards.pendingGift) && (
-      <StampRewardDialog rewards={rewards} onClose={() => {
+    {rewards.enabled && isLoggedIn && !activeModalIsAward && (showRewards || rewards.pendingGift) && (
+      <StampRewardDialog key={user?.id} rewards={rewards} onClaimStart={() => setShowRewards(true)} onClose={() => {
         setShowRewards(false);
         rewards.dismissGift();
       }} />

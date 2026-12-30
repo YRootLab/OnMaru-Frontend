@@ -30,6 +30,7 @@ import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
 import { loadWarmth } from '@/features/map/warmth/warmthRepo';
 import { formatRelativeTime } from '@/features/map/utils/formatters';
 import type { Warmth } from '@/features/map/types';
+import { PushSettings } from '@/features/push/PushSettings';
 import { ThemeModeSwitch } from '@/design-system/components';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
 import { ringShadow, type OnmaruTheme } from '@/design-system/tokens';
@@ -587,6 +588,7 @@ export default function MyPage() {
                   <span style={{ fontSize: '13px', fontWeight: 600, color: c.text.secondary }}>화면 테마 설정</span>
                   <ThemeModeSwitch />
                 </div>
+                <PushSettings />
               </ProfileCardInner>
             </SurfaceCard>
           )}

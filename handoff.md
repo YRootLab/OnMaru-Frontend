@@ -1,3 +1,7 @@
+## 플래너·수결첩 운영 확인
+
+기존 관리자 모니터링과 최신 인증 클라이언트는 develop 구현을 유지했다. 배포 후 전용 회원 두 명과 직접 생성한 비공개 방에서 저장, 동행 반영, 재접속을 확인한다. 별도 관리자 인증으로 상태 조회와 권한 차단을 확인한다. 운영 응답의 requestId만 기록하고 인증정보와 초대 주소는 보관하지 않는다.
+
 # Playwright CI follow-up to #605
 
 - Deployment run 52586578420 succeeded. Run 52583833330 masked 13 failed tests. CI now starts the built app unless an external test URL is supplied. Run 52590926721 reached the app (6 passed, 7 failed). Reconcile Korean locale, journey fixture selection and current UI expectations in #607.
@@ -144,3 +148,8 @@ TypeScript, Next.js and Vitest were resolved from a lockfile install in an isola
 - PR #591 has merged to develop. Follow-up review found that the planner error.tsx uses reset, while the installed Next.js 16.4.6 file-convention guide specifies retry.
 - Changed the fallback button to call retry. The full production build passed with the fix; the standalone type check and focused planner, stamp, and header checks also passed before isolating the follow-up branch.
 - Authenticated edits and socket behavior still require dedicated accounts and a user-created room.
+
+## #499 · #488
+CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·여정 테스트 191건 및 타입 검사 통과. BE #1042를 먼저 반영한다.
+
+# 재방문 웹푸시 feature/490-push · FE #490 / BE #1042 구현 및 검증
