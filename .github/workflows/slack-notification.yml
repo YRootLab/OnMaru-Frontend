@@ -16,7 +16,7 @@ on:
       - published
 
 jobs:
-  Slack-알림:
+  slack-notification:
     name: Slack 알림 전송
     runs-on: ubuntu-latest
     if: |
@@ -246,7 +246,7 @@ jobs:
 
             console.log('전송 예정:', JSON.stringify(message, null, 2));
 
-  활동-로그:
+  activity-log:
     name: 활동 기록 (Slack 대안)
     runs-on: ubuntu-latest
     steps:

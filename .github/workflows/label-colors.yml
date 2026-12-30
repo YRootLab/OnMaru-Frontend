@@ -9,7 +9,7 @@ on:
       - '.github/workflows/label-colors.yml'
 
 jobs:
-  라벨-설정:
+  label-colors:
     name: 라벨 색상 일괄 구성
     runs-on: ubuntu-latest
     permissions:

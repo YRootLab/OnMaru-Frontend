@@ -13,7 +13,7 @@ on:
         required: false
 
 jobs:
-  드래프트-릴리즈:
+  draft-release:
     name: 릴리즈 노트 자동 생성
     if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

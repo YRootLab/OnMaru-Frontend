@@ -8,7 +8,7 @@ on:
       - edited
 
 jobs:
-  스마트-라벨:
+  label-manager:
     name: PR 라벨 자동 지정
     runs-on: ubuntu-latest
     permissions:
