@@ -81,11 +81,11 @@ export function ChatComposer({
       <ComposerInner>
         {error && !needsLogin && <ComposerError role="alert">{error}</ComposerError>}
         {waiting && !needsLogin && credits?.remainingMonthlyCredits !== 0 && credits?.remainingDailyCredits !== 0 && (
-          <ComposerChipsRow aria-label="다음 질문 미리 쓰기">
+          <ComposerChipsRow aria-label={english ? "Draft your next question" : "다음 질문 미리 쓰기"}>
             {draft.trim() ? (
-              <DraftHint role="status">대화가 준비되면 직접 보내주세요.</DraftHint>
+              <DraftHint role="status">{english ? "Send your question when this conversation is ready." : "대화가 준비되면 직접 보내주세요."}</DraftHint>
             ) : (
-              ["걸어서 갈 수 있는 곳만 보여줘", "근처에서 차 마실 곳도 찾아줘"].map(question => (
+              (english ? ["Show places within walking distance", "Find a nearby place for tea"] : ["걸어서 갈 수 있는 곳만 보여줘", "근처에서 차 마실 곳도 찾아줘"]).map(question => (
                 <QuickChipButton key={question} type="button" onClick={() => handleChipClick(question)}>
                   {question}
                 </QuickChipButton>
@@ -94,7 +94,7 @@ export function ChatComposer({
           </ComposerChipsRow>
         )}
         {activeExplorationId && !waiting && !needsLogin && (
-          <ComposerChipsRow aria-label="추천 질문 키워드">
+          <ComposerChipsRow aria-label={english ? "Suggested questions" : "추천 질문 키워드"}>
             {(english ? ["Add a traditional market nearby", "Suggest an easy walk", "Find a quiet hanok"] : DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3)).map((keyword) => (
               <QuickChipButton
                 key={keyword}
@@ -114,7 +114,7 @@ export function ChatComposer({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={english ? (waiting ? "Draft your next question" : "What would you like to explore?") : waiting ? "다음 질문을 미리 적어두세요" : activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
-            aria-label="여행 질문"
+            aria-label={english ? "Travel question" : "여행 질문"}
             disabled={
               credits?.remainingMonthlyCredits === 0
             }
