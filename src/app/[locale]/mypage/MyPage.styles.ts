@@ -4,7 +4,7 @@ import { ringShadow } from '@/design-system/tokens';
 export const PageContainer = styled.div`
   width: min(calc(100% - 32px), 1140px);
   margin: 0 auto;
-  padding-top: 104px;
+  padding-top: 84px;
   padding-bottom: 96px;
 
   @media (max-width: 1024px) {
@@ -15,7 +15,27 @@ export const PageContainer = styled.div`
 `;
 
 export const PageHeader = styled.header`
-  margin-bottom: 32px;
+  margin-bottom: 30px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #faf7ef;
+  [data-theme='dark'] & { background: #202b2a; }
+  &::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url('/images/profile/maru-landscape.svg') right bottom / auto 100% no-repeat;
+  }
+  min-height: 177px;
+  justify-content: center;
+  padding: 32px 4%;
+  @media(max-width: 900px) {
+    &::before { background-size: 83% auto; }
+  }
+  @media(max-width: 640px) {
+    padding: 20px 20px 90px; margin-bottom: 18px;
+    &::before { background-size: auto 95px; }
+  }
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -25,31 +45,31 @@ export const PageHeader = styled.header`
 export const HeaderTitle = styled.h1`
   margin: 0;
   font-family: var(--font-traditional-title, 'Dohyun', sans-serif);
-  font-size: 34px;
+  font-size: clamp(25px,3vw,36px); max-width: 48%; overflow-wrap: anywhere; word-break: keep-all;
   font-weight: 800;
   color: var(--foreground, inherit);
   letter-spacing: -0.025em;
 
   @media (max-width: 640px) {
-    font-size: 26px;
+    font-size: 24px; max-width: 100%;
   }
 `;
 
 export const HeaderDescription = styled.p`
   margin: 0;
   font-size: 14.5px;
-  color: var(--color-text-muted, #8e8e93);
+  color: var(--color-text-secondary, #505957);
   line-height: 1.5;
 `;
 
 export const MainGrid = styled.div`
   display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 32px;
+  grid-template-columns: 304px minmax(0,1fr);
+  gap: 44px;
   align-items: start;
 
   @media (max-width: 1024px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
     gap: 24px;
   }
 `;
@@ -58,11 +78,13 @@ export const SidebarWrapper = styled.aside`
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
   position: sticky;
   top: 96px;
 
   @media (max-width: 1024px) {
     position: static;
+    .profile-companion { display: none; }
   }
 `;
 
@@ -74,21 +96,26 @@ export const ContentWrapper = styled.main`
 `;
 
 export const SurfaceCard = styled.div<{ $bg: string; $borderColor?: string }>`
-  background-color: ${({ $bg }) => $bg};
-  border-radius: 24px;
-  border: 1px solid ${({ $borderColor }) => $borderColor || 'rgba(255, 255, 255, 0.06)'};
-  backdrop-filter: blur(12px);
+  background: #fafaf9;
+  [data-theme='dark'] & { background: ${({ $bg }) => $bg}; }
+  border: 1px solid #8882;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: ${ringShadow.light.card};
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-
-  [data-theme='dark'] & {
-    box-shadow: ${ringShadow.dark.card};
-  }
 `;
 
 export const ProfileCardInner = styled.div`
-  padding: 32px 28px 24px;
+  @media (max-width: 1024px) {
+    display: grid !important;
+    grid-template-columns: 84px minmax(0,1fr);
+    column-gap: 16px;
+    > * { grid-column: 1 / -1; }
+    > div:first-of-type { grid-column: 1; grid-row: 1 / 3; }
+    > div:nth-of-type(2), > div:nth-of-type(3) { grid-column: 2; text-align: left; margin: 0 !important; }
+    > div:nth-of-type(2) { align-self: end; }
+    > div:nth-of-type(3) { align-self: start; }
+  }
+  overflow-wrap: anywhere;
+  padding: 22px 18px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -97,9 +124,9 @@ export const ProfileCardInner = styled.div`
 
 export const AvatarRing = styled.div<{ $borderColor: string }>`
   position: relative;
-  padding: 4px;
+  padding: 3px;
   border-radius: 50%;
-  background: linear-gradient(135deg, ${({ $borderColor }) => $borderColor} 0%, rgba(212, 175, 55, 0.2) 100%);
+  background: var(--color-bg-card, white);
   box-shadow: ${ringShadow.light.card};
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -148,39 +175,29 @@ export const StatLabel = styled.div<{ $color: string }>`
 export const TabContainer = styled.nav`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 24px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  border-bottom: 1px solid #8883;
   scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  &::-webkit-scrollbar { display: none; }
 `;
 
-export const TabButton = styled.button<{ $active: boolean; $activeBg: string; $activeColor: string; $inactiveColor: string; $cardBg: string }>`
-  height: 40px;
-  padding: 0 10px;
-  @media (min-width: 768px) and (max-width: 1150px) {
-    padding: 0 8px;
-    & > svg { display: none; }
-  }
-  border-radius: 9999px;
-  border: 1px solid ${({ $active, $activeBg }) => ($active ? $activeBg : 'transparent')};
-  background-color: ${({ $active, $activeBg, $cardBg }) => ($active ? $activeBg : $cardBg)};
-  color: ${({ $active, $activeColor, $inactiveColor }) => ($active ? $activeColor : $inactiveColor)};
-  font-size: 13.5px;
-  font-weight: ${({ $active }) => ($active ? 700 : 600)};
+export const TabButton = styled.button<{ $active: boolean }>`
+  min-height: 46px;
+  padding: 0 1px;
+  border: none;
+  border-bottom: 2px solid ${({ $active }) => $active ? '#ff893c' : 'transparent'};
+  background: transparent;
+  color: ${({ $active }) => $active ? 'var(--color-text-primary)' : 'var(--color-text-secondary)'};
+  font-size: 15px;
+  font-weight: ${({ $active }) => $active ? 750 : 500};
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;
-  gap: 6px;
-
-  &:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
+  gap: 5px;
+  &:hover { border-color: #ff893c; }
+  &:focus-visible { outline-offset: -3px; }
 `;
 
 export const SectionTitle = styled.h2<{ $color: string }>`

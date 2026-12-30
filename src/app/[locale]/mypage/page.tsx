@@ -2,8 +2,6 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Bookmark01Icon, Music01Icon, SparklesIcon, MapPinIcon, Compass01Icon, Comment01Icon } from '@hugeicons/core-free-icons';
 import type { SavedJourneyDetail } from '@/features/journey-curator';
 import { useAuth } from '@/features/auth';
 import { useAuthSessionStore } from '@/features/auth/public/session';
@@ -98,9 +96,9 @@ export default function MyPage() {
     <PageContainer>
       {/* 상단 타이틀 & 뱃지 영역 */}
       <PageHeader>
-        <HeaderTitle>마이페이지</HeaderTitle>
+        <HeaderTitle>{user.displayName || '길손'}님의 여행 기록</HeaderTitle>
         <HeaderDescription>
-          {user.displayName || '길손'}님의 여정 기록, 저장한 풍경과 소리, 그리고 발자취가 모인 공간입니다.
+          다시 가고 싶은 곳과 오래 듣고 싶은 소리
         </HeaderDescription>
       </PageHeader>
 
@@ -130,7 +128,6 @@ const ActivityContent = memo(function ActivityContent({
 }: ActivityProps) {
   const router = useRouter();
   const { theme } = useOnmaruTheme();
-  const c = theme.colors;
 
   const sounds = useSorimaruAudioStore(s => s.soundStatus);
   const places = useBookmarkStore(s => s.placeStatus);
@@ -170,25 +167,20 @@ const ActivityContent = memo(function ActivityContent({
       {/* 탭 필터 바 */}
       <TabContainer ref={rail} aria-label="기록 유형 필터">
         {[
-          { id: 'ALL', label: '전체', icon: Compass01Icon, count: null },
-          { id: 'TIMELINE', label: '월간 기록', icon: SparklesIcon, count: null },
-          { id: 'EXPLORATION', label: '저장 여정', icon: MapPinIcon, count: savedExplorations.length },
-          { id: 'JOURNEY', label: 'AI 코스', icon: SparklesIcon, count: savedJourneys.length },
-          { id: 'SOUND', label: '담은 소리', icon: Music01Icon, count: savedSounds.length },
-          { id: 'BOOKMARK', label: '북마크', icon: Bookmark01Icon, count: bookmarks.length },
-          { id: 'COMMUNITY', label: '질문 & 온기', icon: Comment01Icon, count: journeyThreads.length + myWarmths.length + myVisitReviews.length },
+          { id: 'ALL', label: '전체', count: null },
+          { id: 'TIMELINE', label: '월간 기록', count: null },
+          { id: 'EXPLORATION', label: '저장 여정', count: savedExplorations.length },
+          { id: 'JOURNEY', label: 'AI 코스', count: savedJourneys.length },
+          { id: 'SOUND', label: '담은 소리', count: savedSounds.length },
+          { id: 'BOOKMARK', label: '북마크', count: bookmarks.length },
+          { id: 'COMMUNITY', label: '질문 & 온기', count: journeyThreads.length + myWarmths.length + myVisitReviews.length },
         ].map((t) => (
           <TabButton
             key={t.id}
             aria-pressed={activeTab === t.id}
             $active={activeTab === t.id}
-            $activeBg={c.action.primary}
-            $activeColor={c.text.inverse}
-            $inactiveColor={c.text.secondary}
-            $cardBg={c.bg.surface}
             onClick={() => setActiveTab(t.id as FilterTab)}
           >
-            <HugeiconsIcon icon={t.icon} size={14} />
             {t.label}
             {t.count !== null && t.count > 0 && (
               <span style={{ fontSize: '11px', opacity: 0.85, fontWeight: 700 }}>({t.count})</span>

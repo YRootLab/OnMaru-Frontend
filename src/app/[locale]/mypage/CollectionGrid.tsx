@@ -25,10 +25,11 @@ const Board = styled.div`
   section {
     break-inside: avoid;
     border: 1px solid var(--color-border-subtle, #8883);
-    border-radius: 18px;
+    border-radius: 14px;
     padding: 0 18px 8px;
     margin: 0 0 18px;
-    background: var(--color-bg-surface);
+    background: #fcfcfb;
+    [data-theme="dark"] & { background: var(--color-bg-surface); }
   }
   section:only-child { column-span: all; }
   h2 { margin: 0; }

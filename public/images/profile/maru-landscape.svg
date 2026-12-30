@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 228" fill="none">
+<defs>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#839b97"/><stop offset="1" stop-color="#eaf0ec"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white"/></linearGradient>
+<mask id="m"><path fill="url(#fade)" d="M0 0h900v228H0z"/></mask>
+<g id="pine" fill="#384f4a">
+<path d="M0 0q-3-21 2-30L0-45l5 14-4 14L3 0zm2-20-14-12 14 9 9-13-8 15z"/>
+<path d="M-16-40q-1-6 6-6 2-7 9-5 8-4 11 3 9 1 7 7l-17 1zM-25-30q2-6 7-5 4-7 10-3 7-2 8 7zm28-3q1-6 7-6 6-5 10 1 6 0 6 5z"/>
+</g>
+</defs>
+<g mask="url(#m)">
+<circle cx="580" cy="82" r="39" fill="#ff9454"/>
+<path fill="url(#mist)" opacity=".45" d="M0 159L143 112l25 5 80-43 36 20 20-6 32 19 70-41 24 8 54-39 42 27 9-3 50 41 33-14 44 14 60-50 55 31 68-49 55 11v161H0z"/>
+<path fill="url(#mist)" opacity=".7" d="M0 173L153 145q61-37 91-26l49-23 15 5 22-12 51 25 22-4 52 25 103-28 43-3 57-33 16 7 37-23 100 52 89-64v159H0z"/>
+<path fill="url(#mist)" d="M0 171q106-2 173-26t127-2l118 36 71-24 78-21 46-22 12 3 40-17 26 6 77 44 132-37v110H0z"/>
+<path fill="#eff2ea" d="M0 171q300 5 490 10l250-7v54H0z"/>
+<path stroke="#92a9a1" opacity=".5" d="M160 178h175m34 9h154m25-3h89m-328 12h104m-65 6h143m44-9h32m-140 18h74"/>
+<path fill="#66817b" d="M900 95l-28 12-17-3-80 43-64 14-38 19-140 24 367 14z"/>
+<g transform="translate(765 182)"><use href="#pine" transform="translate(-64 -9) scale(.74)"/><use href="#pine" transform="translate(91 -23) scale(1.35)"/><use href="#pine" transform="translate(61 -18) scale(.88)"/>
+<path fill="#faf3df" d="M-43-47h86v41h-86z"/>
+<path stroke="#584f42" stroke-width="4" d="M-42-47v44m84-44v44m-63-44v44m42-44v44M0-47v44M-48-38h96M-48-7h96"/>
+<path fill="#303f40" d="M-65-59q26 9 49-13h32q23 22 49 13l-10 13q-56 8-110 0z"/>
+<path stroke="#faf3df" stroke-width="1.4" d="M-61-55q61 11 122 0"/>
+<path fill="#394543" d="M-49-5h98v8h-98z"/>
+</g>
+<path fill="#405c54" d="M900 145q-46 1-72 25l-102 12-30 11-70 5-26 12-123 18h423z"/>
+<use href="#pine" transform="translate(894 206) scale(2.7)"/>
+<use href="#pine" transform="translate(662 201) scale(.65)"/>
+<path stroke="#485754" stroke-width="1.8" stroke-linecap="round" d="M350 55q7-1 11 5 3-8 12-9m7-13q6-1 9 4 3-6 9-7m-2 25q4 0 7 3 2-4 7-5"/>
+</g></svg>

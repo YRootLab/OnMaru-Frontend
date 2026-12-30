@@ -44,7 +44,7 @@ export function ProfileSidebar({
         <SurfaceCard $bg={c.bg.surface} $borderColor="rgba(255, 255, 255, 0.08)">
           <ProfileCardInner>
             <AvatarRing $borderColor={c.action.primary}>
-              <OniAvatar characterId={user.characterId} backgroundId={user.backgroundId} size={92} />
+              <OniAvatar characterId={user.characterId} backgroundId={user.backgroundId} size={76} />
             </AvatarRing>
 
             <div style={{ marginTop: '12px', fontSize: '12px', fontWeight: 700, color: c.action.primary }}>
@@ -61,9 +61,9 @@ export function ProfileSidebar({
                 onClick={editor.startEditing}
                 style={{
                   flex: 1,
-                  height: '38px',
+                  height: '44px',
                   borderRadius: '12px',
-                  border: 'none',
+                  border: '1px solid #8882',
                   backgroundColor: c.bg.card,
                   color: c.text.primary,
                   fontSize: '13px',
@@ -84,10 +84,10 @@ export function ProfileSidebar({
                 type="button"
                 onClick={logout}
                 style={{
-                  height: '38px',
+                  height: '44px',
                   padding: '0 16px',
                   borderRadius: '12px',
-                  border: 'none',
+                  border: '1px solid #8882',
                   backgroundColor: c.bg.card,
                   color: c.text.muted,
                   fontSize: '13px',
@@ -115,8 +115,8 @@ export function ProfileSidebar({
               </StatItem>
             </StatGrid>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid rgba(128,128,128,0.1)' }}>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: c.text.secondary }}>화면 테마 설정</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: "100%", flexWrap: "wrap", gap: 6, whiteSpace: "nowrap", marginTop: "16px", paddingTop: '16px', borderTop: '1px solid rgba(128,128,128,0.1)' }}>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: c.text.secondary }}>테마</span>
               <ThemeModeSwitch />
             </div>
             <PushSettings />
@@ -126,7 +126,7 @@ export function ProfileSidebar({
       {editor.editingProfile && (
         <ProfileForm theme={theme} user={user} editor={editor} assets={assets} />
       )}
-      <Companion theme={theme} {...sidebar.companion} />
+      <div className="profile-companion"><Companion theme={theme} {...sidebar.companion} /></div>
       <DeleteAccount theme={theme} deleteAccount={deleteAccount} {...sidebar.deletion} />
     </SidebarWrapper>
   );
@@ -138,8 +138,8 @@ function Companion({
   const c = theme.colors;
   return (
     <SurfaceCard $bg={c.bg.surface} $borderColor="rgba(255, 255, 255, 0.08)">
-      <div style={{ padding: '28px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-        <div style={{ width: '160px', height: '160px', flexShrink: 0, filter: 'drop-shadow(0 10px 20px rgba(0, 0, 0, 0.15))' }}>
+      <div style={{ padding: '10px', display: 'flex', alignItems: 'center' }}>
+        <div style={{ width: '92px', height: '92px', flexShrink: 0, filter: 'drop-shadow(0 10px 20px rgba(0, 0, 0, 0.15))' }}>
           {isApple || oniVideoError ? (
             <img src="/images/character/Oni_hi.png" alt="온이" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           ) : (
@@ -160,12 +160,10 @@ function Companion({
             </video>
           )}
         </div>
-        <div style={{ fontFamily: 'var(--font-traditional-title, "Dohyun", sans-serif)', fontSize: '20px', fontWeight: 800, color: c.text.primary, marginTop: '8px', marginBottom: '8px' }}>
-          길잡이 온이
+        <div style={{color:c.text.secondary,fontSize:13,lineHeight:1.65,wordBreak:'keep-all'}}>
+          <strong style={{color:c.text.primary}}>길잡이 온이</strong>
+          <p style={{margin:'3px 0'}}>다음에 걷고 싶은 골목을 함께 찾아봐요.</p>
         </div>
-        <p style={{ margin: 0, fontSize: '13.5px', color: c.text.secondary, lineHeight: 1.6, wordBreak: 'keep-all' }}>
-          한옥의 숨결과 소리를 전하는 온마루의 길잡이, 온이예요. 여정 중에 궁금한 점이 생기면 언제든 찾아주세요 👋
-        </p>
       </div>
     </SurfaceCard>
   );

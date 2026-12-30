@@ -5,6 +5,14 @@ import { Link } from '@/i18n/navigation';
 
 export function EmptyState({ text, linkHref, linkText, theme }: { text: string; linkHref: string; linkText: string; theme: OnmaruTheme }) {
   const c = theme.colors;
+  if (linkHref === '/') return (
+    <section style={{ display:'grid', justifyItems:'center', textAlign:'center', padding:'clamp(28px,5vw,64px) 18px', color:c.text.primary }}>
+      <Image src="/images/journey/oni-search-cutout.webp" width={145} height={135} style={{objectFit:'contain'}} alt="" />
+      <h3 style={{fontSize:19, letterSpacing:'-0.03em', margin:'16px 0 6px'}}>{text}</h3>
+      <p style={{color:c.text.secondary, fontSize:14, lineHeight:1.7, wordBreak:'keep-all',margin:'0 0 16px'}}>마음에 드는 코스를 저장하면 여기서 다시 열어 볼 수 있어요.</p>
+      <Explore href={linkHref}>{linkText} →</Explore>
+    </section>
+  );
   return (
     <div style={{ padding: '16px 22px', color: c.text.primary, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: '16px', lineHeight: 1.7 }}>
       <p style={{ margin: 0, fontSize: '14px', color: c.text.muted }}>{text}</p>
