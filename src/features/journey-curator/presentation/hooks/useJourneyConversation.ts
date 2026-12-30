@@ -108,6 +108,7 @@ export type JourneyConversationState = {
 export function useJourneyConversation(
   activeExplorationId: string | null,
   repository: ConversationRepository = conversationHttpRepository,
+  historyEnabled = true,
 ) {
   const [historyFailed, setHistoryFailed] = useState(false);
   const [state, setState] = useState<JourneyConversationState>({
@@ -542,11 +543,12 @@ export function useJourneyConversation(
   }, [recoverAcceptedRun]);
 
   useEffect(() => {
+    if (!historyEnabled) return;
     void refreshSidebar().catch(() => {
       setHistoryFailed(true);
       setState((current) => ({ ...current, loading: false }));
     });
-  }, [refreshSidebar]);
+  }, [refreshSidebar, historyEnabled]);
 
   useEffect(() => {
     if (activeExplorationId && activeExplorationId === activeIdRef.current) return;

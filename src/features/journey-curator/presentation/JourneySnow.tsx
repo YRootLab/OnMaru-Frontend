@@ -1,22 +1,40 @@
 import styled from "@emotion/styled";
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
-// 고정된 분포를 사용해 서버 렌더링과 SSE 갱신 사이에 입자 위치를 유지한다.
+export function journeySeason(month: number) {
+  if (month >= 3 && month <= 5) return "spring";
+  if (month >= 6 && month <= 8) return "summer";
+  if (month >= 9 && month <= 11) return "autumn";
+  return "winter";
+}
+
 export default function JourneySnow({ rim = false }: { rim?: boolean }) {
+  const [season, setSeason] = useState<ReturnType<typeof journeySeason>>();
+  useEffect(() => {
+    const update = () => setSeason(journeySeason(new Date().getMonth() + 1));
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  if (!season) return null;
+  const winter = season === "winter";
+  const count = winter ? (rim ? 22 : 26) : 10;
   return (
-    <Snow aria-hidden="true" data-rim={rim}>
-      {Array.from({ length: rim ? 14 : 24 }, (_, i) => (
+    <Snow aria-hidden="true" data-rim={rim} data-season={season}>
+      {Array.from({ length: count }, (_, i) => (
         <i key={i} style={{
-          left: `${3 + ((i * 37 + i * i * 3) % 94)}%`,
-          "--size": `${1.4 + (i % 4) * 0.65}px`,
+          left: `${3 + (i * 57.71) % 94}%`,
+          "--size": `${(winter ? 2 : 5) + i % 4}px`,
           "--wind": `${i % 2 ? -1 : 1}`,
-          animationDelay: `-${(i * 1.73) % 8}s`,
-          animationDuration: `${(rim ? 4 : 6) + ((i * 7) % 11) * 0.39}s`,
+          animationDelay: `-${(i * 3.73) % 12}s`,
+          animationDuration: `${(rim ? 7 : 8) + (i * 7) % 6}s`,
         } as CSSProperties} />
       ))}
-      {rim && (
-        <svg viewBox="0 0 600 9" preserveAspectRatio="none">
-          <path fill="currentColor" d="M0 8 Q14 4 34 6 T72 5 Q84 2 101 5 T164 7 Q193 4 205 6 T251 6 Q274 1 294 5 T348 6 Q390 3 414 6 T455 6 Q481 0 500 5 T546 6 Q574 3 600 8 Z" />
+      {rim && winter && (
+        <svg viewBox="0 0 600 14" preserveAspectRatio="none">
+          <path fill="#bdd8eb" d="M0 14Q15 7 31 9T98 7T161 10Q187 7 198 9T265 8T339 9Q399 3 444 10T501 8Q544 4 559 8T600 14Z" />
+          <path fill="#f3faff" d="M0 14Q18 8 34 10T103 8T161 11Q187 8 198 10T265 9T339 10Q399 4 444 11T501 9Q544 5 559 9T600 14Z" />
+          <path fill="white" d="M20 14Q38 11 56 12T134 10T211 13Q250 9 290 12T380 10T470 12Q525 8 581 14Z" />
         </svg>
       )}
     </Snow>
@@ -32,21 +50,19 @@ const Snow = styled.span`
   color: white;
   container-type: size;
   &[data-rim="true"] {
-    inset: auto 26px 0;
-    bottom: calc(100% - 1px);
-    height: 40px;
-    color: #eaf5ff;
-    transition: opacity 220ms;
+    inset: auto 24px calc(100% - 1px);
+    height: 56px;
+    color: #eef8ff;
+    transition: opacity 350ms;
   }
-  [data-theme="dark"] &[data-rim="true"] { color: #dfeeff; }
-  &[data-rim="true"] i { box-shadow: 0 0 2px #659dc8; }
-  form:focus-within & { opacity: .38; }
+  form:focus-within & { opacity: .48; }
   svg {
     position: absolute;
     inset: auto 0 0;
     width: 100%;
-    height: 8px;
-    filter: drop-shadow(0 -1px 0 #abc9df80);
+    height: 13px;
+    transform-origin: bottom;
+    animation: journey-settle 24s ease-out both;
   }
   i {
     position: absolute;
@@ -55,21 +71,43 @@ const Snow = styled.span`
     height: var(--size);
     background: currentColor;
     border-radius: 50%;
-    box-shadow: 0 0 2px #6899bd99;
+    box-shadow: 0 0 2px #669ac688;
     opacity: 0;
     animation: journey-flurry linear infinite;
   }
+  &[data-season="winter"] i:nth-child(4n) {
+    background: #dcefff;
+    box-shadow: 0 0 0 1px #fff9, 0 1px 4px #77acd190;
+  }
+  &[data-season="spring"] i, &[data-season="autumn"] i {
+    height: calc(var(--size) * .58);
+    border-radius: 90% 0;
+    background: linear-gradient(30deg,#64ac60,#cbec83);
+    box-shadow: none;
+  }
+  &[data-season="autumn"] i { background: linear-gradient(30deg,#da612c,#ffc365); }
+  &[data-season="summer"] i {
+    background: #fffbc4;
+    box-shadow: 0 0 5px #8acfa6, 0 0 10px #b5e7a5;
+    animation-direction: reverse;
+  }
+  @keyframes journey-settle {
+    from { transform: scaleY(.12); }
+    to { transform: scaleY(1); }
+  }
   @keyframes journey-flurry {
-    0% { transform: translate(0,-4px); opacity: 0; }
-    24% { opacity: .85; }
-    52% { transform: translate(calc(10px * var(--wind)), 52cqh); }
-    84% { opacity: .65; }
-    100% { transform: translate(calc(-4px * var(--wind)), 100cqh); opacity: 0; }
+    0% { transform: translate(0,-6px); opacity: 0; }
+    20% { opacity: .78; }
+    35% { transform: translate(calc(9px * var(--wind)), 30cqh) rotate(48deg); }
+    72% { transform: translate(calc(-5px * var(--wind)), 67cqh) rotate(122deg); opacity: .85; }
+    92% { opacity: .68; }
+    100% { transform: translate(calc(4px * var(--wind)), 97cqh) rotate(175deg); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     i { display: none; animation: none; }
+    svg { animation: none; }
   }
   @media (max-width: 560px) {
-    i:nth-child(even) { display: none; }
+    i:nth-child(3n) { display: none; }
   }
 `;

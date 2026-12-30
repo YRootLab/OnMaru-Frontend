@@ -13,6 +13,7 @@ import {
   ThumbsUpIcon,
 } from "@hugeicons/core-free-icons";
 import { surface } from "@/design-system/tokens";
+import { useAuthSessionStore } from "@/features/auth/store/useAuthSessionStore";
 import { useBookmarkSync } from "@/features/map/hooks/useBookmarkStore";
 import type {
   ExplorationSummary,
@@ -95,13 +96,14 @@ const Page = styled.main`
   }
 
   @media (max-width: 720px) {
-    padding: 68px 0 0;
+    min-height: 0;
+    padding: 0 0 calc(76px + env(safe-area-inset-bottom));
   }
 `;
 
 const Layout = styled.div`
   width: min(calc(100% - 40px), 1140px);
-  min-height: calc(100dvh - 92px);
+  height: calc(100dvh - 92px);
   margin: 0 auto;
   display: grid;
   grid-template-columns: 68px minmax(0, 1fr);
@@ -121,7 +123,14 @@ const Layout = styled.div`
   @media (max-width: 720px) {
     width: 100%;
     grid-template-columns: 1fr;
-    min-height: calc(100dvh - 68px);
+    height: calc(100dvh - 158px - env(safe-area-inset-bottom));
+    min-height: 320px;
+    grid-template-rows: auto minmax(0, 1fr);
+    & > aside[data-empty="true"] { display: none; }
+    & > section { grid-row: 2; }
+    & [data-drawer] { display: flex; align-items: center; gap: 8px; }
+    & [data-drawer] > [role="status"] { padding: 0; white-space: nowrap; }
+    & [data-drawer] > [role="status"] button { display: inline !important; margin: 0 0 0 8px !important; }
     border-radius: 0;
     border-inline: 0;
   }
@@ -609,7 +618,7 @@ const SearchingCard = styled.div`
     margin-bottom: 16px;
     .scene { aspect-ratio: 1; }
     .scene > div { height: 100%; }
-    .scene .oni { width: 36px; height: 48px; left: calc(50% - 18px); }
+    && .scene .oni { width: 36px; height: 48px; left: calc(50% - 18px); }
   }
   .status {
     display: grid;
@@ -629,7 +638,7 @@ const SearchingCard = styled.div`
     width: 100%;
     .scene { aspect-ratio: 1; }
     .scene > div { height: 100%; }
-    .scene .oni { width: 46px; height: 61px; left: calc(50% - 23px); }
+    && .scene .oni { width: 46px; height: 61px; left: calc(50% - 23px); }
     padding: 0;
     .status {
       padding: 0 4px;
@@ -1013,8 +1022,13 @@ const Source = styled.p`
 
 const Empty = styled.div`
   max-width: 460px;
-  margin: 16px auto;
-  padding: 24px 20px;
+  margin: 0 auto;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 18px 8px;
+  word-break: keep-all;
+  text-wrap: balance;
+  [data-theme="dark"] & p { color: #bfc3ca; }
   color: #5f5f5f;
   text-align: center;
   display: flex;
@@ -1047,23 +1061,12 @@ const Empty = styled.div`
 `;
 
 const EmptyIcon = styled.div`
-  width: 52px;
-  height: 52px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #fff1e8 0%, #ffd9c0 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-
-  [data-theme="dark"] & {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 106, 16, 0.2) 0%,
-      rgba(255, 136, 64, 0.1) 100%
-    );
-  }
+  width: clamp(160px, 20vw, 184px);
+  margin-bottom: 18px;
+  border-radius: 60px 60px 14px 14px;
+  overflow: hidden;
+  && .oni { width: 40%; height: auto; aspect-ratio: 3 / 4; left: 30%; }
+  @media (max-height: 700px) { width: 124px; margin-bottom: 10px; }
 `;
 
 const SuggestionRow = styled.div`
@@ -1075,16 +1078,17 @@ const SuggestionRow = styled.div`
 `;
 
 const Suggestion = styled.button`
-  padding: 7px 13px;
-  border: 1px solid #ffd9c0;
+  padding: 10px 15px;
+  min-height: 42px;
+  border: 1px solid #ece6df;
   border-radius: 999px;
-  background: #fff9f6;
-  color: #cc4300;
+  background: #fffcf8;
+  color: #463328;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 150ms, transform 150ms;
 
   &:hover {
     background: #fff1e8;
@@ -1304,7 +1308,7 @@ const ComposerNotice = styled.p`
   }
 
   [data-theme="dark"] & {
-    color: rgba(216, 229, 255, 0.45);
+    color: #bfc3ca;
   }
 `;
 
@@ -1955,11 +1959,29 @@ export default function JourneyChatInterface({
   const inputRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
   const [retrying, setRetrying] = useState(false);
-  const needsLogin = error === "로그인이 필요해요.";
+  const guest = useAuthSessionStore((state) => state.user === null);
+  const needsLogin = guest || error === "로그인이 필요해요.";
+  const lastQuestion = useRef("");
+  const transcript = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pendingQuery) return;
+    const box = transcript.current;
+    const question = box?.querySelector<HTMLElement>("[data-current-question]");
+    if (box && question) box.scrollTop += question.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+  }, [pendingQuery]);
+  useEffect(() => {
+    if (pendingQuery) lastQuestion.current = pendingQuery;
+    else if (error && lastQuestion.current) {
+      const question = lastQuestion.current;
+      setDraft(current => current || question);
+      lastQuestion.current = "";
+    } else lastQuestion.current = "";
+  }, [pendingQuery, error]);
   useEffect(() => {
     try {
       const key = "journey:login:" + window.location.pathname;
-      const saved = sessionStorage.getItem(key);
+      const saved = sessionStorage.getItem(key) ?? sessionStorage.getItem("journey:home-draft");
+      sessionStorage.removeItem("journey:home-draft");
       sessionStorage.removeItem(key);
       if (saved) {
         const { text, expires } = JSON.parse(saved);
@@ -2025,6 +2047,7 @@ export default function JourneyChatInterface({
       !query ||
       isSending ||
       sendingRef.current ||
+      credits?.remainingDailyCredits === 0 ||
       credits?.remainingMonthlyCredits === 0
     )
       return;
@@ -2040,7 +2063,7 @@ export default function JourneyChatInterface({
   return (
     <Page data-chat-surface="conversation">
       <Layout>
-        <Sidebar aria-label="여정 대화 목록" data-open={drawerPinned}>
+        <Sidebar data-empty={!explorations.length && (guest || !historyFailed)} aria-label="여정 대화 목록" data-open={drawerPinned}>
           <Rail>
             <button
               type="button"
@@ -2103,7 +2126,9 @@ export default function JourneyChatInterface({
             >
               새 대화
             </NewChatButton>
-            {historyFailed ? (
+            {guest ? (
+              <EmptyHistory>로그인하면 지난 여정을 볼 수 있어요.</EmptyHistory>
+            ) : historyFailed ? (
               <EmptyHistory role="status">
                 대화 목록을 불러오지 못했어요.
                 <button type="button" disabled={retrying} style={{display:"block",marginTop:8,color:"inherit",textDecoration:"underline",cursor:"pointer"}}
@@ -2183,7 +2208,7 @@ export default function JourneyChatInterface({
             </Subtitle>
           </ChatHeader>
 
-          <Transcript aria-live="polite">
+          <Transcript ref={transcript} aria-live="polite">
             {hasOlderTurns && (
               <LoadOlderButton
                 type="button"
@@ -2195,10 +2220,10 @@ export default function JourneyChatInterface({
             )}
             {!activeExplorationId && !pendingQuery && (
               <Empty data-message-role="assistant">
-                <EmptyIcon aria-hidden>🏛️</EmptyIcon>
-                <h2>어떤 여행을 함께 만들어 볼까요?</h2>
+                <EmptyIcon aria-hidden><HanokMarketScene finished /></EmptyIcon>
+                <h2>어디로 떠나고 싶으세요?</h2>
                 <p>
-                  장소, 분위기, 이동 시간처럼 원하는 조건을 편하게 말해 주세요.
+                  가고 싶은 지역이나 원하는 분위기를 알려주세요.
                 </p>
                 <SuggestionRow>
                   {[
@@ -2209,7 +2234,7 @@ export default function JourneyChatInterface({
                     <Suggestion
                       key={suggestion}
                       type="button"
-                      onClick={() => void onSend(suggestion)}
+                      onClick={() => needsLogin ? handleChipClick(suggestion) : void onSend(suggestion)}
                     >
                       {suggestion}
                     </Suggestion>
@@ -2254,7 +2279,7 @@ export default function JourneyChatInterface({
                 </MessageGroup>
               )}
             {pendingQuery && (
-              <MessageGroup $user>
+              <MessageGroup $user data-current-question>
                 <Bubble $user>{pendingQuery}</Bubble>
               </MessageGroup>
             )}
@@ -2268,7 +2293,7 @@ export default function JourneyChatInterface({
           <ComposerArea>
             <ComposerInner>
               {error && !needsLogin && <ComposerError role="alert">{error}</ComposerError>}
-              {(activeExplorationId || pendingQuery) && (
+              {activeExplorationId && !isSending && !needsLogin && (
                 <ComposerChipsRow aria-label="추천 질문 키워드">
                   {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
                     <QuickChipButton
@@ -2288,7 +2313,7 @@ export default function JourneyChatInterface({
                   ref={inputRef}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
-                  placeholder="여행 조건을 이어서 물어보세요"
+                  placeholder={activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
                   aria-label="여행 질문"
                   disabled={
                     isSending || credits?.remainingMonthlyCredits === 0
@@ -2308,9 +2333,9 @@ export default function JourneyChatInterface({
                 ) : (
                   <SendButton
                     type="submit"
-                    disabled={!draft.trim() || isSending}
+                    disabled={!draft.trim() || isSending || credits?.remainingMonthlyCredits === 0 || credits?.remainingDailyCredits === 0}
                   >
-                    보내기
+                    {error && draft.trim() ? "다시 보내기" : "보내기"}
                   </SendButton>
                 )}
               </Composer>

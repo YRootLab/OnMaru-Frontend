@@ -442,7 +442,7 @@ describe("JourneyChatInterface", () => {
   });
 
   describe("place card fields", () => {
-    const renderWithBoard = (resources: unknown[], runId: string | null = null) =>
+    const renderWithBoard = (resources: unknown[], runId: string | null = null, query = "서울 궁궐 추천해줘") =>
       renderToStaticMarkup(
         <JourneyChatInterface
           explorations={[]}
@@ -451,7 +451,7 @@ describe("JourneyChatInterface", () => {
             [
               {
                 turnId: "turn-1",
-                query: "서울 궁궐 추천해줘",
+                query,
                 createdAt: "2026-11-26T00:00:00Z",
                 runId,
                 response: {
@@ -504,6 +504,15 @@ describe("JourneyChatInterface", () => {
     it("hides the region item when no RegionResource title is available", () => {
       const markup = renderWithBoard([place()]);
       expect(markup).not.toContain("kr-11");
+    });
+
+    it("shows an explicit count difference and keeps the source description visible", () => {
+      const summary = "궁궐을 따라 천천히 걸어보세요. ".repeat(10).trim();
+      const markup = renderWithBoard([place({ summary })], null, "서울 궁궐 추천좀 4곳");
+      expect(markup).toContain("요청하신 4곳 중 1곳");
+      expect(markup).toContain(summary);
+      expect(markup).not.toContain("<summary>장소 소개");
+      expect(renderWithBoard([place()], null, "2박 3일 여행")).not.toContain("요청하신");
     });
 
     it("holds incomplete chapters when the turn has a curation stream", () => {

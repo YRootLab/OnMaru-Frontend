@@ -2,7 +2,7 @@
 
 import JourneySnow from "../presentation/JourneySnow";
 import React, { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -974,10 +974,13 @@ export default function JourneyHeroSearch({
     ? currentPlan.refineSuggestions
     : defaultSuggestions;
 
-  const guardAuth = () => {
+  const guardAuth = (text: string) => {
     if (isAuthLoading) return false;
     if (!isLoggedIn) {
-      router.push("/auth/login");
+      try {
+        sessionStorage.setItem("journey:home-draft", JSON.stringify({ text, expires: Date.now() + 600000 }));
+      } catch { /* Storage may be unavailable. */ }
+      router.push("/journey");
       return false;
     }
     return true;
@@ -993,9 +996,8 @@ export default function JourneyHeroSearch({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isGenerating) return;
-    if (!guardAuth()) return;
     const query = currentQuery.trim();
-    if (!query) return;
+    if (!query || !guardAuth(query)) return;
     setIsNavigating(true);
     navigateToJourney(`/journey?query=${encodeURIComponent(query)}`);
   };
@@ -1135,7 +1137,7 @@ export default function JourneyHeroSearch({
             <SubmitButton
               type="submit"
               $compact={hasSearched}
-              disabled={isNavigating}
+              disabled={isNavigating || isAuthLoading}
               aria-label="맞춤 코스 찾기"
             >
               <HugeiconsIcon
@@ -1184,7 +1186,7 @@ export default function JourneyHeroSearch({
                 type="button"
                 $active={isActive}
                 onClick={() => {
-                  if (guardAuth()) {
+                  {
                     const moodQuery = mood.query || mood.label;
                     const typed = currentQuery.trim();
                     const isPreviousMoodQuery = moods.some(
@@ -1196,6 +1198,7 @@ export default function JourneyHeroSearch({
                       !moodQuery.includes(typed)
                         ? `${typed} ${moodQuery}`
                         : moodQuery;
+                    if (!guardAuth(combinedQuery)) return;
                     selectMood(mood.id);
                     navigateToJourney(
                       `/journey?query=${encodeURIComponent(combinedQuery)}`,

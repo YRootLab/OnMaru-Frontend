@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import JourneyChatInterface from './JourneyChatInterface';
 import { useJourneyConversation } from './hooks/useJourneyConversation';
 import { useJourneyCredits } from './hooks/useJourneyCredits';
@@ -20,8 +21,9 @@ function readInitialQuery(): string | null {
 
 export default function JourneyChatPage() {
   const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(null);
-  const conversation = useJourneyConversation(selectedExplorationId);
-  const credits = useJourneyCredits();
+  const memberId = useAuthSessionStore(state => state.user?.id);
+  const conversation = useJourneyConversation(memberId ? selectedExplorationId : null, conversationHttpRepository, Boolean(memberId));
+  const credits = useJourneyCredits(Boolean(memberId));
   const lastTurn = conversation.turns[conversation.turns.length - 1];
   useEffect(() => {
     if (lastTurn && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(lastTurn.response.status)) void credits.refresh();

@@ -921,7 +921,9 @@ function PlaceChapter({
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
   const images = place.images?.filter((image) => image.url) ?? [];
-  const galleryImages = images.length ? images : place.image ? [place.image] : [];
+  const [failedImages, setFailedImages] = useState<string[]>([]);
+  const galleryImages = (images.length ? images : place.image ? [place.image] : [])
+    .filter(image => !failedImages.includes(image.url));
   const selectedImage = galleryImages[Math.min(selectedImageIndex, galleryImages.length - 1)];
   const [loadedPhoto, setLoadedPhoto] = useState<string>();
   const hasImage = Boolean(selectedImage?.url);
@@ -978,8 +980,12 @@ function PlaceChapter({
         <Gallery data-gallery>
           <Figure variants={reduce ? undefined : figureVariants} $fallback={false}>
             <img key={selectedImage.url} src={selectedImage.url} alt={selectedImage.alt || place.title}
-              loading="lazy" onLoad={() => setLoadedPhoto(selectedImage.url)}
-              onError={() => setLoadedPhoto(undefined)} />
+              loading={index === 0 ? "eager" : "lazy"} decoding="async" onLoad={() => setLoadedPhoto(selectedImage.url)}
+              onError={() => {
+                setLoadedPhoto(undefined);
+                setFailedImages(previous => [...previous, selectedImage.url]);
+                setSelectedImageIndex(0);
+              }} />
             {loadedPhoto === selectedImage.url && (selectedImage.sourceName || place.image?.sourceName) && (
               <figcaption>사진: {selectedImage.sourceName || place.image?.sourceName}</figcaption>
             )}
@@ -1253,6 +1259,8 @@ function JourneyResultRun({
     return () => window.clearTimeout(timer);
   }, [leadDone, reduce, ready, revealed]);
 
+  const countMatches = [...(query ?? "").matchAll(/(?:^|[^0-9])([1-9]\d?)\s*곳(?=만|을|이|으로|\s|[.?!,]|$)/g)];
+  const requested = countMatches.length === 1 ? Number(countMatches[0][1]) : 0;
   const showCompare = Boolean(
     curation?.generated && rows.some((r) => r.curated?.tasteTitle),
   );
@@ -1266,6 +1274,11 @@ function JourneyResultRun({
           animate={!reduce}
           onDone={() => setLeadDone(true)}
         />
+      )}
+      {leadDone && requested > rows.length && rows.length > 0 && (
+        <Description role="status">
+          요청하신 {requested}곳 중 {rows.length}곳을 찾았어요. 더 필요하면 근처 지역까지 넓혀서 물어보세요.
+        </Description>
       )}
       {leadDone && curation?.intro && (
         <Intro
