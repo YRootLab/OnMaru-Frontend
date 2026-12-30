@@ -2300,7 +2300,6 @@ export default function JourneyChatInterface({
             <Subtitle>
               조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
             </Subtitle>
-            <a href="./planner">여행 플래너 열기</a>
           </ChatHeader>
 
           <Transcript ref={transcript} aria-live="polite">
