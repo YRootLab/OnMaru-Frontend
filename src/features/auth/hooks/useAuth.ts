@@ -3,7 +3,7 @@
 import { useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { USE_MOCK } from '@/lib/api/client';
+import { USE_MOCK } from '@/shared/api';
 import { buildBackendKakaoLoginUrl } from '../api/kakaoAuth';
 import { clearPrivateClientState, markSessionHint } from '../privateState';
 import { defaultMemberRepository } from '../api/memberApi';

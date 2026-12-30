@@ -21,6 +21,7 @@ export interface PresenceRoomState {
 }
 
 export type PresenceRoomAction =
+  | { type: 'START_ROOM' }
   | { type: 'CONNECT' }
   | { type: 'TRANSPORT_OPEN' }
   | { type: 'TRANSPORT_CLOSE' }
@@ -42,6 +43,8 @@ export function presenceRoomReducer(
   action: PresenceRoomAction,
 ): PresenceRoomState {
   switch (action.type) {
+    case 'START_ROOM':
+      return { ...initialState, connection: 'connecting' };
     case 'CONNECT':
       if (state.connection === 'closed' || state.connection === 'degraded') return state;
       return { ...state, connection: 'connecting' };
@@ -134,6 +137,7 @@ export function usePresenceRoom(
   const [state, dispatch] = useReducer(presenceRoomReducer, initialState);
   const clientIdRef = useRef<string | null>(null);
   const lastSentAtRef = useRef(0);
+  const pausing = useRef(false);
   const roomIdRef = useRef(roomId);
   roomIdRef.current = roomId;
   const connectionRef = useRef(state.connection);
@@ -141,15 +145,16 @@ export function usePresenceRoom(
 
   useEffect(() => {
     clientIdRef.current ??= getOrCreateClientId();
-    dispatch({ type: 'CONNECT' });
-    transport.connect(roomId, clientIdRef.current);
+    dispatch({ type: 'START_ROOM' });
 
     const unsubConn = transport.onConnectionChange((raw) => {
+      if (pausing.current && raw === 'closed') return;
       dispatch({ type: raw === 'open' ? 'TRANSPORT_OPEN' : 'TRANSPORT_CLOSE' });
     });
     const unsubSnap = transport.onSnapshot((snap) => {
-      dispatch({ type: 'UPDATE_SNAPSHOT', payload: snap });
+      if (snap.roomId === roomId) dispatch({ type: 'UPDATE_SNAPSHOT', payload: snap });
     });
+    transport.connect(roomId, clientIdRef.current);
 
     return () => {
       unsubConn();
@@ -167,12 +172,13 @@ export function usePresenceRoom(
     if (!isTabVisible(visibility)) return;
     const delay = nextBackoffMs(state.reconnectAttempts - 1);
     const t = setTimeout(() => {
+      if (typeof document !== 'undefined' && !isTabVisible(document.visibilityState)) return;
       clientIdRef.current ??= getOrCreateClientId();
       dispatch({ type: 'CONNECT' });
       transport.connect(roomIdRef.current, clientIdRef.current);
     }, delay);
     return () => clearTimeout(t);
-  }, [state.connection, state.reconnectAttempts, transport]);
+  }, [state.connection, state.reconnectAttempts, transport, roomId]);
 
   // 7.3 탭 가시성 처리: hidden → 30초 후 연결 종료, visible → 즉시 재연결
   useEffect(() => {
@@ -180,8 +186,13 @@ export function usePresenceRoom(
 
     const hiddenTimer = createHiddenTimer(() => {
       // open 상태에서 30초 경과 → VISIBILITY_PAUSE (attempts 증가 없음)
-      transport.close();
-      dispatch({ type: 'VISIBILITY_PAUSE' });
+      pausing.current = true;
+      try {
+        transport.close();
+      } finally {
+        pausing.current = false;
+        dispatch({ type: 'VISIBILITY_PAUSE' });
+      }
     });
 
     const handleVisibility = () => {
@@ -204,7 +215,7 @@ export function usePresenceRoom(
       document.removeEventListener('visibilitychange', handleVisibility);
       hiddenTimer.cancel();
     };
-  }, [transport]);
+  }, [transport, roomId]);
 
   const sendWarmth = useCallback(
     (type: WarmthType, x: number) => {
@@ -216,5 +227,6 @@ export function usePresenceRoom(
     [transport],
   );
 
-  return { connection: state.connection, snapshot: state.snapshot, sendWarmth };
+  const snapshot = state.snapshot?.roomId === roomId ? state.snapshot : null;
+  return { connection: state.connection, snapshot, sendWarmth };
 }

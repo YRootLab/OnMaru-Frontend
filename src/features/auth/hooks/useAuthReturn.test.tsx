@@ -3,8 +3,8 @@ import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthReturn } from './useAuthReturn';
 import { useAuthSessionStore } from '../store/useAuthSessionStore';
-vi.mock('@/lib/api/client', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@/lib/api/client')>(),
+vi.mock('@/shared/api', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/shared/api')>(),
   USE_MOCK: false,
 }));
 const { replace, refresh, pending } = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn(), pending: vi.fn() }));

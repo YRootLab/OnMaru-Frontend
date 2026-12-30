@@ -101,12 +101,24 @@ describe('KakaoMap SDK failure state', () => {
     fireEvent.doubleClick(screen.getByTestId('kakao-sdk'));
     fireEvent.doubleClick(screen.getByTestId('kakao-sdk'));
     expect(screen.getByText('지도를 지금 불러올 수 없어요')).toBeTruthy();
+    const retry = screen.getByRole('button', { name: '지도 다시 불러오기' });
+    expect(document.activeElement).toBe(retry);
     sdk.reset.mockClear();
 
     fireEvent.click(screen.getByRole('button', { name: '지도 다시 불러오기' }));
     expect(screen.queryByText('지도를 지금 불러올 수 없어요')).toBeNull();
     expect(sdk.reset).toHaveBeenCalledOnce();
     expect(useMapStore.getState()).toMatchObject({ loading: true, placeLoadError: null });
+  });
+
+  it('keeps keyboard focus in an active place list when loading fails', () => {
+    render(<><button type="button">Place list</button><KakaoMap /></>);
+    const list = screen.getByRole('button', { name: 'Place list' });
+    list.focus();
+    act(() => { vi.advanceTimersByTime(10_000); });
+    act(() => { vi.advanceTimersByTime(15_000); });
+    expect(screen.getByRole('button', { name: '지도 다시 불러오기' })).toBeTruthy();
+    expect(document.activeElement).toBe(list);
   });
 
   it('keeps loading non-blocking when retrying with existing places', () => {

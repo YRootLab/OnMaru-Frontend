@@ -7,8 +7,10 @@ import { surface } from '@/design-system/tokens';
 import JourneyHeroSearch from './JourneyHeroSearch';
 import JourneyDiscoveryFeed from './JourneyDiscoveryFeed';
 import HomeBrandAurora from './HomeBrandAurora';
-import JourneyChatPage from '../presentation/JourneyChatPage';
 import { shouldShowJourneyConversation } from './homeConversationMode';
+
+// The landing page is always the server render. Only history URLs need the chat client.
+const JourneyChatPage = React.lazy(() => import('../presentation/JourneyChatPage'));
 
 function readExplorationId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -65,7 +67,10 @@ export default function JourneyHome() {
   const moodChipsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const syncFromUrl = () => setExplorationId(readExplorationId());
+    const syncFromUrl = () => {
+      const id = readExplorationId();
+      React.startTransition(() => setExplorationId(id));
+    };
     syncFromUrl();
     window.addEventListener('popstate', syncFromUrl);
     return () => window.removeEventListener('popstate', syncFromUrl);
@@ -76,11 +81,7 @@ export default function JourneyHome() {
     explorationId,
   });
 
-  if (isConversationMode) {
-    return <JourneyChatPage />;
-  }
-
-  return (
+  const landing = (
     <MainWrapper ref={mainRef}>
       <HomeBrandAurora />
 
@@ -92,5 +93,11 @@ export default function JourneyHome() {
         <JourneyDiscoveryFeed />
       </ContentLayer>
     </MainWrapper>
+  );
+
+  return (
+    <React.Suspense fallback={landing}>
+      {isConversationMode ? <JourneyChatPage /> : landing}
+    </React.Suspense>
   );
 }

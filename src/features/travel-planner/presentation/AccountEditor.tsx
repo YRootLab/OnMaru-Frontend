@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { AccountChat } from './AccountChat';
 import { useMemo, useState } from 'react';
 import {
   useSchedule,
@@ -16,14 +15,13 @@ import type {
 } from '@/features/planner/application/planner';
 import {
   TeamMemo,
-  PlannerCollaboration,
   useVisitLock,
 } from '@/features/travel-planner/collaboration/PlannerCollaboration';
 import { fromAccount } from '../application/account';
-import { label, minutes, time, visits } from '../domain/plan';
-import { Sheet, Photo, Icon } from './Parts';
-import { CatalogResults } from './CatalogResults';
-import { AccountReview } from './Review';
+import { time } from '../domain/plan';
+import { Sheet, Icon } from './Parts';
+import { AccountSchedule } from './AccountSchedule';
+import { AccountSearch, CollaborationPanels, useAccountPanels } from './AccountPanels';
 import { PlannerMap } from './PlannerMap';
 import { OnlineMembers } from './OnlineMembers';
 import s from './Planner.module.css';
@@ -116,18 +114,14 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
   const { page, ready, error } = sync;
   const plan = useMemo(() => page && fromAccount(page), [page]);
   const [selected, select] = useState(0);
-  const [chat, talk] = useState(false);
-  const [team, toggle] = useState(false);
-  const [adding, add] = useState(false);
+  const panels = useAccountPanels();
   const [collapsed, collapse] = useState(false);
-  const [query, search] = useState('');
   const [editing, edit] = useState<Selected>();
   const day = Math.min(selected, (plan?.days ?? 1) - 1);
   const current = page?.days[day];
-  const items = plan ? visits(plan, day) : [];
   function choosePlace(visit: NewVisit) {
     if (!ready || !current) return;
-    add(false);
+    panels.closeSearch();
     edit({ visit, dayId: current.dayId });
   }
   function pick(stopId: string) {
@@ -146,7 +140,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
           <Icon name="back" />내 플랜
         </button>
         <small role="status">{ready ? '실시간 연결됨' : '읽기 전용'}</small>
-        <OnlineMembers roster={sync.roster} disabled={!page} open={() => toggle(true)} />
+        <OnlineMembers roster={sync.roster} disabled={!page} open={panels.openTeam} />
       </header>
       {sync.expired && (
         <Sheet variant="login" title="편집 일시 중지" close={exit}>
@@ -174,78 +168,12 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
       {page && plan && current && (
         <>
           <div className={s.workspace} data-collapsed={collapsed}>
-            <section className={s.panel}>
-              <button
-                className={s.handle}
-                aria-label={collapsed ? '일정 펼치기' : '지도 넓게 보기'}
-                onClick={() => collapse(!collapsed)}
-              />
-              <div className={s.title}>
-                <h1>{plan.title}</h1>
-                <AccountReview page={page} day={day} open={select} library={exit} refresh={sync.refresh} />
-              </div>
-              <div className={s.dates}>
-                <strong>출발</strong>
-                {label(plan.start, 0, true)}
-                <Icon name="arrow" />
-                <strong>도착</strong>
-                {label(plan.start, plan.days - 1, true)}
-                <small>{plan.days}일</small>
-              </div>
-              <div className={s.strip}>
-                {page.days.map((d, i) => (
-                  <button
-                    key={d.dayId}
-                    aria-label={i + 1 + '일차'}
-                    aria-pressed={day === i}
-                    onClick={() => select(i)}
-                  >
-                    <small>{label(plan.start, i, true).split(' ')[1]}</small>
-                    {Number(d.date.slice(-2))}
-                  </button>
-                ))}
-              </div>
-              <div className={s.list} data-lenis-prevent key={current.dayId}>
-                {!ready && !error && <ConnectionNotice sync={sync} />}
-                {items.map((stop, i) => {
-                  const visit = current.stops[i];
-                  const leg = current.legs?.find((l) => l.fromStopId === stop.id);
-                  return (
-                    <div key={stop.id}>
-                      <div className={s.visit}>
-                        <button onClick={() => pick(stop.id)}>
-                          <Photo place={stop} />
-                          <span>
-                            {stop.name}
-                            <small>
-                              {stop.category} · {minutes(stop.duration)}
-                              {stop.cost ? ' · ' + stop.cost.toLocaleString('ko-KR') + '원' : ''}
-                            </small>
-                          </span>
-                        </button>
-                        <button onClick={() => pick(stop.id)}>
-                          {visit.arrivalMin == null ? '미정' : time(visit.arrivalMin)}
-                          <small>{visit.departureMin == null ? '' : time(visit.departureMin)}</small>
-                        </button>
-                        <button aria-label={stop.name + ' 방문 정보'} onClick={() => pick(stop.id)}>
-                          <Icon name="right" />
-                        </button>
-                      </div>
-                      {leg && (
-                        <div className={s.leg}>
-                          {stop.mode} {leg.travelMin == null ? '시간 미정' : minutes(leg.travelMin)}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                {!items.length && <small>아직 방문 장소가 없어요.</small>}
-                <button className={s.add} onClick={() => add(true)}>
-                  {ready ? '＋ 장소 추가' : '장소 둘러보기'}
-                </button>
-                <small>계정 일정 · 버전 {page.meta.planRevision}</small>
-              </div>
-            </section>
+            <AccountSchedule
+              plan={plan} page={page} day={day} ready={ready} collapsed={collapsed}
+              collapse={collapse} select={select} pick={pick} openSearch={panels.openSearch}
+              exit={exit} refresh={sync.refresh}
+              notice={!ready && !error && <ConnectionNotice sync={sync} />}
+            />
             <section className={s.map} aria-label="여행 경로 지도">
               <PlannerMap
                 cursors={api.cursors?.(trip)}
@@ -253,70 +181,22 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 day={day}
                 onSelect={(v) => pick(v.id)}
               />
-              <button className={s.oni} aria-label="온이와 대화하기" onClick={() => talk(true)}>
+              <button className={s.oni} aria-label="온이와 대화하기" onClick={panels.openChat}>
                 <Image src="/planner/oni.png" width={84} height={84} alt="" />
               </button>
             </section>
           </div>
-          {chat && (
-            <AccountChat
-              api={api}
-              title={plan.title}
-              readOnly={!ready}
-              planId={trip.planId}
-              dayId={current.dayId}
-              close={() => talk(false)}
-              choose={(visit) => {
-                talk(false);
-                edit({ visit, dayId: current.dayId });
-              }}
+          <CollaborationPanels
+            api={api} trip={trip} plan={plan} dayId={current.dayId} ready={ready}
+            panels={panels} exit={exit} pick={pick}
+            choose={visit => edit({ visit, dayId: current.dayId })}
+            liveMembers={sync.roster?.members} refreshMembers={sync.refreshMembers}
+          />
+          {panels.adding && (
+            <AccountSearch
+              api={api} day={day} ready={ready} panels={panels} choosePlace={choosePlace}
+              notice={!ready && <ConnectionNotice sync={sync} />}
             />
-          )}
-          {team && (
-            <PlannerCollaboration
-              liveMembers={sync.roster?.members}
-              refreshMembers={sync.refreshMembers}
-              exit={exit}
-              roomId={trip.roomId}
-              planId={trip.planId}
-              plan={plan}
-              close={() => toggle(false)}
-              selectStop={(id) => {
-                toggle(false);
-                pick(id);
-              }}
-              find={() => {
-                toggle(false);
-                add(true);
-              }}
-            />
-          )}
-          {adding && (
-            <Sheet title={ready ? day + 1 + '일차에 추가' : '장소 둘러보기'} close={() => add(false)}>
-              {!ready && <ConnectionNotice sync={sync} />}
-              <label className={s.search}>
-                <Icon name="search" />
-                <input
-                  type="search"
-                  maxLength={80}
-                  placeholder="전국 지역, 한옥, 상호 검색"
-                  value={query}
-                  onChange={(e) => search(e.target.value)}
-                />
-              </label>
-              {query.trim() ? (
-                <CatalogResults
-                  key={query.trim()}
-                  api={api}
-                  query={query.trim()}
-                  readOnly={!ready}
-                  choose={choosePlace}
-                  createCustom={choosePlace}
-                />
-              ) : (
-                <p>지역이나 장소 이름을 입력해 주세요.</p>
-              )}
-            </Sheet>
           )}
           {editing && (
             <EditVisit

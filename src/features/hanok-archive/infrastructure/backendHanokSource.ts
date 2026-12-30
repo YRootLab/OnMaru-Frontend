@@ -1,4 +1,4 @@
-import { apiGet } from '@/lib/api/client';
+import { apiGet } from '@/shared/api';
 import type { Village, VillageMeta } from '@/features/hanok-archive/types';
 import { STAY_TYPE } from '@/features/hanok-archive/domain/village';
 

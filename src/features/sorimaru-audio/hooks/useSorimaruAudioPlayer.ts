@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import { recordOdiiPlay } from '@/features/sorimaru-audio/api/odiiEngagementApi';
 import { useStampListening } from '@/features/stamp/presentation/useStampListening';
-
-const hasMediaSession = () => typeof navigator !== 'undefined' && 'mediaSession' in navigator;
+import { subscribeToAudio } from '../infrastructure/audioEvents';
+import { updateMediaPosition, usePlayerMediaSession } from './usePlayerMediaSession';
 
 export function useSorimaruAudioPlayer(trackStampRewards = false) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -18,7 +18,6 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
   const setCurrentTime = useSorimaruAudioStore((s) => s.setCurrentTime);
   const setDuration = useSorimaruAudioStore((s) => s.setDuration);
 
-
   useEffect(() => {
     if (!audioRef.current && typeof window !== 'undefined') {
       const audio = new Audio();
@@ -28,42 +27,17 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const handleTimeUpdate = () => {
-      setCurrentTime(audio.currentTime);
-      if (!audio.paused && !audio.ended) void listening.current?.report(audio.currentTime);
-      if (hasMediaSession() && audio.duration && !isNaN(audio.duration)) {
-        try {
-          navigator.mediaSession.setPositionState({
-            duration: audio.duration,
-            playbackRate: audio.playbackRate,
-            position: audio.currentTime,
-          });
-        } catch {
-
-        }
-      }
-    };
-
-    const handleLoadedMetadata = () => {
-      if (audio.duration && !isNaN(audio.duration)) {
-        setDuration(audio.duration);
-      }
-    };
-
-    const handleEnded = () => {
-      void listening.current?.report(audio.currentTime, true);
-      setIsPlaying(false);
-      setCurrentTime(0);
-    };
-
-    audio.addEventListener('timeupdate', handleTimeUpdate);
-    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
-    audio.addEventListener('ended', handleEnded);
+    const unsubscribe = subscribeToAudio(audio, {
+      setCurrentTime, setDuration, setIsPlaying, updateMediaPosition,
+      report: (position, ended) => {
+        const tracker = listening.current;
+        if (ended) void tracker?.report(position, true);
+        else void tracker?.report(position);
+      },
+    });
 
     return () => {
-      audio.removeEventListener('timeupdate', handleTimeUpdate);
-      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      audio.removeEventListener('ended', handleEnded);
+      unsubscribe();
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
@@ -73,7 +47,6 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
       analyserRef.current = null;
     };
   }, [listening, setCurrentTime, setDuration, setIsPlaying]);
-
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -97,7 +70,6 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
     void recordOdiiPlay(storyId).catch(() => undefined);
   }, [currentStory?.storyId, isPlaying]);
 
-
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -117,7 +89,6 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
     return () => { cancelled = true; };
   }, [currentStory?.audioUrl, currentStory?.storyId, isPlaying, listening, setIsPlaying]);
 
-
   const playbackRate = useSorimaruAudioStore((s) => s.playbackRate);
   useEffect(() => {
     const audio = audioRef.current;
@@ -125,7 +96,6 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
       audio.playbackRate = playbackRate;
     }
   }, [playbackRate]);
-
 
   const seekTo = (seconds: number) => {
     const audio = audioRef.current;
@@ -135,49 +105,7 @@ export function useSorimaruAudioPlayer(trackStampRewards = false) {
     }
   };
 
-
-  useEffect(() => {
-    if (!hasMediaSession() || !currentStory) return;
-
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: currentStory.title,
-      artist: '온마루 문화해설사',
-      album: currentStory.region.name || '온마루 소리마루',
-      artwork: currentStory.imageUrl ? [{ src: currentStory.imageUrl, sizes: '512x512', type: 'image/jpeg' }] : [],
-    });
-  }, [currentStory]);
-
-
-  useEffect(() => {
-    if (!hasMediaSession()) return;
-    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
-  }, [isPlaying]);
-
-
-  useEffect(() => {
-    if (!hasMediaSession()) return;
-
-    navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
-    navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
-    navigator.mediaSession.setActionHandler('seekbackward', (details) => {
-      const audio = audioRef.current;
-      if (!audio) return;
-      seekTo(Math.max(0, audio.currentTime - (details.seekOffset || 10)));
-    });
-    navigator.mediaSession.setActionHandler('seekforward', (details) => {
-      const audio = audioRef.current;
-      if (!audio) return;
-      seekTo(Math.min(audio.duration || Infinity, audio.currentTime + (details.seekOffset || 10)));
-    });
-
-    return () => {
-      navigator.mediaSession.setActionHandler('play', null);
-      navigator.mediaSession.setActionHandler('pause', null);
-      navigator.mediaSession.setActionHandler('seekbackward', null);
-      navigator.mediaSession.setActionHandler('seekforward', null);
-    };
-     
-  }, [setIsPlaying]);
+  usePlayerMediaSession({ currentStory, isPlaying, setIsPlaying, audioRef, seekTo });
 
   return {
     audioRef,

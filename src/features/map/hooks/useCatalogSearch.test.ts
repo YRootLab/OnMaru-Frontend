@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { closeSearch, search, useCatalog } from './useCatalogSearch';
 
-vi.mock('@/lib/api/client', () => ({ apiRequest: vi.fn() }));
+vi.mock('@/shared/api', () => ({ apiRequest: vi.fn() }));
 
 afterEach(() => {
   vi.unstubAllEnvs();

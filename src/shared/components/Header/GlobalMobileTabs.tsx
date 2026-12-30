@@ -1,15 +1,13 @@
 'use client';
 
-import { prepareMap } from '@/shared/navigation/prepareMap';
+import { headerLinkEvents, isHeaderLinkActive, mobileTabs } from './headerNavigation';
 import React from 'react';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, Route01Icon, UserIcon } from '@hugeicons/core-free-icons'
+import { HeadphonesIcon, UserIcon } from '@hugeicons/core-free-icons';
 import { transientProps } from '@/design-system/styled';
 import { HanokIcon } from '@/features/map/components/HanokIcon';
-import { useJourneyStore } from '@/features/journey-curator/store/useJourneyStore';
-import { useAuth } from '@/features/auth';
 
 export function HeadphonesFilledEars({
   size,
@@ -110,42 +108,32 @@ const TabLink = styled(Link, transientProps)<TabProps>`
 `;
 
 
-export default function GlobalMobileTabs({ isLanding }: { isLanding: boolean }) {
-  const pathname = usePathname();
-  const resetJourney = useJourneyStore((s) => s.resetJourney);
-  const { isLoggedIn } = useAuth();
+type MobileTabProps = {
+  isLanding: boolean;
+  pathname: string;
+  isLoggedIn: boolean;
+  resetJourney: () => void;
+};
+
+export default function GlobalMobileTabs({ isLanding, pathname, isLoggedIn, resetJourney }: MobileTabProps) {
   const isSoriMaruPage = pathname.startsWith('/sorimaru');
 
-  const tabs = [
-    { href: '/sorimaru', label: '소리마루', icon: HeadphonesIcon, active: isSoriMaruPage },
-    { href: '/hanok', label: '한옥마루', icon: BookOpen01Icon, active: pathname.startsWith('/hanok') },
-    { href: '/', label: 'AI홈마루', icon: Home01Icon, active: pathname === '/' },
-    { href: '/map', label: '지도마루', icon: MapIcon, active: pathname.startsWith('/map') },
-    { href: '/discover', label: 'K-마루', icon: Film01Icon, active: pathname.startsWith('/discover') },
-    { href: '/stamps', label: '수결첩', icon: Award01Icon, active: pathname.startsWith('/stamps') },
-    { href: '/planner', label: '플래너', icon: Route01Icon, active: pathname.startsWith('/planner') },
-    {
-      href: isLoggedIn ? '/mypage' : '/auth/login',
-      label: isLoggedIn ? '나의 마루' : '로그인',
-      icon: UserIcon,
-      active: pathname.startsWith('/mypage') || pathname.startsWith('/auth/login')
-    },
-  ];
+  const tabs = mobileTabs(isLoggedIn);
 
   return (
     <Nav aria-label="주요 탐색">
       {tabs.map((tab) => {
-        const isSelected = tab.active;
+        const isSelected = tab.icon === UserIcon
+          ? pathname.startsWith('/mypage') || pathname.startsWith('/auth/login')
+          : isHeaderLinkActive(pathname, tab.href);
         return (
           <TabLink
             key={tab.href}
             href={tab.href}
-                onPointerEnter={tab.href === '/map' ? prepareMap : undefined}
-                onFocus={tab.href === '/map' ? prepareMap : undefined}
-                onPointerDown={tab.href === '/map' ? prepareMap : undefined}
+            {...headerLinkEvents(tab.href, resetJourney)}
             $isLanding={isLanding}
-            $isSoriMaru={isSoriMaruPage}$isActive={isSelected}
-            onClick={tab.href === '/' ? resetJourney : undefined}
+            $isSoriMaru={isSoriMaruPage}
+            $isActive={isSelected}
           >
             <span style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
               {tab.icon === HeadphonesIcon && isSelected ? (

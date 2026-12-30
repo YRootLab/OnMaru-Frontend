@@ -521,7 +521,8 @@ const EditorialRailCard = React.memo<EditorialRailCardProps>(
               src={initialImageSrc}
               alt=""
               draggable={false}
-              loading={distance <= 3 ? 'eager' : 'lazy'}
+              loading={distance <= 1 ? 'eager' : 'lazy'}
+              fetchPriority={isVisible && isActive ? 'high' : 'auto'}
               decoding="async"
               style={{ height: '100%', width: '100%', objectFit: 'cover' }}
               onError={(event) => {

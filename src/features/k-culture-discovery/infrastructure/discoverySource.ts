@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiDelete } from '@/lib/api/client';
+import { apiGet, apiPost, apiDelete } from '@/shared/api';
 import type {
   DiscoveryTopic,
   DiscoveryPlaceDetail,

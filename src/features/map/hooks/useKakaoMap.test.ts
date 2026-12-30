@@ -125,6 +125,29 @@ describe('useKakaoMap viewport scheduling', () => {
     vi.useRealTimers();
   });
 
+  it('ignores idle events and pending commits from a previous mount', () => {
+    const ref = { current: document.createElement('div') };
+    const first = renderHook(() => useKakaoMap(ref));
+    const oldIdle = idleListener;
+    const firstMap = useMapStore.getState().map;
+    mapLevel = 9;
+    act(() => oldIdle?.());
+    first.unmount();
+    expect(window.kakao.maps.event.removeListener).toHaveBeenCalledWith(firstMap, 'idle', oldIdle);
+    mapLevel = 7;
+    const second = renderHook(() => useKakaoMap(ref));
+    const previousLevel = useMapStore.getState().level;
+    mapLevel = 11;
+    act(() => {
+      oldIdle?.();
+      vi.advanceTimersByTime(500);
+    });
+    expect(useMapStore.getState().level).toBe(previousLevel);
+    expect(useMapStore.getState().reloadNonce).toBe(0);
+    second.unmount();
+    expect(window.kakao.maps.event.removeListener).toHaveBeenCalledTimes(2);
+  });
+
   it('coalesces repeated idle events and commits within 200ms after the last event', () => {
     const container = document.createElement('div');
     renderHook(() => useKakaoMap({ current: container }));

@@ -7,13 +7,10 @@ import {createJourneyThreadsRepository, type JourneyThreadSummary} from '@/featu
 const threads = createJourneyThreadsRepository();
 import { useEffect, useState, type FormEvent } from 'react';
 
-import { apiRequest, USE_MOCK } from '@/lib/api/client';
+import { apiRequest, USE_MOCK } from '@/shared/api';
 import styles from './access.module.css';
 
-type Session = {state: 'guest' | 'member'} | {state: 'qa'; id: string};
-const readSession = (signal?: AbortSignal) => apiRequest<Session>('/atelier/session', {
-  auth: false, cache: 'no-store', retry: false, signal,
-});
+import { readSession, type Session } from './atelierSession';
 
 export default function DevAccess({login}: {login: boolean}) {
   const locale = 'ko';

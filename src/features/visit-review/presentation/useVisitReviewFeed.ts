@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Warmth } from '@/features/map/types';
-import { defaultVisitReviewRepository } from '../infrastructure/visitReviewRepository';
-import { listReviewWarmths } from '../application/visitReviewUseCases';
+import { visitReviews } from '../composition';
 
 export function useVisitReviewFeed(regionCode?: string) {
   const [data, setData] = useState<Warmth[] | null>(null);
@@ -16,7 +15,7 @@ export function useVisitReviewFeed(regionCode?: string) {
     setLoading(true);
     setError(null);
 
-    listReviewWarmths(defaultVisitReviewRepository, regionCode)
+    visitReviews.list(regionCode)
       .then((reviews) => {
         if (!cancelled) setData(reviews);
       })

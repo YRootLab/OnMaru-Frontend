@@ -1,3 +1,4 @@
+import { bindMockUser } from '../api/mockSession';
 import { create } from 'zustand';
 import { defaultMemberRepository, type MemberProfile } from '../api/memberApi';
 
@@ -77,3 +78,5 @@ export const useAuthSessionStore = create<AuthSessionState>((set, get) => ({
   clear: () => set({ user: null }),
   reset: () => set({ user: undefined, hasLoadedOnce: false }),
 }));
+
+bindMockUser(() => useAuthSessionStore.getState().user);

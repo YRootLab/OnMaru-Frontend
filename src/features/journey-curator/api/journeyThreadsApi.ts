@@ -1,4 +1,4 @@
-import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
+import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import type { CursorPage } from '@/lib/api/cursor';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;

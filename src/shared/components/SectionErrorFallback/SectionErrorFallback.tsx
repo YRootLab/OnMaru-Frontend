@@ -5,7 +5,6 @@ import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { surface } from '@/design-system/tokens';
 import { RefreshCwIcon, AlertCircleIcon, LoaderCircleIcon } from '@hugeicons/core-free-icons'
-import { OnmaruApiError } from '@/lib/api/errors';
 import { resolveSectionErrorState } from './sectionErrorFallbackModel';
 
 const FallbackContainer = styled.div<{ $compact?: boolean }>`
@@ -113,7 +112,7 @@ const RetryButton = styled.button`
 `;
 
 export interface SectionErrorFallbackProps {
-  error?: OnmaruApiError | unknown;
+  error?: unknown;
   title?: string;
   description?: string;
   requestId?: string | null;

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CheckInResponse, StampDef } from '../domain/models';
-import { executeStampCheckIn } from './stampCheckInController';
+import { checkInNotice, executeStampCheckIn } from './stampCheckInController';
 
 const awardOne: StampDef = {
   id: 'stamp_bukchon',
@@ -114,5 +114,16 @@ describe('stamp check-in controller', () => {
       claimCelebration: vi.fn(() => false),
     })).resolves.toEqual({ kind: 'recorded', response });
     expect(enqueueAwards).not.toHaveBeenCalled();
+  });
+});
+
+describe('check-in panel responses', () => {
+  it.each([
+    ['recorded', 'close'], ['awarded', 'close'], ['duplicate', 'duplicate'],
+    ['CHECK_IN_RATE_LIMITED', 'limit'], ['SERVICE_UNAVAILABLE', 'network'],
+    ['GEOLOCATION_TIMEOUT', 'location'], ['OUTSIDE_CHECK_IN_RADIUS', 'location'],
+    ['NOT_FOUND', undefined], ['login-required', undefined], [undefined, undefined],
+  ] as const)('maps %s to the existing response panel', (outcome, notice) => {
+    expect(checkInNotice(outcome)).toBe(notice);
   });
 });

@@ -1,5 +1,5 @@
-import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
-import { normalizeApiError } from '@/lib/api/errors';
+import { apiRequest, type ApiRequestOptions } from '@/shared/api';
+import { normalizeApiError } from '@/shared/api/errors';
 import type {
   CheckInResponse,
   StampBookResponse,

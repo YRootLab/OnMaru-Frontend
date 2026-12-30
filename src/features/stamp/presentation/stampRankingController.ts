@@ -1,4 +1,4 @@
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import { setStampRankingParticipation } from '../application/updateStampRanking';
 import type { StampRepository } from '../application/ports';
 import type {

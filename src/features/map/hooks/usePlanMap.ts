@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { create } from 'zustand';
 import { useEffect, useRef, useState } from 'react';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { appendWalk, type Stop, type Plan } from '../domain/walk';
 import { useMapStore } from './useMapStore';
 

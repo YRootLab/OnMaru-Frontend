@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { homeRepository } from '../api/homeApi';
 import { loadHanokSounds, selectHanokSounds } from './hanokSounds';
 
-vi.mock('@/lib/api/client', () => ({ apiRequest: vi.fn() }));
+vi.mock('@/shared/api', () => ({ apiRequest: vi.fn() }));
 afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 describe('홈 한옥 해설', () => {

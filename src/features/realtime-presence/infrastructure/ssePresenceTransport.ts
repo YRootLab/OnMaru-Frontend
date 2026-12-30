@@ -196,17 +196,20 @@ export function createSsePresenceTransport(
         eventSource = es;
 
         es.onopen = () => {
+          if (es !== eventSource) return;
           emitConnection('open');
         };
 
         es.addEventListener('snapshot', (e: MessageEvent) => {
+          if (es !== eventSource) return;
           const snapshot = parsePresenceSnapshot(e.data);
-          if (snapshot) {
+          if (snapshot?.roomId === roomId) {
             emitSnapshot(snapshot);
           }
         });
 
         es.addEventListener('warmth', (e: MessageEvent) => {
+          if (es !== eventSource) return;
           const events = parseWarmthEvent(e.data);
           if (events) {
             events.forEach((ev) => emitWarmth(ev));
@@ -214,6 +217,7 @@ export function createSsePresenceTransport(
         });
 
         es.onerror = () => {
+          if (es !== eventSource) return;
           // 브라우저의 자체 자동 재연결을 막기 위해 즉시 close
           cleanupEventSource();
           // 상태 머신에게 연결 종료를 전달해 백오프 재연결이 중복 없이 동작하도록 함

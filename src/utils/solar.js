@@ -8,7 +8,7 @@
 const RAD = Math.PI / 180;
 
 
-export const OBLIQUITY = 23.44;
+const OBLIQUITY = 23.44;
 
 export function getDayOfYear(date = new Date()) {
   const start = new Date(date.getFullYear(), 0, 0);
@@ -16,7 +16,7 @@ export function getDayOfYear(date = new Date()) {
 }
 
 
-export function getSolarDeclination(date = new Date()) {
+function getSolarDeclination(date = new Date()) {
   const n = getDayOfYear(date);
   return OBLIQUITY * Math.sin((360 / 365) * (n + 284) * RAD);
 }

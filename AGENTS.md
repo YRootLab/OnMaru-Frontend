@@ -8,6 +8,13 @@
 - Non-fetch business logic (mapping, decoding, classification) that more than one place needs belongs in `features/<feature>/services/*.ts`, not copy-pasted into a component.
 - Refactors that only relocate data-fetching/logic into a hook or service must not change the rendered output, animation, or styling of the component they're extracted from — verify with a type-check and a visual diff before considering the extraction done.
 
+## Clean code and review
+
+- Keep UI state, event bindings and markup for one interaction together. Pass intent, content and actions through named props. Keep domain decisions in named pure functions and isolate observers, analytics and subscriptions with lifecycle cleanup.
+- Keep each block at one level of abstraction. Extract by responsibility and change frequency. A line count alone never requires a split. Share code when the underlying policy and reasons to change match.
+- Use the feature entry points in [the architecture guide](docs/architecture/target-architecture.md). Keep server and client modules separate. Describe new boundaries, intentional exceptions and regression evidence in the PR.
+- Run `npm run check:architecture` before integration. Review baseline changes separately. Never regenerate a baseline just to make a failing change pass. Verify unused candidates against dynamic imports, routes, scripts and public consumers before deletion.
+
 ## Clean architecture boundaries
 
 - Organize new or migrated feature code as `features/<feature>/{domain,application,infrastructure,presentation}`. Migrate incrementally; do not require an all-at-once directory move.

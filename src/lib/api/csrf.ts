@@ -1,4 +1,4 @@
-export type CsrfToken = {
+type CsrfToken = {
   token: string;
   headerName: string;
 };

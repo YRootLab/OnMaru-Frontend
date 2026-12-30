@@ -1,5 +1,5 @@
-import { apiRequest, USE_MOCK, type ApiRequestOptions } from '@/lib/api/client';
-import { useAuthSessionStore } from '../store/useAuthSessionStore';
+import { USE_MOCK, apiRequest, type ApiRequestOptions } from '@/shared/api';
+import { readMockUser } from './mockSession';
 
 function isMockSession(): boolean {
   if (!USE_MOCK || process.env.NODE_ENV === 'production') return false;
@@ -11,7 +11,7 @@ function isMockSession(): boolean {
 }
 
 function buildMockProfile(
-  current?: { id?: string; displayName?: string; characterId?: string; backgroundId?: string; onboardingCompleted?: boolean } | null,
+  current: ReturnType<typeof readMockUser>,
   input?: UpdateProfileInput,
 ): MemberProfile {
   return {
@@ -78,13 +78,13 @@ export function createMemberRepository(request: RequestFn = apiRequest): MemberR
   return {
     async getMyProfile() {
       if (USE_MOCK || isMockSession()) {
-        return buildMockProfile(useAuthSessionStore.getState().user);
+        return buildMockProfile(readMockUser());
       }
       return parseMemberProfile(await request<MemberProfile>('/members/me', { method: 'GET', cache: 'no-store' }));
     },
     async updateMyProfile(input) {
       if (USE_MOCK || isMockSession()) {
-        return buildMockProfile(useAuthSessionStore.getState().user, input);
+        return buildMockProfile(readMockUser(), input);
       }
       return parseMemberProfile(await request<MemberProfile>('/members/me', { method: 'PATCH', body: input, csrf: true }));
     },

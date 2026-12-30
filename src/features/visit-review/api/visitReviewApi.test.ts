@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { normalizeApiError } from '@/shared/api/errors';
+import { fixtureVisitReviewRepository as legacyFixture } from './visitReviewApi';
+import { fixtureVisitReviewRepository as mapFixture } from '../infrastructure/visitReviewRepository';
 import { createVisitReviewRepository as createApiRepository } from './visitReviewApi';
 import { createVisitReviewRepository as createInfraRepository } from '../infrastructure/visitReviewRepository';
 
@@ -63,7 +66,7 @@ describe.each(implementations)('$name', ({ factory }) => {
   });
 
   it('adds an idempotency key when creating a review', async () => {
-    const calls: Array<{ path: string; options: any }> = [];
+    const calls: Array<{ path: string; options: unknown }> = [];
     const repository = factory((async (path: string, options: unknown) => {
       calls.push({ path, options });
       return { id: 'review-1' };
@@ -82,7 +85,7 @@ describe.each(implementations)('$name', ({ factory }) => {
   });
 
   it('posts external place review to /visit-reviews with place payload (Issue #643)', async () => {
-    const calls: Array<{ path: string; options: any }> = [];
+    const calls: Array<{ path: string; options: unknown }> = [];
     const repository = factory((async (path: string, options: unknown) => {
       calls.push({ path, options });
       return { id: 'review-ext-1', placeId: 'p-ext-18577297' };
@@ -121,4 +124,40 @@ describe.each(implementations)('$name', ({ factory }) => {
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
   });
+});
+
+it('keeps authors on the legacy fixture only', async () => {
+  const input = { scope: 'ALL' } as const;
+  const legacy = await legacyFixture.listReviews(input);
+  const map = await mapFixture.listReviews(input);
+  expect(legacy.items.map(item => item.author?.displayName)).toEqual(['고요한 마루 4821', '한옥 산책자']);
+  expect(map.items.map(item => item.author)).toEqual([undefined, undefined]);
+  expect((await legacyFixture.listReviewsByPlace('p-cafe-01')).items).toEqual([legacy.items[1]]);
+});
+
+it('preserves shared API errors and retries failed reads without caching the rejection', async () => {
+  const error = normalizeApiError(429, { code: 'RATE_LIMITED', requestId: 'request-1' });
+  const page = { items: [], nextCursor: null, hasMore: false };
+  const request = vi.fn().mockRejectedValueOnce(error).mockResolvedValue(page);
+  const repository = createApiRepository(request);
+  const read = () => repository.listReviews({ scope: 'MY', cursor: 'next' });
+  await expect(read()).rejects.toBe(error);
+  await expect(read()).resolves.toBe(page);
+  await expect(read()).resolves.toBe(page);
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('invalidates feed and place reads after deletion but keeps region counts cached', async () => {
+  const request = vi.fn().mockResolvedValue({ items: [] });
+  const repository = createApiRepository(request);
+  const read = () => Promise.all([
+    repository.listRegions(),
+    repository.listReviews({ scope: 'MY' }),
+    repository.listReviewsByPlace('p1'),
+  ]);
+  await read();
+  await repository.deleteReview('review-1');
+  await read();
+  expect(request).toHaveBeenNthCalledWith(4, '/visit-reviews/review-1', { method: 'DELETE', csrf: true });
+  expect(request.mock.calls.map(([path]) => path).slice(4)).toEqual(['/visit-reviews', '/places/p1/visit-reviews']);
 });

@@ -1,3 +1,4 @@
+import { stampBookModel } from './stampBookModel';
 import { describe, expect, it } from 'vitest';
 import fixtures from '../infrastructure/__fixtures__/stampContract.json';
 import type { CheckInResponse, StampBookResponse, StampCatalogResponse, StampRewardProgress } from '../domain/models';
@@ -19,6 +20,36 @@ describe('delivered stamp contract scenarios', () => {
     expect(result.stamps.filter((stamp) => stamp.collected)).toHaveLength(3);
     expect(Object.values(result.summary)).toEqual(expect.arrayContaining([3, 12, 2, 5, 25]));
     expect(mergeStampCatalog(catalog, null).stamps).toHaveLength(12);
+  });
+
+  it('keeps gift actions ahead of region and night prompts without changing catalog order', () => {
+    const collection = mergeStampCatalog(catalog, book);
+    const original = collection.stamps.map(stamp => stamp.id);
+    const locked = stampBookModel(collection, before);
+    expect(locked.giftLead).toBe('누적 29일 · 첫 선물까지 하루 ›');
+    expect(locked.giftRatio).toBeCloseTo(29 / 30);
+    expect(locked.goal.description).toContain('북촌과 은평');
+    expect(locked.condition.target).toBe('night');
+    expect(stampBookModel(collection, available).condition).toEqual({ target: 'gifts', label: '30일 선물 받기' });
+    const equipped = stampBookModel(collection, claimed);
+    expect(equipped.showApplied).toBe(true);
+    expect(equipped.condition.target).toBe('gifts');
+    expect(equipped.giftLead).toBe('누적 30일 · 다음 선물까지 60일 ›');
+    expect(collection.stamps.map(stamp => stamp.id)).toEqual(original);
+  });
+
+  it('uses the night award to offer other areas and keeps the guest tracker empty', () => {
+    const collection = mergeStampCatalog(catalog, book);
+    const guest = stampBookModel(mergeStampCatalog(catalog, null), null);
+    expect(guest.giftRatio).toBe(0);
+    expect(guest.showApplied).toBeUndefined();
+    const collected = collection.stamps.find(stamp => stamp.collected)!.collected;
+    const complete = stampBookModel({
+      ...collection,
+      stamps: collection.stamps.map(stamp => stamp.id === 'stamp_night_hanok' ? { ...stamp, collected } : stamp),
+    }, { ...claimed, rewards: [] });
+    expect(complete.condition.target).toBe('areas');
+    expect(complete.giftRatio).toBe(1);
   });
 
   it('uses the created and duplicate summaries and keeps every awarded code', () => {

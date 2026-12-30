@@ -18,13 +18,20 @@ export function useKakaoSdkLoad({
 }: UseKakaoSdkLoadOptions) {
   const [sdkAttempt, setSdkAttempt] = useState(0);
   const [mapLoadError, setMapLoadError] = useState<MapLoadError | null>(null);
-  const invalidAttemptsRef = useRef(new Set<number>());
+  const invalidThrough = useRef(-1);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useEffect(() => {
     if (map || mapLoadError) return;
     const attempt = sdkAttempt;
     const timeoutId = window.setTimeout(() => {
-      invalidAttemptsRef.current.add(attempt);
+      if (attempt <= invalidThrough.current) return;
+      invalidThrough.current = attempt;
       resetMapInitialization();
       if (attempt === 0) {
         setSdkAttempt(1);
@@ -39,13 +46,14 @@ export function useKakaoSdkLoad({
 
   const handleSdkLoad = useCallback(() => {
     const attempt = sdkAttempt;
-    if (invalidAttemptsRef.current.has(attempt)) return;
+    if (!mounted.current || attempt <= invalidThrough.current) return;
     setMapLoadError(null);
     initMap();
   }, [initMap, sdkAttempt]);
 
   const handleSdkError = useCallback(() => {
-    invalidAttemptsRef.current.add(sdkAttempt);
+    if (!mounted.current || sdkAttempt <= invalidThrough.current) return;
+    invalidThrough.current = sdkAttempt;
     resetMapInitialization();
     if (sdkAttempt === 0) {
       setMapLoadError(null);
@@ -56,7 +64,8 @@ export function useKakaoSdkLoad({
   }, [resetMapInitialization, sdkAttempt]);
 
   const retryMapLoad = useCallback(() => {
-    invalidAttemptsRef.current.add(sdkAttempt);
+    if (!mounted.current || sdkAttempt < invalidThrough.current) return;
+    invalidThrough.current = sdkAttempt;
     resetMapInitialization();
     setMapLoadError(null);
     setSdkAttempt((attempt) => attempt + 1);

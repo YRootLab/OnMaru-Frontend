@@ -1,4 +1,4 @@
-import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
+import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import type { ConversationRepository } from '../application/conversationRepository';
 import type {
   ConversationSnapshot,

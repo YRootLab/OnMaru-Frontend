@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { normalizeInfoCategory } from '@/features/map/domain/infoCategory';
 import type {
   InfoPlacePage,

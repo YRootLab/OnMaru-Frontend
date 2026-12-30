@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { VisitReviewRepository } from '../api/visitReviewApi';
+import type { VisitReviewRepository } from './ports';
 import {
   createVisitReviewWarmth,
   listPlaceReviewWarmths,
