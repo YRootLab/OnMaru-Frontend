@@ -5,6 +5,7 @@
 
 
 import React, { useState, useMemo } from 'react';
+import { SignupCounts } from './SignupCounts';
 import { meok, palette } from '@/design-system/tokens';
 import {
   DataTable,
@@ -410,6 +411,7 @@ export default function AdminUsersPage() {
         </div>
       )}
 
+      <SignupCounts />
       {/* Filter Toolbar */}
       <div
         style={{

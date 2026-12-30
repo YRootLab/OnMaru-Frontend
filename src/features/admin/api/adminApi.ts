@@ -362,7 +362,7 @@ export async function getUsers(query: UsersQuery = {}): Promise<CursorPageRespon
     id: u.id,
     email: u.email || '',
     providerLabel: u.providers?.split(',').map((key: string) => ({
-      KAKAO: '카카오', GOOGLE: '구글', ONMARU_QA: '테스트', LOCAL: '일반', EMAIL: '일반',
+      KAKAO: '카카오', NAVER: '네이버', APPLE: '애플', GOOGLE: '구글', ONMARU_QA: '테스트', LOCAL: '일반', EMAIL: '일반',
     } as Record<string, string>)[key] ?? '기타').join(' · ') || '연결 정보 없음',
     nickname: u.nickname || `회원_${String(u.id).slice(0, 6)}`,
     role: (u.role as AdminRole) || 'USER',
