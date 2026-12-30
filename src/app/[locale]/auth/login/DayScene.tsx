@@ -10,7 +10,7 @@ const moments = [
     title: '오늘은 어느 골목으로 갈까요?',
     copy: '원하는 분위기를 말하면 온이가 어울리는 한옥과 산책길을 찾아줘요.',
     image: '/images/stamps/cover.png',
-    alt: '산책길 예시',
+    alt: '산책길',
   },
   {
     time: '14:00',
@@ -26,7 +26,7 @@ const moments = [
     title: '오늘 걸은 길을 한 장의 그림으로',
     copy: '여행 플래너에 저장한 일정으로 나만의 AI 그림일기를 만들어 보세요.',
     image: '/images/stamps/night-hanok-hero.png',
-    alt: '그림일기 예시',
+    alt: '그림일기',
   },
 ];
 
@@ -83,7 +83,6 @@ export default function DayScene() {
           <div
             className={s.track}
             aria-hidden="true"
-            data-night={index === 2}
             style={{ left: index === 1 ? '50%' : '16.666%', width: index === 2 ? '66.666%' : '33.333%' }}
           >
             <i

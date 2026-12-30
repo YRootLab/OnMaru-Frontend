@@ -487,9 +487,6 @@
   transform-origin: left;
   animation: fillTrack linear both;
 }
-.track[data-night='true'] i {
-  transform-origin: right;
-}
 @keyframes fillTrack {
   from {
     transform: scaleX(var(--from));
