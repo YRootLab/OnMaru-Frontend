@@ -10,7 +10,7 @@ it('passes the backend polling needState through the HTTP repository to its prop
   resetConversationCache();
   const needState = { where: ['kr-11'], what: ['concept:hanok'] } satisfies components['schemas']['NeedState'];
   const pollResponse = {
-    schemaVersion: '1.3',
+    schemaVersion: '1.3', eventsUrl: null,
     explorationId: 'existing-exploration',
     stateVersion: 2,
     board: null,
