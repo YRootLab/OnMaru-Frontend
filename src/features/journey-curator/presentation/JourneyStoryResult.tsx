@@ -899,7 +899,6 @@ function PlaceChapter({
   onOpen,
   curated,
   reviews,
-  curating,
   stampEligible,
 }: {
   place: PlaceResource;
@@ -909,7 +908,6 @@ function PlaceChapter({
   onOpen?: () => void;
   curated?: CurationPlace;
   reviews?: CurationReview[];
-  curating?: boolean;
   stampEligible?: boolean;
 }) {
   const reduce = useReducedMotion();
@@ -994,9 +992,6 @@ function PlaceChapter({
           </Meta>
           {place.address && <Address>{place.address}</Address>}
         </motion.div>
-        {curating && !curated && !reason && (
-          <PendingRecommendation>추천 이유를 정리하고 있어요</PendingRecommendation>
-        )}
         {(curated?.tasteTitle || curated?.whyForYou || reason || curated?.highlight || curated?.bestFor) && (
           <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
             {curated?.tasteTitle ? (
@@ -1177,7 +1172,11 @@ function PlaceChapter({
   );
 }
 
-export default function JourneyStoryResult({
+export default function JourneyStoryResult(props: Parameters<typeof JourneyResultRun>[0]) {
+  return <JourneyResultRun key={JSON.stringify([props.explorationId, props.runId, props.query])} {...props} />;
+}
+
+function JourneyResultRun({
   lead,
   places,
   reasonByPlace,
@@ -1201,27 +1200,9 @@ export default function JourneyStoryResult({
   const [leadDone, setLeadDone] = useState(!lead || Boolean(reduce));
   const [curation, setCuration] = useState<JourneyCuration | null>(null);
   const [curating, setCurating] = useState(Boolean(explorationId && runId));
-  const [visibleCount, setVisibleCount] = useState(reduce ? places.length : 0);
+  const [revealed, setRevealed] = useState(0);
   const { items: eligibility } = useStampEligibilityBatch(places.map(({ ref }) => ref.id));
   const eligiblePlaceIds = new Set(eligibility.filter((item) => item.eligible).map((item) => item.placeId));
-
-  useEffect(() => {
-    if (reduce || !leadDone) {
-      setVisibleCount(reduce ? places.length : 0);
-      return;
-    }
-    setVisibleCount(1);
-    const timer = window.setInterval(() => {
-      setVisibleCount((count) => {
-        if (count >= places.length) {
-          window.clearInterval(timer);
-          return count;
-        }
-        return count + 1;
-      });
-    }, 520);
-    return () => window.clearInterval(timer);
-  }, [reduce, leadDone, places.length, explorationId, runId]);
 
   useEffect(() => {
     if (!explorationId || !runId) {
@@ -1231,7 +1212,7 @@ export default function JourneyStoryResult({
     setCurating(true);
     const release = markCurationBusy();
     const stop = streamJourneyCuration(explorationId, runId, query ?? null, ({ curation: next, done }) => {
-      setCuration(next.places.length || next.intro ? next : done ? null : next);
+      setCuration(next);
       if (done) {
         setCurating(false);
         release();
@@ -1252,6 +1233,16 @@ export default function JourneyStoryResult({
     index,
     curated: byPlace.get(place.ref.id),
   }));
+  // 원본 추천 순서를 유지한다. 종료 시 누락된 설명은 기본 장소 정보로 대체한다.
+  const missing = rows.findIndex(row => !row.curated);
+  const ready = curating && missing >= 0 ? missing : rows.length;
+  const visibleCount = reduce ? ready : Math.min(ready, revealed);
+  useEffect(() => {
+    if (!leadDone || reduce || revealed >= ready) return;
+    const timer = window.setTimeout(() => setRevealed(n => n + 1), revealed ? 420 : 0);
+    return () => window.clearTimeout(timer);
+  }, [leadDone, reduce, ready, revealed]);
+
   const showCompare = Boolean(
     curation?.generated && rows.some((r) => r.curated?.tasteTitle),
   );
@@ -1286,13 +1277,17 @@ export default function JourneyStoryResult({
               onOpen={onOpenPlace}
               curated={curated}
               reviews={curation?.reviews?.[place.ref.id]}
-              curating={curating}
               stampEligible={eligiblePlaceIds.has(place.ref.id)}
             />
           ))}
         </PlaceSteps>
       )}
-      {leadDone && visibleCount >= rows.length && showCompare && (
+      {leadDone && curating && ready < rows.length && visibleCount === ready && (
+        <PendingRecommendation role="status">
+          {ready === 0 ? "첫 번째 장소를 소개할게요" : "다음 장소를 준비하고 있어요"}
+        </PendingRecommendation>
+      )}
+      {leadDone && !curating && visibleCount >= rows.length && showCompare && (
         <Compare
           aria-label="추천 장소 한눈에 비교"
           initial={reduce ? false : { opacity: 0, y: 16 }}

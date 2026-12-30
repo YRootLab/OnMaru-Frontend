@@ -102,10 +102,18 @@ export function streamJourneyCuration(
   const state: JourneyCuration = emptyCuration();
   let closed = false;
   let source: EventSource | null = null;
-  const emit = (finished: boolean) => {
+  let hasOverview = false;
+  let hasReviews = false;
+  const emit = (finished: boolean, cacheable = false) => {
     if (closed) return;
     const snapshot: JourneyCuration = { ...state, places: [...state.places].sort((a, b) => a.rank - b.rank) };
-    if (finished && snapshot.generated) streamed.set(key, snapshot);
+    // 구버전 프록시가 후기를 마지막에 보내도 이미 읽는 장소에 뒤늦게 끼워 넣지 않는다.
+    if (!finished) {
+      if (!hasOverview || !hasReviews) snapshot.places = [];
+      const gap = snapshot.places.findIndex((place, index) => place.rank !== index + 1);
+      if (gap >= 0) snapshot.places = snapshot.places.slice(0, gap);
+    }
+    if (cacheable && snapshot.generated) streamed.set(key, snapshot);
     onUpdate({ curation: snapshot, done: finished });
   };
   const close = () => { closed = true; source?.close(); };
@@ -131,7 +139,7 @@ export function streamJourneyCuration(
   }
   source.addEventListener('overview', (event) => {
     const data = parse(event);
-    if (data) { state.intro = data.intro ?? ''; state.closing = data.closing ?? ''; emit(false); }
+    if (data) { hasOverview = true; state.intro = data.intro ?? ''; state.closing = data.closing ?? ''; emit(false); }
   });
   source.addEventListener('place', (event) => {
     const place = parse(event) as CurationPlace | null;
@@ -142,13 +150,13 @@ export function streamJourneyCuration(
   });
   source.addEventListener('reviews', (event) => {
     const data = parse(event);
-    if (data) { state.reviews = data; emit(false); }
+    if (data) { hasReviews = true; state.reviews = data; emit(false); }
   });
   source.addEventListener('done', (event) => {
     const data = parse(event);
     state.generated = Boolean(data?.generated) || state.places.length > 0;
     source?.close();
-    emit(true);
+    emit(true, true);
     closed = true;
   });
   source.addEventListener('error', () => {

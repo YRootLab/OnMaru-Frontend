@@ -442,7 +442,7 @@ describe("JourneyChatInterface", () => {
   });
 
   describe("place card fields", () => {
-    const renderWithBoard = (resources: unknown[]) =>
+    const renderWithBoard = (resources: unknown[], runId: string | null = null) =>
       renderToStaticMarkup(
         <JourneyChatInterface
           explorations={[]}
@@ -453,7 +453,7 @@ describe("JourneyChatInterface", () => {
                 turnId: "turn-1",
                 query: "서울 궁궐 추천해줘",
                 createdAt: "2026-11-26T00:00:00Z",
-                runId: "run-1",
+                runId,
                 response: {
                   status: "COMPLETED",
                   outcome: "INITIAL_BOARD",
@@ -504,6 +504,12 @@ describe("JourneyChatInterface", () => {
     it("hides the region item when no RegionResource title is available", () => {
       const markup = renderWithBoard([place()]);
       expect(markup).not.toContain("kr-11");
+    });
+
+    it("holds incomplete chapters when the turn has a curation stream", () => {
+      const markup = renderWithBoard([place({ address: "서울 종로구 사직로 161" })], "run-1");
+      expect(markup).toContain("첫 번째 장소를 소개할게요");
+      expect(markup).not.toContain("서울 종로구 사직로 161");
     });
 
     it("shows the address when the place has one", () => {
@@ -559,7 +565,7 @@ describe("JourneyChatInterface", () => {
       turnId: "turn-1",
       query: "서울 궁궐 추천해줘",
       createdAt: "2026-11-26T00:00:00Z",
-      runId: "run-1",
+      runId: null,
       response: {
         status: "COMPLETED",
         outcome: "INITIAL_BOARD",
