@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import JourneyChatInterface from './JourneyChatInterface';
 import { useJourneyConversation } from './hooks/useJourneyConversation';
 import { useJourneyCredits } from './hooks/useJourneyCredits';
@@ -20,8 +21,9 @@ function readInitialQuery(): string | null {
 
 export default function JourneyChatPage() {
   const [selectedExplorationId, setSelectedExplorationId] = useState<string | null>(null);
-  const conversation = useJourneyConversation(selectedExplorationId);
-  const credits = useJourneyCredits();
+  const memberId = useAuthSessionStore(state => state.user?.id);
+  const conversation = useJourneyConversation(memberId ? selectedExplorationId : null, conversationHttpRepository, Boolean(memberId));
+  const credits = useJourneyCredits(Boolean(memberId));
   const lastTurn = conversation.turns[conversation.turns.length - 1];
   useEffect(() => {
     if (lastTurn && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(lastTurn.response.status)) void credits.refresh();
@@ -74,7 +76,11 @@ export default function JourneyChatPage() {
     }
   }, [conversation]);
 
+  const previousActiveId = useRef<string | null>(null);
   useEffect(() => {
+    // 새 대화나 뒤로가기로 URL만 먼저 바뀐 경우 이전 대화 ID를 다시 쓰지 않는다.
+    if (previousActiveId.current === conversation.activeExplorationId) return;
+    previousActiveId.current = conversation.activeExplorationId;
     if (!conversation.activeExplorationId || conversation.activeExplorationId === selectedExplorationId) return;
     const url = new URL(window.location.href);
     url.searchParams.set('exploration', conversation.activeExplorationId);
@@ -123,12 +129,14 @@ export default function JourneyChatPage() {
       loadingOlder={conversation.loadingOlder}
       hasOlderTurns={conversation.hasOlderTurns}
       error={conversation.error}
+      historyFailed={conversation.historyFailed}
+      onRetryHistory={conversation.refreshSidebar}
       onSelectConversation={selectConversation}
       onDeleteConversation={deleteConversation}
       onLoadOlder={() => void conversation.loadOlderTurns()}
       onSend={async (query, clarificationAnswer) => {
-        if (conversation.activeExplorationId) await conversation.sendTurn(query, clarificationAnswer);
-        else await conversation.startConversation(query);
+        if (conversation.activeExplorationId) return conversation.sendTurn(query, clarificationAnswer);
+        return Boolean(await conversation.startConversation(query));
       }}
       onCancel={() => conversation.cancelRun()}
       onReaction={reportReaction}

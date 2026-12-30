@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, useId, useRef, useState } from "react";
+import JourneySnow from "./JourneySnow";
+import { FormEvent, useEffect, useId, useRef, useState } from "react";
+import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -11,7 +13,8 @@ import {
   ThumbsUpIcon,
 } from "@hugeicons/core-free-icons";
 import { surface } from "@/design-system/tokens";
-import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
+import { useAuthSessionStore } from "@/features/auth/store/useAuthSessionStore";
+import { useBookmarkSync } from "@/features/map/hooks/useBookmarkStore";
 import type {
   ExplorationSummary,
   ExplorationTurn,
@@ -31,11 +34,10 @@ import {
   getClarificationCopy,
   getErrorCopy,
   getNoResultsCopy,
-  getPreparingCopy,
 } from "../domain/journeyStepCopy";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
 import HanokMarketScene from "./HanokMarketScene";
-import JourneyStoryResult, { shortLocation } from "./JourneyStoryResult";
+import JourneyStoryResult from "./JourneyStoryResult";
 
 export type ClarificationAnswer = {
   clarificationId: string;
@@ -56,6 +58,8 @@ type Props = {
   loading: boolean;
   loadingOlder: boolean;
   hasOlderTurns: boolean;
+  historyFailed?: boolean;
+  onRetryHistory?: () => Promise<void>;
   error: string | null;
   onSelectConversation: (explorationId: string | null) => void;
   onDeleteConversation?: (explorationId: string) => void;
@@ -63,7 +67,7 @@ type Props = {
   onSend: (
     query: string,
     clarificationAnswer?: ClarificationAnswer,
-  ) => Promise<void>;
+  ) => Promise<void | boolean>;
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
@@ -84,7 +88,10 @@ type Props = {
 const Page = styled.main`
   min-height: 100dvh;
   padding: 68px 20px 24px;
-  background: #f8f8f7;
+  background-color: #f8f8f7;
+  background-image: linear-gradient(to bottom, transparent, #f8f8f7), linear-gradient(115deg, #e7fbf3, #fffbea 42%, #f5edff);
+  background-size: 100% 330px;
+  background-repeat: no-repeat;
   color: #202124;
 
   [data-theme="dark"] & {
@@ -93,7 +100,8 @@ const Page = styled.main`
   }
 
   @media (max-width: 720px) {
-    padding: 68px 0 0;
+    min-height: 0;
+    padding: 0 0 calc(76px + env(safe-area-inset-bottom));
   }
 `;
 
@@ -119,13 +127,19 @@ const Layout = styled.div`
   @media (max-width: 720px) {
     width: 100%;
     grid-template-columns: 1fr;
-    min-height: calc(100dvh - 68px);
+    min-height: max(320px, calc(100dvh - 158px - env(safe-area-inset-bottom)));
+    grid-template-rows: auto 1fr;
+    & > aside[data-empty="true"] { display: none; }
+    & > section { grid-row: 2; }
+    & [data-drawer] { display: flex; align-items: center; gap: 8px; }
+    & [data-drawer] > [role="status"] { padding: 0; white-space: nowrap; }
+    & [data-drawer] > [role="status"] button { display: inline !important; margin: 0 0 0 8px !important; }
     border-radius: 0;
     border-inline: 0;
   }
 `;
 
-/** 데스크톱: 얇은 레일 + 호버/클릭 시 미끄러져 나오는 대화 목록 패널. 모바일: 가로 목록. */
+/** 데스크톱: 얇은 레일 + 클릭 시 미끄러져 나오는 대화 목록 패널. 모바일: 가로 목록. */
 const Sidebar = styled.aside`
   position: relative;
   z-index: 5;
@@ -137,6 +151,10 @@ const Sidebar = styled.aside`
   background: #ffffff;
 
   @media (min-width: 721px) {
+    position: sticky;
+    align-self: start;
+    top: 68px;
+    height: calc(100dvh - 92px);
     & > [data-drawer] {
       position: absolute;
       top: 0;
@@ -154,12 +172,12 @@ const Sidebar = styled.aside`
       transform: translateX(-10px);
       pointer-events: none;
       transition:
+        visibility 220ms,
         opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
         transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    &[data-open="true"] > [data-drawer],
-    &:hover > [data-drawer],
-    &:focus-within > [data-drawer] {
+    &[data-open="false"] > [data-drawer] { visibility: hidden; }
+    &[data-open="true"] > [data-drawer] {
       opacity: 1;
       transform: none;
       pointer-events: auto;
@@ -221,15 +239,15 @@ const Rail = styled.div`
   }
   button:hover {
     background: #fff1e8;
-    border-color: rgba(255, 85, 0, 0.35);
+    border-color: rgba(255, 138, 61, 0.35);
   }
   button[data-primary] {
-    background: #ff5500;
-    border-color: #ff5500;
-    color: #fff;
+    background: #ff8a3d;
+    border-color: #ff8a3d;
+    color: #252322;
   }
   button[data-primary]:hover {
-    background: #e64c00;
+    background: #ff9a57;
   }
   .count {
     font-size: 13px;
@@ -255,40 +273,23 @@ const DrawerHeading = styled.p`
   }
 `;
 
+const EmptyHistory = styled.p`
+  margin: 18px 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #595754;
+  [data-theme="dark"] & { color: #ccc; }
+`;
+
 const NewChatButton = styled.button`
-  margin: 12px 12px 6px;
-  padding: 8px 12px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 0;
+  display: none;
+  border: 1px solid #dedad5;
+  background: transparent;
+  color: inherit;
   border-radius: 10px;
-  background: #ff5500;
-  color: #fff;
   font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.1s ease;
-
-  &:hover {
-    background: #e64c00;
-  }
-  &:active {
-    transform: scale(0.98);
-  }
-
-  [data-theme="dark"] & {
-    background: #ff6a10;
-    &:hover {
-      background: #ff8840;
-    }
-  }
-
+  @media (max-width: 720px) { display: block; }
   @media (max-width: 720px) {
     margin: 0;
     height: 34px;
@@ -485,10 +486,14 @@ const ConversationMeta = styled.span`
 
 const Chat = styled.section`
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
   min-width: 0;
   min-height: 0;
-  background: #fff;
+  background:
+    radial-gradient(ellipse 65% 420px at 0 0, #e2faf1, transparent),
+    radial-gradient(ellipse 62% 390px at 96% 0, #f1e9ff, transparent),
+    radial-gradient(ellipse 60% 380px at 40% 70px, #fff9dd, transparent),
+    #fff;
   border-radius: 0 24px 24px 0;
   overflow: clip;
 
@@ -503,22 +508,6 @@ const Chat = styled.section`
 
 const ChatHeader = styled.header`
   padding: 16px 24px 14px;
-  border-bottom: 1px solid #ededeb;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 85, 0, 0.03) 0%,
-    transparent 100%
-  );
-
-  [data-theme="dark"] & {
-    border-color: rgba(255, 255, 255, 0.08);
-    background: linear-gradient(
-      180deg,
-      rgba(255, 106, 16, 0.06) 0%,
-      transparent 100%
-    );
-  }
-
   @media (max-width: 720px) {
     padding: 14px 16px 12px;
   }
@@ -550,7 +539,7 @@ const Subtitle = styled.p`
 
 const Transcript = styled.div`
   min-height: 0;
-  overflow-y: auto;
+  [data-current-question] { scroll-margin-top: 90px; }
   padding: 20px 20px;
 
   @media (max-width: 720px) {
@@ -592,37 +581,79 @@ const MessageGroup = styled.article<{ $user?: boolean }>`
 
 const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
+  box-shadow: 0 1px 3px #22213608, inset 0 0 0 1px #33304616;
   padding: 10px 15px;
   border-radius: ${({ $user }) => ($user ? "18px 18px 4px 18px" : "18px 18px 18px 4px")};
-  background: ${({ $user }) => ($user ? "#FF5500" : "#f1f1ef")};
-  color: ${({ $user }) => ($user ? "#fff" : "#242424")};
+  background: ${({ $user }) => ($user ? "rgba(255,255,255,.88)" : "#f1f1ef")};
+  color: ${({ $user }) => ($user ? "#242329" : "#242424")};
   font-size: 15px;
   line-height: 1.65;
   white-space: pre-wrap;
 
   [data-theme="dark"] & {
-    background: ${({ $user }) => ($user ? "#CC4300" : surface.dark.card)};
+    background: ${({ $user }) => ($user ? "#36363e" : surface.dark.card)};
     color: ${({ $user }) => ($user ? "#fff" : "#f5f5f5")};
+  }
+`;
+
+const Trail = styled.svg`
+  width: 112px;
+  color: #ff8a3d;
+  fill: #ff8a3d;
+  @media (prefers-reduced-motion: no-preference) {
+    g > g { animation: paw-print 3.6s ease-out infinite both; }
+    @keyframes paw-print {
+      0%, 85%, 100% { opacity: 0; transform: scale(.65); }
+      5% { opacity: 1; transform: scale(1.12); }
+      10%, 42% { opacity: 1; transform: scale(1); }
+    }
   }
 `;
 
 const SearchingCard = styled.div`
   display: grid;
-  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
   align-items: center;
   gap: 24px;
   width: min(660px, 100%);
   padding: 4px 12px 4px 0;
 
+  &[data-finished="false"] {
+    align-items: start;
+    margin: clamp(20px, 7vh, 76px) auto 32px;
+    width: min(680px, 100%);
+    padding-inline: 0;
+    .scene {
+      border: none;
+      border-radius: 50% 50% 18px 18px / 70% 70% 18px 18px;
+      box-shadow: 0 12px 24px -16px #62462c50;
+    }
+    @media (max-width: 560px) {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      gap: 18px;
+      .scene { width: min(232px, 82%); aspect-ratio: 3 / 2; }
+      .status { justify-items: center; text-align: center; }
+    }
+  }
   .scene {
     min-width: 0;
-    border: 1px solid #e4e9e6;
+    border: 1px solid #0000000a;
     border-radius: 15px;
     overflow: hidden;
   }
+  &[data-finished="true"] {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    .scene { aspect-ratio: 1; }
+    .scene > div { height: 100%; }
+    && .scene .oni { width: 36px; height: 48px; left: calc(50% - 18px); }
+  }
   .status {
     display: grid;
-    gap: 16px;
+    gap: 6px;
     min-width: 0;
   }
 
@@ -633,9 +664,12 @@ const SearchingCard = styled.div`
   }
 
   @media (max-width: 560px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(88px, 31%) minmax(0, 1fr);
     gap: 14px;
-    width: min(370px, 100%);
+    width: 100%;
+    .scene { aspect-ratio: 1; }
+    .scene > div { height: 100%; }
+
     padding: 0;
     .status {
       padding: 0 4px;
@@ -645,9 +679,10 @@ const SearchingCard = styled.div`
 
 const SearchingHint = styled.p`
   margin: 0;
-  color: #6b6b70;
+  color: #57545d;
   font-size: 14px;
   line-height: 1.55;
+  [data-theme="dark"] & { color: #ffb58c; }
 `;
 
 const SearchingTitle = styled.p`
@@ -659,16 +694,12 @@ const SearchingTitle = styled.p`
   font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
-  .live {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #c4572a;
-  }
+  word-break: keep-all;
+  [data-theme="dark"] & { color: #fafafa; }
 `;
 
 const SearchingTimelineArea = styled.div`
-  padding: 4px 6px 0;
+  padding: 0;
 `;
 
 const ResponseContainer = styled.div`
@@ -850,11 +881,11 @@ const QuickCircleButton = styled.button`
   &:hover {
     transform: scale(1.08);
     background: #fff;
-    color: #ff5500;
+    color: #ff8a3d;
   }
 
   &.saved {
-    background: #ff5500;
+    background: #ff8a3d;
     color: #fff;
   }
 
@@ -865,11 +896,11 @@ const QuickCircleButton = styled.button`
 
     &:hover {
       background: ${surface.dark.elevated};
-      color: #ff6a10;
+      color: #ff8a3d;
     }
 
     &.saved {
-      background: #ff6a10;
+      background: #ff8a3d;
       color: #fff;
     }
   }
@@ -940,22 +971,11 @@ const ReferenceLinks = styled.nav`
   }
 `;
 
-const NarrativeBubble = styled.div`
-  width: 100%;
-  box-sizing: border-box;
-  padding: 16px 18px;
-  border-radius: 18px 18px 18px 4px;
-  background: #fff;
-  border: 1px solid #ededeb;
-  color: #242424;
+const AnswerFooter = styled.footer`
+  width: fit-content;
+  max-width: 100%;
   font-size: 15px;
-  line-height: 1.7;
-
-  [data-theme="dark"] & {
-    background: ${surface.dark.surface};
-    border-color: rgba(255, 255, 255, 0.08);
-    color: #f5f5f5;
-  }
+  line-height: 1.6;
 `;
 
 const NarrativeText = styled.div`
@@ -963,16 +983,12 @@ const NarrativeText = styled.div`
 `;
 
 const ActionRow = styled.div`
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid #f0f0ee;
-
-  [data-theme="dark"] & {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
+  gap: 4px;
+  color: #55555a;
+  font-size: 14px;
+  [data-theme="dark"] & { color: #dadada; }
 `;
 
 const ActionIconButton = styled.button<{ $active?: boolean }>`
@@ -982,9 +998,9 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid ${({ $active }) => ($active ? "#FF5500" : "transparent")};
+  border: 1px solid ${({ $active }) => ($active ? "#ff8a3d" : "transparent")};
   background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
-  color: ${({ $active }) => ($active ? "#FF5500" : "#737373")};
+  color: ${({ $active }) => ($active ? "#ff8a3d" : "#737373")};
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
@@ -995,9 +1011,9 @@ const ActionIconButton = styled.button<{ $active?: boolean }>`
   }
 
   [data-theme="dark"] & {
-    border-color: ${({ $active }) => ($active ? "#FF6A10" : "transparent")};
+    border-color: ${({ $active }) => ($active ? "#ff8a3d" : "transparent")};
     background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "transparent")};
-    color: ${({ $active }) => ($active ? "#FF6A10" : "rgba(216, 229, 255, 0.6)")};
+    color: ${({ $active }) => ($active ? "#ff8a3d" : "rgba(216, 229, 255, 0.6)")};
 
     &:hover {
       background: ${({ $active }) => ($active ? "rgba(255, 106, 16, 0.16)" : "rgba(255, 255, 255, 0.08)")};
@@ -1037,8 +1053,13 @@ const Source = styled.p`
 
 const Empty = styled.div`
   max-width: 460px;
-  margin: 16px auto;
-  padding: 24px 20px;
+  margin: 0 auto;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 18px 8px;
+  word-break: keep-all;
+  text-wrap: balance;
+  [data-theme="dark"] & p { color: #bfc3ca; }
   color: #5f5f5f;
   text-align: center;
   display: flex;
@@ -1071,23 +1092,12 @@ const Empty = styled.div`
 `;
 
 const EmptyIcon = styled.div`
-  width: 52px;
-  height: 52px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #fff1e8 0%, #ffd9c0 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-
-  [data-theme="dark"] & {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 106, 16, 0.2) 0%,
-      rgba(255, 136, 64, 0.1) 100%
-    );
-  }
+  width: clamp(160px, 20vw, 184px);
+  margin-bottom: 18px;
+  border-radius: 60px 60px 14px 14px;
+  overflow: hidden;
+  && .oni { width: 40%; height: auto; aspect-ratio: 3 / 4; left: 30%; }
+  @media (max-height: 700px) { width: 124px; margin-bottom: 10px; }
 `;
 
 const SuggestionRow = styled.div`
@@ -1099,16 +1109,17 @@ const SuggestionRow = styled.div`
 `;
 
 const Suggestion = styled.button`
-  padding: 7px 13px;
-  border: 1px solid #ffd9c0;
+  padding: 10px 15px;
+  min-height: 42px;
+  border: 1px solid #ece6df;
   border-radius: 999px;
-  background: #fff9f6;
-  color: #cc4300;
+  background: #fffcf8;
+  color: #463328;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 150ms, transform 150ms;
 
   &:hover {
     background: #fff1e8;
@@ -1144,6 +1155,10 @@ const DEFAULT_SUGGESTED_KEYWORDS = [
 ];
 
 const ComposerArea = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  @media (max-width: 720px) { bottom: calc(76px + env(safe-area-inset-bottom)); }
   display: flex;
   flex-direction: column;
   border-top: 1px solid #ededeb;
@@ -1162,15 +1177,32 @@ const ComposerArea = styled.div`
 `;
 
 const ComposerError = styled.p`
-  margin: 0;
-  padding: 12px 16px;
-  border: 1px solid #f3c7b3;
-  border-radius: 14px;
-  background: #fff5f0;
-  color: #8a2f12;
-  font-size: 15px;
-  line-height: 1.55;
+  margin: 0 12px;
+  color: #a63813;
+  font-size: 14px;
+  line-height: 1.5;
   word-break: keep-all;
+  [data-theme="dark"] & { color: #ffb898; }
+`;
+
+const LoginAction = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 24px;
+  background: #fee500;
+  color: #191919;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover { background: #f5dc00; }
+  &:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+  @media(max-width: 420px) { padding: 0 10px; font-size: 13px; }
 `;
 
 const ComposerInner = styled.div`
@@ -1182,7 +1214,8 @@ const ComposerInner = styled.div`
   min-width: 0;
 `;
 const CreditNotice = styled.span<{ $exhausted: boolean }>`
-  color: ${({ $exhausted }) => ($exhausted ? "#b42318" : "inherit")};
+  [data-theme="dark"] & { color: ${({ $exhausted }) => ($exhausted ? "#ffce9f" : "inherit")}; }
+  color: ${({ $exhausted }) => ($exhausted ? "#494751" : "inherit")};
   font-weight: ${({ $exhausted }) => ($exhausted ? 600 : 500)};
 `;
 
@@ -1191,6 +1224,7 @@ const QuickChipsRow = styled.div`
   gap: 8px;
   overflow-x: auto;
   padding: 2px 2px 4px;
+  margin-bottom: 12px;
   scrollbar-width: none;
   min-width: 0;
 
@@ -1201,6 +1235,13 @@ const QuickChipsRow = styled.div`
 
 // 입력창 위 추천 칩 행: 가로 스크롤바가 숨겨져 데스크톱에서 넘길 수 없으므로
 // 줄바꿈으로 모든 칩이 항상 보이게 한다.
+const DraftHint = styled.span`
+  font-size: 13px;
+  line-height: 36px;
+  color: #62656c;
+  [data-theme="dark"] & { color: #bfc3ca; }
+`;
+
 const ComposerChipsRow = styled(QuickChipsRow)`
   flex-wrap: wrap;
   overflow: visible;
@@ -1262,171 +1303,30 @@ const QuickChipButton = styled.button`
   }
 `;
 
-const ComposerWrapper = styled.div`
-  position: relative;
-  width: 100%;
-  isolation: isolate;
-
-  @keyframes chatAmbientGlow {
-    0% {
-      background-position: 0% 50%;
-      filter: blur(14px);
-      transform: scale(0.995);
-      opacity: 0.75;
-    }
-    50% {
-      background-position: 100% 50%;
-      filter: blur(18px);
-      transform: scale(1.008);
-      opacity: 0.95;
-    }
-    100% {
-      background-position: 0% 50%;
-      filter: blur(14px);
-      transform: scale(0.995);
-      opacity: 0.75;
-    }
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    border-radius: 9999px;
-    background: linear-gradient(
-      120deg,
-      rgba(255, 85, 0, 0.32) 0%,
-      rgba(255, 136, 64, 0.24) 35%,
-      rgba(255, 60, 0, 0.16) 70%,
-      rgba(255, 106, 16, 0.3) 100%
-    );
-    background-size: 250% 250%;
-    filter: blur(14px);
-    opacity: 0.8;
-    pointer-events: none;
-    animation: chatAmbientGlow 7s ease-in-out infinite;
-    transition:
-      opacity 0.3s ease,
-      filter 0.3s ease;
-    z-index: 0;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: 9999px;
-    background: radial-gradient(
-      220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(255, 85, 0, 0.18) 0%,
-      rgba(255, 136, 64, 0.08) 45%,
-      transparent 80%
-    );
-    filter: blur(16px);
-    opacity: calc(var(--mouse-active, 0) * 0.7);
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-    z-index: 1;
-  }
-
-  &:hover::before,
-  &:focus-within::before {
-    opacity: 0.35;
-    filter: blur(16px);
-  }
-
-  [data-theme="dark"] & {
-    &::before {
-      background: linear-gradient(
-        120deg,
-        rgba(255, 106, 16, 0.38) 0%,
-        rgba(255, 136, 64, 0.24) 35%,
-        rgba(255, 60, 0, 0.18) 70%,
-        rgba(255, 106, 16, 0.35) 100%
-      );
-      background-size: 250% 250%;
-      filter: blur(16px);
-      opacity: 0.85;
-      animation: chatAmbientGlow 7s ease-in-out infinite;
-    }
-
-    &::after {
-      background: radial-gradient(
-        220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        rgba(255, 106, 16, 0.2) 0%,
-        rgba(255, 136, 64, 0.09) 45%,
-        transparent 80%
-      );
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::before {
-      animation: none;
-    }
-  }
-`;
-
 const Composer = styled.form`
   position: relative;
-  z-index: 2;
   width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 9999px;
   padding: 6px 8px 6px 22px;
-  border: 1.5px solid rgba(255, 85, 0, 0.35);
-  box-shadow:
-    0 0 0 1px rgba(255, 85, 0, 0.12),
-    0 4px 20px -2px rgba(255, 85, 0, 0.14),
-    0 12px 36px -4px rgba(255, 136, 64, 0.18);
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid #e4e3e0;
+  box-shadow: 0 4px 16px rgba(41, 33, 20, 0.07);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 
-  &:hover {
-    border-color: rgba(255, 85, 0, 0.55);
-    box-shadow:
-      0 0 0 1.5px rgba(255, 85, 0, 0.2),
-      0 6px 24px -2px rgba(255, 85, 0, 0.2),
-      0 14px 40px -4px rgba(255, 136, 64, 0.22);
-  }
-
+  &:hover { border-color: #c7c5c0; }
   &:focus-within {
-    transform: translateY(-2px);
-    border-color: #ff5500;
-    box-shadow:
-      0 0 0 2px rgba(255, 85, 0, 0.3),
-      0 0 16px rgba(255, 85, 0, 0.1),
-      0 8px 24px rgba(255, 136, 64, 0.08);
+    border-color: #95a5b6;
+    box-shadow: 0 4px 18px #22354814, 0 0 0 3px #849bb51a;
   }
-
   [data-theme="dark"] & {
-    background: rgba(32, 32, 32, 0.88);
-    border: 1.5px solid rgba(255, 106, 16, 0.45);
-    box-shadow:
-      0 0 0 1px rgba(255, 106, 16, 0.2),
-      0 8px 32px 0 rgba(0, 0, 0, 0.45),
-      0 0 24px rgba(255, 106, 16, 0.18);
-
-    &:hover {
-      border-color: rgba(255, 106, 16, 0.65);
-      box-shadow:
-        0 0 0 1.5px rgba(255, 106, 16, 0.28),
-        0 8px 32px 0 rgba(0, 0, 0, 0.5),
-        0 0 28px rgba(255, 106, 16, 0.25);
-    }
-
-    &:focus-within {
-      border-color: #ff6a10;
-      box-shadow:
-        0 0 0 2px rgba(255, 106, 16, 0.4),
-        0 0 16px rgba(255, 106, 16, 0.12),
-        0 14px 44px rgba(0, 0, 0, 0.6);
-    }
+    background: ${surface.dark.elevated};
+    border-color: rgba(255,255,255,.2);
+    box-shadow: none;
+    &:focus-within { border-color: #a4b6ca; }
   }
 
   @media (max-width: 640px) {
@@ -1438,21 +1338,27 @@ const Composer = styled.form`
 const ComposerNotice = styled.p`
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
   margin: 0;
   font-size: 13px;
-  color: #6b6b70;
-  padding: 0;
-
-  & > span + span::before {
-    content: "·";
-    margin-right: 14px;
-    color: #b5b5ba;
+  line-height: 1.55;
+  color: #676971;
+  padding-inline: 16px;
+  word-break: keep-all;
+  text-wrap: balance;
+  & > :only-child { margin-inline: auto; }
+  @media (max-width: 820px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-inline: 4px;
+    gap: 3px;
   }
 
   [data-theme="dark"] & {
-    color: rgba(216, 229, 255, 0.45);
+    color: #bfc3ca;
   }
 `;
 
@@ -1462,7 +1368,7 @@ const Input = styled.input`
   border: none;
   background: transparent;
   outline: none;
-  caret-color: #ff5500;
+  caret-color: #ff8a3d;
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -1476,7 +1382,7 @@ const Input = styled.input`
 
   [data-theme="dark"] & {
     color: #f5f5f5;
-    caret-color: #ff6a10;
+    caret-color: #ff8a3d;
 
     &::placeholder {
       color: rgba(255, 255, 255, 0.4);
@@ -1495,21 +1401,20 @@ const SendButton = styled.button`
   padding: 0 18px;
   border: 0;
   border-radius: 9999px;
-  background: #ff5500;
-  color: #fff;
+  background: #ff8a3d;
+  color: #252322;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
   box-sizing: border-box;
   cursor: pointer;
-  box-shadow: 0 4px 14px 0 rgba(255, 85, 0, 0.38);
+  box-shadow: none;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover:not(:disabled) {
-    background: #e64c00;
-    transform: scale(1.04);
-    box-shadow: 0 6px 18px 0 rgba(255, 85, 0, 0.48);
+    background: #ff9a57;
+
   }
 
   &:active:not(:disabled) {
@@ -1523,10 +1428,10 @@ const SendButton = styled.button`
   }
 
   [data-theme="dark"] & {
-    background: #ff6a10;
+    background: #ff8a3d;
 
     &:hover:not(:disabled) {
-      background: #e65a00;
+      background: #ff9a57;
     }
   }
 
@@ -1960,11 +1865,8 @@ function AssistantResponse({
     textSummary === getAnswerFallbackCopy(response.outcome) ||
     /^추천 장소$/.test(textSummary.trim()) ||
     (textSummary.includes("여행 코스") && textSummary.length < 24);
-  const leadRegion = places
-    .map((p) => shortLocation(p.address)?.split(" · ")[0])
-    .find(Boolean);
   const storyLead = genericSummary
-    ? `${leadRegion ? `${leadRegion}에서 ` : ""}말씀하신 분위기에 맞는 곳 ${places.length}곳을 골라 봤어요. 왜 골랐는지와 함께 차례로 소개할게요.`
+    ? `말씀하신 분위기에 맞는 곳 ${places.length}곳을 골라 봤어요. 왜 골랐는지와 함께 차례로 소개할게요.`
     : textSummary;
   const evidenceSources = Array.from(evidenceById.values()).filter(Boolean);
 
@@ -1983,25 +1885,8 @@ function AssistantResponse({
     }
   };
 
-  return (
-    <ResponseContainer>
-      {/* 사진과 글 형식의 추천 이야기: 리드 문장이 흘러나온 뒤 장소 챕터가 차례로 드러난다. */}
-      {places.length > 0 ? (
-        <JourneyStoryResult
-          lead={storyLead}
-          places={places}
-          reasonByPlace={reasonByPlace}
-          onOpenPlace={() => react("CARD_CLICK")}
-          animate={fresh}
-          explorationId={explorationId}
-          runId={turn.runId}
-          query={turn.query}
-        />
-      ) : (
-        <NarrativeText>{textSummary}</NarrativeText>
-      )}
-
-      <NarrativeBubble>
+  const footer = (
+      <AnswerFooter>
         {needStateLabels.length > 0 && (
           <NeedStateBlock aria-label="이해한 조건">
             <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
@@ -2031,45 +1916,25 @@ function AssistantResponse({
             ))}
           </GroundingBox>
         ) : null}
-        {places.some((place) => place.image?.sourceName) && (
-          <Source>
-            사진 출처:{" "}
-            {places
-              .map((place) => place.image?.sourceName)
-              .filter(Boolean)
-              .join(", ")}
-          </Source>
-        )}
         {evidenceSources.length > 0 && (
           <Source>추천 근거: {evidenceSources.join(", ")}</Source>
         )}
         <ActionRow>
-          <ActionIconButton
-            type="button"
-            aria-label="도움이 되었어요"
-            title="좋아요"
-            $active={feedback === "up"}
-            onClick={() => {
-              const next = feedback === "up" ? null : "up";
-              setFeedback(next);
-              if (next) react("LIKE");
-            }}
-          >
-            <HugeiconsIcon icon={ThumbsUpIcon} size={16} />
-          </ActionIconButton>
-          <ActionIconButton
-            type="button"
-            aria-label="아쉬워요"
-            title="아쉬워요"
-            $active={feedback === "down"}
-            onClick={() => {
-              const next = feedback === "down" ? null : "down";
-              setFeedback(next);
-              if (next) react("DISLIKE");
-            }}
-          >
-            <HugeiconsIcon icon={ThumbsDownIcon} size={16} />
-          </ActionIconButton>
+          {feedback ? (
+            <span role="status">의견 고마워요!</span>
+          ) : (
+            <>
+              <span>도움이 됐나요?</span>
+              <ActionIconButton type="button" aria-label="도움이 되었어요" title="좋아요"
+                onClick={() => { setFeedback("up"); react("LIKE"); }}>
+                <HugeiconsIcon icon={ThumbsUpIcon} size={16} />
+              </ActionIconButton>
+              <ActionIconButton type="button" aria-label="아쉬워요" title="아쉬워요"
+                onClick={() => { setFeedback("down"); react("DISLIKE"); }}>
+                <HugeiconsIcon icon={ThumbsDownIcon} size={16} />
+              </ActionIconButton>
+            </>
+          )}
           <ActionIconButton
             type="button"
             aria-label={copyStatus === "error" ? "복사 실패" : "답변 복사하기"}
@@ -2087,7 +1952,28 @@ function AssistantResponse({
             )}
           </ActionIconButton>
         </ActionRow>
-      </NarrativeBubble>
+      </AnswerFooter>
+  );
+
+  return (
+    <ResponseContainer>
+      {/* 사진과 글 형식의 추천 이야기: 리드 문장이 흘러나온 뒤 장소 챕터가 차례로 드러난다. */}
+      {places.length > 0 ? (
+        <JourneyStoryResult
+          footer={footer}
+          lead={storyLead}
+          places={places}
+          reasonByPlace={reasonByPlace}
+          onOpenPlace={() => react("CARD_CLICK")}
+          animate={fresh}
+          explorationId={explorationId}
+          runId={turn.runId}
+          query={turn.query}
+        />
+      ) : (
+        <><NarrativeText>{textSummary}</NarrativeText>{footer}</>
+      )}
+
     </ResponseContainer>
   );
 }
@@ -2103,6 +1989,8 @@ export default function JourneyChatInterface({
   loadingOlder,
   hasOlderTurns,
   error,
+  historyFailed,
+  onRetryHistory,
   onSelectConversation,
   onDeleteConversation,
   onLoadOlder,
@@ -2115,8 +2003,69 @@ export default function JourneyChatInterface({
 }: Props) {
   const [draft, setDraft] = useState("");
   const [drawerPinned, setDrawerPinned] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("history") !== "open") return;
+    setDrawerPinned(true);
+    url.searchParams.delete("history");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+  const sidebar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!drawerPinned) return;
+    const outside = (event: Event) => {
+      if (!sidebar.current?.contains(event.target as Node)) setDrawerPinned(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerPinned(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [drawerPinned]);
   const inputRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
+  const [retrying, setRetrying] = useState(false);
+  const guest = useAuthSessionStore((state) => state.user === null);
+  const needsLogin = guest || error === "로그인이 필요해요.";
+  const lastQuestion = useRef("");
+  const transcript = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pendingQuery) return;
+    const box = transcript.current;
+    const question = box?.querySelector<HTMLElement>("[data-current-question]");
+    question?.scrollIntoView?.({ block: "start", behavior: "instant" });
+  }, [pendingQuery]);
+  useEffect(() => {
+    if (pendingQuery) lastQuestion.current = pendingQuery;
+    else if (error && lastQuestion.current) {
+      const question = lastQuestion.current;
+      setDraft(current => current || question);
+      lastQuestion.current = "";
+    } else lastQuestion.current = "";
+  }, [pendingQuery, error]);
+  useEffect(() => {
+    try {
+      const key = "journey:login:" + window.location.pathname;
+      const saved = sessionStorage.getItem(key) ?? sessionStorage.getItem("journey:home-draft");
+      sessionStorage.removeItem("journey:home-draft");
+      sessionStorage.removeItem(key);
+      if (saved) {
+        const { text, expires } = JSON.parse(saved);
+        if (typeof text === "string" && expires > Date.now()) setDraft(text);
+      }
+    } catch { /* Private browsing may block storage. */ }
+  }, []);
+  useBookmarkSync();
   const activeProgress = progress && isActive(progress) ? progress : null;
   const isRunning = activeProgress !== null;
   const isSending = isRunning || Boolean(pendingQuery);
@@ -2130,6 +2079,46 @@ export default function JourneyChatInterface({
       ? lastTurnForFresh.turnId
       : null;
 
+  const restoring = Boolean(loading && activeExplorationId && !isSending && !turns.length);
+  const waiting = restoring || isSending;
+  const renderSearch = (finished: boolean) => {
+    const timeline = restoring ? null : activeProgress;
+    return (
+      <SearchingCard data-finished={finished}>
+        <div className="scene">
+          <HanokMarketScene finished={finished} stage={timeline?.steps.find((step) => step.state === "active")?.stage} />
+        </div>
+        <div className="status">
+          {!finished && (
+            <Trail aria-hidden="true" viewBox="0 0 120 24">
+              <path d="M4 18 Q30 -3 58 12 T111 9" fill="none" stroke="currentColor" strokeDasharray="2 5" strokeLinecap="round" />
+              {[ [13,13], [32,6], [52,9], [71,17], [90,17], [109,10] ].map(([x,y], i) => (
+                <g key={x} transform={`translate(${x} ${y}) rotate(${i % 2 ? 65 : 105})`}>
+                  <g style={{ animationDelay: `${i * 320}ms` }}>
+                    <ellipse rx="3" ry="2.3" cy="1.5" />
+                    <circle cx="-3" cy="-1.6" r="1.1" /><circle cy="-3" r="1.2" /><circle cx="3" cy="-1.6" r="1.1" />
+                  </g>
+                </g>
+              ))}
+            </Trail>
+          )}
+          <SearchingTitle>
+            <span>{finished ? "온이가 살펴본 여정이에요" : restoring ? "지난 여정을 펼치고 있어요" : "온이와 친구들이 골목을 둘러보고 있어요"}</span>
+          </SearchingTitle>
+          {timeline ? (
+            <SearchingTimelineArea>
+              <JourneyProgressTimeline progress={timeline} onToggle={onToggleProgress} />
+            </SearchingTimelineArea>
+          ) : (
+            <SearchingHint role="status">
+              {restoring ? "대화를 이어갈 수 있게 준비하고 있어요." : progress?.finished ? "추천 내용을 펼치고 있어요." : "말씀하신 여행 조건을 읽고 있어요."}
+            </SearchingHint>
+          )}
+        </div>
+      </SearchingCard>
+    );
+  };
+
   const handleChipClick = (keyword: string) => {
     setDraft(keyword);
     inputRef.current?.focus();
@@ -2137,18 +2126,28 @@ export default function JourneyChatInterface({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (needsLogin) {
+      const path = window.location.pathname;
+      try {
+        sessionStorage.setItem("journey:login:" + path,
+          JSON.stringify({ text: draft, expires: Date.now() + 600000 }));
+      } catch { /* Login still works without storage. */ }
+      window.location.assign(buildBackendKakaoLoginUrl(path));
+      return;
+    }
     const query = draft.trim();
     if (
       !query ||
-      isSending ||
+      waiting ||
       sendingRef.current ||
+      credits?.remainingDailyCredits === 0 ||
       credits?.remainingMonthlyCredits === 0
     )
       return;
     sendingRef.current = true;
     setDraft("");
     try {
-      await onSend(query);
+      if ((await onSend(query)) === false) setDraft(current => current || query);
     } finally {
       sendingRef.current = false;
     }
@@ -2157,14 +2156,14 @@ export default function JourneyChatInterface({
   return (
     <Page data-chat-surface="conversation">
       <Layout>
-        <Sidebar aria-label="여정 대화 목록" data-open={drawerPinned}>
+        <Sidebar ref={sidebar} data-empty={!explorations.length && (guest || !historyFailed)} aria-label="여정 대화 목록" data-open={drawerPinned}>
           <Rail>
             <button
               type="button"
               data-primary
               aria-label="새 대화"
               title="새 대화"
-              onClick={() => onSelectConversation(null)}
+              onClick={() => { setDrawerPinned(false); onSelectConversation(null); }}
             >
               <svg
                 width="18"
@@ -2183,7 +2182,8 @@ export default function JourneyChatInterface({
             </button>
             <button
               type="button"
-              aria-label="대화 목록 열기"
+              ref={toggle}
+              aria-label={drawerPinned ? "대화 목록 닫기" : "대화 목록 열기"}
               aria-expanded={drawerPinned}
               title="대화 목록"
               onClick={() => setDrawerPinned((v) => !v)}
@@ -2220,6 +2220,25 @@ export default function JourneyChatInterface({
             >
               새 대화
             </NewChatButton>
+            {guest ? (
+              <EmptyHistory>로그인하면 지난 여정을 볼 수 있어요.</EmptyHistory>
+            ) : historyFailed ? (
+              <EmptyHistory role="status">
+                대화 목록을 불러오지 못했어요.
+                <button type="button" disabled={retrying} style={{display:"block",marginTop:8,color:"inherit",textDecoration:"underline",cursor:"pointer"}}
+                  onClick={async () => {
+                    setRetrying(true);
+                    try { await onRetryHistory?.(); } catch { /* Keep retry available. */ }
+                    finally { setRetrying(false); }
+                  }}>
+                  {retrying ? "불러오는 중…" : "다시 시도"}
+                </button>
+              </EmptyHistory>
+            ) : !explorations.length && (
+              <EmptyHistory role="status">
+                {loading ? "대화를 불러오고 있어요." : "첫 질문을 보내면 여기에 대화가 남아요."}
+              </EmptyHistory>
+            )}
             <ConversationList>
               {explorations.map((conversation) => (
                 <ConversationRow key={conversation.explorationId}>
@@ -2281,10 +2300,9 @@ export default function JourneyChatInterface({
             <Subtitle>
               조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
             </Subtitle>
-            <a href="./planner">여행 플래너 열기</a>
           </ChatHeader>
 
-          <Transcript aria-live="polite">
+          <Transcript ref={transcript} aria-live="polite">
             {hasOlderTurns && (
               <LoadOlderButton
                 type="button"
@@ -2296,10 +2314,10 @@ export default function JourneyChatInterface({
             )}
             {!activeExplorationId && !pendingQuery && (
               <Empty data-message-role="assistant">
-                <EmptyIcon aria-hidden>🏛️</EmptyIcon>
-                <h2>어떤 여행을 함께 만들어 볼까요?</h2>
+                <EmptyIcon aria-hidden><HanokMarketScene finished /></EmptyIcon>
+                <h2>어디로 떠나고 싶으세요?</h2>
                 <p>
-                  장소, 분위기, 이동 시간처럼 원하는 조건을 편하게 말해 주세요.
+                  가고 싶은 지역이나 원하는 분위기를 알려주세요.
                 </p>
                 <SuggestionRow>
                   {[
@@ -2310,7 +2328,7 @@ export default function JourneyChatInterface({
                     <Suggestion
                       key={suggestion}
                       type="button"
-                      onClick={() => void onSend(suggestion)}
+                      onClick={() => needsLogin ? handleChipClick(suggestion) : void onSend(suggestion)}
                     >
                       {suggestion}
                     </Suggestion>
@@ -2318,15 +2336,14 @@ export default function JourneyChatInterface({
                 </SuggestionRow>
               </Empty>
             )}
-            {loading && activeExplorationId && (
-              <Empty>대화를 불러오는 중이에요.</Empty>
-            )}
+            {restoring && renderSearch(false)}
             {turns.map((turn) => (
               <div key={turn.turnId}>
                 <MessageGroup $user>
                   <Bubble $user>{turn.query}</Bubble>
                 </MessageGroup>
                 <MessageGroup data-message-role="assistant">
+                  {freshTurnId === turn.turnId && progress && <JourneyProgressTimeline progress={progress} />}
                   <AssistantResponse
                     turn={turn}
                     onAnswerClarification={(label, answer) =>
@@ -2344,7 +2361,7 @@ export default function JourneyChatInterface({
                 </MessageGroup>
               </div>
             ))}
-            {progress?.finished &&
+            {progress?.finished && !freshTurnId && !pendingQuery &&
               (progress.steps.length > 0 || turns.length === 0) && (
                 <MessageGroup data-message-role="assistant">
                   <JourneyProgressTimeline
@@ -2354,38 +2371,34 @@ export default function JourneyChatInterface({
                 </MessageGroup>
               )}
             {pendingQuery && (
-              <MessageGroup $user>
+              <MessageGroup $user data-current-question>
                 <Bubble $user>{pendingQuery}</Bubble>
               </MessageGroup>
             )}
-            {(isRunning || Boolean(pendingQuery)) && (
+            {!freshTurnId && (isRunning || Boolean(pendingQuery)) && (
               <MessageGroup data-message-role="assistant">
-                <SearchingCard>
-                  <div className="scene">
-                    <HanokMarketScene />
-                  </div>
-                  <div className="status">
-                    <SearchingTitle>
-                      <span className="live" aria-hidden="true" />
-                      <span>온이가 어울리는 여정을 살펴보고 있어요</span>
-                    </SearchingTitle>
-                    {activeProgress ? (
-                      <SearchingTimelineArea>
-                        <JourneyProgressTimeline progress={activeProgress} />
-                      </SearchingTimelineArea>
-                    ) : (
-                      <SearchingHint>{getPreparingCopy()}</SearchingHint>
-                    )}
-                  </div>
-                </SearchingCard>
+                {renderSearch(false)}
               </MessageGroup>
             )}
           </Transcript>
 
           <ComposerArea>
             <ComposerInner>
-              {error && <ComposerError role="alert">{error}</ComposerError>}
-              {(activeExplorationId || pendingQuery) && (
+              {error && !needsLogin && <ComposerError role="alert">{error}</ComposerError>}
+              {waiting && !needsLogin && credits?.remainingMonthlyCredits !== 0 && credits?.remainingDailyCredits !== 0 && (
+                <ComposerChipsRow aria-label="다음 질문 미리 쓰기">
+                  {draft.trim() ? (
+                    <DraftHint role="status">대화가 준비되면 직접 보내주세요.</DraftHint>
+                  ) : (
+                    ["걸어서 갈 수 있는 곳만 보여줘", "근처에서 차 마실 곳도 찾아줘"].map(question => (
+                      <QuickChipButton key={question} type="button" onClick={() => handleChipClick(question)}>
+                        {question}
+                      </QuickChipButton>
+                    ))
+                  )}
+                </ComposerChipsRow>
+              )}
+              {activeExplorationId && !waiting && !needsLogin && (
                 <ComposerChipsRow aria-label="추천 질문 키워드">
                   {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
                     <QuickChipButton
@@ -2399,50 +2412,42 @@ export default function JourneyChatInterface({
                 </ComposerChipsRow>
               )}
 
-              <ComposerWrapper
-                onMouseMove={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  e.currentTarget.style.setProperty(
-                    "--mouse-x",
-                    `${e.clientX - rect.left}px`,
-                  );
-                  e.currentTarget.style.setProperty(
-                    "--mouse-y",
-                    `${e.clientY - rect.top}px`,
-                  );
-                  e.currentTarget.style.setProperty("--mouse-active", "1");
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.setProperty("--mouse-active", "0");
-                }}
-              >
-                <Composer onSubmit={submit}>
-                  <Input
-                    ref={inputRef}
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    placeholder="여행 조건을 이어서 물어보세요"
-                    aria-label="여행 질문"
-                    disabled={
-                      isSending || credits?.remainingMonthlyCredits === 0
-                    }
-                  />
-                  {cancelable ? (
-                    <SendButton type="button" onClick={() => void onCancel()}>
-                      취소
-                    </SendButton>
-                  ) : (
-                    <SendButton
-                      type="submit"
-                      disabled={!draft.trim() || isSending}
-                    >
-                      보내기
-                    </SendButton>
-                  )}
-                </Composer>
-              </ComposerWrapper>
+              <Composer onSubmit={submit}>
+                <JourneySnow rim />
+                <Input
+                  ref={inputRef}
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder={waiting ? "다음 질문을 미리 적어두세요" : activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
+                  aria-label="여행 질문"
+                  disabled={
+                    credits?.remainingMonthlyCredits === 0
+                  }
+                />
+                {needsLogin ? (
+                  <LoginAction type="submit">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <path fill="currentColor" d="M8 1.5C3.9 1.5.6 4 .6 7.1c0 2 1.4 3.8 3.6 4.8l-.9 3 3.5-2.2 1.2.1c4.1 0 7.4-2.5 7.4-5.7S12.1 1.5 8 1.5Z"/>
+                    </svg>
+                    카카오 로그인
+                  </LoginAction>
+                ) : cancelable ? (
+                  <SendButton type="button" onClick={() => void onCancel()}>
+                    취소
+                  </SendButton>
+                ) : (
+                  <SendButton
+                    type="submit"
+                    disabled={!draft.trim() || waiting || credits?.remainingMonthlyCredits === 0 || credits?.remainingDailyCredits === 0}
+                  >
+                    {error && draft.trim() ? "다시 보내기" : "보내기"}
+                  </SendButton>
+                )}
+              </Composer>
+
               <ComposerNotice>
-                {!creditsLoading && credits && (
+                {needsLogin && <span role="status">로그인 후 질문을 보낼 수 있어요.</span>}
+                {!needsLogin && !creditsLoading && credits && (
                   <CreditNotice
                     $exhausted={
                       credits.remainingMonthlyCredits === 0 ||
@@ -2452,13 +2457,13 @@ export default function JourneyChatInterface({
                     {creditNoticeText(credits)}
                   </CreditNotice>
                 )}
-                {!creditsLoading && creditsUnavailable && (
+                {!needsLogin && !creditsLoading && creditsUnavailable && (
                   <CreditNotice $exhausted={false}>
                     추천 횟수를 확인할 수 없어요.
                   </CreditNotice>
                 )}
                 <span>
-                  AI 응답은 참고용 정보이며 실제 장소 상황과 다를 수 있어요.
+                  AI 안내는 실제 장소 상황과 다를 수 있어요.
                 </span>
               </ComposerNotice>
             </ComposerInner>

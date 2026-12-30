@@ -6,7 +6,6 @@ import { surface } from '@/design-system/tokens';
 
 import JourneyHeroSearch from './JourneyHeroSearch';
 import JourneyDiscoveryFeed from './JourneyDiscoveryFeed';
-import JourneyAssemblyLoader from './JourneyAssemblyLoader';
 import HomeBrandAurora from './HomeBrandAurora';
 import JourneyChatPage from '../presentation/JourneyChatPage';
 import { shouldShowJourneyConversation } from './homeConversationMode';
@@ -83,7 +82,6 @@ export default function JourneyHome() {
 
   return (
     <MainWrapper ref={mainRef}>
-      <JourneyAssemblyLoader />
       <HomeBrandAurora />
 
       <Landing $centered>

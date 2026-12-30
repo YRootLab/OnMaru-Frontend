@@ -108,7 +108,9 @@ export type JourneyConversationState = {
 export function useJourneyConversation(
   activeExplorationId: string | null,
   repository: ConversationRepository = conversationHttpRepository,
+  historyEnabled = true,
 ) {
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [state, setState] = useState<JourneyConversationState>({
     explorations: [],
     activeExplorationId,
@@ -147,6 +149,7 @@ export function useJourneyConversation(
 
   const refreshSidebar = useCallback(async () => {
     const page = await repository.listExplorations({ limit: 20 });
+    setHistoryFailed(false);
     explorationsRef.current = page.items;
     setState((current) => ({ ...current, explorations: page.items }));
   }, [repository]);
@@ -403,7 +406,7 @@ export function useJourneyConversation(
     if (!trimmed || requestInFlightRef.current) return null;
     const selectionVersion = selectionVersionRef.current;
     requestInFlightRef.current = true;
-    setState((current) => ({ ...current, pendingQuery: trimmed, error: null }));
+    setState((current) => ({ ...current, pendingQuery: trimmed, progress: null, error: null }));
     try {
       const accepted = await repository.createExploration({ query: trimmed, idempotencyKey: createUuid() });
       if (selectionVersion !== selectionVersionRef.current) return null;
@@ -437,7 +440,7 @@ export function useJourneyConversation(
     });
     const selectionVersion = selectionVersionRef.current;
     requestInFlightRef.current = true;
-    setState((current) => ({ ...current, pendingQuery: trimmed, error: null }));
+    setState((current) => ({ ...current, pendingQuery: trimmed, progress: null, error: null }));
     try {
       const accepted = await repository.createTurn({
         explorationId: snapshot.explorationId,
@@ -456,6 +459,7 @@ export function useJourneyConversation(
         if (code === 'VERSION_CONFLICT') {
           void loadConversation(snapshot.explorationId, { preserveTurns: true });
         }
+        return false;
       }
     } finally {
       requestInFlightRef.current = false;
@@ -539,10 +543,12 @@ export function useJourneyConversation(
   }, [recoverAcceptedRun]);
 
   useEffect(() => {
+    if (!historyEnabled) return;
     void refreshSidebar().catch(() => {
-      setState((current) => ({ ...current, loading: false, error: '대화 목록을 불러오지 못했어요.' }));
+      setHistoryFailed(true);
+      setState((current) => ({ ...current, loading: false }));
     });
-  }, [refreshSidebar]);
+  }, [refreshSidebar, historyEnabled]);
 
   useEffect(() => {
     if (activeExplorationId && activeExplorationId === activeIdRef.current) return;
@@ -568,6 +574,7 @@ export function useJourneyConversation(
 
   return {
     ...state,
+    historyFailed,
     loadConversation,
     startConversation,
     sendTurn,

@@ -17,7 +17,7 @@ class FakeSource {
 const place = (id: string, rank: number) => ({ placeId: id, rank, tasteTitle: id, vibeTags: [], whyForYou: 'why', highlight: '', bestFor: '' });
 
 describe('streamJourneyCuration', () => {
-  it('emits each place as it arrives and finishes on done', () => {
+  it('holds old streams until shared context arrives or the stream finishes', () => {
     const source = new FakeSource();
     const updates: CurationStreamUpdate[] = [];
     streamJourneyCuration('e1', 'r1', 'q', (u) => updates.push(u), () => source as unknown as EventSource);
@@ -27,9 +27,26 @@ describe('streamJourneyCuration', () => {
     source.fire('overview', { intro: '도입', closing: '맺음' });
     source.fire('done', { generated: true, places: 2 });
 
-    expect(updates.map((u) => u.curation.places.map((p) => p.placeId))).toEqual([['b'], ['a', 'b'], ['a', 'b'], ['a', 'b']]);
+    expect(updates.map((u) => u.curation.places.map((p) => p.placeId))).toEqual([[], [], [], ['a', 'b']]);
     expect(updates.at(-1)).toMatchObject({ done: true, curation: { intro: '도입', generated: true } });
     expect(source.closed).toBe(true);
+  });
+
+  it('buffers rank two, deduplicates it and releases only a continuous prefix', () => {
+    const source = new FakeSource();
+    const updates: CurationStreamUpdate[] = [];
+    streamJourneyCuration('order', 'r', null, u => updates.push(u), () => source as unknown as EventSource);
+    source.fire('overview', { intro: '소개' });
+    source.fire('reviews', {});
+    source.fire('place', place('b', 2));
+    source.fire('place', place('b', 2));
+    expect(updates.at(-1)?.curation.places).toEqual([]);
+    source.fire('place', place('a', 1));
+    expect(updates.at(-1)?.curation.places.map(p => p.placeId)).toEqual(['a', 'b']);
+    source.fire('place', place('d', 4));
+    expect(updates.at(-1)?.curation.places).toHaveLength(2);
+    source.fire('done', { generated: true });
+    expect(updates.at(-1)?.curation.places.map(p => p.rank)).toEqual([1, 2, 4]);
   });
 
   it('keeps received places when the stream breaks midway', () => {

@@ -48,6 +48,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
+  // 로컬에서 상단 탭을 다시 열 때 페이지를 매번 재컴파일하지 않도록 유지한다.
+  onDemandEntries: { maxInactiveAge: 5 * 60_000, pagesBufferLength: 8 },
+  ...(process.env.NODE_ENV === 'development' && {
+    experimental: { optimizePackageImports: ['@hugeicons/core-free-icons'] },
+  }),
   compiler: {
     emotion: true,
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error'] } : false,

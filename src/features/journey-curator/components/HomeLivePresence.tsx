@@ -17,7 +17,9 @@ const SectionHeader = styled(SharedSectionHeading)`
 const Card = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
   gap: 16px;
   padding: 18px 22px;
   border-radius: 18px;

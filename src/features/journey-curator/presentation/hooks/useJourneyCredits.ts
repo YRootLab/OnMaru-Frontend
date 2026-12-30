@@ -5,9 +5,10 @@ import { getJourneyCredits, isCreditsUnavailableError, isGuestCreditsError, type
 
 export type JourneyCreditsState = { credits: JourneyCredits | null; loading: boolean; unavailable: boolean; guest: boolean };
 
-export function useJourneyCredits() {
+export function useJourneyCredits(enabled = true) {
   const [state, setState] = useState<JourneyCreditsState>({ credits: null, loading: true, unavailable: false, guest: false });
   const refresh = useCallback(async () => {
+    if (!enabled) return;
     setState((current) => ({ ...current, loading: true }));
     try {
       const credits = await getJourneyCredits();
@@ -15,7 +16,7 @@ export function useJourneyCredits() {
     } catch (error) {
       setState({ credits: null, loading: false, unavailable: isCreditsUnavailableError(error), guest: isGuestCreditsError(error) });
     }
-  }, []);
+  }, [enabled]);
   useEffect(() => { void refresh(); }, [refresh]);
   return { ...state, refresh };
 }

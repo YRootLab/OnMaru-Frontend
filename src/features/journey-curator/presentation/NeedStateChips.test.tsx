@@ -45,6 +45,11 @@ describe('NeedStateChips', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: '도움이 되었어요' }));
+    expect(screen.queryByRole('button', { name: '도움이 되었어요' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '아쉬워요' })).toBeNull();
+    expect(screen.getByRole('button', { name: '답변 복사하기' })).toBeTruthy();
+
     expect(screen.getByText('지역: 서울')).toBeTruthy();
     expect(screen.getByText('사찰')).toBeTruthy();
     expect(document.body.textContent).not.toContain('concept:');
