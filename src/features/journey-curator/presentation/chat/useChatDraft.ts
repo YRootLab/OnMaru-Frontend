@@ -51,7 +51,10 @@ export function useChatDraft({
       window.location.assign(loginUrl(path));
       return;
     }
-    const query = draft.trim();
+    return sendQuestion(draft.trim());
+  };
+
+  const sendQuestion = async (query: string, retry = false) => {
     if (
       !query ||
       waiting ||
@@ -61,7 +64,7 @@ export function useChatDraft({
     )
       return;
     sendingRef.current = true;
-    setDraft("");
+    if (!retry) setDraft("");
     try {
       if ((await onSend(query)) === false) setDraft(current => current || query);
     } finally {
@@ -69,5 +72,5 @@ export function useChatDraft({
     }
   };
 
-  return { draft, setDraft, inputRef, handleChipClick, submit };
+  return { draft, setDraft, inputRef, handleChipClick, submit, sendQuestion };
 }

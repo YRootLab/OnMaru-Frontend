@@ -18,6 +18,7 @@ import {
   QuickChipButton,
 } from "./composer.styles";
 import {
+  FailureNotice,
   ResponseContainer,
   GroundingBox,
   AnswerFooter,
@@ -29,6 +30,7 @@ import {
 } from "./response.styles";
 
 export const AssistantResponse = memo(function AssistantResponse({
+  recovery,
   turn,
   onAnswerClarification,
   onQuickSend,
@@ -38,6 +40,7 @@ export const AssistantResponse = memo(function AssistantResponse({
   explorationId = null,
 }: {
   explorationId?: string | null;
+  recovery?: { retry: () => void; edit: () => void; blocked: boolean };
   turn: ExplorationTurn;
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
@@ -57,11 +60,20 @@ export const AssistantResponse = memo(function AssistantResponse({
     return <Bubble>{getCancelledCopy()}</Bubble>;
   if (response.status === "FAILED") {
     const requestId = response.error?.requestId;
+    const reason = response.error?.code || response.degradedReason;
     return (
-      <Bubble>
-        {getErrorCopy(response.error?.code)}
-        {requestId ? ` 요청 번호: ${requestId}` : ""}
-      </Bubble>
+      <FailureNotice>
+        <p role="status">{getErrorCopy(reason)}</p>
+        {recovery && (
+          <div>
+            <QuickChipButton type="button" disabled={recovery.blocked} onClick={recovery.retry}>
+              다시 시도
+            </QuickChipButton>
+            <QuickChipButton type="button" onClick={recovery.edit}>질문 수정</QuickChipButton>
+          </div>
+        )}
+        {requestId && <details><summary>문의용 요청 번호</summary><code>{requestId}</code></details>}
+      </FailureNotice>
     );
   }
   if (response.outcome === "NO_RESULTS") {

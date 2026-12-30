@@ -149,3 +149,18 @@ export const Source = styled.p`
     color: rgba(216, 229, 255, 0.5);
   }
 `;
+
+export const FailureNotice = styled.div`
+  max-width: min(100%, 580px);
+  padding: 4px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  & > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { min-height: 40px; }
+  button:first-child { background: #ff8b40; border-color: transparent; color: #241d18; }
+  button:first-child:hover { background: #ff9f61; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  details { margin-top: 10px; font-size: 12px; opacity: .8; }
+  summary { cursor: pointer; width: fit-content; }
+`;

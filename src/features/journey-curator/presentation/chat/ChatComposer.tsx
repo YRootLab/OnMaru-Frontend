@@ -53,7 +53,7 @@ const DEFAULT_SUGGESTED_KEYWORDS = [
   "역사 해설이 있는 명소 위주로 볼래",
 ];
 
-export type ComposerHandle = { fill: (text: string) => void };
+export type ComposerHandle = { retry: (query: string) => void; fill: (text: string) => void };
 
 type ComposerProps = Pick<ChatProps,
   "pendingQuery" | "onSend" | "error" | "activeExplorationId" | "credits" | "creditsLoading" | "creditsUnavailable" | "onCancel"
@@ -69,10 +69,10 @@ export function ChatComposer({
   ref, pendingQuery, onSend, loginUrl, error, activeExplorationId, credits, creditsLoading, creditsUnavailable,
   onCancel, waiting, needsLogin, cancelable,
 }: ComposerProps) {
-  const { draft, setDraft, inputRef, handleChipClick, submit } = useChatDraft({
+  const { draft, setDraft, inputRef, handleChipClick, submit, sendQuestion } = useChatDraft({
     pendingQuery, error, credits, onSend, waiting, needsLogin, loginUrl,
   });
-  useImperativeHandle(ref, () => ({ fill: handleChipClick }), [handleChipClick]);
+  useImperativeHandle(ref, () => ({ fill: handleChipClick, retry: (query: string) => void sendQuestion(query.trim(), true) }), [handleChipClick, sendQuestion]);
 
   return (
     <ComposerArea>

@@ -157,8 +157,13 @@ export default function JourneyChatInterface({
                   <Bubble $user>{turn.query}</Bubble>
                 </MessageGroup>
                 <MessageGroup data-message-role="assistant">
-                  {freshTurnId === turn.turnId && progress && <JourneyProgressTimeline progress={progress} />}
+                  {turn.response.status !== "FAILED" && freshTurnId === turn.turnId && progress && <JourneyProgressTimeline progress={progress} />}
                   <AssistantResponse
+                    recovery={turn.response.status === "FAILED" && turn === lastTurnForFresh && !needsLogin && !waiting && !loading ? {
+                      retry: () => composer.current?.retry(turn.query),
+                      edit: () => composer.current?.fill(turn.query),
+                      blocked: credits?.remainingDailyCredits === 0 || credits?.remainingMonthlyCredits === 0,
+                    } : undefined}
                     turn={turn}
                     onAnswerClarification={onSend}
                     onQuickSend={onSend}
