@@ -47,6 +47,20 @@ describe('CulturalDiscoveryCollection', () => {
     expect(onPathSelect).toHaveBeenCalledWith(collection.paths[1]);
   });
 
+  it('keeps the save button outside the place button', () => {
+    const { container } = render(
+      <CulturalDiscoveryCollection
+        collection={collection}
+        places={[place]}
+        loading={false}
+        onPlaceSelect={vi.fn()}
+        onPathSelect={vi.fn()}
+      />,
+    );
+    expect(container.querySelector('[aria-pressed]')).toBeTruthy();
+    expect(container.querySelector('button button')).toBeNull();
+  });
+
   it('limits the number of rendered places to 4 by default', () => {
     const emptyRefsCollection = { ...collection, placeRefs: [] };
     const manyPlaces = Array.from({ length: 8 }, (_, i) => ({

@@ -41,6 +41,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 ## [Unreleased]
 
+- 지도 추천 목록에서 장소 버튼 안에 담기 버튼이 중첩돼 발생하던 hydration 오류를 고쳤다.
+
 - Playwright CI waits for the built Next.js app and reports test failures while retaining the browser report.
 
 - 수결첩 화면의 전용 상단 메뉴바를 없애고 `수결첩`·`여행 플래너`(`/planner`)·`여행과 활동`을 전역 헤더, 지도 메뉴, 모바일 하단 탭에서 이동하게 했다.
