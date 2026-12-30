@@ -6,7 +6,7 @@ export function selectHanokSounds(items: PopularSound[]) {
   const titles = new Set<string>();
   return items.filter(item => {
     const title = (item.story?.audioTitle || item.audioTitle || item.story?.title || item.title)?.trim();
-    if (!title || !/한옥|고택|종택|전통\s*가옥|양반\s*가옥|기와집|초가집/.test(title)) return false;
+    if (!title || !/한옥|고택|종택|전통\s*가옥|양반\s*가옥|기와집|초가집|hanok|historic house|traditional (?:house|home)|heritage/i.test(title)) return false;
     if (titles.has(title)) return false;
     titles.add(title);
     return true;

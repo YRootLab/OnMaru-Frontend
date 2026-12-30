@@ -2,7 +2,7 @@
 
 import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -881,6 +881,7 @@ function CourseSection() {
 }
 
 function SoundSection() {
+  const locale = useLocale();
   const t = useTranslations('home');
   const { data: popularSounds, loading: soundsLoading, failed: soundsFailed, unavailable: soundsUnavailable, retry: retrySounds } = usePopularSounds();
   const userId = useAuthSessionStore(s => s.user?.id);
@@ -891,7 +892,9 @@ function SoundSection() {
   useEffect(() => { if (userId) void hydrate(); }, [userId, hydrate]);
 
   const soundTitle = (sound: (typeof popularSounds)[number]) =>
-    sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
+    locale === 'en'
+      ? sound.story?.title?.trim() || sound.title || sound.story?.audioTitle || sound.audioTitle
+      : sound.story?.audioTitle?.trim() || sound.audioTitle?.trim() || sound.story?.title || sound.title;
   const uniqueSounds = popularSounds;
   const ranked = uniqueSounds.some(sound => (sound.score ?? 0) > 0);
   if (!soundsLoading && !soundsFailed && !uniqueSounds.length) return null;

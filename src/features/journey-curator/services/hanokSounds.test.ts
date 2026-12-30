@@ -7,6 +7,10 @@ vi.mock('@/shared/api', () => ({ apiRequest: vi.fn() }));
 afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 describe('홈 한옥 해설', () => {
+  it('영어로 번역된 한옥 해설도 유지한다', () => {
+    const item = { storyId: 'en1', title: 'Hamra Hanok Village' };
+    expect(selectHanokSounds([item])).toEqual([item]);
+  });
   it('장소명보다 해설 제목을 우선하고 중복과 무관한 해설을 제외한다', () => {
     const items = ['두동교회', '함라 한옥마을', '함라 한옥마을', '서천 고택'].map((audioTitle,i) =>
       ({storyId:String(i), title:'한옥 거리', audioTitle}));
