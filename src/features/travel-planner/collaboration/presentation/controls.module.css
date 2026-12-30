@@ -11,7 +11,7 @@
 }
 .content p {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
   min-height: 46px;
 }
 .content .row {
@@ -24,7 +24,7 @@
   min-height: 74px;
   background: var(--color-bg-surface);
   text-align: left;
-  font-weight: 700;
+  font-weight: 600;
 }
 .row span {
   flex: 1;
@@ -56,7 +56,7 @@
 .content .manage {
   color: var(--muted);
   min-height: 36px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   align-self: flex-end;
 }
 .memo {
@@ -76,13 +76,18 @@
   border-radius: 8px;
   margin-top: 10px;
 }
+@media (max-width: 767px) {
+  .memo textarea {
+    font-size: 16px;
+  }
+}
 .memo div {
   display: flex;
   justify-content: space-between;
 }
 .memo div button {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
   min-height: 40px;
 }
 .backdrop {
@@ -103,7 +108,7 @@
   background: var(--color-bg-card);
   border-radius: 20px;
   padding: 24px 22px 34px;
-  font: 500 16px/1.5 var(--font-ui);
+  font: 400 var(--type-body)/1.5 var(--font-ui);
   letter-spacing: -0.02em;
   box-shadow: var(--lift);
 }
@@ -113,19 +118,19 @@
   margin: 0;
 }
 .join h1 {
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--color-action-primary-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 .join h2 {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--type-card-title);
+  font-weight: 600;
   margin: 51px 0 32px;
 }
 .join p,
 .join small {
   color: var(--color-text-secondary);
-  font-size: 15px;
+  font-size: var(--type-body);
   margin-bottom: 12px;
 }
 .join small[role='status'] {
@@ -142,7 +147,7 @@
   border-radius: 12px;
   cursor: pointer;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-action-primary-text);
   background: var(--color-bg-card);
 }

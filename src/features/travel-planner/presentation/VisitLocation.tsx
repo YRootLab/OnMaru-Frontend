@@ -112,7 +112,7 @@ export function LocationPicker(props: Props) {
   if (error)
     return (
       <Panel custom title="위치는 나중에 정할 수 있어요" height={435} close={props.close}>
-        <h2 style={{ fontSize: 21, marginTop: 34 }}>위치는 나중에 정할 수 있어요</h2>
+        <h2 style={{ fontSize: 'var(--type-card-title)', marginTop: 34 }}>위치는 나중에 정할 수 있어요</h2>
         <p style={{ marginTop: 22, color: 'var(--muted)' }}>
           카카오 지도에서 주소를 찾지 못했어요.
           <br />
