@@ -1,4 +1,5 @@
 import type { VisitReview } from '@/features/visit-review';
+import { distanceKm } from '../domain/walk';
 import type { Position } from './map';
 
 export type WarmthSpot = Position & {
@@ -11,12 +12,6 @@ export type WarmthSpot = Position & {
 const RADIUS_KM = 2;
 const MERGE_KM = 0.1;
 const MAX_SPOTS = 30;
-
-function distance(a: Position, b: Position) {
-  const y = (a.lat - b.lat) * 111.2;
-  const x = (a.lng - b.lng) * 111.2 * Math.cos((a.lat * Math.PI) / 180);
-  return Math.hypot(x, y);
-}
 
 /** The review API names a city by its legal district code, except Jongno. */
 export function reviewRegion(districtCode: string) {
@@ -33,7 +28,7 @@ function majority(rated: VisitReview[]) {
 
 /** Groups rated reviews into spots close to the visits, nearest first. */
 export function warmthSpots(reviews: VisitReview[], visits: Position[]): WarmthSpot[] {
-  const near = (review: VisitReview) => Math.min(...visits.map((visit) => distance(visit, review)));
+  const near = (review: VisitReview) => Math.min(...visits.map((visit) => distanceKm(visit, review)));
   const nearby = reviews
     .filter((review) => review.mood)
     .map((review) => ({ review, km: near(review) }))
@@ -43,7 +38,7 @@ export function warmthSpots(reviews: VisitReview[], visits: Position[]): WarmthS
   const groups: VisitReview[][] = [];
   for (const { review } of nearby) {
     const group = groups.find(
-      ([first]) => first.placeId === review.placeId || distance(first, review) <= MERGE_KM,
+      ([first]) => first.placeId === review.placeId || distanceKm(first, review) <= MERGE_KM,
     );
     if (group) group.push(review);
     else groups.push([review]);
