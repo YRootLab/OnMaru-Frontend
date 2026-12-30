@@ -35,7 +35,7 @@ dialog.modal {
   height: 48px;
 }
 .heading h2 {
-  font-size: 18px;
+  font-size: var(--type-card-title);
 }
 .modal button:hover:not(:disabled) {
   filter: brightness(0.96);

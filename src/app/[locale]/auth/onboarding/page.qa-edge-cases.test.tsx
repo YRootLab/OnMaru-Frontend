@@ -81,6 +81,8 @@ describe('QA Edge Cases: OnboardingPage input, duplicate submit, and network err
     expect(button.hasAttribute('disabled')).toBe(false);
 
     fireEvent.click(button);
+    await waitFor(() => expect(screen.getByRole('button', { name: '건너뛰기' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
     expect(updateSpy).toHaveBeenCalledWith(
       expect.objectContaining({ displayName: '한옥여행🇰🇷✨' }),
@@ -114,6 +116,8 @@ describe('QA Edge Cases: OnboardingPage input, duplicate submit, and network err
     expect(screen.getByRole('button', { name: '저장 중…' }).hasAttribute('disabled')).toBe(true);
 
     resolveSave({ id: 'm-qa', displayName: '연타테스트', onboardingCompleted: true });
+    await waitFor(() => expect(screen.getByRole('button', { name: '건너뛰기' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/mypage'));
   });
 
