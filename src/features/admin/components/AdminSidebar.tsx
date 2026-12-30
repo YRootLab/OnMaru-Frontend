@@ -34,40 +34,40 @@ export const AdminSidebar: React.FC = () => {
   const navItems: NavItem[] = [
     {
       label: '개발자 도구',
-      href: '/dev',
+      href: '/dalbit-7c42ab19',
       icon: <HugeiconsIcon icon={DashboardCircleIcon} size={18} strokeWidth={1.75} />,
     },
     {
       label: '대시보드',
-      href: '/admin',
+      href: '/dalbit-7c42ab19/manage',
       icon: <HugeiconsIcon icon={DashboardCircleIcon} size={18} strokeWidth={1.75} />,
     },
     {
       label: '온기 관리',
-      href: '/admin/reviews',
+      href: '/dalbit-7c42ab19/manage/reviews',
       icon: <HugeiconsIcon icon={FlameIcon} size={18} strokeWidth={1.75} />,
       badge: { count: newReviews, label: '신규' },
     },
     {
       label: '신고 처리',
-      href: '/admin/reports',
+      href: '/dalbit-7c42ab19/manage/reports',
       icon: <HugeiconsIcon icon={AlertCircleIcon} size={18} strokeWidth={1.75} />,
       badge: { count: pendingReports, urgent: true, label: '대기' },
     },
     {
       label: '큐레이션',
-      href: '/admin/curation',
+      href: '/dalbit-7c42ab19/manage/curation',
       icon: <HugeiconsIcon icon={MagicWand01Icon} size={18} strokeWidth={1.75} />,
     },
     {
       label: '사용자',
-      href: '/admin/users',
+      href: '/dalbit-7c42ab19/manage/users',
       icon: <HugeiconsIcon icon={UsersIcon} size={18} strokeWidth={1.75} />,
       adminOnly: true,
     },
     {
       label: '데이터',
-      href: '/admin/data',
+      href: '/dalbit-7c42ab19/manage/data',
       icon: <HugeiconsIcon icon={Database01Icon} size={18} strokeWidth={1.75} />,
       adminOnly: true,
     },
@@ -97,7 +97,7 @@ export const AdminSidebar: React.FC = () => {
         }}
       >
         <Link
-          href="/admin"
+          href="/dalbit-7c42ab19/manage"
           style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
         >
           <div
@@ -138,7 +138,7 @@ export const AdminSidebar: React.FC = () => {
         {visibleItems.map((item) => {
           const isActive =
             pathname === item.href ||
-            (item.href !== '/admin' && pathname.startsWith(item.href));
+            (item.href !== '/dalbit-7c42ab19/manage' && pathname.startsWith(item.href));
 
           return (
             <Link

@@ -16,7 +16,7 @@ describe('getPageContainerPresentation', () => {
       background: 'transparent',
       surface: undefined,
     });
-    expect(getPageContainerPresentation('/admin')).toEqual({
+    expect(getPageContainerPresentation('/dalbit-7c42ab19/manage')).toEqual({
       isFullBleed: true,
       background: 'transparent',
       surface: undefined,

@@ -8,7 +8,7 @@ const SCROLL_SETTLE_MS = 150;
 const MAX_RESTORE_FRAMES = 120;
 
 function managesWindowScroll(pathname: string): boolean {
-  return !pathname.startsWith('/admin')
+  return !pathname.startsWith('/dalbit-7c42ab19/manage')
     && !pathname.startsWith('/auth')
     && !pathname.startsWith('/map');
 }

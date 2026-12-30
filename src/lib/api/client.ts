@@ -194,10 +194,10 @@ async function handleUnauthorized(): Promise<void> {
       removeAccessToken();
       if (
         typeof window !== 'undefined' &&
-        window.location.pathname.startsWith('/admin') &&
-        window.location.pathname !== '/admin/login'
+        window.location.pathname.startsWith('/dalbit-7c42ab19/manage') &&
+        window.location.pathname !== '/dalbit-7c42ab19/manage/login'
       ) {
-        window.location.href = '/admin/login';
+        window.location.href = '/dalbit-7c42ab19/manage/login';
       }
     } finally {
       refreshPromise = null;
