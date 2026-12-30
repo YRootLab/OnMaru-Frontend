@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "next-intl";
 
 import { useCallback, useEffect, useRef } from "react";
 import { buildLoginUrl } from "@/features/auth";
@@ -79,6 +80,7 @@ export default function JourneyChatInterface({
       ? lastTurnForFresh.turnId
       : null;
 
+  const english = useLocale() === "en";
   const restoring = Boolean(loading && activeExplorationId && !isSending && !turns.length);
   const waiting = restoring || isSending;
   const composer = useRef<ComposerHandle>(null);
@@ -110,9 +112,9 @@ export default function JourneyChatInterface({
 
         <Chat>
           <ChatHeader>
-            <Title>여행을 같이 짜볼까요?</Title>
+            <Title>{english ? "Let’s plan your trip together" : "여행을 같이 짜볼까요?"}</Title>
             <Subtitle>
-              조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요.
+              {english ? "Tell us what you enjoy, and explore places and photos together." : "조건을 말해 주시면, 사진과 장소를 보며 함께 여행을 만들어 가요."}
             </Subtitle>
           </ChatHeader>
 
