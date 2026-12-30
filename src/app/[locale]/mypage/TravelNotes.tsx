@@ -6,6 +6,47 @@ import { compactStampName } from '@/features/stamp/public/artwork';
 import { useProfileStamps } from './StampPreview';
 import s from './TravelNotes.module.css';
 
+const samplePages = [
+  {
+    title: '첫눈을 밟은 건 우리 둘',
+    body: '밤새 눈이 왔다. 아무도 지나지 않은 줄 알았던 한옥 앞마당에 작은 발자국이 한 줄 나 있었다. 온이 발 옆에 내 발을 나란히 찍어 봤다.',
+    art: '눈 내린 한옥 앞에 서 있는 온이',
+  },
+  {
+    title: '한 입만 먹자고 했는데',
+    body: '시장 어귀에서 갓 부친 전을 한 장 샀다. 반으로 나누니 김이 모락모락 올라왔다. 골목 끝에 닿기도 전에 우리는 한 장 더 사러 돌아갔다.',
+    art: '불이 켜진 전통시장에서 전을 든 온이',
+  },
+];
+
+function DiarySample() {
+  const [index, turn] = useState(0);
+  const page = samplePages[index];
+  return (
+    <section className={s.diary} aria-label="AI 여행 일기 예시">
+      <div className={s.sampleArt} role="img" aria-label={page.art}>
+        <span style={{ backgroundPosition: index ? '98.45% 0.92%' : '1.55% 0.92%' }} />
+      </div>
+      <div className={s.writing}>
+        <small>AI 여행 일기 · 예시</small>
+        <div aria-live="polite">
+          <h2>{page.title}</h2>
+          <p>{page.body}</p>
+        </div>
+        <p className={s.hint}>플래너에 저장한 일정으로 나만의 그림일기를 만들 수 있어요.</p>
+        <footer>
+          <Link className={s.start} href="/planner">여행 플래너 열기 →</Link>
+          <span>
+            <button aria-label="이전 장" disabled={index === 0} onClick={() => turn(index - 1)}>←</button>
+            {index + 1} / {samplePages.length}
+            <button aria-label="다음 장" disabled={index === samplePages.length - 1} onClick={() => turn(index + 1)}>→</button>
+          </span>
+        </footer>
+      </div>
+    </section>
+  );
+}
+
 export function DiaryStrip() {
   const { data, error, retry } = useLatestDiary();
   const [index, turn] = useState(0);
@@ -22,12 +63,7 @@ export function DiaryStrip() {
         여행 일기를 펼치고 있어요.
       </div>
     );
-  if (!data)
-    return (
-      <Link href="/planner" className={s.note}>
-        여행 플래너에서 첫 일기 남기기 →
-      </Link>
-    );
+  if (data === null) return <DiarySample />;
   const page = data.pages[index];
   return (
     <section className={s.diary} aria-label="여행 일기">
