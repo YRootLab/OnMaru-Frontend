@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -215,78 +215,74 @@ export const SorimaruRoadview: React.FC<SorimaruRoadviewProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showGuide, setShowGuide] = useState(true);
 
-  const initRoadview = useCallback(() => {
-    const lat = parseFloat(mapY || '');
-    const lng = parseFloat(mapX || '');
-
-    if (isNaN(lat) || isNaN(lng) || !containerRef.current) {
-      setError(true);
-      return;
-    }
-
-    const kakao = (window as any).kakao;
-    if (!kakao || !kakao.maps) {
-      setError(true);
-      return;
-    }
-
-    kakao.maps.load(() => {
-      try {
-        if (!containerRef.current) return;
-        const roadview = new kakao.maps.Roadview(containerRef.current);
-        const roadviewClient = new kakao.maps.RoadviewClient();
-        const position = new kakao.maps.LatLng(lat, lng);
-
-        roadviewClient.getNearestPanoId(position, 500, (panoId: number | null) => {
-          if (panoId === null) {
-            setError(true);
-          } else {
-            roadview.setPanoId(panoId, position);
-            roadviewInstanceRef.current = roadview;
-            setLoaded(true);
-            setError(false);
-
-            setTimeout(() => setShowGuide(false), 5000);
-          }
-        });
-      } catch (err) {
-        console.error('[SorimaruRoadview] Initialization error', err);
-        setError(true);
-      }
-    });
-  }, [mapX, mapY]);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    setError(false);
+    const canvas = containerRef.current;
+    const lat = parseFloat(mapY || '');
+    const lng = parseFloat(mapX || '');
     setLoaded(false);
-    setIsImgLoaded(false);
     setShowGuide(true);
+    if (!canvas || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+      setError(true);
+      return;
+    }
 
-    let intervalId: ReturnType<typeof setInterval> | undefined;
-    const timeoutId = window.setTimeout(() => {
-      if (intervalId) clearInterval(intervalId);
-      setError((hasLoadedError) => hasLoadedError || !roadviewInstanceRef.current);
-    }, 6000);
+    setError(false);
+    let active = true;
+    let poll: number | undefined;
+    let guide: number | undefined;
+    const fail = () => {
+      if (!active) return;
+      active = false;
+      window.clearTimeout(poll);
+      window.clearTimeout(deadline);
+      setError(true);
+    };
+    const deadline = window.setTimeout(fail, 6000);
 
-    const checkSdkAndInit = () => {
-      if ((window as any).kakao?.maps) {
-        initRoadview();
-      } else {
-        intervalId = setInterval(() => {
-          if ((window as any).kakao?.maps) {
-            clearInterval(intervalId);
-            initRoadview();
-          }
-        }, 300);
+    const start = () => {
+      const maps = window.kakao?.maps;
+      if (!maps?.load) {
+        poll = window.setTimeout(start, 300);
+        return;
       }
-    };
 
-    checkSdkAndInit();
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-      clearTimeout(timeoutId);
+      const showPanorama = (position: unknown, id: number | null) => {
+        if (!active) return;
+        if (id === null) return fail();
+        try {
+          const view = new maps.Roadview(canvas);
+          view.setPanoId(id, position);
+          roadviewInstanceRef.current = view;
+          window.clearTimeout(deadline);
+          setLoaded(true);
+          guide = window.setTimeout(() => setShowGuide(false), 5000);
+        } catch { fail(); }
+      };
+
+      const findPanorama = () => {
+        if (!active) return;
+        try {
+          const position = new maps.LatLng(lat, lng);
+          new maps.RoadviewClient().getNearestPanoId(position, 500, (id: number | null) => showPanorama(position, id));
+        } catch { fail(); }
+      };
+
+      try { maps.load(findPanorama); } catch { fail(); }
     };
-  }, [initRoadview, fallbackImage]);
+    start();
+    return () => {
+      active = false;
+      window.clearTimeout(poll);
+      window.clearTimeout(deadline);
+      window.clearTimeout(guide);
+      roadviewInstanceRef.current = null;
+      canvas.replaceChildren();
+    };
+  }, [mapX, mapY, attempt]);
+
+  useEffect(() => { setIsImgLoaded(false); }, [fallbackImage, mapX, mapY, attempt]);
 
   useEffect(() => {
     const canvas = containerRef.current;
@@ -296,17 +292,12 @@ export const SorimaruRoadview: React.FC<SorimaruRoadviewProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const toggleFullscreen = () => {
-    setIsFullscreen((prev) => {
-      const next = !prev;
-      setTimeout(() => {
-        if (roadviewInstanceRef.current?.relayout) {
-          roadviewInstanceRef.current.relayout();
-        }
-      }, 350);
-      return next;
-    });
-  };
+  useEffect(() => {
+    const timer = window.setTimeout(() => roadviewInstanceRef.current?.relayout?.(), 350);
+    return () => window.clearTimeout(timer);
+  }, [isFullscreen]);
+
+  const toggleFullscreen = () => setIsFullscreen(prev => !prev);
 
   const handleResetAngle = () => {
     if (roadviewInstanceRef.current?.setViewpoint) {
@@ -314,13 +305,7 @@ export const SorimaruRoadview: React.FC<SorimaruRoadviewProps> = ({
     }
   };
 
-  const retryRoadview = () => {
-    roadviewInstanceRef.current = null;
-    setError(false);
-    setLoaded(false);
-    setShowGuide(true);
-    initRoadview();
-  };
+  const retryRoadview = () => setAttempt(value => value + 1);
 
   const hasCoordinates = Boolean(
     mapX && mapY && !isNaN(parseFloat(mapX)) && !isNaN(parseFloat(mapY))
@@ -358,6 +343,7 @@ export const SorimaruRoadview: React.FC<SorimaruRoadviewProps> = ({
             src={fallbackImage}
             alt={title || '한옥 현장 뷰'}
             loading="eager"
+            decoding="async"
             referrerPolicy="no-referrer"
             onLoad={() => setIsImgLoaded(true)}
             onError={() => setIsImgLoaded(true)}
@@ -382,7 +368,7 @@ export const SorimaruRoadview: React.FC<SorimaruRoadviewProps> = ({
       <VignetteOverlay />
 
       {}
-      {isVisualReady && <TopBadgeBar>
+      {(isVisualReady || (error && hasCoordinates)) && <TopBadgeBar>
         <StatusChip $status={statusType}>
           <span className="dot" />
           <span>
@@ -395,7 +381,7 @@ export const SorimaruRoadview: React.FC<SorimaruRoadviewProps> = ({
         </StatusChip>
 
         <ButtonGroup>
-          {error && (
+          {error && hasCoordinates && (
             <IconButton type="button" onClick={retryRoadview} title="현장 뷰 다시 불러오기" aria-label="현장 뷰 다시 불러오기">
               <HugeiconsIcon icon={RefreshCwIcon} size={13} strokeWidth={2} />
             </IconButton>

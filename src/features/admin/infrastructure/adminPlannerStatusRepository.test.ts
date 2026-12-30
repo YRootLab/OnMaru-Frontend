@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { normalizeApiError } from '@/lib/api/errors';
+import { normalizeApiError } from '@/shared/api/errors';
 import examples from './adminPlannerStatus.fixture.json';
 import { decodePlannerStatus, readAdminPlannerStatus } from './adminPlannerStatusRepository';
 
 const { request, base } = vi.hoisted(() => ({ request: vi.fn(), base: vi.fn() }));
-vi.mock('@/lib/api/client', () => ({ apiRequest: request, getApiRootBaseUrl: base }));
+vi.mock('@/shared/api', () => ({ apiRequest: request, getApiRootBaseUrl: base }));
 
 beforeEach(() => {
   request.mockReset();

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { loadStampEligibility } from '../application/loadStampEligibility';
+import { loadStampEligibility, uniquePlaceIds } from '../application/loadStampEligibility';
 import type { StampEligibilityItem } from '../domain/models';
 import { defaultStampRepository } from '../infrastructure/stampRepository';
 
 export function useStampEligibilityBatch(placeIds: readonly string[]) {
-  const key = JSON.stringify([...new Set(placeIds.filter(Boolean))]);
+  const key = JSON.stringify(uniquePlaceIds(placeIds));
   const [result, setResult] = useState<{ key: string; items: StampEligibilityItem[]; error: boolean } | null>(null);
 
   useEffect(() => {

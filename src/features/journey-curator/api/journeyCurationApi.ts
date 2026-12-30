@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { resolveJourneyEventsUrl } from './journeyApi';
 
 export type CurationReview = { title: string; snippet: string; author: string; date: string; url: string };

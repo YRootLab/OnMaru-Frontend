@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { api } from './api';
 
-vi.mock('@/lib/api/client', () => ({ apiRequest: vi.fn(), USE_MOCK: false }));
+vi.mock('@/shared/api', () => ({ apiRequest: vi.fn(), USE_MOCK: false }));
 
 it.each(['inviteId', 'id'])('uses %s for revocation without persisting tokens', async (field) => {
   const room = crypto.randomUUID();

@@ -231,4 +231,26 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - 플래너 검색은 비로그인 안내까지 확인했다. 계정 기반 결과와 일정 저장은 전용 계정 검증이 남았다.
 - #650에서 반복된 소리마루 대비 검사 실패는 표시점 배경색 전환이 끝난 뒤 기존 기준으로 측정하도록 조정했다.
 
+2026-12-30 Phase 0·1 진행. develop 9280e878 기준으로 의존성, 중복, 미사용 코드, API, 디자인 토큰, 성능 및 주요 화면을 병렬 진단한다. 결과를 통합한 뒤 검사와 기준선을 검증한다.
+
+Phase 0·1 통합 검증 완료. npm run check:architecture 신규 위반과 신규 중복 0건, npm run test:architecture 18건, 지도 커서 테스트 1건, 전체 타입 검사와 src ESLint 오류 검사 통과. docs/architecture/refactoring-roadmap.md에서 이어간다. 브라우저 증거는 로컬 build/architecture/2026-12-30T07-44-19.845Z 에 있다.
+
+2026-12-30 Phase 2. 방문 후기, 인증·지도 순환, 공통 API, 디자인 시스템은 병렬 작업 중이다. 미사용 후보는 작업 시작 시점의 build/architecture/phase2-start.json과 대조한다. 통합 후 기준선 축소와 화면 비교를 수행한다.
+
+Phase 2 통합 결과는 docs/architecture/phase2-results.md 참고. 전체 274파일 1289건, 관리자 Storybook 16건, 타입 검사, ESLint 오류 검사와 기준선 검사 통과. 브랜치 feat/architecture-foundation에서 미커밋 상태로 보존한다.
+
+2026-12-30 Phase 3. A–G 병렬 리팩터링 전 변경분을 %TEMP%/onmaru-p3-db381942에 보관. 기존 파일과 신규 파일은 검사기와 화면 비교 후 통합한다.
+
+Phase 3 A–G 통합 완료. 280파일 1315건 및 최종 14건 재검사 통과. 타입·ESLint·경계·중복 검사 통과. 8경로 16장 중 12장 일치. docs/architecture/phase3-results.md 참고. 커밋과 PR은 진행하지 않았다.
+
+2026-12-30 Phase 4 A–H 병렬 작업. Phase 3 사본은 %TEMP%/onmaru-p4-before. 전후 환경을 일치시키고 실패와 대역 검증을 구분한다.
+Phase 4 체크포인트 — AB·CE·DF·H 병렬 작업 진행. 변경 전 소스는 임시 onmaru-p4-before에 보존. 빌드 후 Lighthouse 비교 및 통합 검사 예정.
+
+## Phase 4 통합 결과
+
+Orca 4개 작업 및 Lighthouse 24회, 최종 Playwright 16건 통과. docs/architecture/phase4-results.md 참고. 전체 단위 검사 286개 파일 1,329건 중 1,328건 통과. 소리마루 자동 재생 1건은 병렬 실행에서 15초 제한을 초과했다. 같은 제한으로 단독 재검사한 해당 파일 12건 모두 통과했다. 전체 타입·ESLint 오류·공백·아키텍처 검사와 전후 빌드는 통과했다. 위반 362→359건, 신규 0건, 중복 82블록·462구간 유지. 운영 계정 재접속 및 정상 지도 성능 검증은 남아 있다. 커밋과 PR은 진행하지 않았다.
 - #651 추천 실패 안내 중복 제거 및 같은 대화에서 재시도·질문 수정 지원. 타입 검사·여정 179건·Playwright 2건 통과. 운영 QA 실생성은 키체인 승인 대기.
+
+## develop 통합
+
+Phase 0~4를 feat/architecture-foundation에서 develop으로 통합한다. develop 1d0af722의 재시도 및 질문 수정 흐름을 분리된 채팅 컴포넌트에 반영했다. 관련 52건과 타입, 린트, 경계 검사를 통과했다. 운영 배포는 범위 밖이다.

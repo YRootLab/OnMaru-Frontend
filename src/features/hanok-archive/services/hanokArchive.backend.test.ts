@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 const apiGetMock = vi.fn();
-vi.mock('@/lib/api/client', () => ({ apiGet: (...args: unknown[]) => apiGetMock(...args) }));
+vi.mock('@/shared/api', () => ({ apiGet: (...args: unknown[]) => apiGetMock(...args) }));
 
 describe('HanokArchiveService', () => {
   beforeEach(() => {

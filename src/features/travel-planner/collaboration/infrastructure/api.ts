@@ -1,4 +1,4 @@
-import { apiRequest, USE_MOCK, type ApiRequestOptions } from '@/lib/api/client';
+import { apiRequest, USE_MOCK, type ApiRequestOptions } from '@/shared/api';
 import type {
   RoomDetailResponse,
   JoinRoomResponse,

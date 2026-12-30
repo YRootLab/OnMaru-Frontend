@@ -1,4 +1,4 @@
-import { getApiRootBaseUrl } from '@/lib/api/client';
+import { getApiRootBaseUrl } from '@/shared/api';
 
 /*
   실서버 로그인 시작점 — 백엔드 GET /auth/kakao/login으로 브라우저 전체를 보낸다.

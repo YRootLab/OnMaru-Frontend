@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getDiscoveryWorks } from '../../application/useCases';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import type { WorkSummary, DiscoveryWorksParams, WorkType } from '../../domain/types';
 
 export interface UseDiscoveryWorksOptions {

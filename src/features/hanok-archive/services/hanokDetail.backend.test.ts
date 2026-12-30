@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const apiGetMock = vi.fn();
-vi.mock('@/lib/api/client', () => ({ apiGet: (...args: unknown[]) => apiGetMock(...args) }));
+vi.mock('@/shared/api', () => ({ apiGet: (...args: unknown[]) => apiGetMock(...args) }));
 
 const tourApiGetMock = vi.fn();
 vi.mock('@/lib/tour-api/tourApiClient', () => ({

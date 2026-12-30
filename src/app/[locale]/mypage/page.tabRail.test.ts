@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const source = readFileSync(new URL('./page.tsx', import.meta.url), 'utf8');
+const source = readFileSync(new URL('./MyPage.styles.ts', import.meta.url), 'utf8');
 
 describe('MyPage tab rail', () => {
   it('uses a horizontally scrollable tab container with hidden scrollbar', () => {

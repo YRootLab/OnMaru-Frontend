@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { enablePush, disablePush } from './device';
 
-vi.mock('@/lib/api/client', () => ({ apiRequest: vi.fn() }));
+vi.mock('@/shared/api', () => ({ apiRequest: vi.fn() }));
 
 it('rolls back failed registration and revokes on the server before local removal', async () => {
   const unsubscribe = vi.fn();

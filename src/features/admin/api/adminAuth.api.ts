@@ -1,4 +1,5 @@
-import { apiRequest, getApiRootBaseUrl, setAccessToken, removeAccessToken, USE_MOCK } from '@/lib/api/client';
+import { apiRequest, getApiRootBaseUrl, USE_MOCK } from '@/shared/api';
+import { setAccessToken, removeAccessToken } from '@/lib/api/client';
 import type { AdminRole, AdminUser } from '@/features/admin/types';
 
 export interface LoginResponse {

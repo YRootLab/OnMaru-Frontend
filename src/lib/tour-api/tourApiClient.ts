@@ -4,7 +4,7 @@
 
 
 
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 
 export class TourApiClient {
   private static readonly DEFAULT_TIMEOUT_MS = 10000;

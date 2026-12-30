@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { OnmaruApiError } from '@/lib/api/errors';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError, type OnmaruApiError } from '@/shared/api/errors';
 import type {
   AdminPipelineFailure,
   AdminPipelineRun,

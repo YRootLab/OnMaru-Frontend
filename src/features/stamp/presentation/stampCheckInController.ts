@@ -43,3 +43,13 @@ export async function executeStampCheckIn(
   }
   return { kind: 'recorded', response };
 }
+
+type CheckInNotice = 'close' | 'duplicate' | 'limit' | 'network' | 'location';
+
+export function checkInNotice(outcome?: string): CheckInNotice | undefined {
+  if (outcome === 'recorded' || outcome === 'awarded') return 'close';
+  if (outcome === 'duplicate') return 'duplicate';
+  if (outcome === 'CHECK_IN_RATE_LIMITED') return 'limit';
+  if (outcome === 'SERVICE_UNAVAILABLE') return 'network';
+  if (outcome?.includes('LOCATION') || outcome === 'OUTSIDE_CHECK_IN_RADIUS') return 'location';
+}

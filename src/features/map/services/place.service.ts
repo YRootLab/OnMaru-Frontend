@@ -1,5 +1,5 @@
 import { TourApiClient } from '@/lib/tour-api/tourApiClient';
-import { apiGet } from '@/lib/api/client';
+import { apiGet } from '@/shared/api';
 import { getCuratedPlace, toPlaceDetailData } from '@/features/map/data/curatedPlaces';
 import type { Item, PlaceCategory, PlaceDetailData } from '@/features/map/types';
 import { sanitizeHtml, toHttps } from '@/features/map/utils/formatters';

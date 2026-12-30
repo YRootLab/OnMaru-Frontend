@@ -1,4 +1,4 @@
-import { apiRequest, getApiV1BaseUrl, USE_MOCK, type ApiRequestOptions } from '@/lib/api/client';
+import { apiRequest, getApiV1BaseUrl, USE_MOCK, type ApiRequestOptions } from '@/shared/api';
 import type { ExportPort, ExportRef, Job, ReviewSnapshot, Shelf } from '../application/port';
 const shelf = '/me/trip-plan-exports';
 const jobs = '/me/diary-jobs/';

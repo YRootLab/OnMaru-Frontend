@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 
 export async function recordOdiiPlay(storyId: string): Promise<void> {
   if (!storyId) return;

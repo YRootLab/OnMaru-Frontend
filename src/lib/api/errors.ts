@@ -29,7 +29,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
  * - x-render-routing: hibernate-wake-error 헤더 존재
  * - 또는 응답 본문(body/text)이 비어있음 (fallback)
  */
-export function isRenderHibernateWakeError(
+function isRenderHibernateWakeError(
   headers?: Record<string, string> | Headers | null,
   body?: unknown,
   rawText?: string | null

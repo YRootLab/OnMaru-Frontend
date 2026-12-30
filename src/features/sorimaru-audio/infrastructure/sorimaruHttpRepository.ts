@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import type { SorimaruRepository } from '../application/SorimaruRepository';
 import type { SorimaruListQuery } from '../domain/sorimaruStory';
 import { mapRegionGroups, mapStoryDetail, mapStoryPage } from '../domain/sorimaruStoryMapper';

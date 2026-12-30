@@ -1,4 +1,4 @@
-import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
+import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import type { SavedJourneyDetail } from '../types/exploration.types';
 import type { RunAccepted } from './journeyApi';
 

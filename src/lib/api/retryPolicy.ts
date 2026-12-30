@@ -1,6 +1,6 @@
 import { ApiErrorClassification, OnmaruApiError } from './errors';
 
-export type RetryStrategy = {
+type RetryStrategy = {
   maxRetries: number;
   maxTotalDurationMs: number;
   intervalsMs: number[];

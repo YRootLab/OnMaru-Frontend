@@ -1,16 +1,11 @@
 import { publishedSearch } from '../services/publishedSearch';
 import { create } from 'zustand';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { useMapStore } from './useMapStore';
+import type { Results, Search } from '../domain/catalogSearch';
 
-export const categories = { ALL: '전체', HANOK: '한옥·명소', FOOD: '음식점', CAFE: '카페', STAY: '숙소' };
-export type Category = keyof typeof categories;
-type Point = { lat: number; lng: number };
-export type Search = { query: string; category: Category; page: number; nearby?: Point & { radiusM: number } };
-type Place = Point & {
-  placeId: string; category: Category; name: string; address: string; distanceM: number | null;
-};
-export type Results = { items: Place[]; hasMore: boolean };
+export { categories, type Category, type Search, type Results } from '../domain/catalogSearch';
+
 type State = Results & {
   request: Search | null; selected: string | null; loading: boolean; error: string;
 };

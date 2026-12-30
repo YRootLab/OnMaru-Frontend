@@ -1,6 +1,5 @@
-import { apiRequest, type ApiRequestOptions, USE_MOCK } from '@/lib/api/client';
-import type { CursorPage } from '@/lib/api/cursor';
-import type { VisitReview, VisitReviewPage, VisitReviewRegionItem } from '../domain/review';
+import { apiRequest, type ApiRequestOptions, USE_MOCK } from '@/shared/api';
+import type { ReviewAuthor, VisitReview, VisitReviewPage, VisitReviewRegionItem } from '../domain/review';
 import type { VisitReviewRepository } from '../application/ports';
 import { createVisitReviewQueryCache } from './visitReviewQueryCache';
 
@@ -94,7 +93,7 @@ export function createVisitReviewRepository(
   };
 }
 
-const fixtureReviews: VisitReview[] = [
+const sampleReviews: VisitReview[] = [
   {
     id: 'review-jeonju-1',
     placeId: 'p-hanok-01',
@@ -121,60 +120,69 @@ const fixtureReviews: VisitReview[] = [
   },
 ];
 
-export const fixtureVisitReviewRepository: VisitReviewRepository = {
-  async listRegions(parentRegionCode) {
-    const items: VisitReviewRegionItem[] = parentRegionCode
-      ? [
-          {
-            region: parentRegionCode === 'kr-11'
-              ? { regionCode: 'kr-11-jongno', parentRegionCode, name: '종로구', level: 'CITY' }
-              : { regionCode: 'kr-45-jeonju', parentRegionCode, name: '전주시', level: 'CITY' },
-            reviewCount: 17,
-          },
-        ]
-      : [
-          {
-            region: { regionCode: 'kr-45', parentRegionCode: null, name: '전북특별자치도', level: 'PROVINCE' },
-            reviewCount: 28,
-          },
-          {
-            region: { regionCode: 'kr-11', parentRegionCode: null, name: '서울특별시', level: 'PROVINCE' },
-            reviewCount: 14,
-          },
-        ];
-    return { items };
-  },
-  async listReviews(): Promise<CursorPage<VisitReview>> {
-    return { items: fixtureReviews, nextCursor: null, hasMore: false };
-  },
-  async listReviewsByPlace(placeId): Promise<CursorPage<VisitReview>> {
-    return { items: fixtureReviews.filter((r) => r.placeId === placeId), nextCursor: null, hasMore: false };
-  },
-  async createReview(_placeId, text, opts) {
-    return { ...fixtureReviews[0], id: `fixture-review-${Date.now()}`, text, ...opts, mine: true, likeCount: 0, likedByMe: false };
-  },
-  async createExternalPlaceReview(place, text, opts) {
-    return {
-      ...fixtureReviews[0],
-      id: `fixture-review-${Date.now()}`,
-      placeId: `p-ext-${place.externalId}`,
-      placeName: place.name,
-      lat: place.lat,
-      lng: place.lng,
-      text,
-      ...opts,
-      mine: true,
-      likeCount: 0,
-      likedByMe: false,
-    };
-  },
-  async deleteReview() {},
-  async setLiked(_reviewId, liked) {
-    return { likedByMe: liked, likeCount: liked ? 13 : 12 };
-  },
-  async reportReview() {
-    return { reportId: 'fixture-report', status: 'RECEIVED' };
-  },
-};
+export function createFixtureVisitReviewRepository(
+  authors: Record<string, ReviewAuthor> = {},
+): VisitReviewRepository {
+  const fixtureReviews = sampleReviews.map(review =>
+    authors[review.id] ? { ...review, author: authors[review.id] } : { ...review },
+  );
 
+  return {
+    async listRegions(parentRegionCode) {
+      const items: VisitReviewRegionItem[] = parentRegionCode
+        ? [
+            {
+              region: parentRegionCode === 'kr-11'
+                ? { regionCode: 'kr-11-jongno', parentRegionCode, name: '종로구', level: 'CITY' }
+                : { regionCode: 'kr-45-jeonju', parentRegionCode, name: '전주시', level: 'CITY' },
+              reviewCount: 17,
+            },
+          ]
+        : [
+            {
+              region: { regionCode: 'kr-45', parentRegionCode: null, name: '전북특별자치도', level: 'PROVINCE' },
+              reviewCount: 28,
+            },
+            {
+              region: { regionCode: 'kr-11', parentRegionCode: null, name: '서울특별시', level: 'PROVINCE' },
+              reviewCount: 14,
+            },
+          ];
+      return { items };
+    },
+    async listReviews(): Promise<VisitReviewPage> {
+      return { items: fixtureReviews, nextCursor: null, hasMore: false };
+    },
+    async listReviewsByPlace(placeId): Promise<VisitReviewPage> {
+      return { items: fixtureReviews.filter((r) => r.placeId === placeId), nextCursor: null, hasMore: false };
+    },
+    async createReview(_placeId, text, opts) {
+      return { ...fixtureReviews[0], id: `fixture-review-${Date.now()}`, text, ...opts, mine: true, likeCount: 0, likedByMe: false };
+    },
+    async createExternalPlaceReview(place, text, opts) {
+      return {
+        ...fixtureReviews[0],
+        id: `fixture-review-${Date.now()}`,
+        placeId: `p-ext-${place.externalId}`,
+        placeName: place.name,
+        lat: place.lat,
+        lng: place.lng,
+        text,
+        ...opts,
+        mine: true,
+        likeCount: 0,
+        likedByMe: false,
+      };
+    },
+    async deleteReview() {},
+    async setLiked(_reviewId, liked) {
+      return { likedByMe: liked, likeCount: liked ? 13 : 12 };
+    },
+    async reportReview() {
+      return { reportId: 'fixture-report', status: 'RECEIVED' };
+    },
+  };
+}
+
+export const fixtureVisitReviewRepository = createFixtureVisitReviewRepository();
 export const defaultVisitReviewRepository = USE_MOCK ? fixtureVisitReviewRepository : createVisitReviewRepository();

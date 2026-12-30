@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '@/lib/api/client';
+import { apiRequest } from '@/shared/api';
 import { sorimaruRepository } from '@/features/sorimaru-audio/infrastructure/sorimaruHttpRepository';
 import type { Stop } from '../domain/walk';
 

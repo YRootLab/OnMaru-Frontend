@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { resolveSectionErrorState } from './sectionErrorFallbackModel';
-import { normalizeApiError } from '@/lib/api/errors';
+import { normalizeApiError } from '@/shared/api/errors';
 
 describe('sectionErrorFallbackModel', () => {
+  it('keeps malformed API fields out of rendered text', () => {
+    const state = resolveSectionErrorState({
+      status: 500, code: 'FAILED', message: { internal: true }, requestId: {},
+    });
+    expect(state).toMatchObject({
+      classification: 'UNKNOWN_ERROR',
+      description: '잠시 후 다시 시도해 주세요.',
+      requestId: null,
+      canRetry: true,
+    });
+  });
+
   it('resolves SERVER_WAKING state without allowing manual retry', () => {
     const error = normalizeApiError(503, undefined, { 'x-render-routing': 'hibernate-wake-error' });
     const state = resolveSectionErrorState(error);

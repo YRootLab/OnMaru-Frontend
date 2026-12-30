@@ -52,6 +52,13 @@ data/build-errors.json
 
 # 문서 (로컬 전용, git 제외)
 docs/
+!/docs/
+/docs/*
+!/docs/architecture/
+/docs/architecture/**
+!/docs/architecture/*.md
+!/docs/architecture/decisions/
+!/docs/architecture/decisions/*.md
 /new
 /claude_workspace
 

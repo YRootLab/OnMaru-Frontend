@@ -8,7 +8,7 @@ import { CatalogList } from './CatalogList';
 import { useCatalog } from '../hooks/useCatalogSearch';
 import SearchBar from './SearchBar';
 import PlaceListSkeleton from './PlaceListSkeleton';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { AlertCircleIcon, ChevronLeftIcon, ListIcon, RotateCcwIcon, Location01Icon } from '@hugeicons/core-free-icons'
 import { meok, surface, typographyRole } from '@/design-system/tokens';

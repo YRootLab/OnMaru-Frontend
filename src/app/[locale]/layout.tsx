@@ -54,6 +54,8 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider locale={locale}>
+      <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+      <link rel="preconnect" href="https://spoqa.github.io" />
       <Header />
       <PageContainer>
         {children}

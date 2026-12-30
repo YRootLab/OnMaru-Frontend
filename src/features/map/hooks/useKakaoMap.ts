@@ -51,7 +51,7 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
 
   const initMap = useCallback(() => {
     const container = containerRef.current;
-    if (createdRef.current || !container || !window.kakao?.maps) return;
+    if (createdRef.current || !container || typeof window.kakao?.maps?.load !== 'function') return;
     createdRef.current = true;
     const generation = initializationGenerationRef.current;
 
@@ -68,6 +68,7 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
       initializeCommittedViewport(snapshotFromMap(map));
 
       const onIdle = () => {
+        if (generation !== initializationGenerationRef.current) return;
         const current = snapshotFromMap(map);
         setCenter(current.center, current.level);
 
@@ -84,11 +85,12 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
         }, VIEWPORT_SETTLE_MS);
       };
 
-      window.kakao.maps.event.addListener(map, 'idle', onIdle);
+      const events = window.kakao.maps.event;
+      events.addListener(map, 'idle', onIdle);
 
       disposeRef.current = () => {
         if (debounceTimer) clearTimeout(debounceTimer);
-        window.kakao?.maps?.event?.removeListener(map, 'idle', onIdle);
+        events.removeListener(map, 'idle', onIdle);
       };
 
       setMap(map);
@@ -100,6 +102,7 @@ export function useKakaoMap(containerRef: RefObject<HTMLDivElement | null>) {
     disposeRef.current?.();
     disposeRef.current = null;
     createdRef.current = false;
+    useMapStore.getState().setIsLocating(false);
     useMapStore.getState().setMap(null);
   }, []);
 

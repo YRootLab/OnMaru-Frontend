@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiGet } from '@/lib/api/client';
+import { apiGet } from '@/shared/api';
 import { fetchDiscoveryPlaces, fetchDiscoveryTopics } from './discoverySource';
 
-vi.mock('@/lib/api/client', () => ({ apiGet: vi.fn() }));
+vi.mock('@/shared/api', () => ({ apiGet: vi.fn() }));
 
 describe('discovery API source', () => {
   beforeEach(() => vi.clearAllMocks());

@@ -1,7 +1,7 @@
 import { GraphQLError } from 'graphql';
 import { HanokDetailService } from '@/features/hanok-archive/services/hanokDetail.service';
 import { fetchBackendHanokPage } from '@/features/hanok-archive/infrastructure/backendHanokSource';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import type { TopicCode, WorkType } from '@/features/k-culture-discovery/domain/types';
 import {
   fetchDiscoveryPlaces,

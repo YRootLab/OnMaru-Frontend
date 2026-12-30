@@ -1,4 +1,4 @@
-import { apiGet, apiPut, apiDelete } from '@/lib/api/client';
+import { apiGet, apiPut, apiDelete } from '@/shared/api';
 import type { ScreenHanokItem, ScreenHanokFilterParams } from '@/features/hanok-archive/data/screenHanokFallback';
 
 interface ScreenHanokResponse {

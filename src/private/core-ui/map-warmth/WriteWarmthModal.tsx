@@ -12,7 +12,7 @@ import { useCreateVisitReview } from '@/features/visit-review/presentation/useCr
 import { RAIL_INSET, RAIL_WIDTH } from '@/features/map/components/MapNavRail';
 import type { Warmth } from '@/features/map/types';
 import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import MoodSelector, { type MoodValue } from './MoodSelector';
 
 type KakaoPlaceResult = {

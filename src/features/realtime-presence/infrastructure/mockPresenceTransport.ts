@@ -79,7 +79,13 @@ export function createMockPresenceTransport(
     }, countChangeIntervalMs);
   }
 
-  function stopCountChanges() {
+  let opening: ReturnType<typeof setTimeout> | undefined;
+  const reactions = new Set<ReturnType<typeof setTimeout>>();
+
+  function stopTimers() {
+    clearTimeout(opening);
+    reactions.forEach(timer => clearTimeout(timer));
+    reactions.clear();
     if (countTimer) {
       clearInterval(countTimer);
       countTimer = null;
@@ -90,11 +96,12 @@ export function createMockPresenceTransport(
     // ── IPresenceTransport ──────────────────────────────────────────────────
 
     connect(roomId, clientId) {
+      stopTimers();
       if (serverDown) return;
       connectedRoom = roomId;
       connectedClient = clientId;
       isConnected = true;
-      setTimeout(() => {
+      opening = setTimeout(() => {
         if (!isConnected || serverDown) return;
         emitConn('open');
         emitSnapshot(snapshot());
@@ -104,15 +111,16 @@ export function createMockPresenceTransport(
 
     close() {
       isConnected = false;
-      stopCountChanges();
+      stopTimers();
       emitConn('closed');
     },
 
     sendWarmth(payload) {
       if (!isConnected) return;
       // 다른 사용자가 반응한 것처럼 30~100ms 후 방출
-      setTimeout(
+      const timer = setTimeout(
         () => {
+          reactions.delete(timer);
           if (!isConnected) return;
           emitWarmth({
             type: payload.type,
@@ -122,6 +130,7 @@ export function createMockPresenceTransport(
         },
         30 + Math.random() * 70,
       );
+      reactions.add(timer);
     },
 
     onSnapshot(handler) {
@@ -143,7 +152,7 @@ export function createMockPresenceTransport(
 
     simulateDisconnect() {
       isConnected = false;
-      stopCountChanges();
+      stopTimers();
       emitConn('closed');
     },
 
@@ -161,7 +170,7 @@ export function createMockPresenceTransport(
     simulateServerError() {
       serverDown = true;
       isConnected = false;
-      stopCountChanges();
+      stopTimers();
       emitConn('closed');
     },
 
@@ -170,7 +179,7 @@ export function createMockPresenceTransport(
     },
 
     destroy() {
-      stopCountChanges();
+      stopTimers();
       snapshotHandlers.clear();
       warmthHandlers.clear();
       connHandlers.clear();

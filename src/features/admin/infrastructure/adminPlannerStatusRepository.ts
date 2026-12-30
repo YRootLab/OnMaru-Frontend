@@ -1,5 +1,5 @@
-import { apiRequest, getApiRootBaseUrl } from '@/lib/api/client';
-import { isOnmaruApiError, isRecord } from '@/lib/api/errors';
+import { apiRequest, getApiRootBaseUrl } from '@/shared/api';
+import { isOnmaruApiError, isRecord } from '@/shared/api/errors';
 import type { ReadPlannerStatus } from '../application/adminPlannerStatus';
 import {
   plannerCounters, plannerStates, plannerSubscribers, type AdminPlannerStatus,

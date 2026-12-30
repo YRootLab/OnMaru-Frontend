@@ -65,7 +65,7 @@ export const CTAButton = styled.button<{ size?: 'sm' | 'md' | 'lg' }>`
 
 
 
-export const NavButton = styled.button`
+const NavigationButtonBase = styled.button`
   display:         inline-flex;
   align-items:     center;
   gap:             ${({ theme }) => (theme as OnmaruTheme).spacing[2]};
@@ -77,10 +77,13 @@ export const NavButton = styled.button`
   font-size:       ${({ theme }) => (theme as OnmaruTheme).typography.fontSize.sm};
   font-weight:     ${({ theme }) => (theme as OnmaruTheme).typography.fontWeight.medium};
   border-radius:   ${({ theme }) => (theme as OnmaruTheme).borderRadius.lg};
-  background:      transparent;
-  color:           ${({ theme }) => (theme as OnmaruTheme).colors.nav.primary};
   cursor:          pointer;
   transition:      ${({ theme }) => (theme as OnmaruTheme).transition.normal};
+`
+
+export const NavButton = styled(NavigationButtonBase)`
+  background:      transparent;
+  color:           ${({ theme }) => (theme as OnmaruTheme).colors.nav.primary};
 
   &:hover {
     background: ${({ theme }) => (theme as OnmaruTheme).colors.nav.primaryBg};
@@ -96,22 +99,9 @@ export const NavButton = styled.button`
 
 
 
-export const DocentButton = styled.button`
-  display:         inline-flex;
-  align-items:     center;
-  gap:             ${({ theme }) => (theme as OnmaruTheme).spacing[2]};
-  padding:         ${({ theme }) => {
-    const t = theme as OnmaruTheme
-    return `${t.spacing[2]} ${t.spacing[5]}`
-  }};
-  font-family:     ${({ theme }) => (theme as OnmaruTheme).typography.fontFamily.sans};
-  font-size:       ${({ theme }) => (theme as OnmaruTheme).typography.fontSize.sm};
-  font-weight:     ${({ theme }) => (theme as OnmaruTheme).typography.fontWeight.medium};
-  border-radius:   ${({ theme }) => (theme as OnmaruTheme).borderRadius.lg};
+export const DocentButton = styled(NavigationButtonBase)`
   background:      ${({ theme }) => (theme as OnmaruTheme).colors.docent.primaryBg};
   color:           ${({ theme }) => (theme as OnmaruTheme).colors.docent.primary};
-  cursor:          pointer;
-  transition:      ${({ theme }) => (theme as OnmaruTheme).transition.normal};
 
   &:hover {
     background: ${({ theme }) => (theme as OnmaruTheme).colors.docent.primarySubtle};

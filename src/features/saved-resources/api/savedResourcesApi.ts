@@ -1,4 +1,4 @@
-import { apiRequest, type ApiRequestOptions } from '@/lib/api/client';
+import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import type { CursorPage } from '@/lib/api/cursor';
 import type { SavedOdiiStorySummary, SavedPlaceSummary } from './savedResourcesContract';
 

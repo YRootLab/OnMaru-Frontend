@@ -27,6 +27,9 @@ jobs:
       - name: 의존성 설치
         run: npm ci
 
+      - name: 아키텍처 및 중복 코드 기준선 검사
+        run: npm run check:architecture && npm run test:architecture
+
       - name: ESLint 실행
         run: npm run lint || true
 

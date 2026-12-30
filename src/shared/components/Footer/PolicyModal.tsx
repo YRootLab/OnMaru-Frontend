@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, CodeIcon, Database01Icon, FileTextIcon, ShieldCheckIcon } from '@hugeicons/core-free-icons'
 import { meok, palette, lightPalette, surface, typographyRole } from '@/design-system/tokens';
-import { livelyModalSpring, livelyBottomSheetSpring, modalOverlayTransition } from '@/shared/motion/modalMotion';
+import { modalCardMotion, overlayMotion } from '../modalMotionProps';
 
 export type PolicyTabKey = 'privacy' | 'terms' | 'publicData' | 'openSource';
 
@@ -313,17 +313,11 @@ export default function PolicyModal({ initialTab = 'privacy', onClose }: PolicyM
   return (
     <AnimatePresence>
       <Overlay
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={modalOverlayTransition}
+        {...overlayMotion}
         onClick={onClose}
       >
         <ModalCard
-          initial={isMobile ? { y: '100%', opacity: 1 } : { opacity: 0, scale: 0.93, y: 16 }}
-          animate={isMobile ? { y: 0, opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-          exit={isMobile ? { y: '100%', opacity: 1 } : { opacity: 0, scale: 0.95, y: 12 }}
-          transition={isMobile ? livelyBottomSheetSpring : livelyModalSpring}
+          {...modalCardMotion(isMobile)}
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"

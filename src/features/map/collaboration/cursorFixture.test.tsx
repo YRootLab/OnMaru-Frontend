@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement, useLayoutEffect } from 'react';
+import React, { createElement, useLayoutEffect } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { MapCollabProvider, useCollab } from './MapCollabProvider';
@@ -38,9 +38,7 @@ it('measures cursor sends and non-cursor map consumer commits', async () => {
     useLayoutEffect(() => { commits++; });
     return createElement('span', null, context?.pins.length);
   }
-  render(createElement(MapCollabProvider, { roomId: 'room',
-    children: createElement(PinCount),
-  }));
+  render(<MapCollabProvider roomId="room"><PinCount /></MapCollabProvider>);
   await act(async () => {});
   const socket = Socket.current;
   commits = 0;

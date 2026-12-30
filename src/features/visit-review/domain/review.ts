@@ -1,5 +1,3 @@
-import type { CursorPage } from '@/lib/api/cursor';
-
 export type VisitReviewReportReason = 'SPAM' | 'ABUSE' | 'PERSONAL_DATA' | 'COPYRIGHT' | 'OTHER';
 
 export type ReviewAuthor = {
@@ -25,7 +23,11 @@ export type VisitReview = {
   author?: ReviewAuthor;
 };
 
-export type VisitReviewPage = CursorPage<VisitReview>;
+export type VisitReviewPage = {
+  items: VisitReview[];
+  nextCursor: string | null;
+  hasMore: boolean;
+};
 
 export type VisitReviewRegionItem = {
   region: {

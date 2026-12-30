@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { isOnmaruApiError } from '@/lib/api/errors';
+import { isOnmaruApiError } from '@/shared/api/errors';
 import { runHanokCheckIn } from '../application/checkInHanok';
 import { resolveAwardStamps, stampErrorMessage, stampRetryAfter } from '../domain/stampRules';
 import { browserPositionProvider, GeolocationClientError } from '../infrastructure/browserGeolocation';

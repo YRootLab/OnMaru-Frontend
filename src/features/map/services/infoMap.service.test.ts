@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 
-vi.mock('@/lib/api/client', () => ({
+vi.mock('@/shared/api', () => ({
   USE_MOCK: false,
   apiRequest,
 }));

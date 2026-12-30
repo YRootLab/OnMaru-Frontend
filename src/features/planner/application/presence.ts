@@ -17,7 +17,7 @@ export function trackMembers(
   let epoch = 0;
   const emit = () => publish({ roomId, self, members });
   async function refresh() {
-    if (!api.roomMembers || signal.aborted) return;
+    if (!self || !api.roomMembers || signal.aborted) return;
     if (pending) {
       reload = true;
       return;
@@ -49,6 +49,7 @@ export function trackMembers(
   return {
     refresh,
     welcome(id: string) {
+      if (self === id || signal.aborted) return;
       self = id;
       epoch++;
       void refresh();
@@ -65,6 +66,7 @@ export function trackMembers(
     },
     disconnect() {
       epoch++;
+      reload = false;
       self = undefined;
       members = [];
       publish(undefined);
