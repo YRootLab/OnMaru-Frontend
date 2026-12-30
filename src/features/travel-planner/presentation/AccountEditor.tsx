@@ -34,7 +34,7 @@ export function AccountTrips(props: TripListProps) {
   const [cursor, set] = useState<string>();
   const [attempt, retry] = useState(0);
   return (
-    <section className={s.accounts}>
+    <section className={s.trips}>
       <h3>계정에 저장된 여행</h3>
       <TripList
         key={attempt + ':' + cursor}
@@ -59,8 +59,10 @@ function TripList({
   return (
     <>
       {error ? (
-        <div role="alert">
-          {error} <a href={loginHref}>로그인</a> <button onClick={retry}>다시 시도</button>
+        <div role="alert" className={s.tripsError}>
+          <span>{error}</span>
+          <a href={loginHref}>로그인</a>
+          <button onClick={retry}>다시 시도</button>
         </div>
       ) : !result ? (
         <p role="status">여행 목록을 불러오고 있어요.</p>
@@ -194,7 +196,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 onHover={point}
               />
               <button className={s.oni} aria-label="온이와 대화하기" onClick={panels.openChat}>
-                <Image src="/planner/oni.png" width={84} height={84} alt="" />
+                <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
             </section>
           </div>
