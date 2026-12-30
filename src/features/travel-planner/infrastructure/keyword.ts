@@ -15,18 +15,22 @@ const kinds: Record<string, ManualVisit['category']> = {
   AD5: 'STAY',
   AT4: 'SIGHT',
 };
-export function keyword(query: string) {
-  return new Promise<Array<ManualVisit & { address: string }>>((resolve, reject) => {
+export type LocalPlace = ManualVisit & { address: string };
+export type Around = { lat: number; lng: number; radius: number; group?: string };
+
+export function keyword(query: string, page = 1, around?: Around) {
+  return new Promise<{ items: LocalPlace[]; more: boolean }>((resolve, reject) => {
     const sdk = window.kakao?.maps?.services;
     if (!sdk?.Places) return reject(new Error('Map unavailable'));
     const search = new sdk.Places();
     const timeout = window.setTimeout(() => reject(new Error('Timeout')), 8000);
-    search.keywordSearch(query, (hits: Hit[], status: string) => {
+    search.keywordSearch(query, (hits: Hit[], status: string, pagination?: { hasNextPage: boolean }) => {
       window.clearTimeout(timeout);
-      if (status === 'ZERO_RESULT') return resolve([]);
+      if (status === 'ZERO_RESULT') return resolve({ items: [], more: false });
       if (status !== sdk.Status.OK || !Array.isArray(hits)) return reject(new Error('Search failed'));
-      resolve(
-        hits.flatMap((hit) => {
+      resolve({
+        more: !!pagination?.hasNextPage,
+        items: hits.flatMap((hit) => {
           if (
             typeof hit?.place_name !== 'string' ||
             typeof hit.x !== 'string' ||
@@ -41,7 +45,14 @@ export function keyword(query: string) {
             ? [{ ...visit, point, address: hit.road_address_name || hit.address_name || '' }]
             : [];
         }),
-      );
+      });
+    }, {
+      page,
+      ...(around && {
+        location: new window.kakao.maps.LatLng(around.lat, around.lng),
+        radius: around.radius,
+        ...(around.group && { category_group_code: around.group }),
+      }),
     });
   });
 }

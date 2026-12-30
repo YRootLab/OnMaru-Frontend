@@ -8,6 +8,7 @@ import {
 describe('admin pipeline presentation', () => {
   it('formats nullable and elapsed durations without inventing progress', () => {
     expect(formatPipelineDuration(null)).toBe('집계 중');
+    expect(formatPipelineDuration(NaN)).toBe('측정 불가');
     expect(formatPipelineDuration(59)).toBe('59초');
     expect(formatPipelineDuration(332)).toBe('5분 32초');
     expect(formatPipelineDuration(3725)).toBe('1시간 2분');

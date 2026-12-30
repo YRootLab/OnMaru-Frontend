@@ -5,6 +5,7 @@ import type {
 } from '@/features/admin/domain/adminPipeline';
 
 export function formatPipelineDuration(seconds: number | null): string {
+  if (seconds === undefined || !Number.isFinite(seconds ?? 0) || (seconds != null && seconds < 0)) return '측정 불가';
   if (seconds === null) return '집계 중';
   if (seconds < 60) return `${seconds}초`;
   const hours = Math.floor(seconds / 3600);

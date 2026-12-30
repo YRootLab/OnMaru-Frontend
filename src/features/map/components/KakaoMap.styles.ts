@@ -239,7 +239,7 @@ export const WarmTint = styled.div`
   pointer-events: none;
   z-index: 2;
   mix-blend-mode: multiply;
-  background: #f6ecd9;
+  background: #f5f5f4;
   opacity: 0.06;
   [data-theme='dark'] & { opacity: 0; }
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);

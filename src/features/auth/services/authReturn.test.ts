@@ -47,8 +47,11 @@ describe('resolveKakaoLoginReturnTo (가이드 §1-1 로그인 시작)', () => {
     ).toBe('/');
   });
 
-  it.each(['ko', 'en', 'ja', 'zh'])('returns home from localized %s auth pages', (locale) => {
-    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/login`, search: '?next=/map', hasPendingSave: false })).toBe('/');
+  it.each(['ko', 'en', 'ja', 'zh'])('preserves safe next or returns home from localized %s auth pages', (locale) => {
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/login`, search: '?next=/map', hasPendingSave: false })).toBe(`/${locale}/map`);
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/login`, search: `?next=/${locale}/stamps`, hasPendingSave: false })).toBe(`/${locale}/stamps`);
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/login`, search: '?next=https://evil.example', hasPendingSave: false })).toBe('/');
+    expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/login`, search: '?next=/auth/login', hasPendingSave: false })).toBe('/');
     expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/auth/onboarding`, search: '', hasPendingSave: false })).toBe('/');
     expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/map`, search: '?mode=warmth', hasPendingSave: false })).toBe(`/${locale}/map?mode=warmth`);
     expect(resolveKakaoLoginReturnTo({ pathname: `/${locale}/stamps`, search: '?stamp=stamp_bukchon', hasPendingSave: false })).toBe(`/${locale}/stamps?stamp=stamp_bukchon`);

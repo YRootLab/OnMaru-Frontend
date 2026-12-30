@@ -3,7 +3,7 @@ import Image from 'next/image';
 import styled from '@emotion/styled';
 import type { StampBookModel } from '../presentation/stampBookModel';
 import { StampSkeleton } from './StampBookSkeleton';
-import { GREEN, BRIGHT_GREEN, TEXT, TEXT_SUBTLE, DIVIDER, RetryButton } from './StampBook.styles';
+import { ACCENT, PROGRESS, TEXT, TEXT_SUBTLE, DIVIDER, RetryButton } from './StampBook.styles';
 
 const Sidebar = styled.aside`
   min-width: 0;
@@ -20,10 +20,11 @@ const Sidebar = styled.aside`
 const Title = styled.h1`
   margin: 0;
   color: ${TEXT};
-  font-size: clamp(30px, 3vw, 34px);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 36px);
+  font-weight: 400;
   line-height: 1.44;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 `;
 
 const Subtitle = styled.p`
@@ -43,7 +44,7 @@ const CountRow = styled.div`
 `;
 
 const Count = styled.strong`
-  color: ${GREEN};
+  color: ${ACCENT};
   font-size: 52px;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -57,7 +58,7 @@ const CountTotal = styled.span`
 
 const ProgressPercent = styled.span`
   margin-left: auto;
-  color: ${GREEN};
+  color: ${ACCENT};
   font-size: 16px;
   font-weight: 700;
 `;
@@ -72,7 +73,7 @@ const ProgressSegments = styled.div`
 const ProgressSegment = styled.span<{ $active: boolean }>`
   height: 8px;
   border-radius: 4px;
-  background: ${({ $active }) => ($active ? BRIGHT_GREEN : DIVIDER)};
+  background: ${({ $active }) => ($active ? PROGRESS : DIVIDER)};
 `;
 
 const SidebarSectionTitle = styled.h2`
@@ -99,7 +100,7 @@ const GoalName = styled.strong`
 `;
 
 const GoalProgress = styled.strong`
-  color: ${GREEN};
+  color: ${ACCENT};
   font-size: 16px;
   line-height: 23px;
   white-space: nowrap;
@@ -138,7 +139,7 @@ const GiftCard = styled.button`
   padding: 18px 16px; display: flex; flex-direction: column;
   overflow: hidden;
   border-radius: 14px;
-  background: #edf8f1;
+  background: var(--color-action-primary-bg);
   color: ${TEXT};
   text-decoration: none;
 `;
@@ -146,7 +147,7 @@ const GiftCard = styled.button`
 const GiftLead = styled.strong`
   display: block;
   padding-right: 70px;
-  color: ${GREEN};
+  color: ${ACCENT};
   font-size: 20px;
   line-height: 29px;
 `;
@@ -159,7 +160,7 @@ const GiftProgressTrack = styled.span<{ $ratio: number }>`
   margin-top: 17px;
   overflow: hidden;
   border-radius: 3px;
-  background: #cadfd3;
+  background: var(--color-border-default);
 
   &::after {
     content: '';
@@ -167,7 +168,7 @@ const GiftProgressTrack = styled.span<{ $ratio: number }>`
     inset: 0 auto 0 0;
     width: ${({ $ratio }) => $ratio * 100}%;
     border-radius: inherit;
-    background: ${GREEN};
+    background: ${PROGRESS};
   }
 `;
 
@@ -196,21 +197,21 @@ const GiftSecondary = styled.span`
 `;
 
 const ConditionButton = styled.button`
-  &[data-applied="true"] { background: white; color: #008747; }
+  &[data-applied="true"] { background: var(--color-bg-card); color: var(--color-action-primary-text); }
   width: 100%;
   min-height: 52px;
   margin-top: 35px;
   border: 0;
   border-radius: 13px;
-  background: ${BRIGHT_GREEN};
-  color: ${TEXT};
+  background: var(--color-action-primary);
+  color: #ffffff;
   font: inherit;
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
 
   &:hover {
-    background: #04b957;
+    background: var(--color-action-primary-hover);
   }
 
   &:focus-visible {

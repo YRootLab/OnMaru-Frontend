@@ -132,6 +132,11 @@ const NavItemBtn = styled.button<{ $active: boolean }>`
     transform: scale(0.92);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--color-action-primary, #FF5500);
+    outline-offset: 2px;
+  }
+
   [data-theme='dark'] & {
     background: ${({ $active }) => ($active ? 'rgba(255, 255, 255, 0.10)' : 'transparent')};
     color: ${({ $active }) => ($active ? '#ffffff' : meok[400])};

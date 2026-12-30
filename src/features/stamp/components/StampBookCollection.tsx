@@ -70,10 +70,10 @@ const HeroCopy = styled.div`
 const HeroTitle = styled.h2`
   margin: 0;
   color: #ffffff;
-  font-size: clamp(27px, 3vw, 35px);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 400;
   line-height: 1.45;
-  letter-spacing: -0.03em;
 `;
 
 const HeroDescription = styled.p`
@@ -93,7 +93,7 @@ const HeroButton = styled.button`
   border: 0;
   border-radius: 13px;
   background: #ffffff;
-  color: ${TEXT};
+  color: #191f28;
   font: inherit;
   font-size: 17px;
   font-weight: 700;

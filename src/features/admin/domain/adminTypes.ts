@@ -10,7 +10,8 @@ export interface AdminUser {
   reviewCount: number;
   reportCount: number;
   createdAt: string;
-  lastLoginAt: string;
+  lastLoginAt?: string | null;
+  providerLabel?: string;
   suspendReason?: string;
   suspendedUntil?: string;
 }

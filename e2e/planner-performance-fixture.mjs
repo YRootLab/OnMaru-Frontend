@@ -38,6 +38,7 @@ function install() {
       window.testMap = this;
     }
     setCenter() {}
+    panTo() {}
     setLevel() {}
     setBounds() {}
     relayout() {}
@@ -72,6 +73,7 @@ function install() {
         extend() {}
       },
       Polyline: class {
+        setPath() {}
         setMap() {}
       },
       event: {
@@ -396,7 +398,7 @@ async function trial(browser, url, count, mobile) {
     sockets[0].send(frame('PLAN_HEAD', { roomId, planId, revision: meta.planRevision }));
     await Promise.all(
       pages.map(async (p) => {
-        await p.getByText('계정 일정 · 버전 ' + meta.planRevision).waitFor();
+        await p.locator('[aria-label="Fourth 방문 정보"]').waitFor();
         await ready(p);
         const order = await p
           .locator('[aria-label$=" 방문 정보"]')
