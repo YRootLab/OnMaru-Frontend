@@ -30,7 +30,7 @@ type Props = {
   hideBubble?: boolean;
 };
 
-export default function JourneyProgressTimeline({ progress, onToggle, hideBubble }: Props) {
+export default function JourneyProgressTimeline({ progress, hideBubble }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function JourneyProgressTimeline({ progress, onToggle, hideBubble
   }, [progress.finished]);
 
   if (progress.finished) {
-    return <FinishedView progress={progress} onToggle={onToggle} />;
+    return <FinishedView progress={progress} />;
   }
 
   const stale = progress.reconnecting || isStale(progress, now);
@@ -67,7 +67,7 @@ export default function JourneyProgressTimeline({ progress, onToggle, hideBubble
   );
 }
 
-function FinishedView({ progress, onToggle }: { progress: JourneyProgress; onToggle?: () => void }) {
+function FinishedView({ progress }: { progress: JourneyProgress }) {
   const notices = getTerminalNotices({
     status: progress.status as TerminalNoticeInput['status'],
     outcome: progress.outcome,
@@ -75,22 +75,9 @@ function FinishedView({ progress, onToggle }: { progress: JourneyProgress; onTog
     retryAfterMs: progress.retryAfterMs,
     engine: progress.engine,
   });
-  const expanded = !progress.collapsed;
-
+  if (!notices.length) return null;
   return (
     <Wrap>
-      {progress.steps.length > 0 && (
-        <ToggleButton type="button" aria-expanded={expanded} onClick={onToggle}>
-          {expanded ? '정리 과정 접기' : '정리 과정 보기'}
-        </ToggleButton>
-      )}
-      {expanded && (
-        <StepList aria-label="진행 단계">
-          {progress.steps.map((step) => (
-            <StepItem key={step.stage} step={step} />
-          ))}
-        </StepList>
-      )}
       {notices.map((notice) => (
         <Notice key={notice}>{notice}</Notice>
       ))}
@@ -207,17 +194,6 @@ const StepMark = styled.span`
 const StaleLine = styled.p`
   margin: 0;
   color: #888;
-`;
-
-const ToggleButton = styled.button`
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #ff5500;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 `;
 
 const Notice = styled.p`

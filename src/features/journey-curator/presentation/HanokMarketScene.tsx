@@ -4,9 +4,12 @@ import styled from "@emotion/styled";
 
 /** 실제 장소 사진이 아닌 탐색 장면. 배경과 온이를 분리해 캐릭터만 움직인다. */
 export default function HanokMarketScene({ finished = false, stage }: { finished?: boolean; stage?: string } = {}) {
+  const lead = !stage || stage === "INTERPRETING" ? "listener"
+    : stage === "GENERATING" || stage === "VALIDATING" ? "guide" : "scout";
   return (
     <Scene
       data-finished={finished}
+      data-lead={lead}
       role="img"
       aria-label="온이가 한옥 골목과 전통시장을 둘러보며 여정을 준비하는 그림"
     >
@@ -19,7 +22,14 @@ export default function HanokMarketScene({ finished = false, stage }: { finished
         priority
         className="background"
       />
-      {stage && !finished && <span key={stage} className="found" aria-hidden="true" />}
+      {!finished && <>
+        <span className="friend listener" aria-hidden="true">
+          <Image src="/images/journey/oni-listen_no_bg.webp" alt="" width={127} height={190} unoptimized />
+        </span>
+        <span className="friend guide" aria-hidden="true">
+          <Image src="/images/journey/oni-holding.webp" alt="" width={251} height={190} unoptimized />
+        </span>
+      </>}
       <span className="oni" aria-hidden="true">
         <Image
           src="/images/journey/oni-search-cutout.webp"
@@ -48,26 +58,48 @@ const Scene = styled.div`
   &[data-finished="true"] .oni::before { animation: none; }
   &[data-finished="true"] .oni::before { opacity: 1; }
 
-  .found {
+  .friend {
     position: absolute;
-    left: calc(50% - 17px);
-    bottom: calc(11% + 33px);
+    bottom: 9%;
+    height: 35%;
     z-index: 2;
-    clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #ffcf60;
-    box-shadow: 0 0 8px #fff1aa;
-    opacity: 0;
-    pointer-events: none;
-    @media (prefers-reduced-motion: no-preference) {
-      animation: found-place 1.25s ease-in-out;
-    }
+    transform-origin: bottom center;
+    filter: drop-shadow(0 3px 2px #4c302746);
   }
-  @keyframes found-place {
-    0%, 100% { opacity: 0; transform: scale(.2); }
-    38% { opacity: 1; transform: scale(1.2); }
+  .listener { left: 19%; }
+  .guide { right: 6%; height: 40%; }
+  .friend img { width: auto; height: 100%; display: block; }
+  &[data-finished="false"] .oni {
+    width: 26%;
+    height: 54%;
+    left: 37%;
+    bottom: 12%;
+  }
+  &[data-finished="false"] .oni::before { animation: none; }
+  &[data-finished="false"][data-lead="scout"] .oni::before,
+  &[data-lead="listener"] .listener::before,
+  &[data-lead="guide"] .guide::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    right: 12%;
+    width: 13px;
+    height: 16px;
+    background: #fff7b5;
+    opacity: 1;
+    clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation: oni-discovery 2.8s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-lead="listener"] .listener { animation: listen 3s ease-in-out infinite; }
+    &[data-lead="guide"] .guide { animation: light 3s ease-in-out infinite; }
+  }
+  @keyframes listen {
+    0%, 70%, 100% { transform: none; }
+    28%, 46% { transform: rotate(6deg) scaleY(.96); }
+  }
+  @keyframes light {
+    50% { filter: drop-shadow(-8px -4px 8px #ffd384); transform: rotate(-3deg); }
   }
   .background {
     object-fit: cover;
@@ -129,6 +161,6 @@ const Scene = styled.div`
     59% { opacity: .95; transform: translateY(-8px) scale(.85); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .oni, .oni img, .oni::before { animation: none; }
+    .oni, .oni img, .oni::before, .friend::before { animation: none !important; }
   }
 `;

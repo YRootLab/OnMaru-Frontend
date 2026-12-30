@@ -608,15 +608,16 @@ const Trail = styled.svg`
 
 const SearchingCard = styled.div`
   display: grid;
-  grid-template-columns: minmax(160px, 208px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
   align-items: center;
   gap: 24px;
   width: min(660px, 100%);
   padding: 4px 12px 4px 0;
 
   &[data-finished="false"] {
+    align-items: start;
     margin: clamp(20px, 7vh, 76px) auto 32px;
-    width: min(540px, 100%);
+    width: min(680px, 100%);
     padding-inline: 0;
     .scene {
       border: none;
@@ -625,9 +626,10 @@ const SearchingCard = styled.div`
     }
     @media (max-width: 560px) {
       display: flex;
+      align-items: center;
       flex-direction: column;
       gap: 18px;
-      .scene { width: 148px; aspect-ratio: 3 / 2; }
+      .scene { width: min(232px, 82%); aspect-ratio: 3 / 2; }
       .status { justify-items: center; text-align: center; }
     }
   }
@@ -663,7 +665,7 @@ const SearchingCard = styled.div`
     width: 100%;
     .scene { aspect-ratio: 1; }
     .scene > div { height: 100%; }
-    && .scene .oni { width: 46px; height: 61px; left: calc(50% - 23px); }
+
     padding: 0;
     .status {
       padding: 0 4px;
@@ -2069,7 +2071,7 @@ export default function JourneyChatInterface({
   const restoring = Boolean(loading && activeExplorationId && !isSending && !turns.length);
   const waiting = restoring || isSending;
   const renderSearch = (finished: boolean) => {
-    const timeline = restoring ? null : finished || progress?.finished ? progress : activeProgress;
+    const timeline = restoring ? null : activeProgress;
     return (
       <SearchingCard data-finished={finished}>
         <div className="scene">
@@ -2090,7 +2092,7 @@ export default function JourneyChatInterface({
             </Trail>
           )}
           <SearchingTitle>
-            <span>{finished ? "온이가 살펴본 여정이에요" : restoring ? "지난 여정을 펼치고 있어요" : "온이가 골목을 둘러보고 있어요"}</span>
+            <span>{finished ? "온이가 살펴본 여정이에요" : restoring ? "지난 여정을 펼치고 있어요" : "온이와 친구들이 골목을 둘러보고 있어요"}</span>
           </SearchingTitle>
           {timeline ? (
             <SearchingTimelineArea>
@@ -2098,7 +2100,7 @@ export default function JourneyChatInterface({
             </SearchingTimelineArea>
           ) : (
             <SearchingHint role="status">
-              {restoring ? "대화를 이어갈 수 있게 준비하고 있어요." : "말씀하신 여행 조건을 읽고 있어요."}
+              {restoring ? "대화를 이어갈 수 있게 준비하고 있어요." : progress?.finished ? "추천 내용을 펼치고 있어요." : "말씀하신 여행 조건을 읽고 있어요."}
             </SearchingHint>
           )}
         </div>
@@ -2330,7 +2332,7 @@ export default function JourneyChatInterface({
                   <Bubble $user>{turn.query}</Bubble>
                 </MessageGroup>
                 <MessageGroup data-message-role="assistant">
-                  {freshTurnId === turn.turnId && renderSearch(true)}
+                  {freshTurnId === turn.turnId && progress && <JourneyProgressTimeline progress={progress} />}
                   <AssistantResponse
                     turn={turn}
                     onAnswerClarification={(label, answer) =>

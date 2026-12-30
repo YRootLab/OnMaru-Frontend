@@ -33,7 +33,7 @@ describe('JourneyProgressTimeline', () => {
     expect(markup).toContain('연결을 다시 확인하고 있어요');
   });
 
-  it('shows a collapsed summary button with the outcome notice after the run finishes', () => {
+  it('shows only the outcome notice after the run finishes', () => {
     const finished = finishProgress(runningAt('RETRIEVING'), {
       status: 'COMPLETED',
       outcome: 'NO_RESULTS',
@@ -43,13 +43,13 @@ describe('JourneyProgressTimeline', () => {
     });
     const markup = renderToStaticMarkup(<JourneyProgressTimeline progress={{ ...finished, collapsed: true }} onToggle={vi.fn()} />);
 
-    expect(markup).toContain('정리 과정 보기');
-    expect(markup).toContain('aria-expanded="false"');
+    expect(markup).not.toContain('정리 과정 보기');
+    expect(markup).not.toContain('aria-expanded="false"');
     expect(markup).not.toContain('질문 이해');
     expect(markup).toContain('조건에 맞는 장소를 찾지 못했어요');
   });
 
-  it('lists the completed steps when the summary is expanded', () => {
+  it('keeps fallback notices without repeating the steps', () => {
     const finished = finishProgress(runningAt('RETRIEVING'), {
       status: 'COMPLETED',
       outcome: 'INITIAL_BOARD',
@@ -59,9 +59,9 @@ describe('JourneyProgressTimeline', () => {
     });
     const markup = renderToStaticMarkup(<JourneyProgressTimeline progress={{ ...finished, collapsed: false }} onToggle={vi.fn()} />);
 
-    expect(markup).toContain('정리 과정 접기');
-    expect(markup).toContain('aria-expanded="true"');
-    expect(markup).toContain('장소 찾기');
+    expect(markup).not.toContain('정리 과정 접기');
+    expect(markup).not.toContain('aria-expanded="true"');
+    expect(markup).not.toContain('장소 찾기');
     expect(markup).toContain('지금은 간단하게 추천해 드리고 있어요.');
   });
 

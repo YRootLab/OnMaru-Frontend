@@ -216,7 +216,7 @@ describe("JourneyChatInterface", () => {
         onSend={async () => undefined} onCancel={async () => undefined}
       />,
     );
-    expect(markup).toContain(restore ? "지난 여정을 펼치고 있어요" : "온이가 골목을 둘러보고 있어요");
+    expect(markup).toContain(restore ? "지난 여정을 펼치고 있어요" : "온이와 친구들이 골목을 둘러보고 있어요");
     expect(markup).toContain("다음 질문 미리 쓰기");
     expect(markup.match(/<input[^>]*aria-label="여행 질문"[^>]*>/)?.[0]).not.toContain("disabled");
   });
@@ -315,7 +315,7 @@ describe("JourneyChatInterface", () => {
 
     it("disables sending immediately after a question is submitted, before the run starts", () => {
       const markup = renderChat({ pendingQuery: "서울 한옥 추천해줘" });
-      expect(markup).toContain("온이가 골목을 둘러보고 있어요");
+      expect(markup).toContain("온이와 친구들이 골목을 둘러보고 있어요");
       expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>보내기<\/button>/);
       expect(markup).not.toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
     });
