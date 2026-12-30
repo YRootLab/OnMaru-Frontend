@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getHanokYearSnapshot } from '@/features/hanok-year';
 import { buildSeasonsGuide } from '@/features/seasons/application/buildSeasonsGuide';
+import { seasonForMonth } from '@/features/seasons';
 import { SeasonsLanding } from '@/features/seasons/public/views';
 
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
@@ -10,7 +11,7 @@ const pageMetadata: Metadata = {
   description: '봄·여름·가을·겨울, 한옥이 계절을 만나는 장면과 실제 한옥 장소를 따라 걷습니다.',
   openGraph: {
     title: '한옥의 사계 | Onmaru',
-    description: '지금의 계절에서 시작해 네 계절의 한옥을 걷는 온마루의 여행.',
+    description: '봄에서 겨울까지 네 계절의 한옥을 걷는 온마루의 여행.',
     images: [OG_IMAGE],
     type: 'website',
   },
@@ -29,11 +30,10 @@ export default function JournalRoute() {
   // Render immediately with snapshot data (0ms latency, zero Next.js loading screen flash)
   // This guarantees seamless View Transition / Shared Element Transition from /hanok
   const scenes = buildSeasonsGuide({
-    month,
     villages: snapshot.villages,
     snapshotAt: snapshot.meta.generatedAt,
   });
 
-  return <SeasonsLanding scenes={scenes} />;
+  return <SeasonsLanding scenes={scenes} currentId={seasonForMonth(month)} />;
 }
 
