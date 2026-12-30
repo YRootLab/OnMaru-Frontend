@@ -3,7 +3,7 @@
 import React from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { surface } from '@/design-system/tokens';
+import { borderRadius, fontFamily, fontSize, fontWeight, surface, transition } from '@/design-system/tokens';
 import { RefreshCwIcon, AlertCircleIcon, LoaderCircleIcon } from '@hugeicons/core-free-icons'
 import { resolveSectionErrorState } from './sectionErrorFallbackModel';
 
@@ -16,7 +16,7 @@ const FallbackContainer = styled.div<{ $compact?: boolean }>`
   padding: ${({ $compact }) => ($compact ? '24px 16px' : '48px 24px')};
   background-color: #f8f8f7;
   border: 1px solid #e5e5e3;
-  border-radius: 16px;
+  border-radius: ${borderRadius.lg};
   margin: 12px 0;
 
   [data-theme='dark'] & {
@@ -31,7 +31,7 @@ const IconWrapper = styled.div<{ $isWaking?: boolean }>`
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: ${borderRadius.full};
   background-color: ${({ $isWaking }) => ($isWaking ? '#eef2ff' : '#fef2f2')};
   color: ${({ $isWaking }) => ($isWaking ? '#4f46e5' : '#dc2626')};
   margin-bottom: 16px;
@@ -44,8 +44,8 @@ const IconWrapper = styled.div<{ $isWaking?: boolean }>`
 
 const MainTitle = styled.h3`
   font-family: var(--font-hanok), sans-serif;
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: ${fontSize.lg};
+  font-weight: ${fontWeight.bold};
   color: ${surface.dark.app};
   margin: 0 0 6px 0;
 
@@ -55,7 +55,7 @@ const MainTitle = styled.h3`
 `;
 
 const SubDescription = styled.p`
-  font-size: 0.875rem;
+  font-size: ${fontSize.sm};
   color: #666460;
   margin: 0 0 12px 0;
   line-height: 1.5;
@@ -66,12 +66,12 @@ const SubDescription = styled.p`
 `;
 
 const RequestIdText = styled.div`
-  font-size: 0.75rem;
-  font-family: monospace;
+  font-size: ${fontSize.xs};
+  font-family: ${fontFamily.mono};
   color: #8c8983;
   background-color: #e5e5e3;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: ${borderRadius.xs};
   margin-bottom: 16px;
   display: inline-block;
 
@@ -86,14 +86,14 @@ const RetryButton = styled.button`
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: ${fontSize.sm};
+  font-weight: ${fontWeight.semibold};
   color: ${surface.dark.app};
   background-color: #ffffff;
   border: 1px solid #d9d9d7;
-  border-radius: 9999px;
+  border-radius: ${borderRadius.full};
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: ${transition.fast};
 
   &:hover {
     background-color: #f5f5f4;

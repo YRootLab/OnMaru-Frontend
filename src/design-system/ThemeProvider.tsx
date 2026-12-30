@@ -83,13 +83,28 @@ const createGlobalStyles = (theme: OnmaruTheme, mode: ColorMode) => css`
 
   /* The server-rendered light :root rule stays in the page after hydration, so the active mode must outrank it. */
   :root, :root[data-theme='${mode}'] {
+    --font-sans:   ${theme.typography.fontFamily.sans};
+    --font-mono:   ${theme.typography.fontFamily.mono};
     --font-dohyun: ${theme.typography.fontFamily.dohyun};
+
+    --radius-xs:   ${theme.borderRadius.xs};
+    --radius-sm:   ${theme.borderRadius.sm};
+    --radius-md:   ${theme.borderRadius.md};
+    --radius-lg:   ${theme.borderRadius.lg};
+    --radius-xl:   ${theme.borderRadius.xl};
+    --radius-2xl:  ${theme.borderRadius['2xl']};
+    --radius-full: ${theme.borderRadius.full};
 
     --color-bg-app:      ${theme.colors.bg.app};
     --color-bg-surface:  ${theme.colors.bg.surface};
     --color-bg-card:     ${theme.colors.bg.card};
     --color-bg-elevated: ${theme.colors.bg.elevated};
 
+    --shadow-sm:         ${theme.shadow.sm};
+    --shadow-md:         ${theme.shadow.md};
+    --shadow-lg:         ${theme.shadow.lg};
+    --shadow-xl:         ${theme.shadow.xl};
+    --shadow-modal:      ${theme.shadow.modal};
     --shadow-card-inset: ${theme.shadow.inset};
 
 

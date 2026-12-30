@@ -1,7 +1,7 @@
 'use client';
 
 import styled from '@emotion/styled';
-import { meok, typographyRole } from '@/design-system/tokens';
+import { borderRadius, fontWeight, meok, typographyRole } from '@/design-system/tokens';
 
 
 
@@ -19,11 +19,11 @@ const Chip = styled.span`
   display: inline-block;
   max-width: 200px;
   padding: 4px 10px;
-  border-radius: 9999px;
+  border-radius: ${borderRadius.full};
   background: rgba(78, 89, 104, 0.07);
   color: ${meok[600]};
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 500;
+  font-weight: ${fontWeight.medium};
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
