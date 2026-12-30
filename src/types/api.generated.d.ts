@@ -228,14 +228,19 @@ export interface components {
              */
             period: string;
             remainingMonthlyCredits: number;
-            monthlyLimit: number;
-            usedMonthlyCredits: number;
             /** Format: date */
             nextResetDate: string;
+            /** @description journey.ai daily admission budget; null when unlimited or unavailable */
             dailyLimit?: number | null;
+            /** @description Remaining journey.ai runs in the current daily window */
             remainingDailyCredits?: number | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the current daily window resets
+             */
             dailyResetAt?: string | null;
+            /** @description True for configured workspace members exempt from personal AI quotas */
+            unlimited?: boolean;
         };
         JourneyReactionRequest: {
             /** Format: uuid */
@@ -253,8 +258,8 @@ export interface components {
         };
         CreateExplorationRequest: {
             query: string;
-            /** @constant */
-            locale: "ko-KR";
+            /** @enum {string} */
+            locale: "ko-KR" | "en-US" | "ja-JP" | "zh-CN";
             regionCode?: string | null;
         };
         CreateTurnRequest: {
@@ -337,6 +342,8 @@ export interface components {
         RunSnapshot: {
             /** @constant */
             schemaVersion: "1.3";
+            /** @description Current-origin relative SSE URL for QUEUED/RUNNING; null for terminal runs. No credentials or query parameters. */
+            eventsUrl: string | null;
             /** Format: uuid */
             runId: string;
             /** @enum {string} */
@@ -366,6 +373,7 @@ export interface components {
         } & ({
             /** @constant */
             status?: "QUEUED";
+            eventsUrl?: string;
             stage?: null;
             outcome?: null;
             clarification?: null;
@@ -374,6 +382,7 @@ export interface components {
         } | {
             /** @constant */
             status?: "RUNNING";
+            eventsUrl?: string;
             /** @enum {string} */
             stage?: "INTERPRETING" | "RETRIEVING" | "SELECTING_EVIDENCE" | "GENERATING" | "VALIDATING" | "PERSISTING";
             outcome?: null;
@@ -384,6 +393,7 @@ export interface components {
         } | {
             /** @constant */
             status?: "COMPLETED";
+            eventsUrl?: null;
             stage?: null;
             /** @enum {string} */
             outcome?: "INITIAL_BOARD" | "PROPOSAL" | "NO_RESULTS";
@@ -392,6 +402,7 @@ export interface components {
         } | {
             /** @constant */
             status?: "COMPLETED";
+            eventsUrl?: null;
             stage?: null;
             /** @constant */
             outcome?: "CLARIFICATION_REQUIRED";
@@ -400,6 +411,7 @@ export interface components {
         } | {
             /** @constant */
             status?: "FAILED";
+            eventsUrl?: null;
             stage?: null;
             outcome?: null;
             clarification?: null;
@@ -407,6 +419,7 @@ export interface components {
         } | {
             /** @constant */
             status?: "CANCELLED";
+            eventsUrl?: null;
             stage?: null;
             outcome?: null;
             clarification?: null;
