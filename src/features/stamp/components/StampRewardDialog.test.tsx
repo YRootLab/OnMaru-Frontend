@@ -28,7 +28,7 @@ function show(progress: StampRewardProgress) {
 
 it('shows the next goal and lets visitors preview locked gifts without a claim', () => {
   const claim = show(fixtures.before as StampRewardProgress);
-  expect(screen.getByText('하루 더 활동하면 받아요')).toBeDefined();
+  expect(screen.getByText('하루 더 함께하면 받아요')).toBeDefined();
   fireEvent.click(screen.getByRole('button', { name: /90일/ }));
   expect(screen.getByRole('heading').textContent).toBe('한옥마을 수결첩 표지');
   expect(claim).not.toHaveBeenCalled();

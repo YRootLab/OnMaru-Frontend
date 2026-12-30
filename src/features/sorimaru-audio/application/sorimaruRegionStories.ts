@@ -22,6 +22,7 @@ const asError = (reason: unknown) => reason instanceof Error ? reason : new Erro
 export function createSorimaruRegionStories(
   repository: SorimaruRepository,
   regionLabels: Readonly<Record<string, string>>,
+  language = "ko-KR",
 ) {
   let snapshot = {
     groupsState: { status: 'idle', data: null, error: null } as RegionGroupsState,
@@ -51,7 +52,7 @@ export function createSorimaruRegionStories(
     } });
     try {
       const page = await repository.listStories({
-        language: 'ko-KR', regionCode: codes[codeIndex], limit: 20, ...(cursor ? { cursor } : {}),
+        language: language, regionCode: codes[codeIndex], limit: 20, ...(cursor ? { cursor } : {}),
       });
       if (generation !== regionGeneration) return;
       const items = append ? [...snapshot.regionStoriesState.items] : [];
@@ -98,7 +99,7 @@ export function createSorimaruRegionStories(
     const generation = ++groupsGeneration;
     publish({ groupsState: { ...snapshot.groupsState, status: 'loading', error: null } });
     try {
-      const data = await repository.listRegionGroups('ko-KR');
+      const data = await repository.listRegionGroups(language);
       if (generation !== groupsGeneration) return;
       publish({ groupsState: { status: 'success', data, error: null } });
       await loadSelectedRegion();

@@ -26,7 +26,7 @@ describe('delivered stamp contract scenarios', () => {
     const collection = mergeStampCatalog(catalog, book);
     const original = collection.stamps.map(stamp => stamp.id);
     const locked = stampBookModel(collection, before);
-    expect(locked.giftLead).toBe('누적 29일 · 첫 선물까지 하루 ›');
+    expect(locked.giftLead).toBe('함께한 날 29일 · 첫 선물까지 하루 ›');
     expect(locked.giftRatio).toBeCloseTo(29 / 30);
     expect(locked.goal.description).toContain('북촌과 은평');
     expect(locked.condition.target).toBe('night');
@@ -34,7 +34,7 @@ describe('delivered stamp contract scenarios', () => {
     const equipped = stampBookModel(collection, claimed);
     expect(equipped.showApplied).toBe(true);
     expect(equipped.condition.target).toBe('gifts');
-    expect(equipped.giftLead).toBe('누적 30일 · 다음 선물까지 60일 ›');
+    expect(equipped.giftLead).toBe('함께한 날 30일 · 다음 선물까지 60일 ›');
     expect(collection.stamps.map(stamp => stamp.id)).toEqual(original);
   });
 

@@ -7,6 +7,7 @@ import { OnmaruThemeProvider, useOnmaruTheme } from '@/design-system/ThemeProvid
 import { EmotionRegistry } from '@/design-system/EmotionRegistry'
 import { useAuthReturn, useSessionEndSync } from '@/features/auth'
 import RouteScrollManager from '@/shared/navigation/RouteScrollManager'
+import { StampVisitTracker } from '@/features/stamp/public/activity'
 import { apolloClient } from '@/lib/graphql/client'
 
 function ThemedToaster() {
@@ -31,6 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <OnmaruThemeProvider defaultMode="system">
         <Suspense fallback={null}>
           <AuthReturnHandler />
+          <StampVisitTracker />
         </Suspense>
         <RouteScrollManager />
         {children}

@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "next-intl";
 
 import JourneySnow from "../presentation/JourneySnow";
 import React, { useState, useRef, useEffect } from "react";
@@ -824,7 +825,17 @@ export default function JourneyHeroSearch({
   const [currentQuery, setQuery] = useState("");
   const [activeMood, setActiveMood] = useState<string | null>(null);
   const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
-  const { moods } = useMoodOptions();
+  const english = useLocale() === "en";
+  const { moods: rawMoods } = useMoodOptions();
+  const translations: Record<string, [string, string]> = {
+    quiet: ["Quiet walks", "Recommend quiet hanoks for a peaceful walk"],
+    market: ["Traditional markets", "Recommend hanoks near traditional markets"],
+    story: ["Stories and heritage", "Recommend historic hanoks"],
+    rain: ["Rainy days", "Recommend hanoks for a relaxing visit"],
+    nature: ["Hanoks in nature", "Recommend hanoks for a peaceful walk"],
+  };
+  const moods = rawMoods.map(mood => english && translations[mood.id]
+    ? { ...mood, label: translations[mood.id][0], query: translations[mood.id][1] } : mood);
   const isApple = useIsAppleDevice();
   const [oniVideoError, setOniVideoError] = useState(false);
   const oniVideoRef = useRef<HTMLVideoElement>(null);
@@ -913,12 +924,12 @@ export default function JourneyHeroSearch({
   return (
     <Container $compact={false}>
 
-          <Title>{HOME_HERO_TITLE}</Title>
+          <Title>{english ? "Where would you like to explore?" : HOME_HERO_TITLE}</Title>
 
           <Subtitle>
-            원하는 분위기나 지역을 적어주시면,
+            {english ? "Tell us a region or the atmosphere you enjoy." : "원하는 분위기나 지역을 적어주시면,"}
             <br />
-            한옥과 주변 볼거리, 생생한 소리를 엮어 꼭 맞는 일정을 만들어 드려요.
+            {english ? "Discover hanoks, nearby sights and stories for your trip." : "한옥과 주변 볼거리, 생생한 소리를 엮어 꼭 맞는 일정을 만들어 드려요."}
           </Subtitle>
 
       <SearchFormWrapper $compact={false}>
@@ -1002,14 +1013,14 @@ export default function JourneyHeroSearch({
             type="text"
             value={currentQuery}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={HOME_HERO_PLACEHOLDER}
-            aria-label="여행하고 싶은 한옥이나 지역 입력"
+            placeholder={english ? "Enter a region or the mood you have in mind" : HOME_HERO_PLACEHOLDER}
+            aria-label={english ? "Enter a place or region" : "여행하고 싶은 한옥이나 지역 입력"}
           />
             <SubmitButton
               type="submit"
               $compact={false}
               disabled={isNavigating || isAuthLoading}
-              aria-label="맞춤 코스 찾기"
+              aria-label={english ? "Find a trip" : "맞춤 코스 찾기"}
             >
               <HugeiconsIcon
                 icon={isNavigating ? LoaderCircleIcon : Search01Icon}
@@ -1024,7 +1035,7 @@ export default function JourneyHeroSearch({
         </SearchForm>
         {isNavigating && (
           <SearchTransitionStatus role="status" aria-live="polite">
-            <span>온이가 여정을 준비하고 있어요</span>
+            <span>{english ? "Oni is preparing your trip" : "온이가 여정을 준비하고 있어요"}</span>
           </SearchTransitionStatus>
         )}
       </SearchFormWrapper>

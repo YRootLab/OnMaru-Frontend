@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import type { ConversationRepository } from '../application/conversationRepository';
 import type {
@@ -51,7 +52,7 @@ export function createConversationHttpRepository(request: RequestFn = apiRequest
         method: 'POST',
         body: {
           query: input.query,
-          locale: 'ko-KR',
+          locale: currentContentLanguage(),
           regionCode: input.regionCode ?? null,
         },
         csrf: true,

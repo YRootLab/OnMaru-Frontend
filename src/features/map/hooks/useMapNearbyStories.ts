@@ -1,4 +1,5 @@
 'use client';
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 
 import { useEffect, useRef } from 'react';
 import { useMapStore } from './useMapStore';
@@ -63,7 +64,7 @@ export function useMapNearbyStories(enabled = true) {
     timerRef.current = setTimeout(async () => {
       try {
         lastCenterRef.current = { lat, lng };
-        const page = await sorimaruRepository.listNearbyStories(lat, lng, SEARCH_RADIUS_M, 'ko-KR');
+        const page = await sorimaruRepository.listNearbyStories(lat, lng, SEARCH_RADIUS_M, currentContentLanguage());
         if (page?.items && page.items.length > 0) {
           mergeAvailableStories(page.items);
         }
