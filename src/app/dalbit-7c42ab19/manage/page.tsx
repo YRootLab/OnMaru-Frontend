@@ -69,10 +69,10 @@ export default function AdminDashboardPage() {
             highlight={stat.highlight}
             comparisonText={stat.comparisonText}
             onClick={() => {
-              if (stat.key === 'today_reviews') router.push('/admin/reviews');
-              if (stat.key === 'pending_reports') router.push('/admin/reports');
+              if (stat.key === 'today_reviews') router.push('/dalbit-7c42ab19/manage/reviews');
+              if (stat.key === 'pending_reports') router.push('/dalbit-7c42ab19/manage/reports');
               if (stat.key === 'new_users' || stat.key === 'total_users') {
-                if (isAdmin) router.push('/admin/users');
+                if (isAdmin) router.push('/dalbit-7c42ab19/manage/users');
               }
             }}
           />
@@ -114,7 +114,7 @@ export default function AdminDashboardPage() {
               </h2>
             </div>
             <Link
-              href="/admin/reviews"
+              href="/dalbit-7c42ab19/manage/reviews"
               style={{
                 fontSize: '14px',
                 fontWeight: 600,
@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
             {recentReviews.map((item, idx) => (
               <div
                 key={item.id}
-                onClick={() => router.push('/admin/reviews')}
+                onClick={() => router.push('/dalbit-7c42ab19/manage/reviews')}
                 style={{
                   minHeight: '60px',
                   display: 'flex',
@@ -195,7 +195,7 @@ export default function AdminDashboardPage() {
               </h2>
             </div>
             <Link
-              href="/admin/reports"
+              href="/dalbit-7c42ab19/manage/reports"
               style={{
                 fontSize: '14px',
                 fontWeight: 600,
@@ -218,7 +218,7 @@ export default function AdminDashboardPage() {
               {pendingReports.map((rep, idx) => (
                 <div
                   key={rep.id}
-                  onClick={() => router.push('/admin/reports')}
+                  onClick={() => router.push('/dalbit-7c42ab19/manage/reports')}
                   style={{
                     minHeight: '60px',
                     display: 'flex',
@@ -283,7 +283,7 @@ export default function AdminDashboardPage() {
 
           {isAdmin && (
             <Link
-              href="/admin/data"
+              href="/dalbit-7c42ab19/manage/data"
               style={{
                 height: '40px',
                 padding: '0 18px',
@@ -378,7 +378,7 @@ export default function AdminDashboardPage() {
               </span>
               {isAdmin && pipelineSummary && pipelineSummary.failureCount > 0 && (
                 <Link
-                  href="/admin/data"
+                  href="/dalbit-7c42ab19/manage/data"
                   style={{
                     fontSize: '13px',
                     color: palette.danpung[500],

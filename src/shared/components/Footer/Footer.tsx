@@ -287,7 +287,7 @@ export default function Footer() {
     });
   }, []);
 
-  if (pathname.startsWith('/map') || pathname.startsWith('/admin') || pathname === '/planner' || pathname === '/stamps' || pathname.startsWith('/stamps/')) {
+  if (pathname.startsWith('/map') || pathname.startsWith('/dalbit-7c42ab19/manage') || pathname === '/planner' || pathname === '/stamps' || pathname.startsWith('/stamps/')) {
     return null;
   }
 

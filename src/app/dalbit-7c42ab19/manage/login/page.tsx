@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
     setIsLoading(false);
 
     if (result.ok) {
-      router.push('/admin');
+      router.push('/dalbit-7c42ab19/manage');
     } else if (result.code === 'INVALID_CREDENTIALS') {
       setErrorMessage('이메일 또는 비밀번호를 확인해 주세요.');
     } else {

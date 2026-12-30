@@ -690,7 +690,7 @@ export default function Header() {
 
   const isNavigationOpen = isMobileMenuOpen;
 
-  if (pathname.startsWith("/admin") || pathname === "/planner" || pathname === "/stamps" || pathname.startsWith("/stamps/")) {
+  if (pathname.startsWith("/dalbit-7c42ab19/manage") || pathname === "/planner" || pathname === "/stamps" || pathname.startsWith("/stamps/")) {
     return null;
   }
 

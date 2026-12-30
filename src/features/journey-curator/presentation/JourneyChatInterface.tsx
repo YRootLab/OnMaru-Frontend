@@ -68,7 +68,8 @@ type Props = {
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
   credits?: {
-    remainingMonthlyCredits: number;
+    unlimited?: boolean;
+  remainingMonthlyCredits: number;
     monthlyLimit?: number;
     usedMonthlyCredits?: number;
     nextResetDate: string;
@@ -395,6 +396,7 @@ const ConversationButton = styled.button<{ $active: boolean }>`
 
 /** 월 잔여와 하루 잔여를 함께 보여 준다. 하루 한도가 먼저 막히면 그 이유와 풀리는 시각을 앞세운다. */
 export function creditNoticeText(credits: {
+  unlimited?: boolean;
   remainingMonthlyCredits: number;
   monthlyLimit?: number;
   nextResetDate: string;
@@ -402,6 +404,7 @@ export function creditNoticeText(credits: {
   remainingDailyCredits?: number | null;
   dailyResetAt?: string | null;
 }): string {
+  if (credits.unlimited) return "개발자 테스트 · 추천 횟수 제한 없음";
   if (credits.remainingMonthlyCredits === 0)
     return "이번 달 추천 횟수를 모두 사용했어요. 초기화 후 다시 이용할 수 있어요.";
   const monthly = `이번 달 ${credits.remainingMonthlyCredits}/${credits.monthlyLimit ?? credits.remainingMonthlyCredits}회`;
