@@ -1,4 +1,4 @@
-import { Experience, diaryCount } from './Experience';
+import { Experience, diaryCount, walkCount } from './Experience';
 import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import s from './Login.module.css';
@@ -32,8 +32,10 @@ const moments = [
 
 export default function DayScene() {
   const [frame, select] = useState(0);
-  const index = Math.min(frame, 2);
-  const page = frame - index;
+  const starts = [0, walkCount, walkCount + 1];
+  const index = frame < walkCount ? 0 : frame === walkCount ? 1 : 2;
+  const page = frame - starts[index];
+  const count = [walkCount, 1, diaryCount][index];
   const [revision, restart] = useState(0);
 
   const [hidden, hide] = useState(false);
@@ -66,7 +68,7 @@ export default function DayScene() {
             reduced={reduced}
             onAction={() => {
               restart((n) => n + 1);
-              if (index === 2) select(2 + ((page + 1) % diaryCount));
+              if (index === 2) select(starts[2] + ((page + 1) % diaryCount));
             }}
           />
           <div className={s.caption}>
@@ -88,13 +90,13 @@ export default function DayScene() {
               key={frame + '-' + revision}
               style={
                 {
-                  animationDuration: index === 2 ? '4s' : '7s',
+                  animationDuration: index === 2 ? '4s' : 7000 / count + 'ms',
                   animationPlayState: playing ? 'running' : 'paused',
-                  '--from': page / diaryCount,
-                  '--to': index === 2 ? (page + 1) / diaryCount : 1,
+                  '--from': page / count,
+                  '--to': (page + 1) / count,
                 } as React.CSSProperties
               }
-              onAnimationEnd={() => select((frame + 1) % (2 + diaryCount))}
+              onAnimationEnd={() => select((frame + 1) % (starts[2] + diaryCount))}
             />
           </div>
         )}
@@ -105,7 +107,7 @@ export default function DayScene() {
             aria-pressed={index === i}
             onClick={() => {
               restart((n) => n + 1);
-              select(i);
+              select(reduced && i === 0 && index === 0 ? (page + 1) % walkCount : starts[i]);
             }}
           >
             <span>{m.time}</span>

@@ -11,6 +11,7 @@ const diary = [
   ['1.55% 66.36%', '해 질 무렵, 지붕마다 노을이 내려앉았다.'],
 ];
 
+export const walkCount = walks.length;
 export const diaryCount = diary.length;
 export function Experience({
   index,
@@ -23,7 +24,6 @@ export function Experience({
   reduced: boolean;
   onAction: () => void;
 }) {
-  const [step, set] = useState(0);
   const sound = useRef<AudioContext | null>(null);
   const [playing, play] = useState(false);
   const [failed, fail] = useState(false);
@@ -82,12 +82,12 @@ export function Experience({
   return (
     <>
       {index === 0 && (
-        <div key={step} className={s.walk}>
+        <div key={page} className={s.walk}>
           <svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
-            <path pathLength="1" d={step ? 'M42 24 Q98 18 150 65 T258 24' : 'M42 65 Q95 75 150 24 T258 65'} />
+            <path pathLength="1" d={page ? 'M42 24 Q98 18 150 65 T258 24' : 'M42 65 Q95 75 150 24 T258 65'} />
           </svg>
-          {walks[step].map((place, i) => (
-            <span key={place} style={{ left: 14 + i * 36 + '%', top: i % 2 === step ? '72%' : '27%' }}>
+          {walks[page].map((place, i) => (
+            <span key={place} style={{ left: 14 + i * 36 + '%', top: i % 2 === page ? '72%' : '27%' }}>
               {place}
             </span>
           ))}
@@ -112,7 +112,7 @@ export function Experience({
           <p>{diary[page][1]}</p>
         </div>
       )}
-      {index === 2 && !reduced ? (
+      {index === 0 ? null : index === 2 && !reduced ? (
         <span className={s.pages}>
           {page + 1} / {diaryCount}
         </span>
@@ -123,18 +123,15 @@ export function Experience({
           onClick={() => {
             onAction();
             if (index === 1) void listen();
-            else if (index === 0) set((step + 1) % walks.length);
           }}
         >
-          {index === 0
-            ? '다른 산책길 ↗'
-            : index === 1
-              ? failed
-                ? '재생할 수 없어요'
-                : playing
-                  ? 'Ⅱ　소리 멈추기'
-                  : '▶　풍경 소리 듣기'
-              : '다음 장　→'}
+          {index === 1
+            ? failed
+              ? '재생할 수 없어요'
+              : playing
+                ? 'Ⅱ　소리 멈추기'
+                : '▶　풍경 소리 듣기'
+            : '다음 장　→'}
         </button>
       )}
     </>
