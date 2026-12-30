@@ -37,27 +37,25 @@ export function SavedExplorations<T extends Exploration>({
         <HugeiconsIcon icon={MapPinIcon} size={18} color={c.action.primary} />
         저장한 여정 {savedExplorations.length > 0 && `(${savedExplorations.length})`}
       </SectionTitle>
-      <SurfaceCard $bg={c.bg.surface}>
-        {savedExplorations.length === 0 ? (
-          <EmptyState text="아직 저장한 여정이 없어요." linkHref="/" linkText="홈에서 여정 탐색하기" theme={theme} />
-        ) : (
-          <div>
-            {savedExplorations.map((item) => (
-              <SavedExplorationRow
-                key={item.id}
-                item={item}
-                theme={theme}
-                onOpen={() => openExploration(item)}
-                onRemove={() => {
-                  removeSavedExploration(item.id);
-                  toast.success(`'${item.title}' 저장을 취소했어요.`);
-                }}
-                onRename={(title) => renameSavedExploration(item.id, title)}
-              />
-            ))}
-          </div>
-        )}
-      </SurfaceCard>
+      {savedExplorations.length === 0 ? (
+        <EmptyState text="아직 저장한 여정이 없어요." linkHref="/" linkText="홈에서 여정 탐색하기" theme={theme} />
+      ) : (
+        <SurfaceCard $bg={c.bg.surface}>
+          {savedExplorations.map((item) => (
+            <SavedExplorationRow
+              key={item.id}
+              item={item}
+              theme={theme}
+              onOpen={() => openExploration(item)}
+              onRemove={() => {
+                removeSavedExploration(item.id);
+                toast.success(`'${item.title}' 저장을 취소했어요.`);
+              }}
+              onRename={(title) => renameSavedExploration(item.id, title)}
+            />
+          ))}
+        </SurfaceCard>
+      )}
     </div>
   );
 }
