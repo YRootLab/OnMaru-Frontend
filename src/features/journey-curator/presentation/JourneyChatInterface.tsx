@@ -37,7 +37,7 @@ import {
 } from "../domain/journeyStepCopy";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
 import HanokMarketScene from "./HanokMarketScene";
-import JourneyStoryResult, { shortLocation } from "./JourneyStoryResult";
+import JourneyStoryResult from "./JourneyStoryResult";
 
 export type ClarificationAnswer = {
   clarificationId: string;
@@ -103,7 +103,7 @@ const Page = styled.main`
 
 const Layout = styled.div`
   width: min(calc(100% - 40px), 1140px);
-  height: calc(100dvh - 92px);
+  min-height: calc(100dvh - 92px);
   margin: 0 auto;
   display: grid;
   grid-template-columns: 68px minmax(0, 1fr);
@@ -123,9 +123,8 @@ const Layout = styled.div`
   @media (max-width: 720px) {
     width: 100%;
     grid-template-columns: 1fr;
-    height: calc(100dvh - 158px - env(safe-area-inset-bottom));
-    min-height: 320px;
-    grid-template-rows: auto minmax(0, 1fr);
+    min-height: max(320px, calc(100dvh - 158px - env(safe-area-inset-bottom)));
+    grid-template-rows: auto 1fr;
     & > aside[data-empty="true"] { display: none; }
     & > section { grid-row: 2; }
     & [data-drawer] { display: flex; align-items: center; gap: 8px; }
@@ -148,6 +147,10 @@ const Sidebar = styled.aside`
   background: #ffffff;
 
   @media (min-width: 721px) {
+    position: sticky;
+    align-self: start;
+    top: 68px;
+    height: calc(100dvh - 92px);
     & > [data-drawer] {
       position: absolute;
       top: 0;
@@ -477,7 +480,7 @@ const ConversationMeta = styled.span`
 
 const Chat = styled.section`
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
   min-width: 0;
   min-height: 0;
   background: #fff;
@@ -542,7 +545,7 @@ const Subtitle = styled.p`
 
 const Transcript = styled.div`
   min-height: 0;
-  overflow-y: auto;
+  [data-current-question] { scroll-margin-top: 90px; }
   padding: 20px 20px;
 
   @media (max-width: 720px) {
@@ -1124,6 +1127,10 @@ const DEFAULT_SUGGESTED_KEYWORDS = [
 ];
 
 const ComposerArea = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  @media (max-width: 720px) { bottom: calc(76px + env(safe-area-inset-bottom)); }
   display: flex;
   flex-direction: column;
   border-top: 1px solid #ededeb;
@@ -1815,11 +1822,8 @@ function AssistantResponse({
     textSummary === getAnswerFallbackCopy(response.outcome) ||
     /^추천 장소$/.test(textSummary.trim()) ||
     (textSummary.includes("여행 코스") && textSummary.length < 24);
-  const leadRegion = places
-    .map((p) => shortLocation(p.address)?.split(" · ")[0])
-    .find(Boolean);
   const storyLead = genericSummary
-    ? `${leadRegion ? `${leadRegion}에서 ` : ""}말씀하신 분위기에 맞는 곳 ${places.length}곳을 골라 봤어요. 왜 골랐는지와 함께 차례로 소개할게요.`
+    ? `말씀하신 분위기에 맞는 곳 ${places.length}곳을 골라 봤어요. 왜 골랐는지와 함께 차례로 소개할게요.`
     : textSummary;
   const evidenceSources = Array.from(evidenceById.values()).filter(Boolean);
 
@@ -1967,7 +1971,7 @@ export default function JourneyChatInterface({
     if (!pendingQuery) return;
     const box = transcript.current;
     const question = box?.querySelector<HTMLElement>("[data-current-question]");
-    if (box && question) box.scrollTop += question.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+    question?.scrollIntoView?.({ block: "start", behavior: "instant" });
   }, [pendingQuery]);
   useEffect(() => {
     if (pendingQuery) lastQuestion.current = pendingQuery;

@@ -50,8 +50,10 @@ const Scene = styled.div`
 
   .found {
     position: absolute;
-    left: 50%;
-    top: 38%;
+    left: calc(50% - 17px);
+    bottom: calc(11% + 33px);
+    z-index: 2;
+    clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
     width: 9px;
     height: 9px;
     border-radius: 50%;
@@ -64,10 +66,8 @@ const Scene = styled.div`
     }
   }
   @keyframes found-place {
-    0% { transform: translate(-28px, 0) scale(.3); }
-    28% { opacity: 1; transform: translate(-16px, -17px); }
-    68% { opacity: 1; transform: translate(22px, -12px); }
-    100% { transform: translate(35px, -24px) scale(.35); }
+    0%, 100% { opacity: 0; transform: scale(.2); }
+    38% { opacity: 1; transform: scale(1.2); }
   }
   .background {
     object-fit: cover;
@@ -82,7 +82,7 @@ const Scene = styled.div`
     width: 70px;
     height: 94px;
     transform-origin: 50% 100%;
-    animation: oni-explore 6s ease-in-out infinite;
+
   }
   .oni::after {
     content: "";
@@ -117,17 +117,11 @@ const Scene = styled.div`
     opacity: 0;
     animation: oni-discovery 6s ease-out infinite;
   }
-  @keyframes oni-explore {
-    0%, 8%, 92%, 100% { transform: translateX(-20px); }
-    34%, 66% { transform: translateX(18px); }
-  }
   @keyframes oni-steps {
-    0%, 8%, 21%, 34%, 64%, 79%, 92%, 100% { transform: none; }
-    14%, 73% { transform: translateY(-4px) rotate(-4deg); }
-    27%, 86% { transform: translateY(-4px) rotate(4deg); }
-    42%, 47% { transform: rotate(7deg) scale(.99,.96); }
-    52% { transform: translateY(-6px) rotate(-2deg); }
-    57% { transform: scale(1.03,.97); }
+    0%, 10%, 56%, 88%, 100% { transform: none; }
+    23%, 33% { transform: rotate(-4deg) scaleY(.97); }
+    41%, 46% { transform: rotate(-5deg) scaleY(.95); }
+    70%, 76% { transform: rotate(3deg) scaleY(.98); }
   }
   @keyframes oni-discovery {
     0%, 47%, 64%, 100% { opacity: 0; transform: scale(.3); }

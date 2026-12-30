@@ -572,10 +572,9 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   }
 
   &:focus-within {
-    transform: translateY(-2px);
-    border-color: rgba(0, 0, 0, 0.28);
+    border-color: #d7865c;
     box-shadow:
-      0 4px 16px -2px rgba(0, 0, 0, 0.08),
+      0 0 0 3px rgba(236, 129, 65, 0.10),
       0 12px 32px -4px rgba(0, 0, 0, 0.1);
 
     [data-theme="dark"] & {
@@ -714,12 +713,12 @@ const MoodChipsContainer = styled.div`
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 12px 14px;
+  margin-top: 22px;
 
   @media (max-width: 640px) {
-    gap: 7px;
-    margin-top: 7px;
+    gap: 10px 9px;
+    margin-top: 18px;
   }
 `;
 
@@ -735,7 +734,7 @@ const MoodChip = styled.button<{ $active: boolean }>`
   color: ${({ $active }) => ($active ? "#ffffff" : "#374151")};
   font-family: inherit;
   font-size: 13.5px;
-  font-weight: ${({ $active }) => ($active ? 650 : 500)};
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   backdrop-filter: blur(12px);
@@ -780,10 +779,17 @@ const MoodChip = styled.button<{ $active: boolean }>`
   }
 
   &:active {
-    transform: scale(0.96);
+    transform: scale(0.98);
+    background: #ffebe0;
+    color: #913100;
+  }
+  &:focus-visible { outline: 2px solid #c65116; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    &, &:hover, &:active, &:hover svg { transition: none; transform: none; }
   }
 
   @media (max-width: 640px) {
+    min-height: 40px;
     padding: 8px 14px;
     font-size: 12.5px;
     gap: 5px;

@@ -890,9 +890,7 @@ const Mark = styled.mark`
   color: inherit;
   font-weight: 650;
   background: linear-gradient(transparent 68%, rgba(255, 154, 64, 0.24) 68%);
-  text-decoration: underline solid #f47830 2px;
-  text-underline-offset: 0.19em;
-  text-decoration-skip-ink: none;
+  text-decoration: none;
   box-decoration-break: clone;
   border-radius: 2px;
 `;
@@ -1306,9 +1304,11 @@ function JourneyResultRun({
           ))}
         </PlaceSteps>
       )}
-      {leadDone && curating && ready < rows.length && visibleCount === ready && (
+      {leadDone && visibleCount < rows.length && (
         <PendingRecommendation role="status">
-          {ready === 0 ? "첫 번째 장소를 소개할게요" : "다음 장소를 준비하고 있어요"}
+          {visibleCount === 0
+            ? "첫 번째 장소를 소개할게요"
+            : `다음 장소를 불러오고 있어요 · ${visibleCount + 1}/${rows.length}`}
         </PendingRecommendation>
       )}
       {leadDone && !curating && visibleCount >= rows.length && showCompare && (

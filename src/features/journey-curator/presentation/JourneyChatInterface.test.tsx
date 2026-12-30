@@ -515,6 +515,13 @@ describe("JourneyChatInterface", () => {
       expect(renderWithBoard([place()], null, "2박 3일 여행")).not.toContain("요청하신");
     });
 
+    it("does not infer the requested region from the first address", () => {
+      const markup = renderWithBoard([place({ address: "강원특별자치도 강릉시 진리해변길 143" })], null, "한옥 조용한 곳 가고싶어.");
+      expect(markup).toContain("말씀하신 분위기에 맞는 곳");
+      expect(markup).not.toContain("강원에서");
+      expect(markup).toContain("진리해변길 143");
+    });
+
     it("holds incomplete chapters when the turn has a curation stream", () => {
       const markup = renderWithBoard([place({ address: "서울 종로구 사직로 161" })], "run-1");
       expect(markup).toContain("첫 번째 장소를 소개할게요");
