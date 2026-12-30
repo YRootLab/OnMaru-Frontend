@@ -22,9 +22,9 @@ function KakaoCallbackInner() {
     const hasAuthQuery = new URLSearchParams(window.location.search).has('auth');
     // ?auth=가 있으면 전역 useAuthReturn이 처리한다(성공 시 세션 확정 + 저장 intent 마무리).
     if (hasAuthQuery) return;
-    // 세션 확인이 끝났는데도 로그인 상태가 아니면 로그인 페이지로 보낸다.
-    if (!isLoading && !isLoggedIn) {
-      router.replace('/auth/login');
+    // 세션 확인이 끝났으면 로그인 상태에 따라 이동해 처리 중 화면에 갇히지 않게 한다.
+    if (!isLoading) {
+      router.replace(isLoggedIn ? '/' : '/auth/login');
     }
   }, [isLoading, isLoggedIn, router]);
 
