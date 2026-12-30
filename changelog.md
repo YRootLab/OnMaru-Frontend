@@ -1,8 +1,16 @@
 # changelog.md
 
+## 한옥의 사계 배경 움직임
+
+- 배경의 빛 두 개가 스크롤과 마우스를 천천히 따라 움직이고, 다음 계절 색이 한쪽에서 먼저 번진다. 계절 사이마다 중간색을 둬 색이 탁해지지 않는다. 움직임 줄이기 설정에서는 멈춘다. 그림자는 디자인 시스템의 `ringShadow`로 통일했다.
+
 ## 화면 모드 자동 설정
 
 - 화면 모드 "자동"이 시간(7시~19시) 대신 휴대폰과 PC의 라이트·다크 설정을 따른다. 기기 설정을 바꾸면 바로 반영된다. 직접 고른 라이트와 다크는 그대로 유지된다.
+
+## 플래너 온기 말풍선
+
+- "온기"를 켜면 담은 장소가 없어도 지금 보이는 지도 범위의 후기가 사람 말풍선으로 나온다. 말풍선에는 온이 프로필, 장소, 한적·북적, 후기 첫 줄이 보이고, 누르면 후기 전체가 열린다. 겹치는 말풍선은 최신 것만 보이고 확대하면 나머지가 나온다. 이전에는 담은 장소 2km 안의 후기만 보여 빈 일정에서는 아무것도 나오지 않았다.
 
 ## 한옥의 사계 순서와 계절 색
 
@@ -50,7 +58,6 @@
 ## 여행 플래너와 수결첩
 
 여행이 없는 계정에서 첫 여행을 만들 수 있다. 일정 편집, 지도, 동행 초대와 변경 복구, 주간 검토, 저장과 일기를 연결했다. 수결첩은 인장 12종을 공통 컴포넌트로 표시하고 인증 가능 장소와 방문 선물을 안내한다.
-
 
 ## FE-1008 planner collaboration
 
@@ -331,7 +338,6 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - private submodule(`YRootLab/onmaru-core-ui`) 참조를 제거하고 `src/private/core-ui` 전체 코드를 이 저장소에 일반 파일로 직접 포함시켰다. `.gitmodules`·gitlink·`scripts/check-submodule.mjs`·`check:submodule`/`submodule:*` 스크립트와 CI(deploy.yml, playwright.yml)의 서브모듈 초기화 단계를 제거해 배포 시 private 저장소 접근이 더 이상 필요 없다. 원본 `onmaru-core-ui` 저장소는 아카이브로 유지한다.
 - 홈 화면 API 재연동: 추천 코스·인기 소리·인기 지역을 `api/v1/home` 엔드포인트로 교체하고, 탐색 시작 요청을 `POST /api/journey-curator/explore` 호환 경로로 전환했다. (Closes #126)
 
-
 - develop 최신 내역을 병합하며 `changelog.md`·`handoff.md`·Core UI submodule 충돌을 해소하고, Vercel Analytics·Speed Insights 의존성이 포함된 lockfile을 동기화했다.
 - `HanokAtmosphereBackground` 고정 배경 레이어를 `z-index: -1`로 콘텐츠 뒤로 보냈다. 기존 `z-index: 0`에서는 불투명 배경이 정적 콘텐츠 위에 그려져, `VesselReveal`이 bloom되어 `transform`이 제거된 섹션(한옥 CTA 매니페스토 등)이 스크롤 리빌 직후 화면에서 사라지는 버그가 있었다.
 - 매니페스토 CTA 섹션의 `exitThresholdRatio`를 0.9에서 기본값(0.67)으로 되돌렸다. 0.9에서는 접힘 경계가 뷰포트 하단 10% 지점이라 위로 스크롤해 CTA가 사라질 때 접히는 애니메이션이 화면에 보이지 않았고, 이제 다른 섹션과 동일하게 화면에 약 1/3이 남은 시점에 접히는(reversible reveal) 애니메이션이 보인다.
@@ -343,12 +349,10 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - 소리마루 편집형 레일의 카드 바탕과 하단 패널을 같은 불투명 색으로 통일해, 페이지 배경이 하단 모서리에 섞이며 생기던 잔여 프린지를 제거했다.
 - 소리마루 편집형 레일 카드의 그림자를 외곽선 제거 시 실수로 함께 지워진 원상태로 복원했다.
 
-
 - 한옥 카드의 둥근 모서리 합성 경계 원인·해결·재발 방지 원칙을 `docs/reports/hanok-card-image-compositing-boundary.md`에 기록했다.
 - 한옥 아카이브의 실제 7개 주요 섹션을 `VesselReveal` 경계로 통일하고, K-컬처 테마 섹션에도 소리마루와 동일한 스크롤 리빌 애니메이션을 적용했다.
 - 구조 섹션과 매니페스토 내부의 중복 `whileInView` opacity 애니메이션을 제거해 섹션 제목·본문이 숨거나 다시 사라지는 현상을 막았다.
 - 한옥 섹션 헤더를 콘텐츠 레이어 위에 고정해 K-컬처 섹션 제목이 배경·카드 합성 레이어에 가려지지 않도록 했고, 소리마루와 동일한 reversible reveal 동작을 사용한다.
-
 
 - `스크린 속 한옥` 섹션의 진입 여백, 제목·필터·리스트 간격, Bento 카드 간격을 약 절반으로 압축했다.
 - Vercel Git integration의 무인증 private submodule clone을 비활성화하고, `CORE_UI_READ_TOKEN`을 사용하는 GitHub Actions Vercel CLI 배포를 단일 배포 경로로 유지했다.
@@ -458,7 +462,6 @@ Lightweight human-readable summary of meaningful repository changes. This does n
     - Swaying wave lines at the bottom and red pine trees (적송) flanking both sides.
     - 6-panel vertical folding screen creases with full dark mode (`[data-theme='dark']`) and mobile responsive support.
   - Full support for dark mode (`[data-theme='dark']`), responsive layouts, and `prefers-reduced-motion` accessibility.
-
 
 - Fixed `JourneyAssemblyLoader` automatically popping up upon entering the home/OnMaru page (`/`). The AI journey loading modal and mini-game are now only activated when the user actually initiates a search via the "여정 탐색" button or selects a mood chip.
 
