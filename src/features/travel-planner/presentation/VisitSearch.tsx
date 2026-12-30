@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useAuth } from '@/features/auth';
 import type { Planner } from '@/features/planner/application/planner';
 import type { PlannerServices } from '../application/planner';
-import { fromCatalog } from '../application/account';
+import { categories as categoryNames, fromCatalog } from '../application/account';
 import { validPosition, type Position } from '../application/map';
 import { around, grouped, type Category, type Nearby, type Cell } from '../application/visitSearch';
 import { discovery } from '../infrastructure/visitSearch';
@@ -310,6 +310,16 @@ export function Add({ api, day, choose, close, onHistory, plan }: Props) {
               key={query.trim()}
               api={api}
               query={query.trim()}
+              chooseLocal={(p) =>
+                choose({
+                  name: p.name,
+                  address: p.address,
+                  lat: p.point?.lat,
+                  lng: p.point?.lng,
+                  manual: true,
+                  category: categoryNames[p.category],
+                })
+              }
               choose={(p) => choose({ ...fromCatalog(p), address: p.address })}
               reset={() => search('')}
             />
