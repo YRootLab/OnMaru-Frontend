@@ -10,7 +10,7 @@
   overflow: hidden;
   color: var(--ink);
   background: var(--color-bg-app);
-  font: 500 16px/1.5 var(--font-ui);
+  font: 400 var(--type-body)/1.5 var(--font-ui);
   /* Clears the shared floating header. */
   padding-top: 68px;
   letter-spacing: 0;
@@ -44,7 +44,7 @@
   z-index: 2;
   min-height: 52px;
   padding-block: 4px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--color-bg-card);
   border-bottom: 1px solid var(--line);
 }
@@ -74,7 +74,7 @@
   border-radius: 999px;
   background: var(--color-bg-card);
   box-shadow: var(--lift);
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   pointer-events: none;
   animation: news 4s ease both;
 }
@@ -144,7 +144,7 @@
   margin-bottom: 16px;
 }
 .accounts :is(button, a) {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 .accounts .row {
@@ -155,7 +155,7 @@
 }
 .root .trips h3 {
   margin-bottom: 12px;
-  font-size: 18px;
+  font-size: var(--type-card-title);
 }
 .trips .row,
 .trips .tripsError {
@@ -172,14 +172,14 @@
 .trips .row {
   justify-content: space-between;
   gap: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
 }
 .trips .tripsError {
   flex-wrap: wrap;
   gap: 4px 16px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .tripsError span {
   flex: 1 1 200px;
@@ -189,7 +189,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 .trips small + .primary {
   width: auto;
@@ -214,6 +214,12 @@
 .root :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea):focus-visible {
   outline: none;
 }
+/* iOS Safari zooms into a focused field smaller than 16px. */
+@media (max-width: 767px) {
+  .root :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
 .root button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -224,16 +230,20 @@
   overflow-wrap: anywhere;
 }
 .root :is(h2, h3) {
-  font-weight: 700;
+  font-weight: 600;
 }
 .root h3 {
-  font-size: 17px;
+  font-size: var(--type-card-title);
 }
 .root small {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   color: var(--muted);
   display: block;
   font-weight: 400;
+}
+/* Without this, b and strong inside 600 text render at 900. */
+.root :where(b, strong) {
+  font-weight: 600;
 }
 .root strong {
   color: var(--accent);
@@ -246,7 +256,7 @@
   background: var(--color-action-primary);
   border-radius: 12px;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   width: 100%;
   gap: 4px;
 }
@@ -387,12 +397,12 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-weight: 700;
+  font-weight: 600;
   min-height: 46px;
   border-bottom: 1px solid var(--line);
 }
 .dates strong {
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .dates small {
   margin-left: auto;
@@ -409,12 +419,12 @@
 }
 .strip button {
   flex: 0 0 calc(100% / 7);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-body);
+  font-weight: 600;
   position: relative;
 }
 .strip small {
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .strip button[aria-pressed='true'],
 .strip button[aria-pressed='true'] small {
@@ -452,7 +462,7 @@
 }
 .visit {
   height: 64px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 10px;
 }
 .visit {
@@ -496,7 +506,7 @@
 .result small,
 .reviewRow small {
   margin-top: 3px;
-  font-size: 13px;
+  font-size: var(--type-caption);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -520,7 +530,7 @@
   width: 100%;
   gap: 9px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-caption);
 }
 .leg:before,
 .leg:after {
@@ -539,18 +549,18 @@
   color: var(--accent);
   min-height: 46px;
   margin: 11px 0 24px;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .summary {
   border-top: 1px solid var(--line);
   padding: 18px 0 30px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .summary small {
   margin-top: 7px;
 }
 .list .day {
-  font-weight: 700;
+  font-weight: 600;
   border-top: 1px solid var(--line);
   height: 54px;
   width: 100%;
@@ -584,7 +594,7 @@
   border: 1.6px solid white;
   box-shadow: var(--card);
   pointer-events: auto;
-  font-size: 13px;
+  font-size: var(--type-caption);
   font-weight: 700;
 }
 .pin b {
@@ -592,12 +602,13 @@
   top: 50%;
   left: calc(100% + 6px);
   transform: translateY(-50%);
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   white-space: nowrap;
   /* Map tiles stay light in both themes. */
   color: #191f28;
   -webkit-text-stroke: 5px white;
   paint-order: stroke fill;
+  font-weight: 700;
 }
 .pin b[data-left='true'] {
   left: auto;
@@ -657,7 +668,7 @@
   border-bottom: 1px solid var(--line);
 }
 .heading h2 {
-  font-size: 18px;
+  font-size: var(--type-card-title);
 }
 .heading button {
   position: absolute;
@@ -671,7 +682,7 @@
   justify-content: space-between;
   min-height: 62px;
   border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--muted);
   gap: 6px;
 }
@@ -683,7 +694,7 @@
   min-height: 44px;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body-sm);
 }
 .recent .row {
   justify-content: space-between;
@@ -702,12 +713,12 @@
 .recent h3 + button {
   flex: none;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body-sm);
 }
 .recent > p {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .form {
   display: flex;
@@ -720,20 +731,20 @@
   text-align: right;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   min-width: 0;
 }
 .body .result input {
   width: 100%;
   max-width: 100%;
   text-align: left;
-  font-size: 20px;
+  font-size: var(--type-card-title);
 }
 .body .result {
   min-height: 79px;
   gap: 15px;
   width: 100%;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
 }
 .body .result b,
@@ -748,7 +759,7 @@
 .body .choice {
   padding: 12px 16px;
   gap: 12px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 12px;
   background: var(--gray);
   min-height: 50px;
@@ -760,6 +771,7 @@
 .body button[data-range='true'] {
   background: var(--color-action-primary-bg);
   color: var(--accent);
+  font-weight: 600;
 }
 .body .search {
   gap: 12px;
@@ -791,12 +803,13 @@
   justify-items: center;
   gap: 5px;
   padding-bottom: 8px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
 }
 .categories button[aria-pressed='true'] {
   background: var(--color-bg-card);
   text-decoration: underline;
   text-underline-offset: 10px;
+  font-weight: 600;
 }
 .calendar {
   grid-template-columns: repeat(7, 1fr);
@@ -810,6 +823,7 @@
 .calendar button[aria-pressed='true'] {
   background: var(--accent);
   color: white;
+  font-weight: 600;
 }
 .results {
   max-height: 39dvh;
@@ -822,7 +836,7 @@
   margin: auto 0 0 54px;
   width: calc(100% - 54px);
   min-height: 48px;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .history img {
   position: absolute;
@@ -830,7 +844,7 @@
 }
 .body .manual {
   gap: 10px;
-  font-weight: 700;
+  font-weight: 600;
   min-height: 54px;
   color: var(--muted);
 }
@@ -880,7 +894,7 @@
   margin-left: -13px;
 }
 .large h2 {
-  font-size: 25px;
+  font-size: var(--type-card-title);
 }
 .body .print {
   position: absolute;
@@ -911,7 +925,7 @@
   min-width: 110px;
   min-height: 44px;
   border-radius: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .analysis {
   grid-column: 2;
@@ -923,8 +937,9 @@
   justify-content: space-between;
 }
 .analysis strong {
-  font-size: 25px;
+  font-size: var(--type-card-title);
   color: var(--ink);
+  font-weight: 700;
 }
 .bar {
   width: 100%;
@@ -949,11 +964,11 @@
   border-top: 1px solid var(--line);
   gap: 10px;
   text-align: left;
-  font-weight: 700;
+  font-weight: 600;
 }
 .reviewRow .names {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--type-body);
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 .reviewRow > span:first-child {
@@ -968,7 +983,7 @@
 }
 .compact {
   width: 9%;
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .timeline {
   position: relative;
@@ -983,7 +998,7 @@
   line-height: 36px;
   text-align: center;
   padding: 0 4px;
-  font-size: 14px;
+  font-size: var(--type-caption);
   color: var(--ink);
 }
 .large .actions .primary {
@@ -1073,7 +1088,7 @@
   }
   .panel .dates {
     gap: clamp(6px, 4vw, 16px);
-    font-size: 15px;
+    font-size: var(--type-body);
     min-height: 48px;
   }
   .strip {
@@ -1109,7 +1124,7 @@
     height: 24px;
   }
   .pin b {
-    font-size: 13px;
+    font-size: var(--type-caption);
   }
   .pin:first-of-type b {
     left: 50%;
@@ -1132,13 +1147,13 @@
     min-height: 76px;
   }
   .large h2 {
-    font-size: 21px;
+    font-size: var(--type-card-title);
   }
   .body .reviewRow {
     min-height: 78px;
   }
   .reviewRow .names {
-    font-size: 14px;
+    font-size: var(--type-body-sm);
   }
   .body .print {
     right: 18px;
@@ -1148,14 +1163,14 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    font-size: 14px;
+    font-size: var(--type-body-sm);
   }
   .weeks,
   .analysis {
     width: 100%;
   }
   .analysis strong {
-    font-size: 18px;
+    font-size: var(--type-card-title);
   }
   .reviewRow > span:first-child,
   .reviewRow > span:first-child:has(~ .timeline) {
@@ -1232,7 +1247,7 @@
   border-bottom-width: 2px;
 }
 .visit button:nth-child(2) {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .visit button:last-child {
   padding-left: 6px;
@@ -1244,7 +1259,7 @@
 .cost {
   display: block;
   color: color-mix(in srgb, #4161b1 65%, var(--color-text-primary));
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .panel .list .add {
   margin-top: 9px;
@@ -1262,10 +1277,10 @@
   display: block;
   background: var(--color-bg-card);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-caption);
   border-radius: 9px;
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
   width: 54px;
   padding: 4px;
   margin: -4px 0 0 12px;
@@ -1289,8 +1304,8 @@
   border-radius: 16px;
   box-shadow: var(--lift);
   padding: 3px 16px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--type-body-sm);
+  font-weight: 600;
 }
 .toolbox :is(button, a) {
   display: flex;
@@ -1316,7 +1331,7 @@
 }
 .near small {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .near button:first-child {
   position: absolute;
@@ -1343,9 +1358,9 @@
   padding: 12px;
   background: var(--color-action-primary);
   color: #ffffff;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   border-radius: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .heat button + button {
   background: #843a19;
@@ -1368,8 +1383,8 @@
   flex: 1;
   height: 44px;
   border-radius: 11px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--type-body-sm);
+  font-weight: 600;
   background: var(--gray);
 }
 .preview .soft {
@@ -1388,8 +1403,8 @@
   align-items: center;
   justify-content: space-between;
   max-width: 96vw;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--type-body-sm);
+  font-weight: 600;
 }
 .sheet[data-variant] {
   border-radius: 24px;
@@ -1401,7 +1416,7 @@
   gap: 18px;
 }
 .sheet[data-variant] h2 {
-  font-size: 22px;
+  font-size: var(--type-card-title);
 }
 .sheet[data-variant] .heading {
   margin: 0;
@@ -1429,11 +1444,11 @@
   gap: 8px;
   background: var(--color-bg-surface);
   border-radius: 13px;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: var(--type-body);
 }
 .palette button:last-child {
-  font-size: 12px;
+  font-size: var(--type-label);
   color: var(--muted);
 }
 .palette b {
@@ -1453,14 +1468,14 @@
   gap: 12px;
   text-align: left;
   padding: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .course span:nth-child(2) {
   min-width: 0;
   flex: 1;
 }
 .course small {
-  font-size: 13px;
+  font-size: var(--type-caption);
   margin-top: 4px;
 }
 .body .authTop,
@@ -1468,9 +1483,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 15px;
+  font-size: var(--type-body);
   min-height: 44px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .authTop button,
 .body .recommend {
@@ -1485,7 +1500,7 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
   border-radius: 12px;
   min-height: 44px;
@@ -1529,7 +1544,7 @@
   float: right;
 }
 .hero strong {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .hero h2 {
   margin: 10px 0 12px;
@@ -1543,7 +1558,7 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  font-size: var(--type-body);
   margin: 20px 0 40px;
 }
 .body .ask {
@@ -1558,7 +1573,7 @@
 .ask input {
   min-width: 0;
   flex: 1;
-  font-size: 15px;
+  font-size: 16px;
 }
 .ask :is(a, button) {
   width: 44px;
@@ -1574,7 +1589,7 @@
   border-radius: 12px;
   color: var(--color-action-primary-text);
   background: var(--color-action-primary-bg);
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .body .suggestion {
   display: flex;
@@ -1585,8 +1600,8 @@
   min-height: 79px;
   border-radius: 12px;
   background: var(--color-bg-surface);
-  font-size: 17px;
-  font-weight: 700;
+  font-size: var(--type-body);
+  font-weight: 600;
   width: 100%;
   margin-bottom: 10px;
 }
@@ -1610,20 +1625,20 @@
   min-height: 50px;
   border-radius: 12px;
   margin-top: auto;
-  font-weight: 700;
+  font-weight: 600;
 }
 .body .recommend {
   align-self: flex-start;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--type-body);
+  font-weight: 600;
 }
 .month h3 {
   margin: 22px 0 12px;
-  font-size: 19px;
+  font-size: var(--type-card-title);
 }
 .month h3 button {
   float: right;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   margin: 5px;
 }
 .month > div {
@@ -1634,7 +1649,7 @@
 }
 .month > div > small {
   line-height: 42px;
-  font-size: 13px;
+  font-size: var(--type-caption);
 }
 .month > div button {
   min-height: 49px;
@@ -1646,6 +1661,7 @@
   background: var(--color-action-primary);
   color: white;
   border-radius: 50%;
+  font-weight: 600;
 }
 .body .records {
   text-align: center;
@@ -1656,16 +1672,16 @@
 .records h2,
 .body .thread,
 .when h2 {
-  font-size: 21px;
+  font-size: var(--type-card-title);
   margin-bottom: 30px;
 }
 .records .row {
   width: 100%;
   min-height: 89px;
   text-align: left;
-  font-size: 16px;
+  font-size: var(--type-body);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .records .row small {
   margin-top: 9px;
@@ -1693,7 +1709,7 @@
   gap: 16px;
   width: 100%;
   height: 89px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .threadPlaces img {
   margin-left: auto;
@@ -1712,7 +1728,7 @@
   height: 62px;
   color: var(--muted);
   gap: 24px;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .when > button:nth-of-type(-n + 2) {
   border-bottom: 1px solid var(--line);
@@ -1721,10 +1737,10 @@
 .when strong {
   margin-left: auto;
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--type-body);
 }
 .when strong {
-  font-size: 20px;
+  font-size: var(--type-card-title);
   color: var(--accent);
 }
 .body .times {
@@ -1737,7 +1753,7 @@
   color: var(--accent);
   flex: 1;
   height: 44px;
-  font-weight: 700;
+  font-weight: 600;
 }
 @media (max-width: 760px) {
   .map .pointer {
@@ -1769,7 +1785,7 @@
     width: 166px;
     line-height: 15px;
     padding: 10px;
-    font-size: 12px;
+    font-size: var(--type-label);
   }
   .heat button + button {
     display: none;
@@ -1831,12 +1847,12 @@
   margin: 44px 0 38px;
 }
 .emptyDay h2 {
-  font-size: 21px;
+  font-size: var(--type-card-title);
   color: var(--accent);
 }
 .emptyDay p {
   margin: 14px 0 18px;
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--muted);
 }
 .body .suggestion[aria-pressed='true'] {
@@ -1859,7 +1875,7 @@
   left: calc(50% + 28px);
   width: 42px;
   line-height: 30px;
-  font-size: 16px;
+  font-size: var(--type-body);
   color: var(--accent);
   background: color-mix(in srgb, #c74414 14%, var(--color-bg-card));
   border-radius: 10px;
@@ -1910,7 +1926,7 @@
   display: flex;
   align-items: center;
   gap: 22px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   min-height: 65px;
 }
 .removedRow .photo {
@@ -1924,7 +1940,7 @@
   background: #303842;
   color: #ffb380;
   min-height: 54px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 10px;
   margin-top: 20px;
 }

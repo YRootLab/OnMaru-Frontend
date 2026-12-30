@@ -379,7 +379,7 @@ export function VisitRemoval({
   const title = stop.name + (code >= 0 && code < 11172 && code % 28 ? '을' : '를') + ' 뺄까요?';
   return (
     <Panel custom height={270} title={title} close={close}>
-      <h2 style={{ marginTop: 30, fontSize: 22 }}>{title}</h2>
+      <h2 style={{ marginTop: 30, fontSize: 'var(--type-card-title)' }}>{title}</h2>
       <p className={s.info}>{stop.day + 1}일차 일정과 지도에서 함께 사라져요.</p>
       <div className={s.actions} style={{ gridTemplateColumns: '1fr 2.35fr' }}>
         <button className={s.soft} onClick={close}>
@@ -528,7 +528,7 @@ export function VisitDetail({
     return (
       <Panel custom title="장소 선택" close={close} height={430}>
         <div className={s.line}>
-          <h2 style={{ fontSize: 18 }}>{stop.day + 1}일차　·　장소 선택</h2>
+          <h2 style={{ fontSize: 'var(--type-card-title)' }}>{stop.day + 1}일차　·　장소 선택</h2>
           <button onClick={close}>
             <strong>완료</strong>
           </button>

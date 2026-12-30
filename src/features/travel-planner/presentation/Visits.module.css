@@ -54,7 +54,7 @@ dialog.panel {
   margin: 0 -22px;
 }
 .heading h2 {
-  font-size: 18px;
+  font-size: var(--type-card-title);
 }
 .heading button {
   position: absolute;
@@ -64,8 +64,8 @@ dialog.panel {
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--type-body-sm);
+  font-weight: 600;
 }
 .panel[data-wide='true'] .inner {
   padding: 0 30px 26px;
@@ -78,7 +78,7 @@ dialog.panel {
   padding-top: 10px;
 }
 .panel[data-wide='true'] .heading h2 {
-  font-size: 24px;
+  font-size: var(--type-card-title);
 }
 .panel[data-wide='true'] .heading button {
   left: auto;
@@ -93,7 +93,7 @@ dialog.panel {
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 12px;
   width: 100%;
   gap: 8px;
@@ -111,7 +111,7 @@ dialog.panel {
 }
 .inner .plain {
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .inner .danger {
   background: #b93824;
@@ -146,7 +146,7 @@ dialog.panel {
   border-bottom: 1px solid var(--line);
   min-height: 63px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
   gap: 8px;
 }
 .inner .entry {
@@ -155,7 +155,7 @@ dialog.panel {
   gap: 14px;
 }
 .entry b {
-  font-size: 20px;
+  font-size: var(--type-card-title);
   color: var(--ink);
 }
 .entry span,
@@ -169,10 +169,15 @@ dialog.panel {
 .inner .row select {
   margin-left: auto;
   color: var(--ink);
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: 600;
+  font-size: var(--type-body);
   text-align: right;
   max-width: 67%;
+}
+@media (max-width: 767px) {
+  .inner .row select {
+    font-size: 16px;
+  }
 }
 .inner .split {
   justify-content: space-between;
@@ -180,8 +185,8 @@ dialog.panel {
 .inner .field {
   display: block;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--type-body-sm);
+  font-weight: 600;
   margin-top: 32px;
 }
 .inner .field input,
@@ -194,15 +199,15 @@ dialog.panel {
   height: 56px;
   width: 100%;
   color: var(--ink);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-card-title);
+  font-weight: 600;
   margin-top: 14px;
 }
 .inner .money {
   height: 60px;
   background: var(--color-bg-surface);
   color: var(--accent);
-  font-size: 23px;
+  font-size: var(--type-card-title);
   margin: 8px 0 12px;
   gap: 5px;
 }
@@ -229,15 +234,16 @@ dialog.panel {
   border-radius: 11px;
   outline: 1px solid var(--color-border-subtle);
   outline-offset: -1px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
 }
 .inner .types button[aria-pressed='true'] {
   background: var(--color-action-primary-bg);
   outline-color: var(--color-action-primary);
   color: var(--accent);
+  font-weight: 600;
 }
 .inner .times button {
-  font-weight: 700;
+  font-weight: 600;
   background: var(--gray);
   outline: none;
   min-height: 48px;
@@ -250,10 +256,10 @@ dialog.panel {
   padding-top: 24px;
 }
 .inner .clock h2 {
-  font-size: 18px;
+  font-size: var(--type-card-title);
 }
 .inner .clock h3 {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .inner .clock input[type='text'] {
   height: 52px;
@@ -262,8 +268,8 @@ dialog.panel {
   padding: 0 16px;
   background: var(--gray);
   border-radius: 12px;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-card-title);
+  font-weight: 600;
 }
 .inner .primary:disabled {
   background: var(--gray);
@@ -300,7 +306,7 @@ dialog.panel {
   border-bottom: 0;
 }
 .panel[aria-label='방문 시간 확인'] .info h3 {
-  font-size: 24px;
+  font-size: var(--type-card-title);
 }
 .panel[aria-label='방문 시간 확인'] .message {
   margin-top: 16px;
@@ -312,7 +318,7 @@ dialog.panel {
   margin: 10px 0 16px;
 }
 .panel[aria-label='방문 시각'] [role='status'] {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .panel[aria-label='방문 시각'] .bottom {
   margin-top: 20px;
@@ -325,7 +331,7 @@ dialog.panel {
   min-height: 56px;
 }
 .panel[aria-label='방문 메모'] .split button {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   padding: 10px;
 }
 .panel[aria-label='장소 선택'] .line:first-child {
@@ -339,7 +345,7 @@ dialog.panel {
   height: 64px;
 }
 .panel[aria-label='이동 구간'] .split strong {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   margin-right: 44px;
 }
 .inner .clock input[type='number'] {
@@ -354,13 +360,13 @@ dialog.panel {
   margin-bottom: 22px;
 }
 .summary h3 {
-  font-size: 24px;
+  font-size: var(--type-card-title);
 }
 .inner .summary button {
   width: 108px;
   min-height: 46px;
   flex: none;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .inner .option {
   padding: 10px 14px;
@@ -368,14 +374,14 @@ dialog.panel {
   min-height: 74px;
   border-radius: 13px;
   margin-bottom: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .inner .option small,
 .inner .hit small,
 .entry small {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
   margin-top: 3px;
 }
 .option > img:last-child,
@@ -384,7 +390,7 @@ dialog.panel {
 }
 .inner .expense {
   min-height: 52px;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .expense small {
   margin-left: auto;
@@ -413,7 +419,7 @@ dialog.panel {
   color: var(--muted);
   padding: 16px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   margin-top: 18px;
 }
 .memo textarea {
@@ -452,7 +458,7 @@ dialog.panel {
 .inner .mode {
   min-height: 50px;
   padding: 0 16px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 12px;
 }
 .inner .mode[aria-pressed='true'] {
@@ -467,7 +473,7 @@ dialog.panel {
   background: var(--color-bg-surface);
   border-radius: 13px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
   margin-top: 20px;
   gap: 12px;
 }
@@ -494,12 +500,12 @@ dialog.panel {
   place-content: center;
   min-height: 46px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
   gap: 5px;
   position: relative;
 }
 .inner .tabs button[aria-pressed='true'] {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 .tabs button[aria-pressed='true']::after {
@@ -515,16 +521,16 @@ dialog.panel {
   margin-bottom: 27px;
 }
 .inner .categories button {
-  font-size: 14px;
+  font-size: var(--type-body-sm);
   color: var(--color-text-primary);
 }
 .inner .hit {
   min-height: 79px;
   gap: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .inner .hit > b {
-  font-size: 15px;
+  font-size: var(--type-body);
   padding: 11px 17px;
   background: var(--gray);
   border-radius: 11px;
@@ -546,7 +552,7 @@ dialog.panel {
   margin: auto 0 12px 53px;
   width: calc(100% - 53px);
   min-height: 48px;
-  font-size: 15px;
+  font-size: var(--type-body);
   color: var(--accent);
 }
 .history img {
@@ -555,8 +561,8 @@ dialog.panel {
 }
 .inner .manual {
   min-height: 54px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--type-body);
+  font-weight: 600;
   color: var(--muted);
   gap: 10px;
   padding-left: 5px;
@@ -565,11 +571,11 @@ dialog.panel {
 .inner .info {
   margin-top: 32px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .inner .info h3 {
   color: var(--ink);
-  font-size: 21px;
+  font-size: var(--type-card-title);
   margin-bottom: 12px;
 }
 .inner .message {
@@ -619,7 +625,7 @@ dialog.panel {
   align-items: center;
   padding: 0 15px;
   gap: 6px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 10px;
   min-height: 44px;
 }
@@ -638,7 +644,7 @@ dialog.panel {
   }
   .panel[data-wide='true'] .heading h2,
   .summary h3 {
-    font-size: 22px;
+    font-size: var(--type-card-title);
   }
   .panel[data-wide='true'] .heading button {
     right: -4px;
