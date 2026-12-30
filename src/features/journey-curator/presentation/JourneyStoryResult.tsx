@@ -217,6 +217,10 @@ const Chapter = styled(motion.article, {
   padding: 0 0 36px;
   scroll-margin-top: 96px;
 
+  @media (prefers-reduced-motion: no-preference) {
+    [data-arrival="true"] { animation: journeySectionIn 220ms ease-out; }
+    @keyframes journeySectionIn { from { opacity: 0; transform: translateY(3px); } }
+  }
   & > [data-chapter-rule] {
     grid-column: 1 / -1;
     display: grid;
@@ -725,38 +729,31 @@ const Reviews = styled.div`
   }
 `;
 
-const Shimmer = styled.span`
-  display: block;
-  height: 14px;
-  border-radius: 7px;
-  background: linear-gradient(90deg, #f1ebe2 0%, #f8f4ee 50%, #f1ebe2 100%);
-  background-size: 200% 100%;
-  animation: curShimmer 1.4s ease-in-out infinite;
-  @keyframes curShimmer {
-    0% {
-      background-position: 100% 0;
-    }
-    100% {
-      background-position: -100% 0;
-    }
+const PendingRecommendation = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+  color: #73675e;
+  font-size: 14px;
+  [data-theme="dark"] & { color: #dbcabc; }
+  &::before {
+    content: "";
+    width: 24px;
+    height: 2px;
+    background: #bc572c;
+    transform-origin: left;
   }
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    &::before { animation: journeyWait 1.3s ease-in-out infinite alternate; }
+    @keyframes journeyWait { from { transform: scaleX(.35); opacity: .5; } }
   }
 `;
 
-const CuratingLine = styled.p`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: #55555a;
-  font-size: 15px;
-  img {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-  }
+const Recommendation = styled.section`
+  display: grid;
+  gap: 12px;
+  min-width: 0;
 `;
 
 const Intro = styled(motion.p)`
@@ -882,33 +879,6 @@ const Mark = styled.mark`
   border-radius: 2px;
 `;
 
-function TypeText({ text, play }: { text: string; play: boolean }) {
-  const [count, setCount] = useState(play ? 0 : text.length);
-  useEffect(() => {
-    if (!play) { setCount(text.length); return; }
-    setCount(0);
-    let frame = 0;
-    let last = 0;
-    const step = (time: number) => {
-      if (time - last > 16) {
-        last = time;
-        setCount((value) => Math.min(text.length, value + 2));
-      }
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [text, play]);
-  const done = count >= text.length;
-  return (
-    <span aria-label={text}>
-      <span aria-hidden="true">{text.slice(0, count)}</span>
-      {!done && <Caret aria-hidden="true" />}
-    </span>
-  );
-}
-
-
 function PlaceChapter({
   place,
   index,
@@ -1009,46 +979,48 @@ function PlaceChapter({
           </Meta>
           {place.address && <Address>{place.address}</Address>}
         </motion.div>
-        {curated?.tasteTitle ? (
-          <motion.div>
-            <TasteTitle>{curated.tasteTitle}</TasteTitle>
-            {curated.vibeTags.length > 0 && (
-              <VibeRow>
-                {curated.vibeTags.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </VibeRow>
-            )}
-          </motion.div>
-        ) : curating ? (
-          <div style={{ display: "grid", gap: 8 }} aria-hidden="true">
-            <Shimmer style={{ width: "62%" }} />
-            <Shimmer style={{ width: "40%" }} />
-          </div>
-        ) : null}
-        {(curated?.whyForYou || reason) && (
-          <WhyBlock>
-            <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
-            <Why>{curated?.whyForYou ? <TypeText text={curated.whyForYou} play={!reduce} /> : reason}</Why>
-          </WhyBlock>
+        {curating && !curated && !reason && (
+          <PendingRecommendation>추천 이유를 정리하고 있어요</PendingRecommendation>
         )}
-        {(curated?.highlight || curated?.bestFor) && (
-          <motion.div>
-            <Note>
-              {curated?.highlight && (
-                <div>
-                  <strong>여기만의 포인트</strong>
-                  <p>{curated.highlight}</p>
-                </div>
-              )}
-              {curated?.bestFor && (
-                <div>
-                  <strong>이런 분께 추천해요</strong>
-                  <p>{curated.bestFor}</p>
-                </div>
-              )}
-            </Note>
-          </motion.div>
+        {(curated?.tasteTitle || curated?.whyForYou || reason || curated?.highlight || curated?.bestFor) && (
+          <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
+            {curated?.tasteTitle ? (
+              <motion.div>
+                <TasteTitle>{curated.tasteTitle}</TasteTitle>
+                {curated.vibeTags.length > 0 && (
+                  <VibeRow>
+                    {curated.vibeTags.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </VibeRow>
+                )}
+              </motion.div>
+            ) : null}
+            {(curated?.whyForYou || reason) && (
+              <WhyBlock>
+                <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
+                <Why>{curated?.whyForYou || reason}</Why>
+              </WhyBlock>
+            )}
+            {(curated?.highlight || curated?.bestFor) && (
+              <motion.div>
+                <Note>
+                  {curated?.highlight && (
+                    <div>
+                      <strong>여기만의 포인트</strong>
+                      <p>{curated.highlight}</p>
+                    </div>
+                  )}
+                  {curated?.bestFor && (
+                    <div>
+                      <strong>이런 분께 추천해요</strong>
+                      <p>{curated.bestFor}</p>
+                    </div>
+                  )}
+                </Note>
+              </motion.div>
+            )}
+          </Recommendation>
         )}
         {extra && (!hasEditorialStory || open) && <More $open={open}>{extra}</More>}
         <div>
@@ -1106,32 +1078,8 @@ function PlaceChapter({
           </Actions>
         </div>
       </Body>
-      {curating && !curated && (
-        <Deep $split aria-hidden="true" data-skeleton>
-          <DeepMain>
-            <Shimmer style={{ width: "88%", height: 20 }} />
-            <Shimmer style={{ width: "64%", height: 20 }} />
-            <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
-              {["100%", "96%", "92%", "98%", "60%"].map((w, i) => <Shimmer key={i} style={{ width: w }} />)}
-            </div>
-            <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
-              {["97%", "94%", "72%"].map((w, i) => <Shimmer key={i} style={{ width: w }} />)}
-            </div>
-          </DeepMain>
-          <DeepAside>
-            {[3, 2].map((rows, i) => (
-              <AsideCard key={i}>
-                <Shimmer style={{ width: "46%", marginBottom: 14 }} />
-                <div style={{ display: "grid", gap: 10 }}>
-                  {Array.from({ length: rows }, (_, r) => <Shimmer key={r} style={{ width: r % 2 ? "78%" : "92%" }} />)}
-                </div>
-              </AsideCard>
-            ))}
-          </DeepAside>
-        </Deep>
-      )}
-      {!(curating && !curated) && (hasDeepStory || hasDeepAside) && (
-        <Deep $split={hasDeepStory && hasDeepAside}>
+      {(hasDeepStory || hasDeepAside) && (
+        <Deep data-arrival={!reduce} $split={hasDeepStory && hasDeepAside}>
           {hasDeepStory && <DeepMain>
             {curated?.editorialLead && (
               <EditorialLead>{withHighlights(curated.editorialLead, curated.keyPhrases)}</EditorialLead>
@@ -1296,16 +1244,6 @@ export default function JourneyStoryResult({
           animate={!reduce}
           onDone={() => setLeadDone(true)}
         />
-      )}
-      {leadDone && curating && (
-        <CuratingLine role="status">
-          <img
-            src="/images/character/Oni_search.png"
-            alt=""
-            aria-hidden="true"
-          />
-          온이가 장소마다 어울리는 취향과 분위기를 정리하고 있어요
-        </CuratingLine>
       )}
       {leadDone && curation?.intro && (
         <Intro
