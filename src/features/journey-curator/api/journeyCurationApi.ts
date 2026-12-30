@@ -30,7 +30,17 @@ export type JourneyCuration = {
   places: CurationPlace[];
   reviews: Record<string, CurationReview[]>;
   generated: boolean;
+  status?: 'COMPLETE' | 'PARTIAL' | 'FAILED';
+  expectedPlaces?: number;
+  failedRanks?: number[];
+  retryableRanks?: number[];
 };
+
+function complete(value: JourneyCuration | null) {
+  return value?.status === 'COMPLETE' && value.generated &&
+    value.expectedPlaces === value.places.length &&
+    value.places.every((p, i) => p.rank === i + 1);
+}
 
 const cache = new Map<string, Promise<JourneyCuration | null>>();
 
@@ -48,7 +58,7 @@ export function fetchJourneyCuration(explorationId: string, runId: string, query
     .then((value) => (value && Array.isArray(value.places) ? value : null))
     .catch(() => null);
   cache.set(key, promise);
-  promise.then((value) => { if (!value?.generated) cache.delete(key); });
+  promise.then((value) => { if (!complete(value)) cache.delete(key); });
   return promise;
 }
 
@@ -99,7 +109,7 @@ export function streamJourneyCuration(
       const gap = snapshot.places.findIndex((place, index) => place.rank !== index + 1);
       if (gap >= 0) snapshot.places = snapshot.places.slice(0, gap);
     }
-    if (cacheable && snapshot.generated) streamed.set(key, snapshot);
+    if (cacheable && complete(snapshot)) streamed.set(key, snapshot);
     onUpdate({ curation: snapshot, done: finished });
   };
   const close = () => { closed = true; source?.close(); };
@@ -140,6 +150,10 @@ export function streamJourneyCuration(
   });
   source.addEventListener('done', (event) => {
     const data = parse(event);
+    state.status = data?.status;
+    state.expectedPlaces = data?.expectedPlaces;
+    state.failedRanks = Array.isArray(data?.failedRanks) ? data.failedRanks : undefined;
+    state.retryableRanks = Array.isArray(data?.retryableRanks) ? data.retryableRanks : undefined;
     state.generated = Boolean(data?.generated) || state.places.length > 0;
     source?.close();
     emit(true, true);
