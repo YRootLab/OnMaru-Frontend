@@ -172,10 +172,10 @@
 }
 .panel .handle {
   position: absolute;
-  right: -9px;
-  top: 36%;
-  height: 114px;
-  width: 22px;
+  right: -22px;
+  top: 34%;
+  height: 132px;
+  width: 44px;
   background: white;
   border-radius: 0 10px 10px 0;
   display: grid;
@@ -196,7 +196,7 @@
   display: none;
 }
 .workspace[data-collapsed='true'] .handle {
-  right: -22px;
+  right: -44px;
 }
 .title {
   display: flex;
@@ -845,13 +845,12 @@
     border-radius: 18px 18px 0 0;
     margin-top: -14px;
   }
-  .panel .handle,
-  .workspace[data-collapsed='true'] .handle {
-    top: 0;
-    height: 20px;
+  .panel .handle {
+    position: static;
+    align-self: center;
+    flex: 0 0 44px;
+    height: 44px;
     width: 120px;
-    left: 50%;
-    transform: translateX(-50%);
     background: transparent;
   }
   .handle:after {
@@ -860,8 +859,11 @@
     background: #e3e8ea;
   }
   .workspace[data-collapsed='true'] .panel {
-    height: 36px;
+    height: 88px;
     width: 100%;
+  }
+  .title {
+    padding-top: 0;
   }
   .title h1,
   .title input {
@@ -1015,11 +1017,6 @@
   caret-color: var(--green);
   outline: none;
   border-bottom-width: 2px;
-}
-.panel .handle {
-  height: 132px;
-  top: 34%;
-  right: -8px;
 }
 .visit button:nth-child(2) {
   font-size: 15px;
@@ -1526,12 +1523,6 @@
   font-weight: 700;
 }
 @media (max-width: 760px) {
-  .panel .handle,
-  .workspace[data-collapsed='true'] .handle {
-    height: 20px;
-    top: 0;
-    right: auto;
-  }
   .map .pointer {
     display: none;
   }
@@ -1566,16 +1557,13 @@
   .heat button + button {
     display: none;
   }
-  .workspace[data-collapsed='true'] .panel {
-    height: 82px;
-  }
   .workspace[data-collapsed='true'] .panel .mini {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: 700;
-    padding: 16px 22px 0;
-    height: 100%;
+    padding: 0 22px;
+    height: 44px;
   }
   .workspace[data-collapsed='true'] .map .layer {
     top: calc(45% - 96px);
