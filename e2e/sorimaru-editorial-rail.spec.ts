@@ -198,9 +198,13 @@ test('dark-mode active card clips one opaque surface without a bright rounded fr
     navigationBackground: getComputedStyle(node).backgroundImage,
     stageBackgroundColor: getComputedStyle(node.parentElement as HTMLElement).backgroundColor,
   }));
-  const inactiveIndicatorColor = await page.getByRole('button', { name: '2번째 이야기 선택' }).evaluate((node) =>
-    getComputedStyle(node).backgroundColor,
-  );
+  const inactiveIndicatorColor = await page.getByRole('button', { name: '2번째 이야기 선택' }).evaluate(async (node) => {
+    const transitions = node.getAnimations().filter(
+      animation => animation instanceof CSSTransition && animation.transitionProperty === 'background-color',
+    );
+    await Promise.allSettled(transitions.map(animation => animation.finished));
+    return getComputedStyle(node).backgroundColor;
+  });
 
   expect(styles.cardBorderWidth).toBe('0px');
   expect(styles.cardBackgroundColor).toBe('rgba(0, 0, 0, 0)');
