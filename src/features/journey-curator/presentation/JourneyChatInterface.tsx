@@ -32,7 +32,6 @@ import {
   getClarificationCopy,
   getErrorCopy,
   getNoResultsCopy,
-  getPreparingCopy,
 } from "../domain/journeyStepCopy";
 import JourneyProgressTimeline from "./JourneyProgressTimeline";
 import HanokMarketScene from "./HanokMarketScene";
@@ -591,7 +590,7 @@ const Bubble = styled.div<{ $user?: boolean }>`
 
 const SearchingCard = styled.div`
   display: grid;
-  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  grid-template-columns: minmax(160px, 208px) minmax(0, 1fr);
   align-items: center;
   gap: 24px;
   width: min(660px, 100%);
@@ -605,7 +604,7 @@ const SearchingCard = styled.div`
   }
   .status {
     display: grid;
-    gap: 16px;
+    gap: 6px;
     min-width: 0;
   }
 
@@ -616,9 +615,12 @@ const SearchingCard = styled.div`
   }
 
   @media (max-width: 560px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(88px, 31%) minmax(0, 1fr);
     gap: 14px;
-    width: min(370px, 100%);
+    width: 100%;
+    .scene { aspect-ratio: 1; }
+    .scene > div { height: 100%; }
+    .scene .oni { width: 46px; height: 61px; left: calc(50% - 23px); }
     padding: 0;
     .status {
       padding: 0 4px;
@@ -642,16 +644,12 @@ const SearchingTitle = styled.p`
   font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
-  .live {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #c4572a;
-  }
+  word-break: keep-all;
+  [data-theme="dark"] & { color: #fafafa; }
 `;
 
 const SearchingTimelineArea = styled.div`
-  padding: 4px 6px 0;
+  padding: 0;
 `;
 
 const ResponseContainer = styled.div`
@@ -2263,15 +2261,14 @@ export default function JourneyChatInterface({
                   </div>
                   <div className="status">
                     <SearchingTitle>
-                      <span className="live" aria-hidden="true" />
-                      <span>온이가 어울리는 여정을 살펴보고 있어요</span>
+                      <span>온이가 골목을 둘러보고 있어요</span>
                     </SearchingTitle>
                     {activeProgress ? (
                       <SearchingTimelineArea>
                         <JourneyProgressTimeline progress={activeProgress} />
                       </SearchingTimelineArea>
                     ) : (
-                      <SearchingHint>{getPreparingCopy()}</SearchingHint>
+                      <SearchingHint role="status">말씀하신 여행 조건을 읽고 있어요.</SearchingHint>
                     )}
                   </div>
                 </SearchingCard>

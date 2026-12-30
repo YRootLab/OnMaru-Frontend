@@ -167,3 +167,5 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - #612 로컬 3000 → 8080 → 8000. 격리 DB journey612, Flyway 79건. 게스트 생성 CSRF 통과 후 401, 질문 복원과 로그인 링크 Playwright 확인. 회원 세션과 검색 끝단 미검증. AI 단독 북촌문화센터 본문 3개 생성. readiness OUT_OF_SERVICE 조사 필요.
 
 - #612 하단 로그인 액션 통합, 목록 오류와 재시도 분리, 로그인 질문 임시 보관. Vitest 173건과 로컬 비회원 Chrome 검증 통과.
+
+- #612 온이 탐색 동작과 작은 화면 정리. 여정 UI 29건, Spring JDBC 생성 경합 5건 통과. 로컬 Spring은 ONMARU_JOURNEY_EXPLORATION_STORE=jdbc 및 ONMARU_JOURNEY_WORKER_DRAIN_ENABLED=true 필요.

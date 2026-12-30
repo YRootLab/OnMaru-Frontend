@@ -25,8 +25,7 @@ export default function HanokMarketScene() {
           sizes="70px"
         />
       </span>
-      <span className="focus focus-hanok" aria-hidden="true" />
-      <span className="focus focus-market" aria-hidden="true" />
+
     </Scene>
   );
 }
@@ -52,7 +51,7 @@ const Scene = styled.div`
     width: 70px;
     height: 94px;
     transform-origin: 50% 100%;
-    animation: oni-explore 8s ease-in-out infinite;
+    animation: oni-explore 6s ease-in-out infinite;
   }
   .oni::after {
     content: "";
@@ -72,101 +71,39 @@ const Scene = styled.div`
     height: 100%;
     object-fit: contain;
     transform-origin: 50% 90%;
-    animation: oni-steps 8s ease-in-out infinite;
+    animation: oni-steps 6s ease-in-out infinite;
   }
 
-  .focus {
+  .oni::before {
+    content: "";
     position: absolute;
-    width: 14px;
-    height: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    border-radius: 50%;
-    background: #f56434;
-    box-shadow:
-      0 0 0 5px rgba(245, 100, 52, 0.18),
-      0 2px 6px rgba(27, 28, 30, 0.2);
+    right: -3px;
+    top: 4px;
+    width: 17px;
+    height: 20px;
+    background: #fff4af;
+    clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 36%);
     opacity: 0;
-    animation: explore-find 5.2s ease-in-out infinite;
+    animation: oni-discovery 6s ease-out infinite;
   }
-  .focus-hanok {
-    left: 27%;
-    top: 45%;
-  }
-  .focus-market {
-    right: 19%;
-    top: 38%;
-    animation-delay: 2.6s;
-  }
-
   @keyframes oni-explore {
-    0%,
-    100% {
-      transform: translate(-22px, 2px) rotate(-3deg);
-    }
-    18% {
-      transform: translate(-12px, -3px) rotate(1deg);
-    }
-    28%,
-    38% {
-      transform: translate(-8px, 0) rotate(-2deg);
-    }
-    53% {
-      transform: translate(9px, -3px) rotate(2deg);
-    }
-    65%,
-    75% {
-      transform: translate(20px, 0) rotate(3deg);
-    }
-    88% {
-      transform: translate(-2px, -2px) rotate(-1deg);
-    }
+    0%, 8%, 92%, 100% { transform: translateX(-20px); }
+    34%, 66% { transform: translateX(18px); }
   }
   @keyframes oni-steps {
-    0%,
-    18%,
-    28%,
-    38%,
-    53%,
-    65%,
-    75%,
-    88%,
-    100% {
-      transform: rotate(0);
-    }
-    8%,
-    47%,
-    84% {
-      transform: rotate(-5deg) translateY(-3px);
-    }
-    13%,
-    58%,
-    92% {
-      transform: rotate(4deg) translateY(-2px);
-    }
+    0%, 8%, 21%, 34%, 64%, 79%, 92%, 100% { transform: none; }
+    14%, 73% { transform: translateY(-4px) rotate(-4deg); }
+    27%, 86% { transform: translateY(-4px) rotate(4deg); }
+    42%, 47% { transform: rotate(7deg) scale(.99,.96); }
+    52% { transform: translateY(-6px) rotate(-2deg); }
+    57% { transform: scale(1.03,.97); }
   }
-  @keyframes explore-find {
-    0%,
-    8%,
-    80%,
-    100% {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    20%,
-    55% {
-      opacity: 1;
-      transform: scale(1);
-    }
+  @keyframes oni-discovery {
+    0%, 47%, 64%, 100% { opacity: 0; transform: scale(.3); }
+    52% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+    59% { opacity: .95; transform: translateY(-8px) scale(.85); }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    .oni,
-    .oni img,
-    .focus {
-      animation: none;
-    }
-    .focus {
-      opacity: 1;
-    }
+    .oni, .oni img, .oni::before { animation: none; }
   }
 `;

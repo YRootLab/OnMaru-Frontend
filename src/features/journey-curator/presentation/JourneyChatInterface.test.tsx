@@ -300,7 +300,7 @@ describe("JourneyChatInterface", () => {
 
     it("disables sending immediately after a question is submitted, before the run starts", () => {
       const markup = renderChat({ pendingQuery: "서울 한옥 추천해줘" });
-      expect(markup).toContain("온이가 어울리는 여정을 살펴보고 있어요");
+      expect(markup).toContain("온이가 골목을 둘러보고 있어요");
       expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>보내기<\/button>/);
       expect(markup).toMatch(/<input[^>]*aria-label="여행 질문"[^>]*disabled=""/);
     });
