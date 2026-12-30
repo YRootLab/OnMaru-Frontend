@@ -20,21 +20,83 @@
 }
 .land {
   position: relative;
+  width: 88%;
+  margin: auto;
   isolation: isolate;
 }
-.land svg {
-  display: block;
+.land::before {
+  content: '';
+  position: absolute;
+  inset: -6% -10% 0;
+  background: url('/images/profile/sal.svg') center/125px auto;
+  opacity: 0.09;
+  mask-image: radial-gradient(ellipse, #000 60%, transparent 78%);
+  z-index: -1;
+}
+.window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50% 50% 10px 10px / 52% 52% 10px 10px;
+  height: clamp(290px, 45svh, 445px);
+  background: #e7e2d5;
+}
+.window > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  border-radius: 18px;
+  height: 100%;
+  object-fit: cover;
+}
+.window > img[aria-hidden='true'] {
+  opacity: 0;
+}
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 55px 0 14px 6%;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(transparent, #15100ad6);
+}
+.caption button {
+  display: grid;
+  place-items: center;
+  background: #12121250;
+  color: white;
+  border: 1px solid #fffa;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+.caption button:hover {
+  background: #111b;
+}
+.friend {
+  position: absolute;
+  width: 30%;
+  height: 29%;
+  bottom: -3%;
+  right: -6%;
+  pointer-events: none;
+}
+.friend::before {
+  content: '';
+  position: absolute;
+  inset: 91% 20% -3%;
+  background: radial-gradient(ellipse, #35221150, transparent 68%);
 }
 .oni {
-  position: absolute;
-  height: 27%;
-  width: auto;
-  bottom: 3%;
-  left: 48%;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 3px 2px #23140529);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: center bottom;
 }
 .line {
   position: relative;
@@ -103,22 +165,43 @@
   margin: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .land stop,
-  .land circle,
-  .land g {
+  .window > img {
     transition:
-      stop-color 0.7s,
-      fill 0.7s,
-      opacity 0.7s,
-      cx 0.7s,
-      cy 0.7s;
+      opacity 1s ease-in-out,
+      transform 8s ease-out;
   }
-  .oni {
-    animation: appear 0.35s ease-out;
+  .window > img[aria-hidden='false'] {
+    transform: scale(1.035);
   }
-  @keyframes appear {
+  .friend[data-playing='true'] img {
+    animation:
+      greet 0.5s ease-out,
+      breathe 3.8s ease-in-out infinite;
+  }
+  .story {
+    animation: greet 0.55s ease-out;
+  }
+  .line button::before {
+    transition:
+      background 0.5s,
+      box-shadow 0.5s;
+  }
+  @keyframes greet {
     from {
-      opacity: 0.3;
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    40% {
+      transform: translateY(-3px) rotate(-2deg);
+    }
+    72% {
+      transform: translateY(-1px) rotate(1deg);
     }
   }
 }
@@ -247,5 +330,39 @@
   }
   .story {
     min-height: 0;
+  }
+}
+@media (max-width: 850px) {
+  .window {
+    height: clamp(186px, 30svh, 300px);
+  }
+  .caption {
+    font-size: 12px;
+    gap: 5px;
+    padding: 40px 0 8px 4%;
+  }
+  .friend {
+    height: 32%;
+    right: -9%;
+  }
+  .line {
+    margin-top: 24px;
+  }
+  .story {
+    min-height: 92px;
+  }
+}
+@media (max-width: 360px) {
+  .caption {
+    font-size: 11px;
+  }
+  .story h2 {
+    font-size: 16px;
+  }
+  .window {
+    height: 168px;
+  }
+  .story {
+    min-height: 72px;
   }
 }

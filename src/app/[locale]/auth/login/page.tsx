@@ -10,7 +10,7 @@ import DayScene from './DayScene';
 export default function LoginPage() {
   const router = useRouter();
   const { loginWithKakao, completeMockKakaoLogin } = useAuth();
-  const [index, setIndex] = useState(0);
+
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -35,7 +35,7 @@ export default function LoginPage() {
   return (
     <section className={s.page} aria-labelledby="welcome">
       <div className={s.spread}>
-        <DayScene index={index} select={setIndex} />
+        <DayScene />
         <div className={s.entry}>
           <svg className={s.logo} viewBox="0 0 80 44" fill="none" aria-hidden="true">
             <circle cx="59" cy="10" r="7" fill="#ff893c" />
