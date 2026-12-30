@@ -32,6 +32,7 @@ export function Panel({
   wide = false,
   custom = false,
   cancel = false,
+  search = false,
 }: {
   title: string;
   close: () => void;
@@ -40,6 +41,8 @@ export function Panel({
   wide?: boolean;
   custom?: boolean;
   cancel?: boolean;
+  /** Keep one size and top edge while results load; height 0 fits the content. */
+  search?: boolean;
 }) {
   const ref = usePlannerDialog();
   return (
@@ -48,6 +51,8 @@ export function Panel({
       className={s.panel}
       aria-label={title}
       data-wide={wide}
+      data-search={search}
+      style={search && height ? { height: `min(${height}px, var(--search-height))` } : undefined}
       onKeyDown={(e) => {
         if (e.target instanceof Element && e.target.closest('dialog') !== e.currentTarget) return;
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
@@ -65,7 +70,7 @@ export function Panel({
         if (e.target === ref.current) close();
       }}
     >
-      <div className={s.inner} style={{ minHeight: height }} data-lenis-prevent>
+      <div className={s.inner} style={{ minHeight: search && height ? '100%' : height }} data-lenis-prevent>
         {!custom && (
           <div className={s.heading}>
             <h2>{title}</h2>

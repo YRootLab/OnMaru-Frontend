@@ -1,3 +1,7 @@
+## 푸터 개편
+
+- 푸터에 주요 페이지와 내 여행 링크를 넣고 온이를 구분선 위에 작게 앉혔다. 문구는 선택한 언어로 나온다. 온이 영상(12MB)과 애플용 이미지(42MB) 대신 1.3MB 이미지를 쓰고, 움직임 줄이기 설정에서는 정지 이미지를 보여준다.
+
 ## 만료된 세션 로그아웃
 
 - 서버 세션이 이미 만료된 상태(401)에서 로그아웃하면 브라우저의 사용자 정보와 대화 캐시를 지우고 다른 탭에도 알린다. 탈퇴는 접수되지 않았다고 안내한다. 네트워크와 서버 오류는 이전처럼 세션을 유지한다.
@@ -50,6 +54,8 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 ## [Unreleased]
 
 - 지도 추천 목록에서 장소 버튼 안에 담기 버튼이 중첩돼 발생하던 hydration 오류를 고쳤다.
+
+- 여행 플래너의 장소 검색 창 크기를 고정하고 검색창, 방문 시간 창, 계획표 hover의 여백과 색을 정리했다. 1km로 넓힌 검색의 다음 결과가 비던 문제를 고치고 지도의 온이 그림을 바꿨다. `나의 여행`은 공용 헤더와 카드 형식에 맞췄다.
 
 - Playwright CI waits for the built Next.js app and reports test failures while retaining the browser report.
 

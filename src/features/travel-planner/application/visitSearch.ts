@@ -28,9 +28,9 @@ export interface Discovery {
 
 export async function around(api: Discovery, query: Query, signal: AbortSignal) {
   const result = await api.catalog(query, signal);
+  // Later pages widen too: page 1 may already have come from the 1 km search.
   if (
     result.items.length ||
-    query.page !== 1 ||
     query.scope?.type !== 'NEARBY' ||
     query.scope.radiusM !== 500
   )

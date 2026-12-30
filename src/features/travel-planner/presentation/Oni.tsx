@@ -118,7 +118,7 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
           </button>
         </div>
         <div className={s.hero}>
-          <Image src="/planner/oni.png" alt="온이" width={86} height={86} />
+          <Image src="/planner/oni_map.png" alt="온이" width={86} height={86} />
           <strong>{plan.title}</strong>
           <h2>어떤 여행을 만들까요?</h2>
           <small>

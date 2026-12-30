@@ -309,6 +309,7 @@ export default function Planner({
                 )}
                 {!plan.stops.length && (
                   <div className={s.emptyDay}>
+                    {day === 0 && <Image src="/planner/oni_first_day.png" width={80} height={130} alt="" />}
                     <h2>{day === 0 ? '첫날' : day + 1 + '일차'}, 어디부터 갈까요?</h2>
                     <p>한옥이나 식당을 찾거나 지도에서 직접 골라요.</p>
                     <button className={s.soft} onClick={createTrip}>
@@ -471,7 +472,7 @@ export default function Planner({
                 <Icon name={screen === 'tools' ? 'close' : 'layers'} />
               </button>
               <button className={s.oni} onClick={() => show('oni')} aria-label="온이와 대화하기">
-                <Image src="/planner/oni.png" width={84} height={84} alt="" />
+                <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
               {screen === 'tools' && (
                 <div className={s.toolbox}>
@@ -792,6 +793,7 @@ export default function Planner({
           {screen === 'days' && <DayJump plan={plan} day={day} close={close} open={jump} />}
           {screen === 'team' && (
             <Sheet title="함께 여행하는 사람" close={close}>
+              <Image src="/planner/oni_twin.png" width={180} height={180} alt="" style={{ alignSelf: 'center' }} />
               <button className={s.primary} onClick={createTrip}>
                 공동 편집할 여행 만들기
               </button>

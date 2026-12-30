@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { useState, useRef, useSyncExternalStore } from 'react';
 import type { PlannerActions } from '@/features/planner/application/planner';
 import { status } from '@/features/planner/public/editor';
@@ -89,6 +90,9 @@ export function StartTrip({
         <strong>새 여행</strong>
         {!cancel && !signed && <button onClick={() => setCancel(true)}>로그인 취소</button>}
       </div>
+      {signed && (
+        <Image src="/planner/oni_first_day.png" width={80} height={130} alt="" style={{ alignSelf: 'flex-start' }} />
+      )}
       <h2>
         {signed ? '첫날, 어디부터 갈까요?' : cancel ? '로그인을 취소했어요' : '로그인하고 일정을 만들어요'}
       </h2>
