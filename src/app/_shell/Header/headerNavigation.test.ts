@@ -15,7 +15,7 @@ vi.mock('../prepareMap', () => ({ prepareMap: vi.fn() }));
 describe('header navigation', () => {
   it('preserves the distinct planner position, label and account destination', () => {
     expect(desktopLinks.map(link => link.href)).toEqual([
-      '/sorimaru', '/hanok', '/', '/map', '/planner', '/discover', '/stamps', '/mypage',
+      '/sorimaru', '/hanok', '/', '/map', '/planner', '/discover', '/stamps',
     ]);
     expect(menuLinks[4].label).toBe('여행 플래너');
     expect(mobilePrimaryTabs).toHaveLength(4);

@@ -96,6 +96,9 @@ export default function Planner({
   const days = Array.from({ length: plan.days }, (_, i) => i);
   const current = visits(plan, day);
   const editing = !!stop && plan.stops.some((v) => v.id === stop.id);
+  // '새 여행' is the stored default, so it is shown as an empty name.
+  const unnamed = plan.title === '새 여행';
+  const shownTitle = unnamed ? '여행 이름을 지어주세요' : plan.title;
   const close = () => {
     show(null);
     warn('');
@@ -201,7 +204,7 @@ export default function Planner({
         )
       ) : (
         <>
-          <header className={s.header}>
+          <header className={s.header} data-collapsed={collapsed}>
             <button onClick={() => show('menu')}>플래너 메뉴</button>
             <button onClick={library}>내 플랜</button>
             <button className={s.people} aria-label="함께 여행하는 사람" onClick={() => show('team')}>
@@ -220,7 +223,7 @@ export default function Planner({
               />
               {collapsed && (
                 <button className={s.mini} onClick={() => collapse(false)}>
-                  {plan.title}
+                  {shownTitle}
                   <small>
                     {label(plan.start, 0, true).split(' ')[0]} –{' '}
                     {label(plan.start, plan.days - 1, true).split(' ')[0]}
@@ -230,12 +233,20 @@ export default function Planner({
               <div className={s.title}>
                 {title === undefined ? (
                   <h1>
-                    <button onClick={() => rename(plan.title)}>{plan.title}</button>
+                    <button
+                      aria-label={shownTitle + ' · 이름 수정'}
+                      data-unnamed={unnamed}
+                      onClick={() => rename(unnamed ? '' : plan.title)}
+                    >
+                      <span>{shownTitle}</span>
+                      <Icon name="edit" />
+                    </button>
                   </h1>
                 ) : (
                   <input
                     autoFocus
                     aria-label="여행 제목"
+                    placeholder="예) 경주 한옥 여행"
                     maxLength={50}
                     value={title}
                     onChange={(e) => rename(e.target.value)}
@@ -461,7 +472,7 @@ export default function Planner({
                 })}
               </div>
             </section>
-            <section className={s.map} aria-label="여행 경로 지도">
+            <section className={s.map} aria-label="여행 경로 지도" data-map-actions>
               <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
               <button
                 className={s.tools}

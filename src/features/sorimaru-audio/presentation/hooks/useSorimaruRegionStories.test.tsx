@@ -1,3 +1,4 @@
+vi.mock('next-intl', () => ({ useLocale: () => 'ko' }));
 // @vitest-environment jsdom
 
 import React from 'react';

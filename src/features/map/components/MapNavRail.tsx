@@ -5,7 +5,7 @@ import Image from 'next/image';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Activity01Icon, Award01Icon, Bookmark01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, Route01Icon, UserIcon } from '@hugeicons/core-free-icons';
+import { Award01Icon, Bookmark01Icon, Film01Icon, HeadphonesIcon, Home01Icon, MapIcon, Route01Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { HanokIcon } from './HanokIcon'
 import { transientProps } from '@/design-system/styled';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
@@ -341,19 +341,6 @@ export default function MapNavRail() {
             <HugeiconsIcon icon={Route01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
           <NavItemLabel>여행 플래너</NavItemLabel>
-        </NavItemBtn>
-
-        <NavItemBtn
-          type="button"
-          $active={false}
-          onClick={() => router.push('/mypage')}
-          aria-label="여행과 활동"
-          title="여행과 활동"
-        >
-          <NavItemIcon>
-            <HugeiconsIcon icon={Activity01Icon} size={19} strokeWidth={2} />
-          </NavItemIcon>
-          <NavItemLabel>여행과 활동</NavItemLabel>
         </NavItemBtn>
       </NavList>
 

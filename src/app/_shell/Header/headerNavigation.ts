@@ -1,5 +1,5 @@
 import {
-  Activity01Icon, Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon,
+  Award01Icon, BookOpen01Icon, Film01Icon, HeadphonesIcon,
   Home01Icon, MapIcon, Route01Icon, UserIcon,
 } from '@hugeicons/core-free-icons';
 import { prepareMap } from '../prepareMap';
@@ -11,9 +11,8 @@ const map = { href: '/map', label: '지도마루', labelKey: 'map' as const, ico
 const planner = { href: '/planner', label: '여행 플래너', labelKey: 'plannerFull' as const, icon: Route01Icon };
 const discover = { href: '/discover', label: 'K-마루', labelKey: 'discover' as const, icon: Film01Icon };
 const stamps = { href: '/stamps', label: '수결첩', labelKey: 'stamps' as const, icon: Award01Icon };
-const activity = { href: '/mypage', label: '여행과 활동', labelKey: 'activity' as const, icon: Activity01Icon };
 
-export const desktopLinks = [audio, hanok, home, map, planner, discover, stamps, activity];
+export const desktopLinks = [audio, hanok, home, map, planner, discover, stamps];
 export const menuLinks = [audio, hanok, home, map, { ...planner, icon: MapIcon }, discover, stamps];
 
 export const mobilePrimaryTabs = [

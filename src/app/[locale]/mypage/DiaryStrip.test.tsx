@@ -14,7 +14,7 @@ it('계정에 완성된 일기가 없을 때 예시를 넘겨보고 플래너로
   expect(screen.getByText('AI 그림일기')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '미리보기 2장' }));
   expect(screen.getByText('한 입만 먹자고 했는데')).toBeTruthy();
-  expect(screen.getByRole('link', { name: '플래너에 일정 담기' }).getAttribute('href')).toBe('/planner');
+  expect(screen.getByRole('link', { name: '새 여행 계획하기' }).getAttribute('href')).toBe('/planner?newTrip=1');
 });
 
 it('로딩과 실제 일기에 예시를 섞지 않는다', () => {

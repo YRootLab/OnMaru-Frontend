@@ -1,3 +1,4 @@
+import { useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import type { CurationPlace, CurationReview } from "../../curationSource";
 import type { chapterText } from "./storyModel";
@@ -67,6 +68,7 @@ type EditorialProps = {
 };
 
 export function PlaceRecommendation({ curated, text, reduce, reason }: EditorialProps & { reason: string | null }) {
+  const english = useLocale() === "en";
   const { highlights, phrases } = text;
   if (!curated?.tasteTitle && !curated?.whyForYou && !reason && !highlights.length && !curated?.bestFor) return null;
   return (
@@ -85,7 +87,7 @@ export function PlaceRecommendation({ curated, text, reduce, reason }: Editorial
       ) : null}
       {(curated?.whyForYou || reason) && (
         <WhyBlock data-reason>
-          <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
+          <WhyLabel>{english ? "Why it fits your trip" : "이 여정에 어울리는 이유"}</WhyLabel>
           <Why>{withHighlights(curated?.whyForYou || reason || "", phrases)}</Why>
         </WhyBlock>
       )}
@@ -94,7 +96,7 @@ export function PlaceRecommendation({ curated, text, reduce, reason }: Editorial
           <Note>
             {highlights.length > 0 && (
               <div>
-                <strong>여기만의 포인트</strong>
+                <strong>{english ? "What makes it special" : "여기만의 포인트"}</strong>
                 {highlights.map(text => (
                   <p key={text} data-highlight>{withHighlights(text, curated?.keyPhrases)}</p>
                 ))}
@@ -102,7 +104,7 @@ export function PlaceRecommendation({ curated, text, reduce, reason }: Editorial
             )}
             {curated?.bestFor && (
               <div>
-                <strong>이런 분께 추천해요</strong>
+                <strong>{english ? "Best for" : "이런 분께 추천해요"}</strong>
                 <p>{withHighlights(curated.bestFor, phrases)}</p>
               </div>
             )}
@@ -116,6 +118,7 @@ export function PlaceRecommendation({ curated, text, reduce, reason }: Editorial
 export function ChapterEditorial({
   curated, text, reduce, reviews, placeId,
 }: EditorialProps & { reviews?: CurationReview[]; placeId: string }) {
+  const english = useLocale() === "en";
   const { phrases, hasGuide, hasDeepStory, hasDeepAside } = text;
   if (!hasDeepStory && !hasDeepAside) return null;
   return (
@@ -129,7 +132,7 @@ export function ChapterEditorial({
         ))}
         {curated?.narrative && (
           <motion.div>
-            <EditorialLabel>이 장소에서 보내는 시간</EditorialLabel>
+            <EditorialLabel>{english ? "Time spent here" : "이 장소에서 보내는 시간"}</EditorialLabel>
             <EditorialText>{withHighlights(curated.narrative, phrases)}</EditorialText>
           </motion.div>
         )}
@@ -138,9 +141,9 @@ export function ChapterEditorial({
         {hasGuide && (
           <VisitGuide aria-label="방문 안내">
             {([
-              ["이곳에서 즐길 거리", curated?.experienceMoments],
-              ["방문 전 참고하세요", curated?.practicalTips],
-              ["함께 둘러볼 곳", curated?.nearbySuggestions],
+              [english ? "Experiences to consider" : "이곳에서 즐길 거리", curated?.experienceMoments],
+              [english ? "Before you visit" : "방문 전 참고하세요", curated?.practicalTips],
+              [english ? "Explore nearby" : "함께 둘러볼 곳", curated?.nearbySuggestions],
             ] as const).map(([label, items]) => items?.length ? (
               <div key={label}>
                 <EditorialLabel>{label}</EditorialLabel>
@@ -151,7 +154,7 @@ export function ChapterEditorial({
         )}
         {reviews && reviews.length > 0 && (
           <Reviews>
-            <strong>다녀온 분들의 블로그 후기</strong>
+            <strong>{english ? "Visitor blogs (original language)" : "다녀온 분들의 블로그 후기"}</strong>
             {reviews.map((r) => (
               <a
                 key={r.url}
@@ -177,7 +180,7 @@ export function ChapterEditorial({
         )}
         {curated?.sources && curated.sources.length > 0 && (
           <Reviews aria-label="이 설명에 참고한 검색 출처">
-            <strong>이 설명에 참고한 출처</strong>
+            <strong>{english ? "Sources" : "이 설명에 참고한 출처"}</strong>
             {curated.sources.map((source) => (
               <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">
                 <span className="t">{source.title || source.url}</span>

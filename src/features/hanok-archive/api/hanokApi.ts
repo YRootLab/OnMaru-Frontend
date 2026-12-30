@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
@@ -164,7 +165,7 @@ export const fixtureHanokRepository: HanokRepository = {
     return {
       schemaVersion: '1.2',
       coverageStatus: 'PARTIAL',
-      language: 'ko-KR',
+      language: currentContentLanguage(),
       items: [],
       nextCursor: null,
       hasMore: false,

@@ -258,7 +258,7 @@ export function StampBookSidebar({ model, loading, personalStateLocked, onReques
       <GiftCard id="stamp-rewards" data-stamp-gift type="button" onClick={gifts}>
         <GiftLead>{giftLead}</GiftLead>
         <GiftProgressTrack data-stamp-gift-track $ratio={giftRatio} aria-hidden="true" />
-        <GiftOni src="/images/stamps/smile-oni.png" alt="" width={60} height={60} />
+        <GiftOni src="/images/stamps/oni_present.png" alt="" width={60} height={60} />
         <GiftPrimary data-stamp-gift-detail>30일　눈웃음온이 프로필</GiftPrimary>
         <GiftSecondary data-stamp-gift-detail>90일　한옥마을 표지　·　120일　풍류 엽서</GiftSecondary>
       </GiftCard>

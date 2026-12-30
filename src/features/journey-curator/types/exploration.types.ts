@@ -25,7 +25,7 @@ export type DistanceBand = 'NEAR' | 'MEDIUM' | 'FAR' | 'UNKNOWN';
 
 export interface CreateExplorationRequest {
   query: string;
-  locale: 'ko-KR';
+  locale: 'ko-KR' | 'en-US' | 'ja-JP' | 'zh-CN';
   regionCode?: string | null;
 }
 

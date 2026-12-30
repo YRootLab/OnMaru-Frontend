@@ -3,21 +3,24 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion, useMotionValue, useSpring, useTransform, type MotionStyle } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import { getSeasonParticles } from '@/features/hanok-year/presentation/seasonParticles';
 import type { SeasonPlace, SeasonScene } from '../application/buildSeasonsGuide';
 import type { SeasonId } from '../domain/seasons';
 import { canonicalPlaceId } from '../domain/placeId';
+import { SEASON_ONI } from './seasonOni';
 import styles from './SeasonScrollGuide.module.css';
 
 const PARTICLE_MONTH: Record<SeasonId, number> = { spring: 4, summer: 7, autumn: 10, winter: 1 };
-const SEASON_ONI: Record<SeasonId, { src: string; alt: string }> = {
-  autumn: { src: '/images/character/Oni_total.png', alt: '가을의 온이' },
-  winter: { src: '/images/character/Oni_tea.png', alt: '겨울의 온이' },
-  spring: { src: '/images/character/Oni_sogo.png', alt: '봄의 온이' },
-  summer: { src: '/images/character/Oni_today.png', alt: '여름의 온이' },
-};
+// 바탕색은 스크롤 위치에 따라 다음 계절 색으로 이어진다. 순서는 봄, 여름, 가을, 겨울.
+// 봄과 여름 사이에는 크림색을 둔다. 분홍과 초록을 바로 섞으면 회색이 된다.
+const SEASON_STOPS = [0, 0.5, 1, 2, 3];
+const LIGHT_BASE = ['#fcf3f4', '#fbf7ec', '#eff6f1', '#fbf3e9', '#eef3f8'];
+const LIGHT_GLOW = ['#f7d8df', '#f5ecc9', '#cbe5d6', '#f3d5b4', '#cfdeee'];
+const DARK_BASE = ['#2a2025', '#25231c', '#172622', '#2b2119', '#19212b'];
+const DARK_GLOW = ['#553340', '#48412c', '#255043', '#5a3b23', '#2e435f'];
 const NEARBY_HINT_STORAGE_KEY = 'onmaru-season-nearby-hint';
 const SHORT_REGIONS: Record<string, string> = {
   서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천',
@@ -88,7 +91,7 @@ function NearbyPlaces({ scene, showHint, onDismissHint, onPreview }: { scene: Se
   </div>;
 }
 
-export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] }) {
+export default function SeasonScrollGuide({ scenes, currentId }: { scenes: SeasonScene[]; currentId: SeasonId }) {
   const [activeId, setActiveId] = useState<SeasonId>(scenes[0].id);
   const [preview, setPreview] = useState<{ sceneId: SeasonId; place: SeasonPlace } | null>(null);
   const [previousPreview, setPreviousPreview] = useState<{ sceneId: SeasonId; place: SeasonPlace } | null>(null);
@@ -99,6 +102,15 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
   const rootRef = useRef<HTMLElement>(null);
   const active = scenes.find((scene) => scene.id === activeId) ?? scenes[0];
   const particles = useMemo(() => getSeasonParticles(PARTICLE_MONTH[active.id], active.id === 'summer' ? 24 : 34), [active.id]);
+  const seasonPosition = useMotionValue(0);
+  const ambience = useSpring(seasonPosition, { stiffness: 70, damping: 24 });
+  const seasonColors = {
+    '--season-light': useTransform(ambience, SEASON_STOPS, LIGHT_BASE),
+    '--season-light-glow': useTransform(ambience, SEASON_STOPS, LIGHT_GLOW),
+    '--season-dark': useTransform(ambience, SEASON_STOPS, DARK_BASE),
+    '--season-dark-glow': useTransform(ambience, SEASON_STOPS, DARK_GLOW),
+  } as MotionStyle;
+  const nextSeason = scenes[(scenes.findIndex((scene) => scene.id === currentId) + 1) % scenes.length];
   const showScenePreview = (sceneId: SeasonId, place: SeasonPlace | null) => {
     if (place) {
       if (previewVisible && preview && preview.place.id !== place.id) setPreviousPreview(preview);
@@ -184,6 +196,7 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
       const progress = range > 0 ? Math.max(0, Math.min(1, (viewportCenter - centers[from]) / range)) : 0;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const visible = progress >= .5 ? to : from;
+      seasonPosition.set(reducedMotion ? visible : from + progress);
       layers.forEach((layer, index) => {
         layer.style.opacity = String(reducedMotion ? Number(index === visible) : index === from ? 1 - progress : index === to ? progress : 0);
       });
@@ -194,19 +207,19 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => { if (frame) cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
-  }, [scenes]);
+  }, [scenes, seasonPosition]);
 
-  return <section id="season-story" ref={rootRef} className={`${styles.story} ${styles[active.id]}`} data-entering={showScrollHint} aria-labelledby="season-title">
+  return <motion.section id="season-story" ref={rootRef} style={seasonColors} className={`${styles.story} ${styles[active.id]}`} data-entering={showScrollHint} aria-labelledby="season-title">
     <div className={styles.stage} aria-hidden="true">
       {scenes.map((scene, index) => <div key={scene.id} data-season-layer={scene.id} className={`${styles.sceneLayer} ${styles[scene.id]}`} style={{ opacity: index === 0 ? 1 : 0 }}>
         {scene.places[0]?.image && (index === 0
           ? <span className={`${styles.scenePhoto} ${styles.heroPhoto}`}><Image src={scene.places[0].image} alt="" fill unoptimized priority sizes="(max-width: 900px) 100vw, 63vw" className={styles.heroImage} /></span>
           : <Image src={scene.places[0].image} alt="" fill unoptimized loading="lazy" sizes="(max-width: 900px) 100vw, 63vw" />)}
-        <span className={styles.shade} />
         <span className={styles.seasonMark}>{scene.name}</span>
       </div>)}
       {previousPreview?.place.image && previewVisible && previousPreview.sceneId === activeId && <span key={`previous-${previousPreview.place.id}-${preview?.place.id}`} className={`${styles.hoverPhoto} ${styles.hoverPhotoOutgoing}`} aria-hidden="true"><Image src={previousPreview.place.image} alt="" fill unoptimized sizes="(max-width: 1100px) 100vw, 63vw" /></span>}
       {preview?.place.image && <span key={preview.place.id} className={styles.hoverPhoto} data-visible={previewVisible && preview.sceneId === activeId} data-preview-id={preview.place.id}><Image src={preview.place.image} alt="" fill unoptimized sizes="(max-width: 1100px) 100vw, 63vw" onError={() => setPreviewVisible(false)} /></span>}
+      <span className={styles.tint} />
       <div className={styles.atmosphere}>{particles.map((particle, index) => <i key={index} style={{ '--left': particle.left, '--top': particle.top, '--size': particle.size, '--duration': particle.duration, '--delay': particle.delay, '--drift': particle.drift, '--opacity': particle.opacity } as CSSProperties} />)}</div>
     </div>
 
@@ -233,8 +246,8 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
         })}
       </div>
       <p className={styles.introLead}>집은 같은 자리에, 계절은 다시 찾아옵니다.</p>
-      {scenes[1] && <p className={styles.seasonNotice}>지금은 {scenes[0].name}, 다음은 {scenes[1].name}이에요. 계절이 바뀌면 다시 걸어 보세요.</p>}
-      <p>지금의 {scenes[0].name}에서 시작해 네 계절의 한옥을 걸어보세요. 장소는 실제 관광정보를 확인하고, 이미지와 계절의 관계는 구분해 전합니다.</p>
+      <p className={styles.seasonNotice}>지금은 {scenes.find((scene) => scene.id === currentId)?.name}, 다음은 {nextSeason.name}이에요. 계절이 바뀌면 다시 걸어 보세요.</p>
+      <p>봄에서 겨울까지 네 계절의 한옥을 걸어보세요. 장소는 실제 관광정보를 확인하고, 이미지와 계절의 관계는 구분해 전합니다.</p>
       <a
         href={`#season-${scenes[0].id}`}
         onClick={(e) => {
@@ -245,7 +258,7 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
           }
         }}
       >
-        이번 계절의 한옥 만나기 <HugeiconsIcon icon={ArrowDown01Icon} size={18} strokeWidth={2} aria-hidden="true" />
+        봄부터 걸어보기 <HugeiconsIcon icon={ArrowDown01Icon} size={18} strokeWidth={2} aria-hidden="true" />
       </a>
     </div>
 
@@ -312,5 +325,5 @@ export default function SeasonScrollGuide({ scenes }: { scenes: SeasonScene[] })
       <p>마음에 머문 한옥을 저장하고 나만의 여정을 떠나보세요. 시간과 계절이 빚어낸 고즈넉한 온기가 언제나 당신의 걸음을 기다립니다.</p>
       <Link href="/hanok">한옥마루에서 더 알아보기 <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} strokeWidth={2} aria-hidden="true" /></Link>
     </div>
-  </section>;
+  </motion.section>;
 }

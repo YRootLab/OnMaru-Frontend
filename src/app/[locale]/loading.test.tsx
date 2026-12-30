@@ -2,10 +2,8 @@
 
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import Loading from './loading';
-
-vi.mock('@/shared/hooks/useIsAppleDevice', () => ({ useIsAppleDevice: () => true }));
 
 describe('global route loading footprint', () => {
   afterEach(cleanup);

@@ -1,3 +1,4 @@
+import { currentApiLocale } from '@/shared/utils/apiLocale';
 import { apiRequest } from '@/shared/api';
 import { resolveJourneyEventsUrl } from './journeyApi';
 
@@ -46,10 +47,10 @@ const cache = new Map<string, Promise<JourneyCuration | null>>();
 
 /** 검증된 추천 결과에 대한 큐레이션 서술. 실패해도 결과 화면은 그대로 보인다(null). */
 export function fetchJourneyCuration(explorationId: string, runId: string, query: string | null): Promise<JourneyCuration | null> {
-  const key = `${explorationId}:${runId}`;
+  const key = `${explorationId}:${runId}:${currentApiLocale()}`;
   const existing = cache.get(key);
   if (existing) return existing;
-  const params = query ? `?query=${encodeURIComponent(query.slice(0, 400))}` : '';
+  const params = `?locale=${currentApiLocale()}${query ? `&query=${encodeURIComponent(query.slice(0, 400))}` : ''}`;
 
   const promise = apiRequest<JourneyCuration>(
     `/explorations/${encodeURIComponent(explorationId)}/runs/${encodeURIComponent(runId)}/curation${params}`,
@@ -77,7 +78,7 @@ export function streamJourneyCuration(
   onUpdate: (update: CurationStreamUpdate) => void,
   createEventSource?: (url: string) => EventSource,
 ): () => void {
-  const key = `${explorationId}:${runId}`;
+  const key = `${explorationId}:${runId}:${currentApiLocale()}`;
   const done = streamed.get(key);
   if (done) {
     onUpdate({ curation: done, done: true });
@@ -91,7 +92,7 @@ export function streamJourneyCuration(
     return () => { alive = false; };
   }
 
-  const params = query ? `?query=${encodeURIComponent(query.slice(0, 400))}` : '';
+  const params = `?locale=${currentApiLocale()}${query ? `&query=${encodeURIComponent(query.slice(0, 400))}` : ''}`;
   const url = resolveJourneyEventsUrl(
     `/api/v1/explorations/${encodeURIComponent(explorationId)}/runs/${encodeURIComponent(runId)}/curation/stream${params}`,
   );

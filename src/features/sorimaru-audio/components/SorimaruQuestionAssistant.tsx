@@ -1,4 +1,5 @@
 'use client';
+import { currentApiLocale } from '@/shared/utils/apiLocale';
 
 import React, { FormEvent, useState } from 'react';
 import styled from '@emotion/styled';
@@ -316,7 +317,7 @@ export function SorimaruQuestionAssistant({ filters, onOpenSource }: SorimaruQue
     try {
       const response = await fetch('/api/sorimaru/ask', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept-Language': currentApiLocale() },
         body: JSON.stringify({ question: trimmed, filters }),
       });
       const payload = await response.json() as SorimaruAssistantResponse & { error?: string };

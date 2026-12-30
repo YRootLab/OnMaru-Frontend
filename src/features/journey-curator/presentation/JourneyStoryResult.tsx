@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Bookmark01Icon } from "@hugeicons/core-free-icons";
@@ -45,6 +46,7 @@ function PlaceChapter({
   reviews,
   stampEligible,
   recovery,
+  english = false,
 }: {
   place: PlaceResource;
   index: number;
@@ -55,6 +57,7 @@ function PlaceChapter({
   reviews?: CurationReview[];
   stampEligible?: boolean;
   recovery?: React.ReactNode;
+  english?: boolean;
 }) {
   const reduce = useReducedMotion();
   const gallery = usePlaceGallery(place);
@@ -106,7 +109,7 @@ function PlaceChapter({
             <Description>{withHighlights(extra, phrases)}</Description>
           ) : (
             <PlaceDetails>
-              <summary>장소 소개</summary>
+              <summary>{english ? "About this place (original)" : "장소 소개"}</summary>
               <Description>{withHighlights(extra, phrases)}</Description>
             </PlaceDetails>
           ))}
@@ -121,7 +124,7 @@ function PlaceChapter({
               href={mapHref(place)}
               onClick={() => onOpen?.()}
             >
-              지도에서 보기{" "}
+              {english ? "View on map" : "지도에서 보기"}{" "}
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}
                 size={15}
@@ -149,7 +152,7 @@ function PlaceChapter({
                 fill={isBookmarked ? "currentColor" : "none"}
                 aria-hidden="true"
               />
-              {isBookmarked ? "저장됨" : "저장"}
+              {english ? (isBookmarked ? "Saved" : "Save") : (isBookmarked ? "저장됨" : "저장")}
             </button>
           </Actions>
         </div>
@@ -191,8 +194,10 @@ function JourneyResultRun({
   runId?: string | null;
   query?: string | null;
 }) {
+  const locale = useLocale();
+  const english = locale === "en";
   const reduce = useReducedMotion() || !animate;
-  const { curation, curating, repairing, canRetry, retry } = useJourneyCuration(subscribeToCuration, explorationId, runId, query);
+  const { curation, curating, repairing, canRetry, retry } = useJourneyCuration(subscribeToCuration, explorationId, runId, query, locale);
   const { items: eligibility } = useStampEligibilityBatch(places.map(({ ref }) => ref.id));
   const eligiblePlaceIds = new Set(eligibility.filter((item) => item.eligible).map((item) => item.placeId));
   const { rows, ready } = storyRows(places, curation?.places ?? [], curating);
@@ -204,7 +209,8 @@ function JourneyResultRun({
 
   return (
     <>
-    <Story aria-label="추천 장소">
+    <Story aria-label={english ? "Recommended places" : "추천 장소"}>
+      {english && <p role="note">AI descriptions are provided in English when available. Place names, addresses and source descriptions may remain in Korean.</p>}
       {lead && (
         <StreamingLead
           text={lead}
@@ -236,16 +242,17 @@ function JourneyResultRun({
               total={rows.length}
               reason={reasonByPlace.get(place.ref.id) ?? null}
               onOpen={onOpenPlace}
+              english={english}
               curated={curated}
               reviews={curation?.reviews?.[place.ref.id]}
               recovery={!curated && !curating && explorationId && runId && index < (curation?.expectedPlaces ?? 5) && (
                 <Recovery role="status">
-                  {repairing ? "빠진 설명을 다시 불러오고 있어요." : (
+                  {repairing ? (english ? "Loading missing descriptions…" : "빠진 설명을 다시 불러오고 있어요.") : (
                     <>
-                      <span>이 장소의 상세 설명을 불러오지 못했어요.</span>
+                      <span>{english ? "The description could not be loaded." : "이 장소의 상세 설명을 불러오지 못했어요."}</span>
                       {(curation?.retryableRanks?.includes(index + 1) ?? true) && (
                         <button type="button" disabled={!canRetry} onClick={retry}>
-                          {canRetry ? "빠진 설명 다시 받기" : "잠시 후 재시도 가능"}
+                          {english ? (canRetry ? "Retry description" : "Retry available shortly") : (canRetry ? "빠진 설명 다시 받기" : "잠시 후 재시도 가능")}
                         </button>
                       )}
                     </>
@@ -272,7 +279,7 @@ function JourneyResultRun({
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: ENTER_MS, ease: EASE_OUT }}
         >
-          <h3>한눈에 비교</h3>
+          <h3>{english ? "Compare places" : "한눈에 비교"}</h3>
           <ol>
             {rows.map(({ place, index, curated }) => (
               <li key={place.ref.id || index}>
