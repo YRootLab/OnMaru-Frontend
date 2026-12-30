@@ -792,6 +792,7 @@ export default function Planner({
           {screen === 'days' && <DayJump plan={plan} day={day} close={close} open={jump} />}
           {screen === 'team' && (
             <Sheet title="함께 여행하는 사람" close={close}>
+              <Image src="/planner/oni_twin.png" width={180} height={180} alt="" style={{ alignSelf: 'center' }} />
               <button className={s.primary} onClick={createTrip}>
                 공동 편집할 여행 만들기
               </button>
