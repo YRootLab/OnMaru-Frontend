@@ -486,7 +486,11 @@ const Chat = styled.section`
   grid-template-rows: auto 1fr auto;
   min-width: 0;
   min-height: 0;
-  background: #fff;
+  background:
+    radial-gradient(ellipse 65% 420px at 0 0, #e2faf1, transparent),
+    radial-gradient(ellipse 62% 390px at 96% 0, #f1e9ff, transparent),
+    radial-gradient(ellipse 60% 380px at 40% 70px, #fff9dd, transparent),
+    #fff;
   border-radius: 0 24px 24px 0;
   overflow: clip;
 
@@ -501,18 +505,6 @@ const Chat = styled.section`
 
 const ChatHeader = styled.header`
   padding: 16px 24px 14px;
-  border-bottom: 1px solid #ededeb;
-  background: linear-gradient(110deg, #f1fcf7, #fffdf2 47%, #f9f5ff);
-
-  [data-theme="dark"] & {
-    border-color: rgba(255, 255, 255, 0.08);
-    background: linear-gradient(
-      180deg,
-      rgba(255, 106, 16, 0.06) 0%,
-      transparent 100%
-    );
-  }
-
   @media (max-width: 720px) {
     padding: 14px 16px 12px;
   }
@@ -622,6 +614,23 @@ const SearchingCard = styled.div`
   width: min(660px, 100%);
   padding: 4px 12px 4px 0;
 
+  &[data-finished="false"] {
+    margin: clamp(20px, 7vh, 76px) auto 32px;
+    width: min(540px, 100%);
+    padding-inline: 0;
+    .scene {
+      border: none;
+      border-radius: 50% 50% 18px 18px / 70% 70% 18px 18px;
+      box-shadow: 0 12px 24px -16px #62462c50;
+    }
+    @media (max-width: 560px) {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      .scene { width: 148px; aspect-ratio: 3 / 2; }
+      .status { justify-items: center; text-align: center; }
+    }
+  }
   .scene {
     min-width: 0;
     border: 1px solid #0000000a;
