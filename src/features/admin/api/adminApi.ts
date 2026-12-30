@@ -39,7 +39,9 @@ export interface DashboardSummary {
   stats: DashboardStatCard[];
   recentReviews: RecentReviewSummary[];
   pendingReports: PendingReportSummary[];
-  pipeline: AdminPipelineStatus | null;
+  pipeline: (Pick<AdminPipelineStatus, 'dataset' | 'status' | 'lastSuccessAt' | 'failureCount'> & {
+    cumulativeFailureRunCount?: number | null;
+  }) | null;
 }
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
