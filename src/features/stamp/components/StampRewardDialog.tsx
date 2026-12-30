@@ -149,12 +149,12 @@ export function StampRewardDialog({ rewards, onClose, onClaimStart }: {
           onClick={() => { if (focused.slot !== 'POSTCARD') void selectEquipment(focused.slot, focused); }}>
           {focused.equipped ? '기본값 복원' : '적용하기'}
         </Action>}
-        {received ? <Action $primary onClick={dismiss}>수결첩으로 돌아가기</Action> : <Action onClick={() => setPreview(null)}>방문 선물함으로</Action>}
+        {received ? <Action $primary onClick={dismiss}>수결첩으로 돌아가기</Action> : <Action onClick={() => setPreview(null)}>함께한 날의 선물으로</Action>}
       </div> : <>
         <h2 id="stamp-reward-title">{unlocked ? `${unlocked.requiredDays}일 선물이 열렸어요` :
-          progress && daysUntilNextReward(progress) === 1 ? '하루 더 활동하면 받아요' : '방문 선물함'}</h2>
+          progress && daysUntilNextReward(progress) === 1 ? '하루 더 함께하면 받아요' : '함께한 날의 선물'}</h2>
         {progress && <>
-          <p>하루 한 번 쌓여요. 쉬어도 사라지지 않아요.</p>
+          <p>로그인하고 찾아오면 하루 한 번 쌓여요. 쉬어도 사라지지 않아요.</p>
           <Gifts>
             {progress.rewards.map(reward => (
               <Gift key={reward.code} $available={reward.state === 'AVAILABLE' || reward === progress.rewards[0]}>
