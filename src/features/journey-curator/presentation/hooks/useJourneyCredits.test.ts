@@ -6,8 +6,8 @@ import { useJourneyCredits } from './useJourneyCredits';
 
 it('waits for login and uses the injected credit reader for refresh and error classification', async () => {
   const balance: JourneyCredits = {
-    period: '2026-12-01', remainingMonthlyCredits: 4, monthlyLimit: 5,
-    usedMonthlyCredits: 1, nextResetDate: '2027-01-01',
+    period: '2026-12-01', remainingMonthlyCredits: 4,
+    nextResetDate: '2027-01-01',
   };
   const getBalance = vi.fn<CreditsRepository['getBalance']>()
     .mockResolvedValueOnce(balance)

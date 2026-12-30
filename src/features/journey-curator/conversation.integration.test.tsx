@@ -19,6 +19,7 @@ it('passes the backend polling needState through the HTTP repository to its prop
     unavailableRefs: [],
     execution: { dataMode: 'LIVE', engine: 'LLM', rankingVersion: 'v1', datasetRevision: 'r1' },
     latestRun: {
+      eventsUrl: null,
       schemaVersion: '1.3', runId: 'run-need-state', status: 'COMPLETED', engine: 'LLM', degradedReason: null,
       stage: null, sequence: 4, outcome: 'PROPOSAL', clarification: null, retryAfterMs: 0,
       createdAt: '2026-11-23T00:00:00.000Z', startedAt: '2026-11-23T00:00:01.000Z',

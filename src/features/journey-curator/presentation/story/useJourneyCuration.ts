@@ -6,6 +6,7 @@ export function useJourneyCuration(
   explorationId?: string | null,
   runId?: string | null,
   query?: string | null,
+  locale = "ko",
 ) {
   const [curation, setCuration] = useState<JourneyCuration | null>(null);
   const [curating, setCurating] = useState(Boolean(explorationId && runId));
@@ -51,7 +52,7 @@ export function useJourneyCuration(
       retryAction.current = null;
       stop?.();
     };
-  }, [subscribe, explorationId, runId, query]);
+  }, [subscribe, explorationId, runId, query, locale]);
 
   return { curation, curating, repairing, canRetry, retry: () => retryAction.current?.() };
 }

@@ -1,3 +1,4 @@
+import { currentApiLocale } from '@/shared/utils/apiLocale';
 import type { BentoJourneyPlan, MoodId } from '../types/journey.types';
 import { matchJourneyPlan } from '../data/curatedJourneys';
 import { defaultJourneyRepository, type JourneyRepository, type RunAccepted } from './journeyApi';
@@ -69,7 +70,7 @@ export async function fetchCuratedJourney(params: CurateJourneyParams): Promise<
   try {
     const res = await fetch('/api/journey-curator', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Accept-Language': currentApiLocale() },
       body: JSON.stringify(params),
     });
 

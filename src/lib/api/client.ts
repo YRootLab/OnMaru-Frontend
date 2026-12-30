@@ -1,3 +1,4 @@
+import { currentApiLocale } from '@/shared/utils/apiLocale';
 
 
 
@@ -271,6 +272,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
     const headers: Record<string, string> = {
       Accept: 'application/json',
+      'Accept-Language': currentApiLocale(),
       ...options.headers,
     };
     if (options.body !== undefined) {

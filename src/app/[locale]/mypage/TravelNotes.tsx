@@ -36,7 +36,7 @@ function DiarySample() {
         </div>
         <p className={s.hint}>내 여행도 이렇게 그림일기로 남길 수 있어요.</p>
         <footer>
-          <Link className={s.start} href="/planner">플래너에 일정 담기</Link>
+          <Link className={s.start} href="/planner?newTrip=1">새 여행 계획하기</Link>
           <div className={s.pages} role="group" aria-label="그림일기 미리보기">
             {samplePages.map((sample, i) => (
               <button key={sample.title} type="button" aria-label={`미리보기 ${i + 1}장`}

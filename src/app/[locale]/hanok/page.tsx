@@ -36,7 +36,7 @@ export default async function HanokPage({
   const month = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(new Date()));
   const seasonIndex = SEASON_ORDER.indexOf(seasonForMonth(month));
   const liveDetails = await getSeasonPlaceDetails([SEASON_PLACE_IDS[seasonIndex * 2]]);
-  const currentSeason = buildSeasonsGuide({ month, villages: snapshot.villages, liveDetails, snapshotAt: snapshot.meta.generatedAt })[0];
+  const currentSeason = buildSeasonsGuide({ villages: snapshot.villages, liveDetails, snapshotAt: snapshot.meta.generatedAt })[seasonIndex];
   const seasonGateway = currentSeason.places[0]?.image
     ? { id: currentSeason.id, name: currentSeason.name, image: currentSeason.places[0].image }
     : null;

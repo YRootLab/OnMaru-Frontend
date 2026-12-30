@@ -1,3 +1,4 @@
+import { useLocale } from "next-intl";
 import type { ChatProps } from "./chatTypes";
 import { useImperativeHandle, type Ref } from "react";
 import { useChatDraft } from "./useChatDraft";
@@ -69,6 +70,7 @@ export function ChatComposer({
   ref, pendingQuery, onSend, loginUrl, error, activeExplorationId, credits, creditsLoading, creditsUnavailable,
   onCancel, waiting, needsLogin, cancelable,
 }: ComposerProps) {
+  const english = useLocale() === "en";
   const { draft, setDraft, inputRef, handleChipClick, submit, sendQuestion } = useChatDraft({
     pendingQuery, error, credits, onSend, waiting, needsLogin, loginUrl,
   });
@@ -93,7 +95,7 @@ export function ChatComposer({
         )}
         {activeExplorationId && !waiting && !needsLogin && (
           <ComposerChipsRow aria-label="추천 질문 키워드">
-            {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
+            {(english ? ["Add a traditional market nearby", "Suggest an easy walk", "Find a quiet hanok"] : DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3)).map((keyword) => (
               <QuickChipButton
                 key={keyword}
                 type="button"
@@ -111,7 +113,7 @@ export function ChatComposer({
             ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder={waiting ? "다음 질문을 미리 적어두세요" : activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
+            placeholder={english ? (waiting ? "Draft your next question" : "What would you like to explore?") : waiting ? "다음 질문을 미리 적어두세요" : activeExplorationId ? "여행 조건을 이어서 물어보세요" : "어떤 여행을 원하세요?"}
             aria-label="여행 질문"
             disabled={
               credits?.remainingMonthlyCredits === 0
@@ -122,18 +124,18 @@ export function ChatComposer({
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path fill="currentColor" d="M8 1.5C3.9 1.5.6 4 .6 7.1c0 2 1.4 3.8 3.6 4.8l-.9 3 3.5-2.2 1.2.1c4.1 0 7.4-2.5 7.4-5.7S12.1 1.5 8 1.5Z"/>
               </svg>
-              로그인
+              {english ? "Log in" : "로그인"}
             </LoginAction>
           ) : cancelable ? (
             <SendButton type="button" onClick={() => void onCancel()}>
-              취소
+              {english ? "Cancel" : "취소"}
             </SendButton>
           ) : (
             <SendButton
               type="submit"
               disabled={!draft.trim() || waiting || credits?.remainingMonthlyCredits === 0 || credits?.remainingDailyCredits === 0}
             >
-              {error && draft.trim() ? "다시 보내기" : "보내기"}
+              {english ? (error && draft.trim() ? "Retry" : "Send") : (error && draft.trim() ? "다시 보내기" : "보내기")}
             </SendButton>
           )}
         </Composer>
@@ -147,7 +149,7 @@ export function ChatComposer({
                 credits.remainingDailyCredits === 0
               }
             >
-              {creditNoticeText(credits)}
+              {english ? `${credits.remainingMonthlyCredits} monthly recommendations left · Resets ${credits.nextResetDate}` : creditNoticeText(credits)}
             </CreditNotice>
           )}
           {!needsLogin && !creditsLoading && creditsUnavailable && (
@@ -156,7 +158,7 @@ export function ChatComposer({
             </CreditNotice>
           )}
           <span>
-            AI 안내는 실제 장소 상황과 다를 수 있어요.
+            {english ? "AI guidance may differ from current conditions. Check before visiting." : "AI 안내는 실제 장소 상황과 다를 수 있어요."}
           </span>
         </ComposerNotice>
       </ComposerInner>

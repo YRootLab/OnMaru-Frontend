@@ -18,6 +18,7 @@ import { ThemeProvider as EmotionThemeProvider, Global, css } from '@emotion/rea
 import {
   lightTheme,
   darkTheme,
+  typographyRole,
   type ColorMode,
   type ThemePreference,
   type OnmaruTheme,
@@ -94,6 +95,12 @@ const createGlobalStyles = (theme: OnmaruTheme, mode: ColorMode) => css`
     --radius-xl:   ${theme.borderRadius.xl};
     --radius-2xl:  ${theme.borderRadius['2xl']};
     --radius-full: ${theme.borderRadius.full};
+
+    --type-card-title: ${typographyRole.cardTitle.fontSize};
+    --type-body:       ${typographyRole.body.fontSize};
+    --type-body-sm:    ${typographyRole.bodySm.fontSize};
+    --type-caption:    ${typographyRole.caption.fontSize};
+    --type-label:      ${typographyRole.label.fontSize};
 
     --color-bg-app:      ${theme.colors.bg.app};
     --color-bg-surface:  ${theme.colors.bg.surface};

@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { create } from 'zustand';
 import { ScriptLine } from '@/features/sorimaru-audio/types/sorimaru.types';
 import { sorimaruApiAdapter } from '@/features/sorimaru-audio/api/sorimaruApi';
@@ -98,25 +99,27 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
     const storyId = summary.storyId;
     const generation = ++selectionGeneration;
     activeSelectionOwner = owner ?? null;
-    let detail = get().detailById[storyId];
+    const language = currentContentLanguage();
+    const detailKey = language === 'ko-KR' ? storyId : language + ':' + storyId;
+    let detail = get().detailById[detailKey];
 
     if (!detail) {
-      let request = pendingDetails.get(storyId);
+      let request = pendingDetails.get(detailKey);
       if (!request) {
         set((state) => ({
           detailStatusById: { ...state.detailStatusById, [storyId]: 'loading' },
           detailErrorById: { ...state.detailErrorById, [storyId]: undefined },
         }));
-        request = repository.getStoryDetail(storyId, 'ko-KR');
-        pendingDetails.set(storyId, request);
+        request = repository.getStoryDetail(storyId, currentContentLanguage());
+        pendingDetails.set(detailKey, request);
         void request.finally(() => {
-          if (pendingDetails.get(storyId) === request) pendingDetails.delete(storyId);
+          if (pendingDetails.get(detailKey) === request) pendingDetails.delete(detailKey);
         }).catch(() => undefined);
       }
       try {
         detail = await request;
         set((state) => ({
-          detailById: { ...state.detailById, [storyId]: detail },
+          detailById: { ...state.detailById, [detailKey]: detail },
           detailStatusById: { ...state.detailStatusById, [storyId]: 'success' },
           detailErrorById: { ...state.detailErrorById, [storyId]: undefined },
         }));
