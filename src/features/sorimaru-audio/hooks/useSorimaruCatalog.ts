@@ -1,5 +1,7 @@
 'use client';
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 
+import { useLocale } from 'next-intl';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { SorimaruRepository } from '../application/SorimaruRepository';
 import type { SorimaruRegionGroups, SorimaruStoryPage } from '../domain/sorimaruStory';
@@ -61,13 +63,13 @@ export function createSorimaruCatalogController(repository: SorimaruRepository, 
     listeners.forEach((listener) => listener());
   };
   const query = () => ({
-    language: 'ko-KR', limit: 20,
+    language: currentContentLanguage(), limit: 20,
     ...(scope.category === '전체' ? {} : { category: scope.category }),
     ...(scope.regionCode ? { regionCode: scope.regionCode } : {}),
   });
   const regionGroups = () => {
     if (!regionGroupsPromise) {
-      regionGroupsPromise = repository.listRegionGroups('ko-KR').catch((reason: unknown) => {
+      regionGroupsPromise = repository.listRegionGroups(currentContentLanguage()).catch((reason: unknown) => {
         regionGroupsPromise = null;
         throw reason;
       });
@@ -248,7 +250,8 @@ export function useSorimaruCatalog(
   initialPage?: SorimaruStoryPage,
   regionLabel?: string,
 ) {
-  const controller = useMemo(() => createSorimaruCatalogController(repository, initialPage), [repository, initialPage]);
+  const locale = useLocale();
+  const controller = useMemo(() => createSorimaruCatalogController(repository, initialPage), [repository, initialPage, locale]);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   useEffect(() => { void controller.loadInitial(); }, [controller]);
   useEffect(() => {

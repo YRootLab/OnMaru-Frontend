@@ -1,3 +1,4 @@
+import { currentContentLanguage, localizedApiUrl } from '@/shared/utils/apiLocale';
 import { apiRequest, getApiRootBaseUrl, type ApiRequestOptions, USE_MOCK } from '@/shared/api';
 import type { BentoJourneyPlan } from '../types/journey.types';
 import { JOURNEY_PLANS } from '../data/curatedJourneys';
@@ -54,6 +55,7 @@ export type ApplyActionInput = {
 export type JourneyEventSourceFactory = (url: string) => EventSource;
 
 export function resolveJourneyEventsUrl(eventsUrl: string, apiRoot = getApiRootBaseUrl()): string {
+  eventsUrl = localizedApiUrl(eventsUrl);
   if (/^[a-z][a-z\d+.-]*:/i.test(eventsUrl) || eventsUrl.startsWith('//') || !apiRoot) return eventsUrl;
   return `${apiRoot.replace(/\/+$/, '')}/${eventsUrl.replace(/^\/+/, '')}`;
 }
@@ -92,7 +94,7 @@ export function createJourneyRepository(request: RequestFn = apiRequest): Journe
         method: 'POST',
         body: {
           query: input.query,
-          locale: 'ko-KR',
+          locale: currentContentLanguage(),
           ...(input.regionCode ? { regionCode: input.regionCode } : {}),
         },
         csrf: true,

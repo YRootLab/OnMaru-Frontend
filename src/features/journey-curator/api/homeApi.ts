@@ -1,3 +1,4 @@
+import { currentContentLanguage } from '@/shared/utils/apiLocale';
 import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import type { CursorPage } from '@/lib/api/cursor';
 import type { JourneySchemaVersion } from './journeyContract';
@@ -119,7 +120,7 @@ export function createHomeRepository(request: RequestFn = apiRequest): HomeRepos
     listTrendingSounds() {
       return request<HomeCursorPage<TrendingSound>>('/home/trending-sounds', {
         method: 'GET',
-        params: { language: 'ko-KR', limit: 20 },
+        params: { language: currentContentLanguage(), limit: 20 },
         cache: 'no-store',
       });
     },
