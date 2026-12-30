@@ -420,14 +420,17 @@
   min-width: 0;
 }
 .visit button:first-child {
-  flex: 1;
+  flex: 1 1 0;
   gap: 14px;
+  overflow: hidden;
 }
 .visit button:nth-child(2) {
   width: 64px;
+  flex: 0 0 64px;
 }
 .visit button:last-child {
   width: 30px;
+  flex: 0 0 30px;
   display: grid;
   place-items: center;
   cursor: grab;
@@ -1152,6 +1155,7 @@
   padding-left: 6px;
 }
 .visit button:first-child > span:nth-child(2) {
+  flex: 1;
   padding-bottom: 8px;
 }
 .cost {

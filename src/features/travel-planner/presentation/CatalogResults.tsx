@@ -1,6 +1,6 @@
 import { useKeyword } from './useKeyword';
 import { KakaoResults } from './KakaoResults';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/features/auth';
 import {
   manualVisit,
@@ -22,11 +22,12 @@ type Props = {
   chooseLocal?: (place: ManualVisit & { address: string }) => void;
   manual?: () => void;
   reset?: () => void;
+  onSearched?: (query: string) => void;
 };
 export function CatalogResults(props: Props) {
   const [page, set] = useState(1);
   const [attempt, retry] = useState(0);
-  const { isLoggedIn, isLoading, loginWithKakao } = useAuth();
+  const { user, isLoggedIn, isLoading, loginWithKakao } = useAuth();
   if (isLoading) return <small role="status">로그인 상태를 확인하고 있어요.</small>;
   if (!isLoggedIn)
     return (
@@ -40,7 +41,7 @@ export function CatalogResults(props: Props) {
     );
   return (
     <Results
-      key={[props.query, page, attempt].join(':')}
+      key={[user?.id, props.query, page, attempt].join(':')}
       {...props}
       page={page}
       next={set}
@@ -63,6 +64,7 @@ function Results({
   reset,
   next,
   retry,
+  onSearched,
 }: Props & { page: number; next: (n: number) => void; retry: () => void }) {
   const pickLocal = chooseLocal ?? createCustom;
   const lookup = useKeyword(query, !!pickLocal && page === 1);
@@ -71,6 +73,9 @@ function Results({
   );
   const { result, error } = useCatalog(api, query, page);
   const [kind, setKind] = useState<ManualVisit['category']>('OTHER');
+  useEffect(() => {
+    if (page === 1 && result && !error) onSearched?.(query);
+  }, [page, result, error, query, onSearched]);
   if (error)
     return (
       <div className={base.results}>

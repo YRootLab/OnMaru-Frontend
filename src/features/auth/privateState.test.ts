@@ -50,6 +50,7 @@ describe('privateState (가이드 §1-3 — localStorage 개인 데이터 금지
     const sessionStorage = createMemoryStorage();
     sessionStorage.setItem('onmaru_session_hint', '1');
     sessionStorage.setItem('onmaru.mock_session', '1');
+    sessionStorage.setItem('onmaru.planner.recentSearches.v1', '{"owner":"A","queries":["서울숲"]}');
     localStorage.setItem('onmaru_access_token', 'legacy');
     vi.stubGlobal('window', { localStorage, sessionStorage });
 

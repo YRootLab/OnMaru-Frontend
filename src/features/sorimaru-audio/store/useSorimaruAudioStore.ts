@@ -5,11 +5,13 @@ import type { SorimaruRepository } from '@/features/sorimaru-audio/application/S
 import type { SorimaruStoryDetail, SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
 import { parseScriptToLines } from '@/features/sorimaru-audio/utils/scriptParser';
 import { toast } from 'sonner';
-import { hasAuthenticatedUser } from '@/features/auth/public/session';
+import { hasAuthenticatedUser, useAuthSessionStore } from '@/features/auth/public/session';
 import { saveOdiiStory, unsaveOdiiStory } from '@/features/sorimaru-audio/api/odiiEngagementApi';
 import { defaultSavedResourcesRepository } from '@/features/saved-resources';
 
 let savedVersion = 0;
+const pendingSaves = new Set<string>();
+let session = 0;
 
 interface SorimaruAudioState {
   currentStory: SorimaruStoryDetail | null;
@@ -26,6 +28,7 @@ interface SorimaruAudioState {
   searchQuery: string;
   isBookmarked: boolean;
   savedStories: SorimaruStorySummary[];
+  soundStatus: 'idle' | 'loading' | 'ready' | 'error';
   isPlayerExpanded: boolean;
   playbackRate: number;
 
@@ -77,6 +80,7 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
   searchQuery: '',
   isBookmarked: false,
   savedStories: [],
+  soundStatus: 'idle',
   isPlayerExpanded: false,
   playbackRate: 1.0,
 
@@ -179,10 +183,11 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
   hydrateSavedStories: async () => {
     const version = ++savedVersion;
     if (!hasAuthenticatedUser()) {
-      set({ savedStories: [] });
+      set({ savedStories: [], soundStatus: 'idle' });
       return;
     }
     try {
+      set({ soundStatus: 'loading' });
       const items = [];
       let cursor: string | undefined;
       do {
@@ -191,7 +196,7 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
         items.push(...page.items);
         cursor = page.hasMore ? page.nextCursor ?? undefined : undefined;
       } while (cursor);
-      set({ savedStories: items.map((item) => ({
+      set({ soundStatus: 'ready', savedStories: items.map((item) => ({
         storyId: item.storyId,
         title: item.title,
         audioTitle: item.title,
@@ -205,36 +210,14 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
         savedByMe: true,
       })) });
     } catch {
-      if (version === savedVersion) toast.error('담은 소리를 불러오지 못했어요.');
+      if (version === savedVersion) set({ soundStatus: 'error' });
     }
   },
-  toggleSavedStory: (story: SorimaruStorySummary) => {
-    const state = get();
-      if (!hasAuthenticatedUser()) {
-        toast.info('로그인해주세요.');
-        return;
-      }
-      const storyKey = story.storyId;
-      const alreadySaved = state.savedStories.some((saved) => saved.storyId === storyKey);
-      const savedStories = alreadySaved
-        ? state.savedStories.filter((saved) => saved.storyId !== storyKey)
-        : [...state.savedStories, story];
-      set({ savedStories });
-      const request = alreadySaved ? unsaveOdiiStory(storyKey) : saveOdiiStory(storyKey);
-      void request.catch(() => {
-        set({ savedStories: state.savedStories });
-        toast.error('찜 상태를 저장하지 못했습니다.');
-      });
+  toggleSavedStory: (story) => {
+    const saved = get().savedStories.some(item => item.storyId === story.storyId);
+    void changeHeart(story.storyId, saved ? undefined : story);
   },
-  removeSavedStory: (storyId: string) => {
-    savedVersion++;
-    const previous = get().savedStories;
-    set({ savedStories: previous.filter((saved) => saved.storyId !== storyId) });
-    void unsaveOdiiStory(storyId).catch(() => {
-      void get().hydrateSavedStories();
-      toast.error('찜 상태를 저장하지 못했습니다.');
-    });
-  },
+  removeSavedStory: (id) => { void changeHeart(id); },
   setIsPlayerExpanded: (isExpanded: boolean) => set({ isPlayerExpanded: isExpanded }),
   setPlaybackRate: (playbackRate: number) => set({ playbackRate }),
 
@@ -251,3 +234,32 @@ export const useSorimaruAudioStore = create<SorimaruAudioState>((set, get) => {
   },
   });
 });
+
+
+useAuthSessionStore.subscribe((next, previous) => {
+  if (next.user?.id === previous.user?.id) return;
+  session++;
+  savedVersion++;
+  pendingSaves.clear();
+  useSorimaruAudioStore.setState({ savedStories: [], soundStatus: 'idle' });
+});
+
+async function changeHeart(id: string, story?: SorimaruStorySummary) {
+  if (!hasAuthenticatedUser()) { toast.info('로그인해주세요.'); return; }
+  if (pendingSaves.has(id)) return;
+  pendingSaves.add(id);
+  const owner = session;
+  try {
+    await (story ? saveOdiiStory(id) : unsaveOdiiStory(id));
+    if (owner !== session) return;
+    useSorimaruAudioStore.setState(({ savedStories }) => {
+      const rest = savedStories.filter(item => item.storyId !== id);
+      return { savedStories: story ? [{ ...story, savedByMe: true }, ...rest] : rest };
+    });
+    void useSorimaruAudioStore.getState().hydrateSavedStories();
+  } catch {
+    if (owner === session) toast.error('찜 상태를 저장하지 못했습니다.');
+  } finally {
+    if (owner === session) pendingSaves.delete(id);
+  }
+}

@@ -21,7 +21,8 @@ import { Sheet, Photo, Icon, transport, modes } from './Parts';
 import { DayJump, Dates } from './Dates';
 import { Review, Diary, Library, Saved } from './Review';
 import { Add, VisitForm, Travel, VisitDetail, VisitRemoval } from './Visits';
-import type { PlannerActions as PlannerApi, Trip } from '@/features/planner/application/planner';
+import type { PlannerActions as PlannerApi } from '@/features/planner/application/planner';
+import { useAccountSelection } from './useAccountSelection';
 import { PlannerMap } from './PlannerMap';
 import { AccountTrips, AccountEditor, LinkedTrip } from './AccountEditor';
 import { Course } from './Course';
@@ -74,7 +75,7 @@ export default function Planner({
   newTrip?: boolean;
 }) {
   const [hot, point] = useState<string>();
-  const [account, chooseAccount] = useState<Trip | string | undefined>(planId);
+  const [account, chooseAccount] = useAccountSelection(planId);
   const [plan, update] = useState(initial);
   const [day, select] = useState(0);
   const [screen, show] = useState<Screen>(resume ? 'login' : newTrip ? 'new' : null);
@@ -182,11 +183,6 @@ export default function Planner({
     }
   }
   const exitAccount = () => {
-    if (planId) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('planId');
-      window.history.replaceState(window.history.state, '', url);
-    }
     chooseAccount(undefined);
     library();
   };

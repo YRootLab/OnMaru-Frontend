@@ -21,7 +21,7 @@ import {
 } from '@/shared/navigation/mapEntranceTiming';
 import { useMapEntranceStore } from '@/shared/navigation/mapEntranceState';
 import { useMapStore } from './hooks/useMapStore';
-import { focusMapTarget } from './utils/focusTarget';
+import { focusMapTarget, showJourneyPin } from './utils/focusTarget';
 import { snapshotFromMap } from './hooks/useKakaoMap';
 import { useMapData } from './hooks/useMapData';
 import { useMapNearbyStories } from './hooks/useMapNearbyStories';
@@ -394,6 +394,13 @@ export default function MapPage() {
     parsedLat <= 39 &&
     parsedLng >= 124 &&
     parsedLng <= 132;
+
+  const journeyMap = useMapStore(s => s.map);
+  useEffect(() => {
+    if (!journeyMap || !hasTargetLocation || !window.kakao?.maps?.CustomOverlay) return;
+    if (detailId !== (queryId || `target_${parsedLat}_${parsedLng}`)) return;
+    return showJourneyPin(journeyMap, parsedLat, parsedLng, queryTitle || '선택한 위치');
+  }, [journeyMap, hasTargetLocation, detailId, queryId, parsedLat, parsedLng, queryTitle]);
 
   usePlanDay(planId,dayId,!hasTargetLocation);
   useEffect(() => {

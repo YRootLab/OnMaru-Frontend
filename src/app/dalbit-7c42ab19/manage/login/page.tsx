@@ -25,11 +25,12 @@ export default function AdminLoginPage() {
     if (e) e.preventDefault();
     setErrorMessage(null);
 
-    const loginEmail = quickEmail ?? email;
-    const loginPassword = quickEmail ? 'dev-quicklogin' : password;
+    const quick = process.env.NODE_ENV === 'development' ? quickEmail : undefined;
+    const loginEmail = quick ?? email;
+    const loginPassword = process.env.NODE_ENV === 'development' && quick ? 'dev-quicklogin' : password;
 
     if (!loginEmail.trim()) { setErrorMessage('이메일을 입력해 주세요.'); return; }
-    if (!quickEmail && !loginPassword.trim()) { setErrorMessage('비밀번호를 입력해 주세요.'); return; }
+    if (!loginPassword.trim()) { setErrorMessage('비밀번호를 입력해 주세요.'); return; }
 
     setIsLoading(true);
     const result = await login(loginEmail, loginPassword);

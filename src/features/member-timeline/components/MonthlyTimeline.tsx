@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MonthChooser } from './MonthChooser';
 import Link from 'next/link';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CalendarDaysIcon, ChevronRightIcon, HeartIcon, RotateCcwIcon } from '@hugeicons/core-free-icons';
+import { RecordNotice } from '@/shared/components/RecordNotice';
+import { CalendarDaysIcon, ChevronRightIcon, HeartIcon } from '@hugeicons/core-free-icons';
 import { motion } from 'framer-motion';
 import { getPlaceSlipMotion } from '@/shared/motion/placeSlip';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
@@ -52,29 +54,12 @@ const Title = styled.h2`
   flex-shrink: 0;
 `;
 
-const MonthInput = styled.input`
-  height: 30px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 8px;
-  padding: 0 10px;
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  flex-shrink: 0;
-  max-width: 160px;
-
-  &:focus {
-    box-shadow: 0 0 0 2px var(--color-action-primary);
-  }
-`;
-
 const Panel = styled.div`
   border-radius: 16px;
-  background: var(--color-bg-surface);
+  background: #fcfcfb;
+  [data-theme='dark'] & {
+    background: var(--color-bg-card);
+  }
   border: 1px solid var(--color-border-subtle);
   overflow: hidden;
   width: 100%;
@@ -165,29 +150,6 @@ const Note = styled.p`
   color: var(--color-text-secondary);
 `;
 
-const RetryButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 12px;
-  margin-left: 8px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 8px;
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  vertical-align: middle;
-
-  &:hover {
-    background: var(--color-action-primary-bg);
-    color: var(--color-action-primary);
-  }
-`;
-
 const ChevronIcon = styled(HugeiconsIcon)`
   flex-shrink: 0;
   color: var(--color-text-muted);
@@ -211,22 +173,29 @@ export default function MonthlyTimeline({ repository = defaultMemberTimelineRepo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const latest = useRef(0);
   const load = async (targetMonth = month) => {
+    const request = ++latest.current;
     setLoading(true);
     setError(null);
     try {
-      setTimeline(await repository.getTimeline({ month: targetMonth, limit: 20 }));
+      const result = await repository.getTimeline({ month: targetMonth, limit: 20 });
+      if (request === latest.current) setTimeline(result);
     } catch {
+      if (request !== latest.current) return;
       setTimeline(null);
       setError('월간 기록을 불러오지 못했습니다.');
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     void load(month);
-  }, [month]);
+    return () => {
+      latest.current += 1;
+    };
+  }, [month, repository]);
 
   const visibleGroups = useMemo(
     () =>
@@ -241,52 +210,43 @@ export default function MonthlyTimeline({ repository = defaultMemberTimelineRepo
       <Header>
         <Title>
           <HugeiconsIcon icon={CalendarDaysIcon} size={15} />
-          이번 달에 모은 장소
+          {month === currentMonth() ? '이번 달에 모은 장소' : '이 달에 모은 장소'}
         </Title>
-        <MonthInput
-          type="month"
-          value={month}
-          onChange={(event) => setMonth(event.target.value)}
-          aria-label="타임라인 월 선택"
-        />
+        <MonthChooser value={month} today={currentMonth()} onChange={setMonth} />
       </Header>
 
-      <Panel>
-        {loading ? (
-          <Note>월간 기록을 불러오는 중입니다.</Note>
-        ) : error ? (
-          <Note>
-            {error}
-            <RetryButton type="button" onClick={() => void load()}>
-              <HugeiconsIcon icon={RotateCcwIcon} size={12} />
-              다시 시도
-            </RetryButton>
-          </Note>
-        ) : visibleGroups.length === 0 ? (
-          <Note>아직 이 달에 담은 장소나 여정이 없습니다.</Note>
-        ) : (
-          visibleGroups.map((group, index) => (
-            <DayGroup key={group.date} {...getPlaceSlipMotion({ reducedMotion, index })}>
-              <DayLabel>{formatTimelineDayLabel(group.date)}</DayLabel>
-              {group.items.map((item) => (
-                <TimelineLink key={item.id} href={targetHref(item)}>
-                  <ItemIcon>
-                    <HugeiconsIcon icon={HeartIcon} size={13} fill="currentColor" />
-                  </ItemIcon>
-                  <ItemText>
-                    <ItemTitle>{item.title}</ItemTitle>
-                    {item.subtitle && <ItemSub>{item.subtitle}</ItemSub>}
-                  </ItemText>
-                  <ChevronIcon icon={ChevronRightIcon} size={14} />
-                </TimelineLink>
-              ))}
-            </DayGroup>
-          ))
-        )}
-        {timeline && timeline.unavailableCount > 0 && (
-          <Note>현재 공개되지 않는 장소 {timeline.unavailableCount}개는 이름과 이미지를 표시하지 않았습니다.</Note>
-        )}
-      </Panel>
+      {error && !loading ? (
+        <RecordNotice labels={['월간 기록']} compact={false} retry={() => void load()} />
+      ) : (
+        <Panel>
+          {loading ? (
+            <Note>월간 기록을 불러오는 중입니다.</Note>
+          ) : visibleGroups.length === 0 ? (
+            <Note>아직 이 달에 담은 장소나 여정이 없습니다.</Note>
+          ) : (
+            visibleGroups.map((group, index) => (
+              <DayGroup key={group.date} {...getPlaceSlipMotion({ reducedMotion, index })}>
+                <DayLabel>{formatTimelineDayLabel(group.date)}</DayLabel>
+                {group.items.map((item) => (
+                  <TimelineLink key={item.id} href={targetHref(item)}>
+                    <ItemIcon>
+                      <HugeiconsIcon icon={HeartIcon} size={13} fill="currentColor" />
+                    </ItemIcon>
+                    <ItemText>
+                      <ItemTitle>{item.title}</ItemTitle>
+                      {item.subtitle && <ItemSub>{item.subtitle}</ItemSub>}
+                    </ItemText>
+                    <ChevronIcon icon={ChevronRightIcon} size={14} />
+                  </TimelineLink>
+                ))}
+              </DayGroup>
+            ))
+          )}
+          {timeline && timeline.unavailableCount > 0 && (
+            <Note>현재 공개되지 않는 장소 {timeline.unavailableCount}개는 이름과 이미지를 표시하지 않았습니다.</Note>
+          )}
+        </Panel>
+      )}
     </Wrap>
   );
 }

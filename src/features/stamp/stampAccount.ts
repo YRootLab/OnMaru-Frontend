@@ -28,3 +28,7 @@ export const stampAccount = {
     return { signal, actions: createStampRewardActions(defaultStampRepository, { enabled: true, signal, createId }) };
   },
 };
+
+export function readStampBook(signal: AbortSignal) {
+  return defaultStampRepository.getMyStampBook(signal);
+}

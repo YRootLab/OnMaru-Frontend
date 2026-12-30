@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import type { CulturalCollection, CulturalCollectionPath } from '@/features/map/domain/culturalCollection';
 import type { Item, PlaceCategory } from '@/features/map/types';
 import { CATEGORY_STYLES } from './PlaceMarkers';
-import SavePlaceButton from '@/features/saved-resources/components/SavePlaceButton';
+import SavePlaceButton from './MapSaveButton';
 import { isHanok } from '@/features/map/utils/isHanok';
 
 function placeCategoryLabel(place: Item): string {

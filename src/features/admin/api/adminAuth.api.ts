@@ -38,7 +38,7 @@ export interface BackendLoginResponse {
 }
 
 export async function adminLogin(email: string, password: string): Promise<LoginResponse> {
-  if (USE_MOCK) {
+  if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
     await new Promise((r) => setTimeout(r, 300));
     const role = email.includes('editor') ? 'EDITOR' : 'ADMIN';
     const mockUser: AdminUser = {
@@ -93,7 +93,7 @@ export async function adminLogin(email: string, password: string): Promise<Login
 }
 
 export async function adminLogout(): Promise<void> {
-  if (USE_MOCK) {
+  if (process.env.NODE_ENV !== 'production' && USE_MOCK) {
     removeAccessToken();
     return;
   }
@@ -107,7 +107,7 @@ export async function adminLogout(): Promise<void> {
 let adminRefreshPromise: Promise<string | null> | null = null;
 
 async function requestAdminRefresh(): Promise<string | null> {
-  if (USE_MOCK) return null;
+  if (process.env.NODE_ENV !== 'production' && USE_MOCK) return null;
   const res = await apiRequest<{ accessToken: string }>('/auth/admin/refresh', {
     method: 'POST',
     csrf: true,
