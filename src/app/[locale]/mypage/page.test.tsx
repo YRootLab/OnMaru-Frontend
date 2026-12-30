@@ -4,8 +4,8 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MyPage from './page';
-import { defaultMemberRepository } from '@/features/auth/api/memberApi';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { defaultMemberRepository } from '@/features/auth/public/member';
+import { useAuthSessionStore } from '@/features/auth/public/session';
 import { toast } from 'sonner';
 
 vi.mock('next/navigation', async (importOriginal) => {

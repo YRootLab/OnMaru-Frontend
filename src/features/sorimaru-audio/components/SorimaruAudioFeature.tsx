@@ -1,6 +1,6 @@
 'use client';
 
-import { useNearbyLocation } from '../application/useNearbyLocation';
+import { useNearbyLocation } from '../presentation/hooks/useNearbyLocation';
 import { localizedRepository } from '../application/localizedRepository';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';

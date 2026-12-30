@@ -1,7 +1,7 @@
 import { useState, useRef, useSyncExternalStore } from 'react';
 import type { PlannerActions } from '@/features/planner/application/planner';
-import { status } from '@/features/planner/presentation/usePlanner';
-import { hasAuthenticatedUser } from '@/features/auth/privateState';
+import { status } from '@/features/planner/public/editor';
+import { hasAuthenticatedUser } from '@/features/auth/public/session';
 import { dateAt, label, type Plan } from '../domain/plan';
 import { Sheet, Icon } from './Parts';
 import s from './Planner.module.css';

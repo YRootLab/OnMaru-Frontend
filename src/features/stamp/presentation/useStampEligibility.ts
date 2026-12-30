@@ -1,9 +1,9 @@
 'use client';
 
+import { stampCatalog } from '../stampCatalog';
 import { useEffect, useState } from 'react';
-import { loadStampEligibility, uniquePlaceIds } from '../application/loadStampEligibility';
+import { uniquePlaceIds } from '../application/loadStampEligibility';
 import type { StampEligibilityItem } from '../domain/models';
-import { defaultStampRepository } from '../infrastructure/stampRepository';
 
 export function useStampEligibilityBatch(placeIds: readonly string[]) {
   const key = JSON.stringify(uniquePlaceIds(placeIds));
@@ -13,7 +13,7 @@ export function useStampEligibilityBatch(placeIds: readonly string[]) {
     const ids: string[] = JSON.parse(key);
     if (ids.length === 0) return;
     let active = true;
-    void loadStampEligibility(defaultStampRepository, ids).then(
+    void stampCatalog.eligibility(ids).then(
       (items) => { if (active) setResult({ key, items, error: false }); },
       () => { if (active) setResult({ key, items: [], error: true }); },
     );

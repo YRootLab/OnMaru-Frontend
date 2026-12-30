@@ -7,8 +7,7 @@ import type {
   ExplorationTurn,
   ExplorationTurnPage,
 } from '../domain/conversation';
-import type { RunAccepted } from '../api/journeyApi';
-import type { JourneyRunSnapshot, JourneySseFrame } from '../api/journeyContract';
+import type { RunAccepted, JourneyRunSnapshot, JourneySseFrame } from '../domain/journeyContract';
 import type { JourneyReactionType } from '../domain/journeyReaction';
 import { parseJourneySseFrame } from '../reducers/journeySseParser';
 import { resolveJourneyEventsUrl } from '../api/journeyApi';

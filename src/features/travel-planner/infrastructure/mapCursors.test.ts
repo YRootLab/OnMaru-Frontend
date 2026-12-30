@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { createCursorChannel } from '@/features/planner/infrastructure/cursorChannel';
+import { createCursorChannel } from '@/features/planner';
 import { bindMapCursors } from './mapCursors';
 
 afterEach(() => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import { defaultSavedResourcesRepository as api } from '@/features/saved-resources/api/savedResourcesApi';
+import { useAuthSessionStore } from '@/features/auth/public/session';
+import { defaultSavedResourcesRepository as api } from '@/features/saved-resources';
 import { useBookmarkStore } from './useBookmarkStore';
 
 vi.mock('@/features/auth/privateState', () => ({

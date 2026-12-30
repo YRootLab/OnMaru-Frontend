@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getDiscoveryPlaces, getDiscoveryPlaceDetail } from '../../application/useCases';
+import { getDiscoveryPlaces, getDiscoveryPlaceDetail } from '../../discovery';
 import type {
   Coordinates,
   DiscoveryPlaceSummary,

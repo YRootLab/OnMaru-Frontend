@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { HanokDetailService } from '@/features/hanok-archive/services/hanokDetail.service';
+import { HanokDetailService } from '@/features/hanok-archive/public/details';
 
 
 

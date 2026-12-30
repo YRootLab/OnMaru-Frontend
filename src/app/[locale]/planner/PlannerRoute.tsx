@@ -1,9 +1,8 @@
 'use client';
-import Planner from '@/features/travel-planner/presentation/Planner';
-import { services } from '@/features/travel-planner/infrastructure/browser';
-import type { Plan } from '@/features/travel-planner/domain/plan';
-import { plannerApi } from '@/features/planner/infrastructure/plannerApi';
-import { buildBackendKakaoLoginUrl } from '@/features/auth/api/kakaoAuth';
+import Planner from '@/features/travel-planner/public/editor';
+import { services, type Plan } from '@/features/travel-planner';
+import { plannerApi } from '@/features/planner';
+import { buildBackendKakaoLoginUrl } from '@/features/auth';
 export default function PlannerRoute({
   locale,
   ...props

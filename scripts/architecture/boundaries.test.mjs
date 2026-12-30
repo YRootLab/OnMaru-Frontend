@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ESLint } from "eslint";
-import { project, findings, markCycles } from "./boundaries.mjs";
+import { readBaseline, isPublicContract, project, findings, markCycles } from "./boundaries.mjs";
 
 const analyzer = project();
 const inspect = (file, code) => analyzer.inspect(path.resolve("src", file), code);
@@ -73,5 +73,33 @@ describe("architecture boundaries", () => {
     expect(result.messages).toContainEqual(expect.objectContaining({
       ruleId: "architecture/boundaries", severity: 2, line: 1,
     }));
+  });
+});
+
+describe("split feature contracts", () => {
+  it("keeps the migration exception list empty", () => {
+    expect(readBaseline().size).toBe(0);
+  });
+
+  it("accepts only registered, named and local re-exports", () => {
+    const path = "src/features/map/public/sdk.ts";
+    const valid = 'export { KAKAO_SDK_SRC } from "../infrastructure/kakaoSdk";';
+    expect(isPublicContract(path, valid)).toBe(true);
+    expect(isPublicContract("src/features/map/public/other.ts", valid)).toBe(false);
+    for (const code of [
+      'export * from "../hooks/useKakaoMap";',
+      'export { x } from "../../other/private";',
+      'export { x } from "../public/other";',
+      'export { x } from "@/features/other/private";',
+      'export const x = 1;',
+      'import "react"; ' + valid,
+    ]) expect(isPublicContract(path, code)).toBe(false);
+  });
+
+  it("still rejects internal and shared feature imports", () => {
+    const code = 'import "@/features/map/public/sdk"; import "@/features/map/infrastructure/kakaoSdk";';
+    const rules = file => [...inspect(file, code).values()].map(edge => edge.rules);
+    expect(rules("app/example.ts")).toEqual([[], ["private-entry"]]);
+    expect(rules("shared/example.ts")).toEqual([["shared-to-feature"], ["private-entry", "shared-to-feature"]]);
   });
 });

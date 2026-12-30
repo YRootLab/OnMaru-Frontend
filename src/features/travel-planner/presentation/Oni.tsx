@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { useRecentExplorations } from '@/features/journey-curator/presentation/hooks/useRecentExplorations';
+import { useRecentExplorations } from '@/features/journey-curator/public/history';
 import type { PlannerServices } from '../application/planner';
 import { blank, dateAt, label, minutes, time, visits, type Plan, type Place } from '../domain/plan';
 import { Sheet, Photo, Icon } from './Parts';

@@ -1,4 +1,4 @@
-import { validPoint, type CursorChannel, type Position } from '@/features/planner/application/cursors';
+import { validPoint, type CursorChannel, type Position } from '@/features/planner';
 import type { KakaoMap } from '@/features/map/types';
 
 export function bindMapCursors(map: KakaoMap, canvas: HTMLElement, channel: CursorChannel, style: string) {

@@ -1,8 +1,8 @@
 import { apiRequest, type ApiRequestOptions } from '@/shared/api';
 import { isOnmaruApiError } from '@/shared/api/errors';
-import type { components } from '@/types/api.generated';
+import type { JourneyCredits } from '../application/creditsRepository';
 
-export type JourneyCredits = components['schemas']['JourneyCreditBalance'];
+export type { JourneyCredits } from '../application/creditsRepository';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
 

@@ -1,10 +1,10 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { HeadphonesIcon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { useStampStore } from '@/features/stamp/presentation/useStampStore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import { useStampStore } from '@/features/stamp/public/activity';
 import { walkOptions, type Stop } from '../domain/walk';
 import { useWalk } from '../hooks/useWalk';
 import { fitStops, useAppendWalk, usePlanPicker, usePlanMap } from '../hooks/usePlanMap';

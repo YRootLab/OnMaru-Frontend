@@ -4,12 +4,10 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FlameIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, LandmarkIcon, Home01Icon, UtensilsIcon, Coffee01Icon, ShoppingBag01Icon } from '@hugeicons/core-free-icons'
 import { meok } from '@/design-system/tokens';
-import { useMapStore, DEFAULT_CENTER } from '@/features/map/hooks/useMapStore';
-import { countByPlace, toReview } from '@/features/map/warmth/warmthRepo';
-import { filterByPeriod } from '@/features/map/warmth/heatScale';
-import { selectTopHeatSpot } from '@/features/map/warmth/heatPresentation';
+import { useMapStore, DEFAULT_CENTER } from '@/features/map/public/stores';
+import { countByPlace, toReview, filterByPeriod, selectTopHeatSpot } from '@/features/map/public/warmth';
 import { useVisitReviewFeed } from '@/features/visit-review/presentation/useVisitReviewFeed';
-import { useVisitReviewRegions } from '@/features/visit-review/presentation/useVisitReviewRegions';
+import { useVisitReviewRegions } from '@/features/visit-review/public/forms';
 import DateScrubber from './DateScrubber';
 import WarmthCard from './WarmthCard';
 import { WarmthFeedSkeletonList } from './WarmthCardSkeleton';

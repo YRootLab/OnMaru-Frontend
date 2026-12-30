@@ -5,8 +5,8 @@ import type { ExplorationTurn } from "../domain/conversation";
 import * as answers from "./chat/answerModel";
 import JourneyChatInterface from "./JourneyChatInterface";
 
-vi.mock("@/features/auth/store/useAuthSessionStore", () => ({ useAuthSessionStore: () => false }));
-vi.mock("@/features/map/hooks/useBookmarkStore", () => ({ useBookmarkSync: () => {} }));
+vi.mock("@/features/auth/public/session", () => ({ useAuthSessionStore: Object.assign(() => false, { subscribe: () => () => {} }) }));
+vi.mock("@/features/map/public/stores", () => ({ useBookmarkSync: () => {} }));
 
 afterEach(() => {
   cleanup();

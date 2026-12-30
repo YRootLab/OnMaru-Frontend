@@ -1,14 +1,41 @@
 import type { VillageDetailResponse } from '@/features/hanok-archive/types';
-import { fetchBackendHanokDetail } from '@/features/hanok-archive/infrastructure/backendHanokDetailSource';
-import { PlaceService } from '@/features/map/services/place.service';
+
+export interface BackendPlaceDetail {
+  placeId: string;
+  name: string;
+  address: string;
+  coordinates: { lat: number; lng: number };
+  images: { url: string; alt: string }[];
+  description: string;
+  highlights?: string[];
+  contentTags: string[];
+}
+
+interface TourDetail {
+  overview: string;
+  homepage: string | null;
+  tel: string | null;
+  intro: Record<string, string>;
+  images: string[];
+  mapx: number;
+  mapy: number;
+  addr1: string;
+  addr2?: string;
+}
+
+export interface HanokDetailSources {
+  backend?: (placeId: string) => Promise<BackendPlaceDetail>;
+  tour: (placeId: string, contentTypeId: string) => Promise<TourDetail>;
+}
 
 export async function getHanokDetail(
+  sources: HanokDetailSources,
   placeId: string,
   contentTypeId?: string | null,
 ): Promise<VillageDetailResponse> {
-  if (process.env.NEXT_PUBLIC_API_URL) {
+  if (sources.backend) {
     try {
-      const detail = await fetchBackendHanokDetail(placeId);
+      const detail = await sources.backend(placeId);
       if (detail && (detail.description || detail.images?.length > 0)) {
         return {
           overview: detail.description || null,
@@ -42,7 +69,7 @@ export async function getHanokDetail(
   }
 
   try {
-    const placeDetail = await PlaceService.getPlaceDetail(placeId, contentTypeId || '12');
+    const placeDetail = await sources.tour(placeId, contentTypeId || '12');
     const hasData = Boolean(
       placeDetail && (
         placeDetail.overview ||

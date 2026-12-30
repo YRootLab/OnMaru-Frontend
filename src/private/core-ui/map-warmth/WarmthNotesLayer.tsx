@@ -4,10 +4,9 @@ import { useEffect, useRef } from 'react';
 import { Global, css } from '@emotion/react';
 import { meok, lightPalette, darkPalette, surface, typographyRole } from '@/design-system/tokens';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { escapeHtml } from '@/features/map/utils/formatters';
-import { mapIconSvg } from '@/features/map/utils/mapIconSvg';
-import { getCuratedPlace } from '@/features/map/data/curatedPlaces';
+import { useMapStore } from '@/features/map/public/stores';
+import { escapeHtml, mapIconSvg } from '@/features/map/public/geometry';
+import { getCuratedPlace } from '@/features/map/public/places';
 import type { Item, Warmth } from '@/features/map/types';
 
 

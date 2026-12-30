@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import { refreshStampRewardsAfterActivity } from '@/features/stamp/presentation/useStampRewards';
+import { useAuthSessionStore } from '@/features/auth/public/session';
+import { refreshStampRewardsAfterActivity } from '@/features/stamp/public/activity';
 import { visitReviews } from '../composition';
 
 type CreateInput = Parameters<typeof visitReviews.create>[0];

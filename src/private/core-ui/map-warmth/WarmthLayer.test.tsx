@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { useMapStore } from '@/features/map/public/stores';
 import WarmthLayer from './WarmthLayer';
 
 vi.mock('@/design-system/ThemeProvider', () => ({

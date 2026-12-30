@@ -7,14 +7,19 @@
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { meok, palette } from '@/design-system/tokens';
-import { StatusBadge } from '@/features/admin/components/StatusBadge';
-import { ConfirmDialog } from '@/features/admin/components/ConfirmDialog';
-import { Toast } from '@/features/admin/components/Toast';
-import { EmptyState } from '@/features/admin/components/EmptyState';
-import { CursorPagination } from '@/features/admin/components/Pagination';
-import { ReportItem, ReportStatus } from '@/features/admin/types';
-import { getReports, moderateReview, createSanction } from '@/features/admin/api/adminApi';
-import { useAdminCursorPagination } from '@/features/admin/hooks/useAdminCursorPagination';
+import {
+  StatusBadge,
+  ConfirmDialog,
+  Toast,
+  EmptyState,
+  CursorPagination,
+  ReportItem,
+  ReportStatus,
+  getReports,
+  moderateReview,
+  createSanction,
+  useAdminCursorPagination,
+} from '@/features/admin';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CancelCircleIcon, CheckmarkCircle01Icon, Clock01Icon, EyeOffIcon, ShieldAlertIcon, TrashIcon, UserXIcon } from '@hugeicons/core-free-icons'
 

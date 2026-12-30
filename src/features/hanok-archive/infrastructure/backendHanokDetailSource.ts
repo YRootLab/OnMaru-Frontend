@@ -1,15 +1,7 @@
 import { apiGet } from '@/shared/api';
+import type { BackendPlaceDetail } from '../application/getHanokDetail';
 
-export interface BackendPlaceDetail {
-  placeId: string;
-  name: string;
-  address: string;
-  coordinates: { lat: number; lng: number };
-  images: { url: string; alt: string }[];
-  description: string;
-  highlights?: string[];
-  contentTags: string[];
-}
+export type { BackendPlaceDetail } from '../application/getHanokDetail';
 
 export async function fetchBackendHanokDetail(placeId: string): Promise<BackendPlaceDetail> {
   return apiGet<BackendPlaceDetail>(`/hanoks/${encodeURIComponent(placeId)}`);

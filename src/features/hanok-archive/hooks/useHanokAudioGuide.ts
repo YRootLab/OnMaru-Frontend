@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { sorimaruApiAdapter } from '@/features/sorimaru-audio/api/sorimaruApi';
+import { sorimaruApiAdapter } from '@/features/sorimaru-audio/public/stories';
 
 export interface AudioGuideStory {
   storyId: string;

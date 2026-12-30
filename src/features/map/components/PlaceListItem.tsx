@@ -9,8 +9,8 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { BookOpen01Icon, Calendar01Icon, Coffee01Icon, HeadphonesIcon, Home01Icon, LandmarkIcon, ShoppingBag01Icon, SparklesIcon, UtensilsIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, typographyRole } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { matchSorimaruStory } from '@/features/sorimaru-audio/hooks/useSorimaruPlaceStory';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import { matchSorimaruStory } from '@/features/sorimaru-audio/public/explore';
 import { calculateTravelEstimate } from '@/features/map/utils/geo';
 import { isHanok } from '@/features/map/utils/isHanok';
 import { CATEGORY_STYLES } from './PlaceMarkers';

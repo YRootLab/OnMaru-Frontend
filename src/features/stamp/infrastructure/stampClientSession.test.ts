@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { useAuthSessionStore } from '@/features/auth/public/session';
 import { getStampClientSession } from './stampClientSession';
 
 afterEach(() => useAuthSessionStore.getState().reset());

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import JourneyChatPage from '@/features/journey-curator/presentation/JourneyChatPage';
+import JourneyChatPage from '@/features/journey-curator/public/chat';
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
 const pageMetadata: Metadata = {

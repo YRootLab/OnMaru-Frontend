@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import HanokArchive from '@/features/hanok-archive/HanokArchive';
-import { HANOK_ARCHIVE_FALLBACK } from '@/features/hanok-archive/data/hanokArchiveFallback';
-import { readFilterState } from '@/features/hanok-archive/sections/hanokFilterQuery';
-import { getHanokYearSnapshot } from '@/features/hanok-year/infrastructure/hanokYearSnapshot';
+import HanokArchive from '@/features/hanok-archive';
+import { HANOK_ARCHIVE_FALLBACK, readFilterState } from '@/features/hanok-archive/public/catalog';
+import { getHanokYearSnapshot } from '@/features/hanok-year';
 import { buildSeasonsGuide, SEASON_PLACE_IDS } from '@/features/seasons/application/buildSeasonsGuide';
-import { getSeasonPlaceDetails } from '@/features/seasons/infrastructure/getSeasonPlaceDetails';
-import { seasonForMonth, SEASON_ORDER } from '@/features/seasons/domain/seasons';
+import { getSeasonPlaceDetails } from '@/features/seasons/public/details';
+import { seasonForMonth, SEASON_ORDER } from '@/features/seasons';
 
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 

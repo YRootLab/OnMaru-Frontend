@@ -1,4 +1,4 @@
-import type { Village } from '@/features/hanok-archive/types';
+import type { Village } from '@/features/hanok-archive/public/catalog';
 import { seasonForMonth, SEASON_ORDER, type SeasonId } from '../domain/seasons';
 import { canonicalPlaceId } from '../domain/placeId';
 

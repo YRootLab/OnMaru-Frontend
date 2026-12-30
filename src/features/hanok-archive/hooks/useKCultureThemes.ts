@@ -6,7 +6,7 @@ import {
 } from '@/features/hanok-archive/services/screenHanok.service';
 import { getFallbackScreenHanoks } from '@/features/hanok-archive/data/screenHanokFallback';
 import { toast } from 'sonner';
-import { hasAuthenticatedUser } from '@/features/auth/privateState';
+import { hasAuthenticatedUser } from '@/features/auth/public/session';
 
 export interface UseScreenHanokOptions {
   mediaType?: ScreenHanokMediaType;

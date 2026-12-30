@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import DiscoveryWorksPage from '@/features/k-culture-discovery/DiscoveryWorksPage';
+import { DiscoveryWorksPage } from '@/features/k-culture-discovery/public/views';
 import { withLocalizedMetadata } from '@/shared/utils/seo';
 
 const pageMetadata: Metadata = {

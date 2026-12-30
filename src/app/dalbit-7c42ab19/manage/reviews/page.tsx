@@ -6,13 +6,18 @@
 
 import React, { useState, useMemo } from 'react';
 import { meok, palette } from '@/design-system/tokens';
-import { DataTable, ColumnDef } from '@/features/admin/components/DataTable';
-import { StatusBadge } from '@/features/admin/components/StatusBadge';
-import { ConfirmDialog } from '@/features/admin/components/ConfirmDialog';
-import { Toast } from '@/features/admin/components/Toast';
-import { WarmthReview, ReviewStatus } from '@/features/admin/types';
-import { getReviews, moderateReview } from '@/features/admin/api/adminApi';
-import { useAdminCursorPagination } from '@/features/admin/hooks/useAdminCursorPagination';
+import {
+  DataTable,
+  ColumnDef,
+  StatusBadge,
+  ConfirmDialog,
+  Toast,
+  WarmthReview,
+  ReviewStatus,
+  getReviews,
+  moderateReview,
+  useAdminCursorPagination,
+} from '@/features/admin';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, EyeOffIcon, MoreHorizontalIcon, RotateCcwIcon, Search01Icon, TrashIcon } from '@hugeicons/core-free-icons'
 

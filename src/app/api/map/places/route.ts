@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
-import { PlaceService, PLACE_CATEGORIES } from '@/features/map/services/place.service';
-import { getCuratedPlace } from '@/features/map/data/curatedPlaces';
-import { seedWarmth } from '@/features/map/warmth/seed';
-import { distanceInMeters } from '@/features/map/utils/geo';
+import { PlaceService, PLACE_CATEGORIES, getCuratedPlace } from '@/features/map/public/places';
+import { seedWarmth } from '@/features/map/public/warmth';
+import { distanceInMeters } from '@/features/map/public/geometry';
 import type { Item, PlaceCategory } from '@/features/map/types';
 
 

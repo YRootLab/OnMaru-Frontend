@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '@/shared/api';
-import { sorimaruRepository } from '@/features/sorimaru-audio/infrastructure/sorimaruHttpRepository';
+import { sorimaruRepository } from '@/features/sorimaru-audio';
 import type { Stop } from '../domain/walk';
 
 export function useWalk(lat: number, lng: number) {

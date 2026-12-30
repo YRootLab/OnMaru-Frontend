@@ -2,8 +2,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConversationRepository } from '../../application/conversationRepository';
-import type { RunAccepted } from '../../api/journeyApi';
-import type { JourneyRunSnapshot, JourneySseFrame } from '../../api/journeyContract';
+import type { RunAccepted, JourneyRunSnapshot, JourneySseFrame } from '../../domain/journeyContract';
 import { resetConversationCache, useJourneyConversation } from './useJourneyConversation';
 
 const ACCEPTED: RunAccepted = {

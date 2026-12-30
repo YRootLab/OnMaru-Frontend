@@ -567,3 +567,7 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 ## Phase 4 성능과 사용성
 
 홈 대화 모듈을 지연 로드하고 채팅 입력의 반복 계산과 중복 조회를 줄였다. 모바일 지도 재시도와 인장 상세 키보드 복귀를 수정하고 Lighthouse 및 브라우저 회귀 검사를 추가했다.
+
+## Phase 5 기능 경계
+
+기능별 계약과 의존성 주입을 적용하고 앱 헤더와 지도 사전 로딩을 앱 셸로 옮겼다. 37개 공개 진입점은 이름을 명시한 내부 모듈 재내보내기만 허용하고 기존 의존성 위반 예외 목록은 비웠다.

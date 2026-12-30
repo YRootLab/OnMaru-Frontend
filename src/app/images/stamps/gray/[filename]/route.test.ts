@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { STAMP_CODES } from '@/features/stamp/presentation/stampArtwork';
+import { STAMP_CODES } from '@/features/stamp/public/artwork';
 import { GET, generateStaticParams } from './route';
 
 describe('derived gray stamp assets', () => {

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import {mapLink} from '@/features/map/domain/mapLink';
+import {mapLink} from '@/features/map/public/geometry';
 import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -21,8 +21,8 @@ import { useDiscoveryPlaceDetail } from '../hooks/useDiscoveryPlaceDetail';
 import { useKContentRelations } from '../hooks/useKContentRelations';
 import { usePlaceSave } from '../hooks/usePlaceSave';
 import { useTourApiImage } from '../hooks/useTourApiImage';
-import { useRecentPlacesStore } from '@/features/map/hooks/useRecentPlacesStore';
-import { StampCheckInLink } from '@/features/stamp/presentation/StampCheckInLink';
+import { useRecentPlacesStore } from '@/features/map/public/stores';
+import { StampCheckInLink } from '@/features/stamp/public/activity';
 import { getLocalizedRegionName } from '../utils/regionLabel';
 import type { TopicCode } from '../../domain/types';
 

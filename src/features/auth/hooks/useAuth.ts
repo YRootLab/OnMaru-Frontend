@@ -7,7 +7,7 @@ import { USE_MOCK } from '@/shared/api';
 import { buildBackendKakaoLoginUrl } from '../api/kakaoAuth';
 import { clearPrivateClientState, markSessionHint } from '../privateState';
 import { defaultMemberRepository } from '../api/memberApi';
-import { resetConversationCache } from '@/features/journey-curator/presentation/hooks/useJourneyConversation';
+import { resetConversationCache } from '@/features/journey-curator/public/history';
 import { useAuthSessionStore } from '../store/useAuthSessionStore';
 import { resolveKakaoLoginReturnTo } from '../services/authReturn';
 

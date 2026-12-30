@@ -9,7 +9,7 @@ import { Activity01Icon, Award01Icon, Bookmark01Icon, Film01Icon, HeadphonesIcon
 import { HanokIcon } from './HanokIcon'
 import { transientProps } from '@/design-system/styled';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { useJourneyStore } from '@/features/journey-curator/store/useJourneyStore';
+import { useJourneyStore } from '@/features/journey-curator/public/saved';
 import { meok, ringShadow } from '@/design-system/tokens';
 import { RAIL_ENTER_DELAY_S, RAIL_ENTER_DURATION_S, ENTRANCE_EASE } from '@/shared/navigation/mapEntranceTiming';
 import { useMapEntranceStore } from '@/shared/navigation/mapEntranceState';

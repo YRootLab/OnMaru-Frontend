@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { RefreshCwIcon } from '@hugeicons/core-free-icons';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import OniSearchEmpty from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
 import { useStampStore } from '../presentation/useStampStore';
 import { useStampSession } from '../presentation/useStampSession';

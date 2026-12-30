@@ -202,3 +202,5 @@ Backlog for follow-up improvements that are useful but not required to resume th
 - 운영 테스트 계정 두 개로 공동 편집과 절전 후 재접속을 확인한다. 실기기 GPS와 미디어 세션도 별도 검증한다.
 
 - 병렬 부하에서 소리마루 자동 재생 테스트가 15초를 초과했다. 반복 DOM 조회 비용을 프로파일링한다.
+
+- Phase 5 브라우저 검사에서 모바일 지도 15픽셀 차이와 마이페이지·소리마루 반복 캡처 편차가 있었다. 모션 시점과 실제 기기 환경에서 재확인한다.

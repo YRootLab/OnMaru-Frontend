@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getStampArtwork, STAMP_CODES } from '@/features/stamp/presentation/stampArtwork';
+import { getStampArtwork, STAMP_CODES } from '@/features/stamp/public/artwork';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;

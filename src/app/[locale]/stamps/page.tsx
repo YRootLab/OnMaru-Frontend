@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { StampBook } from '@/features/stamp';
-import { getStampServerRepository } from '@/features/stamp/infrastructure/stampServerRepository';
+import { getStampServerRepository } from '@/features/stamp/public/server';
 import { withLocalizedMetadata } from '@/shared/utils/seo';
 
 const pageMetadata: Metadata = {

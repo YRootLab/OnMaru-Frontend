@@ -1,6 +1,6 @@
 'use client';
 
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import { usePlanMap } from '../hooks/usePlanMap';
 import styled from '@emotion/styled';
 import { useEffect, useRef, useState } from 'react';

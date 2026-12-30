@@ -1,5 +1,5 @@
-export { KAKAO_SDK_SRC } from '@/features/map/hooks/useKakaoMap';
-export { useKakaoSdkLoad } from '@/features/map/hooks/useKakaoSdkLoad';
+export { KAKAO_SDK_SRC } from '@/features/map/public/sdk';
+export { useKakaoSdkLoad } from '@/features/map/public/sdk';
 export type { KakaoMap } from '@/features/map/types';
 import { locateStops } from './application/map';
 import { locate } from './infrastructure/map';

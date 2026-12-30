@@ -8,14 +8,16 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { meok, palette } from '@/design-system/tokens';
-import { StatCard } from '@/features/admin/components/StatCard';
-import { EmptyState } from '@/features/admin/components/EmptyState';
-import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
-import { AdminPlannerPanel } from '@/features/admin/presentation/AdminPlannerPanel';
-import { readAdminPlannerStatus } from '@/features/admin/infrastructure/adminPlannerStatusRepository';
-import { getDashboardSummary } from '@/features/admin/api/adminApi';
-import type { DashboardSummary } from '@/features/admin/api/adminApi';
-import { getPipelineStatusPresentation } from '@/features/admin/services/adminPipelinePresentation';
+import {
+  StatCard,
+  EmptyState,
+  useAdminAuth,
+  AdminPlannerPanel,
+  readAdminPlannerStatus,
+  getDashboardSummary,
+  type DashboardSummary,
+  getPipelineStatusPresentation,
+} from '@/features/admin';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, FlameIcon, ShieldAlertIcon } from '@hugeicons/core-free-icons'
 

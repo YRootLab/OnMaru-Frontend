@@ -9,8 +9,8 @@ import {
 } from './markerEntrancePolicy';
 import { useMapStore } from '../hooks/useMapStore';
 import { getInfoPlaceMarkerPresentation, selectInfoMarkerItems } from '../services/infoMarker.service';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { useStampStore } from '@/features/stamp/presentation/useStampStore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import { useStampStore } from '@/features/stamp/public/activity';
 import {
   fadeInEl,
   retireOverlays,

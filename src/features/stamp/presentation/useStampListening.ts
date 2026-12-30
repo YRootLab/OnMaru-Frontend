@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+import { useAuthSessionStore } from '@/features/auth/public/session';
 import { createStampListening } from '../application/stampListening';
 import { getStampRewardActions, refreshStampRewardsAfterActivity } from './useStampRewards';
 

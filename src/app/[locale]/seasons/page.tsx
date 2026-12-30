@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { getHanokYearSnapshot } from '@/features/hanok-year/infrastructure/hanokYearSnapshot';
+import { getHanokYearSnapshot } from '@/features/hanok-year';
 import { buildSeasonsGuide } from '@/features/seasons/application/buildSeasonsGuide';
-import SeasonsLanding from '@/features/seasons/presentation/SeasonsLanding';
+import { SeasonsLanding } from '@/features/seasons/public/views';
 
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 

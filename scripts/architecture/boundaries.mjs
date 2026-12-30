@@ -37,14 +37,68 @@ export function feature(file) {
   return { name, layer: Object.hasOwn(allowed, directory) ? directory : undefined };
 }
 
-function rules(from, to) {
+// Split client, server and lazy imports without allowing internal source paths.
+// Only named, feature-local re-exports can form a public subpath.
+const publicContracts = new Set([
+  "src/features/auth/public/member.ts",
+  "src/features/auth/public/session.ts",
+  "src/features/hanok-archive/public/catalog.ts",
+  "src/features/hanok-archive/public/details.ts",
+  "src/features/journey-curator/public/cards.ts",
+  "src/features/journey-curator/public/chat.ts",
+  "src/features/journey-curator/public/festivals.ts",
+  "src/features/journey-curator/public/history.ts",
+  "src/features/journey-curator/public/home.ts",
+  "src/features/journey-curator/public/preview.ts",
+  "src/features/journey-curator/public/saved.ts",
+  "src/features/k-culture-discovery/public/views.ts",
+  "src/features/map/public/geometry.ts",
+  "src/features/map/public/navigation.ts",
+  "src/features/map/public/page.ts",
+  "src/features/map/public/places.ts",
+  "src/features/map/public/room.ts",
+  "src/features/map/public/sdk.ts",
+  "src/features/map/public/shell.ts",
+  "src/features/map/public/stores.ts",
+  "src/features/map/public/warmth.ts",
+  "src/features/planner/public/editor.ts",
+  "src/features/realtime-presence/public/widgets.ts",
+  "src/features/seasons/public/details.ts",
+  "src/features/seasons/public/views.ts",
+  "src/features/sorimaru-audio/public/assistant.ts",
+  "src/features/sorimaru-audio/public/engagement.ts",
+  "src/features/sorimaru-audio/public/explore.ts",
+  "src/features/sorimaru-audio/public/player.ts",
+  "src/features/sorimaru-audio/public/stories.ts",
+  "src/features/stamp/public/activity.ts",
+  "src/features/stamp/public/animation.ts",
+  "src/features/stamp/public/artwork.ts",
+  "src/features/stamp/public/server.ts",
+  "src/features/travel-planner/public/editor.ts",
+  "src/features/travel-planner/public/invitation.ts",
+  "src/features/visit-review/public/forms.ts",
+]);
+
+export function isPublicContract(file, source) {
+  if (!publicContracts.has(file)) return false;
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+  return ast.statements.length > 0 && !ast.parseDiagnostics.length && ast.statements.every(statement => {
+    if (!ts.isExportDeclaration(statement) || !statement.exportClause ||
+        !ts.isNamedExports(statement.exportClause) || !statement.exportClause.elements.length ||
+        !statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) return false;
+    const target = statement.moduleSpecifier.text;
+    return /^\.\.\/[a-zA-Z0-9_-]+(?:[./-][a-zA-Z0-9_-]+)*$/.test(target) && !target.startsWith("../public/");
+  });
+}
+
+function rules(from, to, contract) {
   const source = feature(from);
   const target = feature(to);
   const layer = source.layer;
   const violations = [];
   const modulePath = to.slice("src/features/".length).replace(/\.[cm]?[jt]sx?$/, "");
   if (target.name && source.name !== target.name &&
-      modulePath !== target.name + "/index" && !publicModules.has(modulePath)) {
+      modulePath !== target.name + "/index" && !publicModules.has(modulePath) && !contract(to)) {
     violations.push("private-entry");
   }
   if (from.startsWith("src/shared/") && target.name) violations.push("shared-to-feature");
@@ -82,6 +136,15 @@ export function project(directory = root) {
   const cache = ts.createModuleResolutionCache(directory, ts.sys.useCaseSensitiveFileNames
     ? (name) => name : (name) => name.toLowerCase(), options);
   const relative = (file) => path.relative(directory, file).split(path.sep).join("/");
+  const contracts = new Map();
+  function contract(file) {
+    if (!publicContracts.has(file)) return false;
+    if (!contracts.has(file)) {
+      const source = ts.sys.readFile(path.join(directory, file));
+      contracts.set(file, source !== undefined && isPublicContract(file, source));
+    }
+    return contracts.get(file);
+  }
   function inspect(file, text) {
     const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
     const from = relative(file);
@@ -95,7 +158,7 @@ export function project(directory = root) {
           ? relative(resolved.resolvedFileName) : specifier;
         if (!edges.has(to)) {
           const { line, character } = ast.getLineAndCharacterOfPosition(literal.getStart(ast));
-          edges.set(to, { from, to, line: line + 1, column: character, rules: rules(from, to) });
+          edges.set(to, { from, to, line: line + 1, column: character, rules: rules(from, to, contract) });
         }
       }
       ts.forEachChild(node, visit);
