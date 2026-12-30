@@ -29,8 +29,8 @@ export function CollectionStart({ theme }: { theme: OnmaruTheme }) {
           <Explore href="/sorimaru">소리마루 듣기 ↗</Explore>
         </div>
       </div>
-      <Image src="/images/journey/oni-listen_no_bg.webp" alt="" width={124} height={124}
-        style={{ width: 'clamp(64px, 15vw, 124px)', height: 'auto', flexShrink: 0 }} />
+      <Image src="/images/journey/oni-listen_no_bg.webp" alt="" width={127} height={190} loading="eager"
+        style={{ width: 'clamp(64px, 12vw, 96px)', height: 'auto', flexShrink: 0 }} />
     </section>
   );
 }

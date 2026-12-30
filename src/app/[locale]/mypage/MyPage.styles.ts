@@ -159,7 +159,11 @@ export const TabContainer = styled.nav`
 
 export const TabButton = styled.button<{ $active: boolean; $activeBg: string; $activeColor: string; $inactiveColor: string; $cardBg: string }>`
   height: 40px;
-  padding: 0 18px;
+  padding: 0 10px;
+  @media (min-width: 768px) and (max-width: 1150px) {
+    padding: 0 8px;
+    & > svg { display: none; }
+  }
   border-radius: 9999px;
   border: 1px solid ${({ $active, $activeBg }) => ($active ? $activeBg : 'transparent')};
   background-color: ${({ $active, $activeBg, $cardBg }) => ($active ? $activeBg : $cardBg)};
