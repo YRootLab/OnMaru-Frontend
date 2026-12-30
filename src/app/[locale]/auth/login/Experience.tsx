@@ -11,7 +11,18 @@ const diary = [
   ['1.55% 66.36%', '해 질 무렵, 지붕마다 노을이 내려앉았다.'],
 ];
 
-export function Experience({ index, stop }: { index: number; stop: () => void }) {
+export const diaryCount = diary.length;
+export function Experience({
+  index,
+  page,
+  reduced,
+  onAction,
+}: {
+  index: number;
+  page: number;
+  reduced: boolean;
+  onAction: () => void;
+}) {
   const [step, set] = useState(0);
   const sound = useRef<AudioContext | null>(null);
   const [playing, play] = useState(false);
@@ -96,30 +107,36 @@ export function Experience({ index, stop }: { index: number; stop: () => void })
         </div>
       )}
       {index === 2 && (
-        <div className={s.paper} key={step}>
-          <div style={{ backgroundPosition: diary[step][0] }} />
-          <p>{diary[step][1]}</p>
+        <div className={s.paper} key={page}>
+          <div style={{ backgroundPosition: diary[page][0] }} />
+          <p>{diary[page][1]}</p>
         </div>
       )}
-      <button
-        type="button"
-        className={s.tryIt}
-        onClick={() => {
-          stop();
-          if (index === 1) void listen();
-          else set((step + 1) % (index === 0 ? walks.length : diary.length));
-        }}
-      >
-        {index === 0
-          ? '다른 산책길 ↗'
-          : index === 1
-            ? failed
-              ? '재생할 수 없어요'
-              : playing
-                ? 'Ⅱ　소리 멈추기'
-                : '▶　풍경 소리 듣기'
-            : '다음 장　→'}
-      </button>
+      {index === 2 && !reduced ? (
+        <span className={s.pages}>
+          {page + 1} / {diaryCount}
+        </span>
+      ) : (
+        <button
+          type="button"
+          className={s.tryIt}
+          onClick={() => {
+            onAction();
+            if (index === 1) void listen();
+            else if (index === 0) set((step + 1) % walks.length);
+          }}
+        >
+          {index === 0
+            ? '다른 산책길 ↗'
+            : index === 1
+              ? failed
+                ? '재생할 수 없어요'
+                : playing
+                  ? 'Ⅱ　소리 멈추기'
+                  : '▶　풍경 소리 듣기'
+              : '다음 장　→'}
+        </button>
+      )}
     </>
   );
 }

@@ -62,19 +62,6 @@
   color: white;
   background: linear-gradient(transparent, #15100ad6);
 }
-.caption button {
-  display: grid;
-  place-items: center;
-  background: #12121250;
-  color: white;
-  border: 1px solid #fffa;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-}
-.caption button:hover {
-  background: #111b;
-}
 .line {
   position: relative;
   display: grid;
@@ -328,9 +315,6 @@
   gap: 6px;
   padding-left: 4%;
 }
-.caption button {
-  pointer-events: auto;
-}
 .tryIt {
   position: absolute;
   bottom: 14px;
@@ -488,4 +472,38 @@
   .caption {
     padding-left: 2%;
   }
+}
+
+.track {
+  position: absolute;
+  top: 5.5px;
+  height: 2px;
+  pointer-events: none;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #ff893c;
+  transform-origin: left;
+  animation: fillTrack linear both;
+}
+.track[data-night='true'] i {
+  transform-origin: right;
+}
+@keyframes fillTrack {
+  from {
+    transform: scaleX(var(--from));
+  }
+  to {
+    transform: scaleX(var(--to));
+  }
+}
+.pages {
+  position: absolute;
+  bottom: 5%;
+  right: 6%;
+  color: white;
+  z-index: 1;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }

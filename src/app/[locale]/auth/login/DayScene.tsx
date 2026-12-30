@@ -1,4 +1,4 @@
-import { Experience } from './Experience';
+import { Experience, diaryCount } from './Experience';
 import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import s from './Login.module.css';
@@ -31,22 +31,20 @@ const moments = [
 ];
 
 export default function DayScene() {
-  const [index, select] = useState(0);
-  const [paused, pause] = useState(false);
+  const [frame, select] = useState(0);
+  const index = Math.min(frame, 2);
+  const page = frame - index;
+  const [revision, restart] = useState(0);
+
   const [hidden, hide] = useState(false);
   const reduced = usePrefersReducedMotion();
-  const playing = !paused && !hidden && !reduced;
+  const playing = !hidden && !reduced;
   useEffect(() => {
     const sync = () => hide(document.hidden);
     sync();
     document.addEventListener('visibilitychange', sync);
     return () => document.removeEventListener('visibilitychange', sync);
   }, []);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => select((index + 1) % moments.length), 7000);
-    return () => window.clearTimeout(timer);
-  }, [playing, index]);
   const scene = moments[index];
   return (
     <div className={s.scene}>
@@ -61,33 +59,52 @@ export default function DayScene() {
               fetchPriority={i === 0 ? 'high' : 'low'}
             />
           ))}
-          <Experience key={index} index={index} stop={() => pause(true)} />
+          <Experience
+            key={index}
+            index={index}
+            page={page}
+            reduced={reduced}
+            onAction={() => {
+              restart((n) => n + 1);
+              if (index === 2) select(2 + ((page + 1) % diaryCount));
+            }}
+          />
           <div className={s.caption}>
             <span>
               {scene.time}　{scene.alt}
             </span>
-            {!reduced && (
-              <button
-                type="button"
-                aria-label={paused ? '자동 재생' : '자동 재생 일시정지'}
-                onClick={() => pause(!paused)}
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d={paused ? 'M4 2L14 8L4 14Z' : 'M3 2H6V14H3ZM10 2H13V14H10Z'} />
-                </svg>
-              </button>
-            )}
           </div>
         </div>
       </div>
       <div className={s.line} role="group" aria-label="온마루에서 보내는 하루">
+        {!reduced && (
+          <div
+            className={s.track}
+            aria-hidden="true"
+            data-night={index === 2}
+            style={{ left: index === 1 ? '50%' : '16.666%', width: index === 2 ? '66.666%' : '33.333%' }}
+          >
+            <i
+              key={frame + '-' + revision}
+              style={
+                {
+                  animationDuration: index === 2 ? '4s' : '7s',
+                  animationPlayState: playing ? 'running' : 'paused',
+                  '--from': page / diaryCount,
+                  '--to': index === 2 ? (page + 1) / diaryCount : 1,
+                } as React.CSSProperties
+              }
+              onAnimationEnd={() => select((frame + 1) % (2 + diaryCount))}
+            />
+          </div>
+        )}
         {moments.map((m, i) => (
           <button
             type="button"
             key={m.time}
             aria-pressed={index === i}
             onClick={() => {
-              pause(true);
+              restart((n) => n + 1);
               select(i);
             }}
           >
