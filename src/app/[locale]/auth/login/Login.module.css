@@ -75,29 +75,6 @@
 .caption button:hover {
   background: #111b;
 }
-.friend {
-  position: absolute;
-  width: 30%;
-  height: 29%;
-  bottom: -3%;
-  right: -6%;
-  pointer-events: none;
-}
-.friend::before {
-  content: '';
-  position: absolute;
-  inset: 91% 20% -3%;
-  background: radial-gradient(ellipse, #35221150, transparent 68%);
-}
-.oni {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  transform-origin: center bottom;
-}
 .line {
   position: relative;
   display: grid;
@@ -173,11 +150,6 @@
   .window > img[aria-hidden='false'] {
     transform: scale(1.035);
   }
-  .friend[data-playing='true'] img {
-    animation:
-      greet 0.5s ease-out,
-      breathe 3.8s ease-in-out infinite;
-  }
   .story {
     animation: greet 0.55s ease-out;
   }
@@ -190,18 +162,6 @@
     from {
       opacity: 0;
       translate: 0 5px;
-    }
-  }
-  @keyframes breathe {
-    0%,
-    100% {
-      transform: translateY(0) rotate(0);
-    }
-    40% {
-      transform: translateY(-3px) rotate(-2deg);
-    }
-    72% {
-      transform: translateY(-1px) rotate(1deg);
     }
   }
 }
@@ -341,10 +301,6 @@
     gap: 5px;
     padding: 40px 0 8px 4%;
   }
-  .friend {
-    height: 32%;
-    right: -9%;
-  }
   .line {
     margin-top: 24px;
   }
@@ -364,5 +320,172 @@
   }
   .story {
     min-height: 72px;
+  }
+}
+.caption {
+  pointer-events: none;
+  font-size: clamp(11px, 1vw, 14px);
+  gap: 6px;
+  padding-left: 4%;
+}
+.caption button {
+  pointer-events: auto;
+}
+.tryIt {
+  position: absolute;
+  bottom: 14px;
+  right: 4%;
+  z-index: 1;
+  border-radius: 24px;
+  background: #fffaf1;
+  color: #25211d;
+  padding: 0 16px;
+  height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 12px #21160624;
+}
+.tryIt:hover {
+  background: #ffe4bf;
+}
+.walk,
+.wave {
+  position: absolute;
+  inset: 39% 5% auto;
+  height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.walk svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffbc70;
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 3px #372009);
+}
+.walk span {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+  background: #fffaf1;
+  color: #222;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 3px 12px #25170650;
+}
+.walk span:before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #ff842a;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.wave i {
+  width: 3px;
+  background: white;
+  border-radius: 5px;
+  box-shadow: 0 1px 5px #44250a99;
+}
+.paper {
+  position: absolute;
+  top: 19%;
+  bottom: 21%;
+  width: 72%;
+  left: 14%;
+  background: #fffbf2;
+  padding: 2%;
+  transform: rotate(-3deg);
+  box-shadow: 0 5px 20px #150c0966;
+  display: flex;
+  flex-direction: column;
+  transform-origin: left center;
+  color: #382d21;
+}
+.paper div {
+  flex: 1;
+  container-type: size;
+  overflow: hidden;
+  position: relative;
+}
+.paper div::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, 205cqh);
+  aspect-ratio: 2.05;
+  background: url('/planner/journal.png') no-repeat;
+  background-position: inherit;
+  background-size: 206.61% 423.73%;
+}
+.paper p {
+  font-family: serif;
+  font-weight: 600;
+  text-align: center;
+  font-size: clamp(12px, 1vw, 15px);
+  padding: 8px 0 2px;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .walk path {
+    stroke-dasharray: 1;
+    animation: trace 1.35s ease-out;
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .wave[data-active='true'] i {
+    animation: ring 0.68s ease-in-out alternate infinite;
+  }
+  @keyframes ring {
+    to {
+      transform: scaleY(0.22);
+    }
+  }
+  .paper {
+    animation: turn 0.6s ease-out;
+  }
+  @keyframes turn {
+    from {
+      opacity: 0;
+      transform: perspective(800px) rotateY(-42deg) rotate(-6deg);
+    }
+  }
+}
+@media (max-width: 850px) {
+  .land {
+    width: 100%;
+  }
+  .window {
+    min-height: 236px;
+  }
+  .tryIt {
+    bottom: 8px;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .walk span {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .paper {
+    top: 18%;
+    bottom: 24%;
+  }
+}
+@media (max-width: 390px) {
+  .caption {
+    padding-left: 2%;
   }
 }

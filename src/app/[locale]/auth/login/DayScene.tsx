@@ -1,3 +1,4 @@
+import { Experience } from './Experience';
 import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import s from './Login.module.css';
@@ -8,10 +9,8 @@ const moments = [
     feature: 'AI 여정 탐색',
     title: '오늘은 어느 골목으로 갈까요?',
     copy: '원하는 분위기를 말하면 온이가 어울리는 한옥과 산책길을 찾아줘요.',
-    image: '/images/about/1-harmony.jpg',
-    alt: '산자락의 한옥',
-    oni: '/images/journey/oni-search-cutout.webp',
-    motion: 'search',
+    image: '/images/stamps/cover.png',
+    alt: '산책길 예시',
   },
   {
     time: '14:00',
@@ -19,9 +18,7 @@ const moments = [
     title: '처마 아래 잠시 귀 기울여요',
     copy: '마루에 앉아 눈앞의 한옥에 얽힌 이야기를 오디오 해설로 들어보세요.',
     image: '/images/about/5-maru.jpg',
-    alt: '햇살이 닿은 마루',
-    oni: '/images/journey/oni-listen_no_bg.webp',
-    motion: 'listen_no_bg',
+    alt: '풍경 소리 체험',
   },
   {
     time: '20:00',
@@ -29,9 +26,7 @@ const moments = [
     title: '오늘 걸은 길을 한 장의 그림으로',
     copy: '여행 플래너에 저장한 일정으로 나만의 AI 그림일기를 만들어 보세요.',
     image: '/images/stamps/night-hanok-hero.png',
-    alt: '달빛 아래 한옥 골목',
-    oni: '/images/character/Oni_myStory.png',
-    motion: '',
+    alt: '그림일기 예시',
   },
 ];
 
@@ -66,6 +61,7 @@ export default function DayScene() {
               fetchPriority={i === 0 ? 'high' : 'low'}
             />
           ))}
+          <Experience key={index} index={index} stop={() => pause(true)} />
           <div className={s.caption}>
             <span>
               {scene.time}　{scene.alt}
@@ -83,18 +79,18 @@ export default function DayScene() {
             )}
           </div>
         </div>
-        <div className={s.friend} data-playing={playing}>
-          <img
-            key={scene.time}
-            className={s.oni}
-            src={playing && scene.motion ? `/images/journey/${scene.motion}-motion.webp` : scene.oni}
-            alt=""
-          />
-        </div>
       </div>
       <div className={s.line} role="group" aria-label="온마루에서 보내는 하루">
         {moments.map((m, i) => (
-          <button type="button" key={m.time} aria-pressed={index === i} onClick={() => select(i)}>
+          <button
+            type="button"
+            key={m.time}
+            aria-pressed={index === i}
+            onClick={() => {
+              pause(true);
+              select(i);
+            }}
+          >
             <span>{m.time}</span>
             {m.feature}
           </button>
