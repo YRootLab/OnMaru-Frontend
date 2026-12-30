@@ -16,12 +16,12 @@ const Dialog = styled.dialog`
   max-width: 100vw; min-height: 504px;
   border: 0;
   border-radius: 22px;
-  color: #18262e;
-  background: #fff;
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
 
   &::backdrop { background: rgb(24 38 46 / 55%); }
   h2 { margin: 0 0 8px; font-size: 22px; font-weight:700; }
-  p { margin: 0 0 16px; color: #50616a; }
+  p { margin: 0 0 16px; color: var(--color-text-secondary); }
 `;
 
 const Gifts = styled.ul`
@@ -39,9 +39,9 @@ const Gift = styled.li<{ $available: boolean }>`
   gap: 8px 14px;
   padding: 10px;
   border-radius: 14px;
-  background: ${({ $available }) => $available ? '#e9f8ee' : '#f5f5f4'};
+  background: ${({ $available }) => $available ? 'var(--color-action-primary-bg)' : 'var(--color-bg-surface)'};
 
-  small { display: block; margin-bottom: 3px; color: #50616a; }
+  small { display: block; margin-bottom: 3px; color: var(--color-text-secondary); }
   button { grid-column: 2; justify-self: start; }
   > button:first-of-type { padding:0; background:transparent; text-align:left; width:100%; }
   small { font-size:14px; font-weight:700; }
@@ -56,7 +56,7 @@ const Thumbnail = styled.span`
   height: 56px;
   overflow: hidden;
   img { object-fit: cover; }
-  background: #e5e5e3;
+  background: var(--color-border-subtle);
   font-size: 24px;
 `;
 
@@ -66,8 +66,8 @@ const Action = styled.button<{ $primary?: boolean }>`
   width:100%; margin-top:8px;
   border: 0;
   border-radius: 10px;
-  background: ${({ $primary }) => $primary ? '#03ca60' : '#fff'};
-  color: #18262e;
+  background: ${({ $primary }) => $primary ? 'var(--color-action-primary)' : 'var(--color-bg-card)'};
+  color: ${({ $primary }) => $primary ? '#ffffff' : 'var(--color-text-primary)'};
   font: inherit;
   font-weight: 700;
   cursor: pointer;

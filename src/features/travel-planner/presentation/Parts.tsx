@@ -23,7 +23,7 @@ export function Icon({ name }: { name: string }) {
           right: 20,
         } as Record<string, number>
       )[name] ?? 22);
-  return <Image src={'/planner/' + name + '.svg'} alt="" width={size} height={size} unoptimized />;
+  return <Image className={s.icon} src={'/planner/' + name + '.svg'} alt="" width={size} height={size} unoptimized />;
 }
 export function Photo({ place }: { place: Place }) {
   const i = place.photo;

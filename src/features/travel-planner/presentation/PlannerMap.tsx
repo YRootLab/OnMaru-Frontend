@@ -15,6 +15,8 @@ type Props = {
   showNext?: boolean;
   onSelect?: (stop: Stop) => void;
   cursors?: CursorChannel;
+  hot?: string;
+  onHover?: (stopId?: string) => void;
 };
 
 export function PlannerMap(props: Props) {
@@ -29,7 +31,7 @@ export function PlannerMap(props: Props) {
   );
 }
 
-function RouteMap({ plan, day, showNext, onSelect, cursors }: Props) {
+function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<KakaoMap>(null);
   useEffect(() => {
@@ -47,6 +49,19 @@ function RouteMap({ plan, day, showNext, onSelect, cursors }: Props) {
     if (onSelect) onSelect(stop);
     else setFocus(stop);
   });
+  const hover = useEffectEvent((id?: string) => onHover?.(id));
+  const drawn = useRef({ day, seen: new Set<string>() });
+  useEffect(() => {
+    container.current?.querySelectorAll<HTMLElement>('[data-stop]').forEach((pin) => {
+      const active = pin.dataset.stop === hot;
+      pin.toggleAttribute('data-hot', active);
+      // Overlapping labels: bring the pointed one to the front.
+      if (pin.parentElement) {
+        pin.dataset.z ??= pin.parentElement.style.zIndex;
+        pin.parentElement.style.zIndex = active ? '7' : pin.dataset.z;
+      }
+    });
+  }, [hot]);
   useEffect(() => {
     const element = container.current;
     if (!map || !element) return;
@@ -57,7 +72,11 @@ function RouteMap({ plan, day, showNext, onSelect, cursors }: Props) {
     resolveStops(stops)
       .then((points) => {
         if (!active) return;
-        clear = drawRoute(map, element, plan, day, points, s.pin, (stop) => select(stop));
+        if (drawn.current.day !== day) drawn.current = { day, seen: new Set() };
+        clear = drawRoute(
+          map, element, plan, day, points, s.pin,
+          (stop) => select(stop), (id) => hover(id), drawn.current.seen,
+        );
         setFocus(undefined);
         const missing = points.filter((p) => !p.position).map((p) => p.stop.name);
         setMessage(missing.length ? '위치를 찾지 못했어요 · ' + missing.join(', ') : '');

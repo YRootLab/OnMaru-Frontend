@@ -1,4 +1,5 @@
 import { publishedSearch } from '../services/publishedSearch';
+import { kakaoSearch, mergePlaces } from '../services/kakaoSearch';
 import { create } from 'zustand';
 import { apiRequest } from '@/shared/api';
 import { useMapStore } from './useMapStore';
@@ -53,6 +54,7 @@ export async function search(input: string | Search) {
     useCatalog.setState({ loading: false, error: '지역이나 장소 이름을 두 글자 이상 입력해 주세요.' });
     return;
   }
+  const extra = !nearby && category === 'ALL' && page === 1 ? kakaoSearch(query) : Promise.resolve([]);
   try {
     const result = Date.now() < unavailableUntil || process.env.NEXT_PUBLIC_MAP_SEARCH_MODE === 'published'
       ? await publishedSearch(request, signal)
@@ -65,8 +67,12 @@ export async function search(input: string | Search) {
         return publishedSearch(request, signal);
       });
     if (!Array.isArray(result.items)) throw new Error('Invalid map results');
-    if (!signal.aborted) useCatalog.setState({ items: result.items, hasMore: result.hasMore, loading: false });
+    const items = mergePlaces(await extra, result.items);
+    if (!signal.aborted) useCatalog.setState({ items, hasMore: result.hasMore, loading: false });
   } catch {
-    if (!signal.aborted) useCatalog.setState({ loading: false, error: '장소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' });
+    const items = await extra;
+    if (signal.aborted) return;
+    if (items.length) useCatalog.setState({ items, loading: false });
+    else useCatalog.setState({ loading: false, error: '장소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' });
   }
 }

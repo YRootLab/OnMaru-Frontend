@@ -385,7 +385,7 @@ export default function Header() {
     recordNavigation(pathname);
   }, [pathname, recordNavigation]);
 
-  if (pathname.startsWith("/dalbit-7c42ab19/manage") || pathname === "/planner" || pathname === "/stamps" || pathname.startsWith("/stamps/")) {
+  if (pathname.startsWith("/dalbit-7c42ab19/manage")) {
     return null;
   }
 
@@ -406,7 +406,7 @@ export default function Header() {
 
       <MobileStatusBlur $isLanding={usesDarkSurface} aria-hidden="true" />
 
-      <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage}>
+      <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage || pathname === "/planner"}>
         <HomeLogo resetJourney={resetJourney} />
       </MobileTopBar>
 

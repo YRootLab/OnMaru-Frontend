@@ -62,9 +62,6 @@ export function StampFlow({ panel, setPanel, collection, activeStamp, guest, app
   const areas = collection.stamps.filter(stamp => !stamp.collected && Object.hasOwn(stampAreas, stamp.id));
   return <>
     <nav className={css.nav} aria-label="수결첩 메뉴">
-      <Link href="/"><Oni name="brand" size={54} />온마루</Link>
-      <button aria-current="page" onClick={close}>수결첩</button>
-      <Link href="/planner">여행 플래너</Link>
       <button onClick={gifts}>방문 선물함</button>
       <button onClick={() => go('menu')}>여행과 활동</button>
       <button aria-label="내 활동" onClick={() => go('menu')}><Oni name={applied ? 'smile-oni' : 'lantern-oni'} size={42} /></button>

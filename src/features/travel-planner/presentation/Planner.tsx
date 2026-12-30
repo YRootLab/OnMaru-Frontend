@@ -74,6 +74,7 @@ export default function Planner({
   resume?: Plan;
   newTrip?: boolean;
 }) {
+  const [hot, point] = useState<string>();
   const [account, chooseAccount] = useAccountSelection(planId);
   const [plan, update] = useState(initial);
   const [day, select] = useState(0);
@@ -201,11 +202,7 @@ export default function Planner({
       ) : (
         <>
           <header className={s.header}>
-            <Link href="/" aria-label="온마루 홈">
-              <Image src="/planner/logo.png" width={54} height={54} alt="" />
-              <b>온마루</b>
-            </Link>
-            <button onClick={() => show('menu')}>여행 플래너</button>
+            <button onClick={() => show('menu')}>플래너 메뉴</button>
             <button onClick={library}>내 플랜</button>
             <button className={s.people} aria-label="함께 여행하는 사람" onClick={() => show('team')}>
               함께 편집
@@ -341,6 +338,9 @@ export default function Planner({
                         <div key={v.id}>
                           <div
                             className={s.visit}
+                            data-hot={hot === v.id}
+                            onMouseEnter={() => point(v.id)}
+                            onMouseLeave={() => point(undefined)}
                             data-conflict={overlap.has(v.id)}
                             data-held={preview === v}
                             data-after={preview && items[index - 1] === preview}
@@ -461,7 +461,7 @@ export default function Planner({
               </div>
             </section>
             <section className={s.map} aria-label="여행 경로 지도">
-              <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} />
+              <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
               <button
                 className={s.tools}
                 aria-expanded={screen === 'tools'}

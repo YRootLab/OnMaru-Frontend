@@ -68,21 +68,37 @@ dialog.limit {
 .confirm footer button:last-child,
 .limit footer button {
   flex: 1.9;
-  background: #00c45a;
-  color: #101c23;
+  background: var(--color-action-primary);
+  color: #ffffff;
 }
+/* The journal is drawn as paper, so it keeps light colours in both themes. */
 dialog.journal {
+  --color-bg-card: #ffffff;
+  --color-bg-surface: #f0f0f0;
+  --color-text-primary: #191f28;
+  --color-text-secondary: #4e5968;
+  --color-border-subtle: #f0f0f0;
+  --color-border-default: #b0b8c1;
+  --color-action-primary: #ff5500;
+  --color-action-primary-text: #cc4300;
+  --color-action-primary-bg: #fff1e8;
+  --ink: #191f28;
+  --muted: #4e5968;
+  --accent: #cc4300;
+  --line: #f0f0f0;
+  --gray: #f0f0f0;
+  color-scheme: light;
   width: 100vw;
   height: 100dvh;
   border-radius: 0;
-  background: #f5f5f4;
-  color: #1b332b;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
 }
 .journal > header {
   min-height: 76px;
   justify-content: start;
   gap: 48px;
-  background: #fafcfb;
+  background: var(--color-bg-card);
   padding: 0 30px;
   font-weight: 700;
 }
@@ -116,11 +132,11 @@ dialog.journal {
 .paper header button:last-child,
 .contents header button,
 .reader article button {
-  background: #e7f2ec;
-  color: #10634f;
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text);
 }
 .reader {
-  background: white;
+  background: var(--color-bg-card);
   border-radius: 18px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -185,7 +201,7 @@ dialog.journal {
   box-shadow: var(--card);
 }
 .reader nav button[aria-pressed='true'] {
-  background: #eaf4ee;
+  background: var(--color-action-primary-bg);
 }
 .reader nav .art {
   width: 76px;
@@ -195,7 +211,7 @@ dialog.journal {
 }
 .reader nav small {
   font-size: 12px;
-  color: #17614f;
+  color: var(--color-action-primary-text);
 }
 .reader nav span,
 .contents nav span {
@@ -214,7 +230,7 @@ dialog.journal {
 }
 .reader article strong,
 .contents nav small {
-  color: #11624d;
+  color: var(--color-action-primary-text);
   font-size: 16px;
 }
 .reader article h3 {
@@ -229,7 +245,7 @@ dialog.journal {
   font-weight: 400;
   line-height: 1.85;
   margin: 0 0 24px;
-  color: #42524b;
+  color: var(--color-text-secondary);
 }
 .progress {
   display: flex;
@@ -239,10 +255,10 @@ dialog.journal {
 .progress i {
   flex: 1;
   height: 4px;
-  background: #d9d9d7;
+  background: var(--color-border-default);
 }
 .progress i[data-read='true'] {
-  background: #16624e;
+  background: var(--color-action-primary);
 }
 .paper footer {
   min-height: 80px;
@@ -252,11 +268,11 @@ dialog.journal {
 .paper footer button {
   min-width: 104px;
   height: 48px;
-  background: white;
-  color: #125e4d;
+  background: var(--color-bg-card);
+  color: var(--color-action-primary-text);
 }
 .paper footer button:last-child {
-  background: #12614d;
+  background: var(--color-action-primary);
   color: white;
 }
 dialog.contents {

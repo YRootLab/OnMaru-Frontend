@@ -22,7 +22,7 @@
   padding: 10px 14px;
   border-radius: 13px;
   min-height: 74px;
-  background: #f5f6f8;
+  background: var(--color-bg-surface);
   text-align: left;
   font-weight: 700;
 }
@@ -35,23 +35,23 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #e5f7ec;
+  background: var(--color-action-primary-bg);
 }
 .row[data-tone='purple'] {
-  color: #6743c3;
-  background: #f3effe;
+  color: color-mix(in srgb, #6743c3 65%, var(--color-text-primary));
+  background: color-mix(in srgb, #6743c3 14%, var(--color-bg-card));
 }
 .row[data-tone='purple'] i {
-  background: #efe9ff;
+  background: color-mix(in srgb, #6743c3 14%, var(--color-bg-card));
 }
 .row[data-tone='blue'] {
-  color: #096c91;
+  color: color-mix(in srgb, #096c91 65%, var(--color-text-primary));
 }
 .row[data-tone='blue'] i {
-  background: #e1f4f9;
+  background: color-mix(in srgb, #096c91 14%, var(--color-bg-card));
 }
 .row[data-tone='green'] {
-  color: var(--green);
+  color: var(--accent);
 }
 .content .manage {
   color: var(--muted);
@@ -62,13 +62,13 @@
 .memo {
   padding: 16px;
   gap: 8px;
-  background: #f5f6f7;
+  background: var(--color-bg-surface);
   border-radius: 12px;
 }
 .memo textarea {
   display: block;
   width: 100%;
-  background: white;
+  background: var(--color-bg-card);
   border: 0;
   padding: 10px;
   font: inherit;
@@ -81,7 +81,7 @@
   justify-content: space-between;
 }
 .memo div button {
-  color: var(--green);
+  color: var(--accent);
   font-weight: 700;
   min-height: 40px;
 }
@@ -93,14 +93,14 @@
   display: grid;
   min-height: 100dvh;
   place-items: center;
-  background: #f4f5f6;
-  color: #1c282e;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
 }
 .join {
   box-sizing: border-box;
   width: min(464px, 100vw);
   min-height: 420px;
-  background: white;
+  background: var(--color-bg-card);
   border-radius: 20px;
   padding: 24px 22px 34px;
   font: 500 16px/1.5 var(--font-ui);
@@ -114,7 +114,7 @@
 }
 .join h1 {
   font-size: 15px;
-  color: #00763d;
+  color: var(--color-action-primary-text);
   font-weight: 700;
 }
 .join h2 {
@@ -124,7 +124,7 @@
 }
 .join p,
 .join small {
-  color: #52616c;
+  color: var(--color-text-secondary);
   font-size: 15px;
   margin-bottom: 12px;
 }
@@ -143,8 +143,8 @@
   cursor: pointer;
   font: inherit;
   font-weight: 700;
-  color: #00763d;
-  background: white;
+  color: var(--color-action-primary-text);
+  background: var(--color-bg-card);
 }
 .join button + button {
   margin-top: 12px;
@@ -164,8 +164,8 @@
   top: 11px;
 }
 .join .primary {
-  color: #0e231b;
-  background: #00c562;
+  color: #ffffff;
+  background: var(--color-action-primary);
 }
 .join .kakao {
   color: #231b13;

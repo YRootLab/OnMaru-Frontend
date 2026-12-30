@@ -24,6 +24,7 @@ import { AccountSchedule } from './AccountSchedule';
 import { AccountSearch, CollaborationPanels, useAccountPanels } from './AccountPanels';
 import { PlannerMap } from './PlannerMap';
 import { OnlineMembers } from './OnlineMembers';
+import { useChangedStops, useRosterNews } from './useLiveNews';
 import s from './Planner.module.css';
 
 type AccountProps = { api: Planner; loginHref: string };
@@ -112,9 +113,14 @@ type Selected = { dayId: string; visit: NewVisit | Day['stops'][number] };
 export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { trip: Trip }) {
   const sync = useSchedule(api, trip);
   const { page, ready, error } = sync;
+  // A short refresh after someone's edit is not a lost connection.
+  const live = ready || (sync.link === 'connected' && !error);
+  const news = useRosterNews(sync.roster);
+  const changed = useChangedStops(page);
   const plan = useMemo(() => page && fromAccount(page), [page]);
   const [selected, select] = useState(0);
   const panels = useAccountPanels();
+  const [hot, point] = useState<string>();
   const [collapsed, collapse] = useState(false);
   const [editing, edit] = useState<Selected>();
   const day = Math.min(selected, (plan?.days ?? 1) - 1);
@@ -139,7 +145,14 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
         <button onClick={exit}>
           <Icon name="back" />내 플랜
         </button>
-        <small role="status">{ready ? '실시간 연결됨' : '읽기 전용'}</small>
+        <small role="status" className={s.live} data-live={live}>
+          {ready ? '실시간 연결됨' : live ? '변경 반영 중' : '읽기 전용'}
+        </small>
+        {news && (
+          <span key={news.id} role="status" className={s.news}>
+            {news.text}
+          </span>
+        )}
         <OnlineMembers roster={sync.roster} disabled={!page} open={panels.openTeam} />
       </header>
       {sync.expired && (
@@ -166,10 +179,10 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
         <>
           <div className={s.workspace} data-collapsed={collapsed}>
             <AccountSchedule
-              plan={plan} page={page} day={day} ready={ready} collapsed={collapsed}
+              plan={plan} page={page} day={day} ready={live} changed={changed} hot={hot} point={point} collapsed={collapsed}
               collapse={collapse} select={select} pick={pick} openSearch={panels.openSearch}
               exit={exit} refresh={sync.refresh}
-              notice={!ready && !error && <ConnectionNotice sync={sync} />}
+              notice={!live && !error && <ConnectionNotice sync={sync} />}
             />
             <section className={s.map} aria-label="여행 경로 지도">
               <PlannerMap
@@ -177,6 +190,8 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 plan={plan}
                 day={day}
                 onSelect={(v) => pick(v.id)}
+                hot={hot}
+                onHover={point}
               />
               <button className={s.oni} aria-label="온이와 대화하기" onClick={panels.openChat}>
                 <Image src="/planner/oni.png" width={84} height={84} alt="" />
@@ -192,7 +207,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
           {panels.adding && (
             <AccountSearch
               api={api} day={day} ready={ready} panels={panels} choosePlace={choosePlace}
-              notice={!ready && <ConnectionNotice sync={sync} />}
+              notice={!live && <ConnectionNotice sync={sync} />}
             />
           )}
           {editing && (

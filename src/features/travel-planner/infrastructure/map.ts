@@ -49,11 +49,42 @@ export function drawRoute(
   points: Located,
   pinClass: string,
   select: (stop: Stop) => void,
+  hover?: (stopId?: string) => void,
+  // Stops already on the map. Only new ones animate, so an edit does not replay the whole route.
+  seen = new Set<string>(),
 ) {
   const maps = window.kakao.maps;
   const bounds = new maps.LatLngBounds();
   const overlays: { setMap: (map: null) => void }[] = [];
-  const cleanup = () => overlays.forEach((item) => item.setMap(null));
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  let ended = false;
+  const cleanup = () => {
+    ended = true;
+    timers.forEach(clearTimeout);
+    overlays.forEach((item) => item.setMap(null));
+  };
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let entering = 0;
+  function grow(line: { setPath(path: unknown[]): void }, from: Coordinate, to: Coordinate, delay: number) {
+    timers.push(
+      setTimeout(() => {
+        const began = performance.now();
+        const step = (now: number) => {
+          if (ended) return;
+          const t = Math.min(1, Math.max(0, (now - began) / 260));
+          line.setPath([
+            from,
+            new maps.LatLng(
+              from.getLat() + (to.getLat() - from.getLat()) * t,
+              from.getLng() + (to.getLng() - from.getLng()) * t,
+            ),
+          ]);
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, delay),
+    );
+  }
   type Coordinate = { getLat(): number; getLng(): number };
   let first: Coordinate | undefined;
   let previous: Coordinate | null = null;
@@ -78,21 +109,32 @@ export function drawRoute(
       bounds.extend(here);
       const color = dayColor(plan, stop.day);
       const active = stop.day === day;
-      if (previous)
-        overlays.push(
-          new maps.Polyline({
-            map,
-            path: [previous, here],
-            strokeWeight: 4,
-            strokeColor: color,
-            strokeOpacity: active ? 0.9 : 0.45,
-            strokeStyle: 'shortdash',
-          }),
-        );
+      const key = stop.day + ':' + stop.id;
+      const fresh = !still && !seen.has(key);
+      seen.add(key);
+      const delay = fresh ? entering++ * 140 : 0;
+      if (previous) {
+        const line = new maps.Polyline({
+          map,
+          path: [previous, fresh ? previous : here],
+          strokeWeight: 4,
+          strokeColor: color,
+          strokeOpacity: active ? 0.9 : 0.45,
+          strokeStyle: 'shortdash',
+        });
+        overlays.push(line);
+        if (fresh) grow(line, previous, here, delay);
+      }
       previous = here;
       const pin = document.createElement('button');
       pin.type = 'button';
       pin.className = pinClass;
+      pin.dataset.stop = stop.id;
+      if (fresh) {
+        pin.dataset.enter = '';
+        pin.style.animationDelay = delay + 'ms';
+      }
+      pin.style.setProperty('--pin', color);
       pin.style.backgroundColor = color;
       pin.style.opacity = active ? '1' : '0.65';
       pin.textContent = String(index);
@@ -101,9 +143,11 @@ export function drawRoute(
       label.textContent = stop.name;
       pin.append(label);
       pin.onclick = () => {
-        map.setCenter(here);
+        map.panTo(here);
         select(stop);
       };
+      pin.onmouseenter = () => hover?.(stop.id);
+      pin.onmouseleave = () => hover?.();
       overlays.push(
         new maps.CustomOverlay({
           map,
