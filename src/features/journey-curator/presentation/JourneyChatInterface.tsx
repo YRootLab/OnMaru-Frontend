@@ -1777,7 +1777,23 @@ function ClarificationBlock({
   );
 }
 
+const FailureNotice = styled.div`
+  max-width: min(100%, 580px);
+  padding: 4px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  & > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { min-height: 40px; }
+  button:first-child { background: #ff8b40; border-color: transparent; color: #241d18; }
+  button:first-child:hover { background: #ff9f61; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  details { margin-top: 10px; font-size: 12px; opacity: .8; }
+  summary { cursor: pointer; width: fit-content; }
+`;
+
 function AssistantResponse({
+  recovery,
   turn,
   onAnswerClarification,
   onQuickSend,
@@ -1788,6 +1804,7 @@ function AssistantResponse({
 }: {
   explorationId?: string | null;
   turn: ExplorationTurn;
+  recovery?: { retry: () => void; edit: () => void; blocked: boolean };
   onAnswerClarification?: (label: string, answer: ClarificationAnswer) => void;
   onQuickSend?: (query: string) => void;
   onEditNeedState?: (label: string) => void;
@@ -1806,11 +1823,20 @@ function AssistantResponse({
     return <Bubble>{getCancelledCopy()}</Bubble>;
   if (response.status === "FAILED") {
     const requestId = response.error?.requestId;
+    const reason = response.error?.code || response.degradedReason;
     return (
-      <Bubble>
-        {getErrorCopy(response.error?.code)}
-        {requestId ? ` 요청 번호: ${requestId}` : ""}
-      </Bubble>
+      <FailureNotice>
+        <p role="status">{getErrorCopy(reason)}</p>
+        {recovery && (
+          <div>
+            <QuickChipButton type="button" disabled={recovery.blocked} onClick={recovery.retry}>
+              다시 시도
+            </QuickChipButton>
+            <QuickChipButton type="button" onClick={recovery.edit}>질문 수정</QuickChipButton>
+          </div>
+        )}
+        {requestId && <details><summary>문의용 요청 번호</summary><code>{requestId}</code></details>}
+      </FailureNotice>
     );
   }
   if (response.outcome === "NO_RESULTS") {
@@ -2135,7 +2161,10 @@ export default function JourneyChatInterface({
       window.location.assign(buildBackendKakaoLoginUrl(path));
       return;
     }
-    const query = draft.trim();
+    await sendQuestion(draft.trim());
+  };
+
+  const sendQuestion = async (query: string, retry = false) => {
     if (
       !query ||
       waiting ||
@@ -2145,7 +2174,7 @@ export default function JourneyChatInterface({
     )
       return;
     sendingRef.current = true;
-    setDraft("");
+    if (!retry) setDraft("");
     try {
       if ((await onSend(query)) === false) setDraft(current => current || query);
     } finally {
@@ -2343,9 +2372,14 @@ export default function JourneyChatInterface({
                   <Bubble $user>{turn.query}</Bubble>
                 </MessageGroup>
                 <MessageGroup data-message-role="assistant">
-                  {freshTurnId === turn.turnId && progress && <JourneyProgressTimeline progress={progress} />}
+                  {turn.response.status !== "FAILED" && freshTurnId === turn.turnId && progress && <JourneyProgressTimeline progress={progress} />}
                   <AssistantResponse
                     turn={turn}
+                    recovery={turn === lastTurnForFresh && !needsLogin && !waiting && !loading ? {
+                      retry: () => void sendQuestion(turn.query.trim(), true),
+                      edit: () => handleChipClick(turn.query),
+                      blocked: credits?.remainingDailyCredits === 0 || credits?.remainingMonthlyCredits === 0,
+                    } : undefined}
                     onAnswerClarification={(label, answer) =>
                       void onSend(label, answer)
                     }

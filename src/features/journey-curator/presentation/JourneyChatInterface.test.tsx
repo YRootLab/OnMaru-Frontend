@@ -665,7 +665,8 @@ describe("JourneyChatInterface", () => {
           error: { code: "X", requestId: "r" },
         }),
       ]);
-      expect(failed).toContain("잠시 연결이 불안정해요");
+      expect(failed).toContain("여행지 추천을 마치지 못했어요");
+      expect(failed).toContain("문의용 요청 번호");
       expect(failed).not.toContain("지역이나 검색어를 넓혀 보세요.");
       const cancelled = renderTurns([
         baseTurn({ status: "CANCELLED", degradedReason: "NO_CANDIDATES" }),
@@ -803,7 +804,7 @@ describe("JourneyChatInterface", () => {
     expect(markup).not.toContain("잔여 장소");
     expect(markup).not.toContain('aria-label="추천 장소"');
     expect(markup).toContain("조건을 넓히거나 바꿔 보세요.");
-    expect(markup).not.toContain("잠시 연결이 불안정해요");
+    expect(markup).not.toContain("여행지 추천을 마치지 못했어요");
   });
 
   it("keeps suggested quick chips aligned with backend AI supported scope without blocked keywords", () => {
