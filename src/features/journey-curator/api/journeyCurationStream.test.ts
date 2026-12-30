@@ -76,3 +76,22 @@ describe('curation busy flag', () => {
     unsubscribe();
   });
 });
+
+it('reopens partial streams and caches only all five ranked places', () => {
+  const updates: CurationStreamUpdate[] = [];
+  const factory = vi.fn(() => new FakeSource());
+  const open = () => streamJourneyCuration('partial', 'five', null, u => updates.push(u),
+    factory as unknown as () => EventSource);
+  open();
+  const first = factory.mock.results[0].value;
+  for (const n of [5, 2, 3]) first.fire('place', place(String(n), n));
+  first.fire('done', {status:'PARTIAL', expectedPlaces:5, failedRanks:[1,4], retryableRanks:[1,4]});
+  expect(updates.at(-1)?.curation.failedRanks).toEqual([1,4]);
+  open();
+  const second = factory.mock.results[1].value;
+  for (const n of [4, 1, 2, 3, 5]) second.fire('place', place(String(n), n));
+  second.fire('done', {status:'COMPLETE', expectedPlaces:5, failedRanks:[]});
+  open();
+  expect(factory).toHaveBeenCalledTimes(2);
+  expect(updates.at(-1)?.curation.places.map(p => p.rank)).toEqual([1,2,3,4,5]);
+});
