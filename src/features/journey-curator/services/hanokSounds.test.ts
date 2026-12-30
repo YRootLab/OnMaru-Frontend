@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiRequest } from '@/shared/api';
 import { homeRepository } from '../api/homeApi';
-import { loadHanokSounds, selectHanokSounds } from './hanokSounds';
+import { loadHanokSounds, selectHanokSounds, soundEpisodeTitle } from './hanokSounds';
 
 vi.mock('@/shared/api', () => ({ apiRequest: vi.fn() }));
 afterEach(() => { vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 describe('홈 한옥 해설', () => {
+  it('번역된 묶음 제목보다 실제 해설 제목을 표시한다', () => {
+    expect(soundEpisodeTitle({storyId:'1',title:'Songjeong Village',audioTitle:'Hamra Hanok Village'})).toBe('Hamra Hanok Village');
+  });
   it('영어로 번역된 한옥 해설도 유지한다', () => {
     const item = { storyId: 'en1', title: 'Hamra Hanok Village' };
     expect(selectHanokSounds([item])).toEqual([item]);
