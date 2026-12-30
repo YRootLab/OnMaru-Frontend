@@ -376,7 +376,8 @@ export const fixtureConversationRepository: ConversationRepository = {
 // production에서는 반드시 실제 백엔드 repository만 사용한다.
 const useLocalHttp = process.env.NODE_ENV === 'development' && typeof window !== 'undefined'
   && window.location.origin === process.env.NEXT_PUBLIC_JOURNEY_MOCK_ORIGIN;
-const USE_LOCAL_FIXTURE = process.env.NODE_ENV !== 'production' && !useLocalHttp;
+const USE_LOCAL_FIXTURE = process.env.NODE_ENV !== 'production' && !useLocalHttp
+  && process.env.NEXT_PUBLIC_JOURNEY_REAL_API !== 'true';
 export const conversationHttpRepository = USE_MOCK || USE_LOCAL_FIXTURE
   ? fixtureConversationRepository
   : createConversationHttpRepository();

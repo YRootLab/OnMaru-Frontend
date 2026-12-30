@@ -32,6 +32,9 @@ export type JourneyCuration = {
   generated: boolean;
 };
 
+const shouldUseJourneyFixture = (id: string) => process.env.NODE_ENV !== 'production'
+  && process.env.NEXT_PUBLIC_JOURNEY_REAL_API !== 'true' && id.startsWith('exp-');
+
 const cache = new Map<string, Promise<JourneyCuration | null>>();
 
 /** 검증된 추천 결과에 대한 큐레이션 서술. 실패해도 결과 화면은 그대로 보인다(null). */
@@ -40,7 +43,7 @@ export function fetchJourneyCuration(explorationId: string, runId: string, query
   const existing = cache.get(key);
   if (existing) return existing;
   const params = query ? `?query=${encodeURIComponent(query.slice(0, 400))}` : '';
-  if (process.env.NODE_ENV !== 'production' && explorationId.startsWith('exp-')) {
+  if (shouldUseJourneyFixture(explorationId)) {
     const promise = Promise.resolve<JourneyCuration>({
       generated: true,
       intro: '장소의 이름만 나열하지 않고, 왜 이 여정에 어울리는지와 현장에서 무엇을 느낄 수 있는지를 함께 엮었어요.',
@@ -87,7 +90,7 @@ export function streamJourneyCuration(
     onUpdate({ curation: done, done: true });
     return () => {};
   }
-  if ((process.env.NODE_ENV !== 'production' && explorationId.startsWith('exp-')) || (!createEventSource && typeof EventSource === 'undefined')) {
+  if ((shouldUseJourneyFixture(explorationId)) || (!createEventSource && typeof EventSource === 'undefined')) {
     let alive = true;
     void fetchJourneyCuration(explorationId, runId, query).then((value) => {
       if (alive) onUpdate({ curation: value ?? emptyCuration(), done: true });

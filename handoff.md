@@ -161,3 +161,5 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - 별도 터미널에서 node scripts/journey-local.cjs 실행 후 http://localhost:3613/ko/journey?exploration=fixture-exploration 열기. 실제 계정 없이 사용하고 개인 정보를 입력하지 않는다. 같은 로컬 서버의 메모리 기록을 공유하며 프로세스 종료 시 사라진다. 역순 키워드는 02부터 전송. 장소는 서촌 3곳으로 고정.
 - 빈 테스트 상태로 다시 실행하려면 인터셉터를 재시작한다. JOURNEY_LOCAL=1 node_modules/.bin/playwright test -c local612.config.ts intercept.local --workers=1
 - 2건 통과. 여정 173건 통과. 새 대화 선택을 URL 동기화가 취소하던 문제 수정.
+
+- #612 로컬 여정 검증. NEXT_PUBLIC_JOURNEY_REAL_API=true로 대화와 큐레이션 실 API 사용. 입력창 그림자 축소. Vitest 173건 통과. 운영 프록시 게스트 목록 200, 회원 401, 생성 403 CSRF_INVALID. 회원 로그인 및 실제 추천 본문 확인 필요.
