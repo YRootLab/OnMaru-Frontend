@@ -44,7 +44,12 @@
     "openSource": "Open Source Licenses",
     "copyright": "© OnMaru. All rights reserved.",
     "watermark": "Breathing life into hanok",
-    "mascotAlt": "Oni the mascot holding something precious"
+    "mascotAlt": "Oni the mascot holding something precious",
+    "explore": "Explore",
+    "myTrips": "My trips",
+    "planner": "Trip Planner",
+    "stamps": "Stamp Book",
+    "activity": "Trips & Activity"
   },
   "common": {
     "retry": "Try again",

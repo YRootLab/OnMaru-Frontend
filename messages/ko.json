@@ -44,7 +44,12 @@
     "openSource": "오픈소스 라이선스",
     "copyright": "© OnMaru. All rights reserved.",
     "watermark": "한옥의 숨결과 소리를 잇다",
-    "mascotAlt": "소중한 것을 품에 안은 마스코트 온이"
+    "mascotAlt": "소중한 것을 품에 안은 마스코트 온이",
+    "explore": "둘러보기",
+    "myTrips": "내 여행",
+    "planner": "여행 플래너",
+    "stamps": "수결첩",
+    "activity": "여행과 활동"
   },
   "common": {
     "retry": "다시 시도",
