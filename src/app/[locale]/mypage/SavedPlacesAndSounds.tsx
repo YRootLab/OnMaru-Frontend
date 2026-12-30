@@ -2,7 +2,7 @@ import { Link } from '@/i18n/navigation';
 import { Music01Icon, MapPinIcon, HeartIcon, Bookmark01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import type { OnmaruTheme } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { SectionTitle, SurfaceCard, CardListRow, RecordGrid } from './MyPage.styles';
+import { CardListRow, RecordGrid } from './MyPage.styles';
 import { EmptyState } from './EmptyState';
 
 interface Sound {
@@ -25,19 +25,13 @@ export function SavedSounds({
   const c = theme.colors;
   return (
     <div>
-      <SectionTitle $color={c.text.primary}>
-        <HugeiconsIcon icon={Music01Icon} size={18} color={c.action.primary} />
-        마음에 담은 소리 {savedSounds.length > 0 && `(${savedSounds.length})`}
-      </SectionTitle>
       {savedSounds.length === 0 ? (
-        <SurfaceCard $bg={c.bg.surface}>
-          <EmptyState
-            text="해설 옆 하트를 누르면 여기서 다시 들을 수 있어요."
-            linkHref="/sorimaru"
-            linkText="소리마루 둘러보기"
-            theme={theme}
-          />
-        </SurfaceCard>
+        <EmptyState
+          text="해설 옆 하트를 누르면 여기서 다시 들을 수 있어요."
+          linkHref="/sorimaru"
+          linkText="소리마루 둘러보기"
+          theme={theme}
+        />
       ) : (
         <RecordGrid>
           {savedSounds.map((sound) => (
@@ -145,19 +139,13 @@ export function SavedPlaces({
   const c = theme.colors;
   return (
     <div>
-      <SectionTitle $color={c.text.primary}>
-        <HugeiconsIcon icon={Bookmark01Icon} size={18} color={c.action.primary} />
-        북마크한 장소 {bookmarks.length > 0 && `(${bookmarks.length})`}
-      </SectionTitle>
       {bookmarks.length === 0 ? (
-        <SurfaceCard $bg={c.bg.surface}>
-          <EmptyState
-            text="다시 가고 싶은 장소에서 저장을 눌러 보세요."
-            linkHref="/map"
-            linkText="지도에서 장소 둘러보기"
-            theme={theme}
-          />
-        </SurfaceCard>
+        <EmptyState
+          text="다시 가고 싶은 장소에서 저장을 눌러 보세요."
+          linkHref="/map"
+          linkText="지도에서 장소 둘러보기"
+          theme={theme}
+        />
       ) : (
         <RecordGrid>
           {bookmarks.map((place) => (

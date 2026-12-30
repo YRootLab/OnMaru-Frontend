@@ -2,7 +2,7 @@ import { Comment01Icon, FlameIcon, HeartIcon } from '@hugeicons/core-free-icons'
 import type { Warmth } from '@/features/map/types';
 import type { OnmaruTheme } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { SectionTitle, SurfaceCard, CardListRow, RecordGrid } from './MyPage.styles';
+import { SectionTitle, CardListRow, RecordGrid } from './MyPage.styles';
 import { EmptyState } from './EmptyState';
 
 interface CommunityProps {
@@ -30,14 +30,7 @@ export function CommunityActivity({
           {journeyThreads.length > 0 && `(${journeyThreads.length})`}
         </SectionTitle>
         {journeyThreads.length === 0 ? (
-          <SurfaceCard $bg={c.bg.surface}>
-            <EmptyState
-              text="아직 생성한 질문 기록이 없어요."
-              linkHref="/"
-              linkText="홈에서 여정 만들기"
-              theme={theme}
-            />
-          </SurfaceCard>
+          <EmptyState text="아직 생성한 질문 기록이 없어요." linkHref="/" linkText="홈에서 여정 만들기" theme={theme} />
         ) : (
           <RecordGrid>
             {journeyThreads.map((thread) => (
@@ -104,14 +97,12 @@ export function CommunityActivity({
           내가 남긴 방문후기 & 온기
         </SectionTitle>
         {myVisitReviews.length === 0 && myWarmths.length === 0 ? (
-          <SurfaceCard $bg={c.bg.surface}>
-            <EmptyState
-              text="아직 남긴 방문후기나 온기가 없어요."
-              linkHref="/map"
-              linkText="지도에서 후기 남기기"
-              theme={theme}
-            />
-          </SurfaceCard>
+          <EmptyState
+            text="아직 남긴 방문후기나 온기가 없어요."
+            linkHref="/map"
+            linkText="지도에서 후기 남기기"
+            theme={theme}
+          />
         ) : (
           <RecordGrid>
             {myVisitReviews.map((review) => (

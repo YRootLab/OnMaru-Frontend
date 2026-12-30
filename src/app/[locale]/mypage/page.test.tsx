@@ -118,7 +118,7 @@ describe('MyPage 닉네임 수정 및 검증 연동 (OnMaru-backend#640)', () =>
     fireEvent.change(input, { target: { value: '여행길' } });
     fireEvent.click(screen.getByText('북마크', { selector: 'button' }));
     expect(screen.queryByText('마음에 담은 소리')).toBeNull();
-    expect(await screen.findByText('북마크한 장소')).toBeTruthy();
+    expect(await screen.findByText('다시 가고 싶은 장소에서 저장을 눌러 보세요.')).toBeTruthy();
     expect(screen.getByDisplayValue('여행길')).toBe(input);
     fireEvent.click(screen.getByText('전체', { selector: 'button' }));
     expect(await screen.findByText('다음 여행에 꺼내 볼 장소와 소리')).toBeTruthy();
