@@ -3,6 +3,7 @@ import type { Page } from '@/features/planner/application/planner';
 import { label, minutes, time, visits, type Plan } from '../domain/plan';
 import { Icon, Photo } from './Parts';
 import { AccountReview } from './Review';
+import { WalkLeg } from './WalkLeg';
 import s from './Planner.module.css';
 
 interface ScheduleProps {
@@ -64,6 +65,7 @@ export function AccountSchedule({
         {notice}
         {items.map((stop, i) => {
           const visit = current.stops[i];
+          const next = current.stops[i + 1];
           const leg = current.legs?.find((l) => l.fromStopId === stop.id);
           return (
             <div key={stop.id} className={s.stop}>
@@ -94,10 +96,24 @@ export function AccountSchedule({
                   <Icon name="right" />
                 </button>
               </div>
-              {leg?.travelMin != null && (
+              {leg?.travelMin != null ? (
                 <div className={s.leg}>
                   {stop.mode} {minutes(leg.travelMin)}
                 </div>
+              ) : (
+                next && (
+                  <div className={s.leg}>
+                    <WalkLeg
+                      from={stop}
+                      to={items[i + 1]}
+                      spare={
+                        visit.departureMin == null || next.arrivalMin == null
+                          ? null
+                          : next.arrivalMin - visit.departureMin
+                      }
+                    />
+                  </div>
+                )
               )}
             </div>
           );
