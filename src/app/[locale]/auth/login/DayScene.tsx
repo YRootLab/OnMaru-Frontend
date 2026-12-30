@@ -10,7 +10,7 @@ const moments = [
     title: '오늘은 어느 골목으로 갈까요?',
     copy: '원하는 분위기를 말하면 온이가 어울리는 한옥과 산책길을 찾아줘요.',
     image: '/images/stamps/cover.png',
-    alt: '산책길',
+    caption: '산책길',
   },
   {
     time: '14:00',
@@ -18,7 +18,7 @@ const moments = [
     title: '처마 아래 잠시 귀 기울여요',
     copy: '마루에 앉아 눈앞의 한옥에 얽힌 이야기를 오디오 해설로 들어보세요.',
     image: '/images/about/5-maru.jpg',
-    alt: '풍경 소리 체험',
+    caption: '풍경 소리 체험',
   },
   {
     time: '20:00',
@@ -26,7 +26,7 @@ const moments = [
     title: '오늘 걸은 길을 한 장의 그림으로',
     copy: '여행 플래너에 저장한 일정으로 나만의 AI 그림일기를 만들어 보세요.',
     image: '/images/stamps/night-hanok-hero.png',
-    alt: '그림일기',
+    caption: '그림일기',
   },
 ];
 
@@ -56,7 +56,7 @@ export default function DayScene() {
             <img
               key={m.time}
               src={m.image}
-              alt={m.alt}
+              alt=""
               aria-hidden={index !== i}
               fetchPriority={i === 0 ? 'high' : 'low'}
             />
@@ -71,11 +71,7 @@ export default function DayScene() {
               if (index === 2) select(starts[2] + ((page + 1) % diaryCount));
             }}
           />
-          <div className={s.caption}>
-            <span>
-              {scene.time}　{scene.alt}
-            </span>
-          </div>
+          <div className={s.caption}>{scene.caption}</div>
         </div>
       </div>
       <div className={s.line} role="group" aria-label="온마루에서 보내는 하루">

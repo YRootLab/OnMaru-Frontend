@@ -53,10 +53,8 @@
 .caption {
   position: absolute;
   inset: auto 0 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 55px 0 14px 6%;
+  pointer-events: none;
+  padding: 55px 4% 16px;
   font-size: 14px;
   font-weight: 600;
   color: white;
@@ -285,8 +283,7 @@
   }
   .caption {
     font-size: 12px;
-    gap: 5px;
-    padding: 40px 0 8px 4%;
+    padding: 40px 5% 14px;
   }
   .line {
     margin-top: 24px;
@@ -296,9 +293,6 @@
   }
 }
 @media (max-width: 360px) {
-  .caption {
-    font-size: 11px;
-  }
   .story h2 {
     font-size: 16px;
   }
@@ -308,12 +302,6 @@
   .story {
     min-height: 72px;
   }
-}
-.caption {
-  pointer-events: none;
-  font-size: clamp(11px, 1vw, 14px);
-  gap: 6px;
-  padding-left: 4%;
 }
 .tryIt {
   position: absolute;
@@ -466,11 +454,6 @@
   .paper {
     top: 18%;
     bottom: 24%;
-  }
-}
-@media (max-width: 390px) {
-  .caption {
-    padding-left: 2%;
   }
 }
 
