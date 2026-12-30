@@ -506,29 +506,14 @@ const PlaceName = styled.h3`
 `;
 
 const Meta = styled.p`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  align-items: center;
-  margin: 6px 0 0;
-  color: #383532;
+  margin: 0;
   font-size: 15px;
-  font-weight: 600;
-
-  .chip {
-    padding: 2px 9px;
-    border-radius: 999px;
-    border: 1px solid rgba(31, 29, 26, 0.14);
-    color: #3a3833;
-  }
-
-  [data-theme="dark"] & {
-    color: rgba(240, 236, 228, 0.7);
-    .chip {
-      color: inherit;
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-  }
+  line-height: 1.6;
+  color: #55555a;
+  word-break: keep-all;
+  strong { font-weight: 650; color: #242424; }
+  strong + span::before { content: "·"; margin: 0 8px; color: #ff5500; }
+  [data-theme="dark"] & { color: #ddd; strong { color: #fff; } }
 `;
 
 const Address = styled.p`
@@ -562,17 +547,42 @@ const Why = styled.p`
   }
 `;
 
-const More = styled.p<{ $open: boolean }>`
-  margin: 0;
-  color: #55555a;
-  font-size: 15px;
-  line-height: 1.7;
+const Description = styled.p`
+  margin: 12px 0 0;
+  color: #383838;
+  font-size: 16px;
+  line-height: 1.8;
   word-break: keep-all;
-  ${({ $open }) => ($open ? "" : "display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;")}
+  overflow-wrap: anywhere;
+  max-width: 72ch;
+  [data-theme="dark"] & { color: #eee; }
+`;
 
-  [data-theme='dark'] & {
-    color: rgba(240, 236, 228, 0.66);
+const PlaceDetails = styled.details`
+  margin-top: 6px;
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: #353535;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    list-style: none;
   }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  &[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  p { margin-top: 0; }
+  [data-theme="dark"] & summary { color: #eee; }
 `;
 
 const Actions = styled.div`
@@ -608,17 +618,6 @@ const Actions = styled.div`
     border-color: rgba(255, 85, 0, 0.5);
     color: #bc4000;
   }
-  .linklike {
-    padding: 0;
-    border: 0;
-    color: #55555a;
-    font-size: 14px;
-    text-decoration: underline;
-  }
-  .linklike:hover {
-    background: none;
-  }
-
   [data-theme="dark"] & {
     a,
     button {
@@ -911,7 +910,6 @@ function PlaceChapter({
   stampEligible?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const [open, setOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const isBookmarked = useBookmarkStore((s) => s.isBookmarked(place.ref.id));
   const toggleBookmark = useBookmarkStore((s) => s.toggleBookmark);
@@ -925,8 +923,6 @@ function PlaceChapter({
     curated?.whyForYou || reason,
     place.summary,
   );
-
-  const hasEditorialStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.whyForYou);
 
   const hasDeepStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.narrative);
   const hasGuide = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length);
@@ -981,16 +977,21 @@ function PlaceChapter({
       ) : null}
       <Body data-text-only={hasImage ? undefined : true} data-chapter-body variants={reduce ? undefined : bodyVariants}>
         <motion.div variants={reduce ? undefined : lineVariants}>
-          <Meta>
-
-            {category && <span className="chip">{category}</span>}
-            {location && <span>{location}</span>}
-            {[category, ...(location ? location.split(" · ") : [])]
-              .filter((tag): tag is string => Boolean(tag))
-              .map((tag) => <span key={tag}>#{tag.replace(/\s+/g, "")}</span>)}
-
-          </Meta>
+          {(category || location) && (
+            <Meta>
+              {category && <strong>{category}</strong>}
+              {location && <span>{location.replace(" · ", " ")}</span>}
+            </Meta>
+          )}
           {place.address && <Address>{place.address}</Address>}
+          {extra && (extra.length <= 90 ? (
+            <Description>{extra}</Description>
+          ) : (
+            <PlaceDetails>
+              <summary>장소 소개</summary>
+              <Description>{extra}</Description>
+            </PlaceDetails>
+          ))}
         </motion.div>
         {(curated?.tasteTitle || curated?.whyForYou || reason || curated?.highlight || curated?.bestFor) && (
           <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
@@ -1032,7 +1033,6 @@ function PlaceChapter({
             )}
           </Recommendation>
         )}
-        {extra && (!hasEditorialStory || open) && <More $open={open}>{extra}</More>}
         <div>
           <Actions>
             {stampEligible && <EligibleStampCheckInLink placeId={place.ref.id} />}
@@ -1071,20 +1071,6 @@ function PlaceChapter({
               />
               {isBookmarked ? "저장됨" : "저장"}
             </button>
-            {extra && (hasEditorialStory || extra.length > 90) && (
-              <button
-                type="button"
-                className="linklike"
-                aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
-              >
-                {open
-                  ? "접기"
-                  : hasEditorialStory
-                    ? "원문 소개 보기"
-                    : "더 읽기"}
-              </button>
-            )}
           </Actions>
         </div>
       </Body>
