@@ -7,6 +7,7 @@ import styled from '@emotion/styled';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
+import type { OnmaruTheme } from '@/design-system/tokens';
 import { OniAvatar } from '@/features/profile/OniAvatar';
 import {
   CHARACTER_IDS,
@@ -24,6 +25,7 @@ import {
   rememberLegacyOnboarding,
   sanitizeInternalNextPath,
 } from '@/features/auth/public/session';
+import { OniWelcomeStep } from './OniWelcomeStep';
 
 const PageWrapper = styled.div`
   display: flex;
@@ -52,9 +54,10 @@ const Heading = styled.h1`
 
 const Sub = styled.p`
   font-size: 14px;
+  line-height: 1.5;
   color: var(--color-text-secondary, #888);
   text-align: center;
-  margin: -20px 0 0;
+  margin: 0;
 `;
 
 const Section = styled.div`
@@ -89,8 +92,8 @@ const CharCell = styled.button<{ selected: boolean }>`
   gap: 5px;
   padding: 8px 4px;
   border-radius: 12px;
-  border: 2px solid ${({ selected }) => (selected ? 'var(--color-primary, #C84B00)' : 'transparent')};
-  background: ${({ selected }) => (selected ? 'rgba(200, 75, 0, 0.06)' : 'transparent')};
+  border: 2px solid ${({ selected, theme }) => (selected ? (theme as OnmaruTheme).colors.action.primary : 'transparent')};
+  background: ${({ selected, theme }) => (selected ? (theme as OnmaruTheme).colors.action.primaryBg : 'transparent')};
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
   &:hover {
@@ -116,7 +119,7 @@ const BgCell = styled.button<{ color: string; selected: boolean }>`
   height: 36px;
   border-radius: 8px;
   background: ${({ color }) => color};
-  border: 2px solid ${({ selected }) => (selected ? 'var(--color-primary, #C84B00)' : 'transparent')};
+  border: 2px solid ${({ selected, theme }) => (selected ? (theme as OnmaruTheme).colors.action.primary : 'transparent')};
   cursor: pointer;
   transition: border-color 0.15s;
   &:hover {
@@ -138,10 +141,10 @@ const NicknameInput = styled.input`
   box-sizing: border-box;
   transition: border-color 0.15s;
   &:focus {
-    border-color: var(--color-primary, #C84B00);
+    border-color: ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
   }
   &:focus-visible {
-    outline: 2px solid var(--color-primary, #C84B00);
+    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
     outline-offset: 2px;
   }
 `;
@@ -157,17 +160,18 @@ const StartButton = styled.button<{ disabled: boolean }>`
   height: 52px;
   border-radius: 12px;
   border: none;
-  background: ${({ disabled }) => (disabled ? '#ccc' : '#C84B00')};
+  background: ${({ disabled, theme }) => (disabled ? '#ccc' : (theme as OnmaruTheme).colors.action.primary)};
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
   transition: background 0.18s, transform 0.12s;
   &:hover:not(:disabled) {
-    background: #a83c00;
+    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryHover};
     transform: translateY(-1px);
   }
   &:active:not(:disabled) {
+    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryPressed};
     transform: scale(0.98);
   }
 `;
@@ -184,6 +188,7 @@ function OnboardingPageContent() {
   const [bgId, setBgId] = useState<BackgroundId>('BACKGROUND_01');
   const [nickname, setNickname] = useState('');
   const [saving, setSaving] = useState(false);
+  const [step, setStep] = useState<'profile' | 'welcome'>('profile');
   const savingRef = useRef(false);
   const initialized = useRef(false);
 
@@ -227,8 +232,7 @@ function OnboardingPageContent() {
         return;
       }
       rememberLegacyOnboarding(updated, { setItem: (key, value) => localStorage.setItem(key, value) });
-      toast.success('프로필이 설정됐어요! 온마루를 즐겨보세요 ✨');
-      router.replace(nextUrl);
+      setStep('welcome');
     } catch {
       toast.error('저장에 실패했어요. 다시 시도해주세요.');
     } finally {
@@ -240,6 +244,19 @@ function OnboardingPageContent() {
   if (isLoading || !user) return null;
 
   const c = theme.colors;
+
+  if (step === 'welcome') {
+    return (
+      <PageWrapper>
+        <OniWelcomeStep
+          nickname={nickname.trim()}
+          characterId={charId}
+          backgroundId={bgId}
+          onFinish={() => router.replace(nextUrl)}
+        />
+      </PageWrapper>
+    );
+  }
 
   return (
     <PageWrapper>
