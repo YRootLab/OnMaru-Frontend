@@ -1,0 +1,23 @@
+.wrap { min-height: 78svh; display:grid; place-items:center; padding:100px 24px 56px; color:#24211f; }
+.content {width:min(100%,380px); min-width:0}
+.content small {font-weight:700; letter-spacing:.15em; color:#a43e0e}
+.content h1 {font-size:32px; font-weight:700; margin:10px 0 30px; letter-spacing:-.05em}
+.content label {display:block; margin-top:20px; font-size:14px; font-weight:600}
+.content input,.content button {width:100%; min-height:50px; border-radius:12px; padding:12px 15px; font-size:16px}
+.content input {display:block; background:transparent; color:inherit; border:1px solid #918a84; margin-top:8px}
+.content button {margin-top:24px; background:#ad400a; color:white; font-weight:700; cursor:pointer}
+.content button:disabled {opacity:.65;cursor:wait}
+.content :focus-visible {outline:3px solid #ed823e; outline-offset:3px}
+.content p,.admin {font-size:14px;line-height:1.65;margin:18px 0;display:block}
+.content a {color:inherit; text-decoration:none}
+.content nav a {display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid #90898055}
+.content a:hover {text-decoration:underline}
+.admin {text-align:center}
+:global([data-theme="dark"]) .wrap {color:#f5f3ee}
+:global([data-theme="dark"]) .content small {color:#ff995f}
+
+.content .admin {background:transparent;color:inherit;border:1px solid #90898066;margin-top:12px}
+.content h2 {font-size:18px;font-weight:700;margin:30px 0 10px}
+.row {display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:14px}
+.row span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row button {margin:0;background:transparent;color:inherit;text-decoration:underline;width:auto;flex:none;font-size:14px}

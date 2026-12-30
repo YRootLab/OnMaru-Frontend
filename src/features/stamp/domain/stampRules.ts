@@ -52,7 +52,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   GEOLOCATION_UNSUPPORTED: '이 브라우저는 위치 확인을 지원하지 않아요.',
   GEOLOCATION_PERMISSION_DENIED: '브라우저와 OS 설정에서 위치 권한을 허용해 주세요.',
   GEOLOCATION_POSITION_UNAVAILABLE: '기기의 위치 서비스를 켠 뒤 다시 시도해 주세요.',
-  GEOLOCATION_TIMEOUT: '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.',
+  GEOLOCATION_TIMEOUT: '현재 위치를 확인하지 못했어요. 기기의 위치 서비스를 켜고 창가나 야외에서 다시 시도해 주세요.',
 };
 
 export function toStampRarity(value: ApiStampRarity): StampRarity {

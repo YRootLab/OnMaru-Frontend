@@ -8,7 +8,21 @@ import { defaultMemberRepository } from '@/features/auth/api/memberApi';
 import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
 import { toast } from 'sonner';
 
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/navigation')>();
+  return {
+    ...actual,
+    useRouter: () => ({
+      push: vi.fn(),
+      replace: vi.fn(),
+    }),
+  };
+});
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a href={href} {...props}>{children}</a>
+  ),
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),

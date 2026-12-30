@@ -1,5 +1,10 @@
 # changelog.md
 
+## 여행 플래너와 수결첩
+
+여행이 없는 계정에서 첫 여행을 만들 수 있다. 일정 편집, 지도, 동행 초대와 변경 복구, 주간 검토, 저장과 일기를 연결했다. 수결첩은 인장 12종을 공통 컴포넌트로 표시하고 인증 가능 장소와 방문 선물을 안내한다.
+
+
 ## FE-1008 planner collaboration
 
 - Coalesce duplicate revision notices during an in-flight refresh and preserve the confirmed schedule until a current snapshot arrives.

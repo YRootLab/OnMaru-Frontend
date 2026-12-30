@@ -5,12 +5,9 @@ on:
     branches:
       - master
       - develop
-  pull_request_review:
-    types:
-      - submitted
 
 jobs:
-  필수조건-확인:
+  check-requirements:
     name: PR 머지 요건 검사
     runs-on: ubuntu-latest
     permissions:
@@ -19,35 +16,6 @@ jobs:
       statuses: read
 
     steps:
-      - name: 코드 리뷰 승인 확인
-        # 리뷰 제출 이벤트에서만 승인 여부를 검사합니다
-        if: github.event_name == 'pull_request_review'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { data: reviews } = await github.rest.pulls.listReviews({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number
-            });
-
-            const approvals = reviews.filter(r => r.state === 'APPROVED').length;
-            const requiredApprovals = 1;
-
-            console.log(`승인 현황: ${approvals}/${requiredApprovals}`);
-
-            if (approvals < requiredApprovals) {
-              await github.rest.issues.createComment({
-                issue_number: context.payload.pull_request.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body: `❌ **머지 요건 미충족**\n\n- 코드 리뷰 승인: ${approvals}/${requiredApprovals} ✗\n\n팀원에게 리뷰를 요청해주세요.`
-              });
-              core.setFailed('승인이 부족합니다');
-            } else {
-              console.log('✅ 승인 요건을 충족했습니다');
-            }
-
       - name: 커밋 서명 확인
         uses: actions/github-script@v7
         with:

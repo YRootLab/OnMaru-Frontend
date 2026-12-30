@@ -426,7 +426,9 @@ export function MapCollabProvider({ roomId, children }: Props) {
   // ── API: 초대 생성 ────────────────────────────────────────────────────────────
   const createInvite = useCallback(async () => {
     const res = await mapCollabApi.createInvite(roomId);
-    return { shareUrl: res.invite.shareUrl, inviteId: res.invite.id };
+    const inviteId = res.invite.inviteId ?? res.invite.id;
+    if (!inviteId) throw new Error('Missing invitation ID');
+    return { shareUrl: res.invite.shareUrl, inviteId };
   }, [roomId]);
 
   const ctx: CollabContextValue = {

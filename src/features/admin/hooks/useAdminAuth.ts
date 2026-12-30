@@ -107,7 +107,7 @@ export function useAdminAuth() {
   const expireSession = useCallback(() => {
     removeAccessToken();
     setUser(null);
-    router.push('/admin/login');
+    router.push('/dalbit-7c42ab19/manage/login');
   }, [router, setUser]);
 
   const logout = useCallback(async () => {

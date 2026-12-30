@@ -48,3 +48,13 @@ describe('Sorimaru media policy', () => {
     expect(config.matcher).toContain('/api/proxy/:path*');
   });
 });
+
+describe('workspace', () => {
+  it.each(['/dev', '/ko/dev/login', '/admin', '/admin/login'])('retires %s', path => {
+    expect(middleware(new NextRequest('https://www.onmaru.site' + path)).status).toBe(404);
+  });
+  it('excludes workspace from indexing', () => {
+    const response = middleware(new NextRequest('https://www.onmaru.site/dalbit-7c42ab19'));
+    expect(response.headers.get('X-Robots-Tag')).toContain('noindex');
+  });
+});

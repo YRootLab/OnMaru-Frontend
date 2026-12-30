@@ -17,7 +17,8 @@ export function getPageContainerPresentation(pathname: string): PageContainerPre
     pathname.startsWith('/stamps') ||
     pathname.startsWith('/discover') ||
     pathname.startsWith('/journey') ||
-    pathname.startsWith('/admin');
+    pathname === '/planner' ||
+    pathname.startsWith('/dalbit-7c42ab19/manage');
 
   return {
     isFullBleed,

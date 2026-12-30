@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { UserAdd01Icon, CheckmarkCircle01Icon } from '@hugeicons/core-free-icons';
@@ -56,11 +56,17 @@ export function ShareCollabButton() {
       } else {
         const res = await mapCollabApi.createRoom();
         shareUrl = res.invite.shareUrl;
-        if (res.invite.id) revokeInfo = { roomId: res.room.id, inviteId: res.invite.id };
-        router.replace(`/map?room=${res.room.id}`);
+        const inviteId = res.invite.inviteId ?? res.invite.id;
+        if (inviteId) revokeInfo = { roomId: res.room.id, inviteId };
+        const copiedLink = await navigator.clipboard?.writeText(shareUrl).then(() => true, () => false);
+        if (window.confirm((copiedLink ? '초대 링크를 복사했어요.' : '지도를 만들었지만 링크를 복사하지 못했어요.') +
+          '\n실시간 공유 지도로 바로 이동할까요?')) {
+          router.replace('/map?room=' + encodeURIComponent(res.room.id));
+        }
+        if (!copiedLink) return;
       }
 
-      await navigator.clipboard.writeText(shareUrl);
+      if (ctx) await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       toast.success('친구 초대 링크가 복사됐어요!', {
         description: '친구가 이 링크로 들어오면 같은 지도를 함께 볼 수 있어요.',

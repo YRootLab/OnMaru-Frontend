@@ -1,0 +1,28 @@
+.group span {
+  width: clamp(26px, 8vw, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(13px, 3.5vw, 17px);
+  font-weight: 700;
+}
+.group span + span {
+  margin-left: -6px;
+}
+.self {
+  background: #e2f2ed;
+  color: #155e49;
+}
+.blue {
+  background: #e2f3fc;
+  color: #00668a;
+}
+.purple {
+  background: #f2eaff;
+  color: #6a439f;
+}
+.more {
+  background: var(--gray);
+  color: var(--muted);
+}

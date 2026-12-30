@@ -1,0 +1,75 @@
+.frame,
+.canvas {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: #f5f5f4;
+}
+.frame .status {
+  position: absolute;
+  left: 14px;
+  bottom: 28px;
+  max-width: calc(100% - 104px);
+  max-height: 65%;
+  overflow: auto;
+  background: white;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 12px;
+  box-shadow: var(--card);
+  overflow-wrap: anywhere;
+}
+.frame .status button {
+  margin-left: 10px;
+  color: var(--green);
+  font-weight: 700;
+}
+.frame button.pin {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: white;
+  font-weight: 700;
+  box-shadow: var(--lift);
+}
+.pin span {
+  position: absolute;
+  top: 37px;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  background: white;
+  box-shadow: var(--card);
+  border-radius: 10px;
+  padding: 3px 9px;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .frame .status {
+    bottom: 19px;
+    left: 6px;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .pin span {
+    max-width: 84px;
+    font-size: 11px;
+  }
+}
+.peer {
+  display: block;
+  pointer-events: none;
+  padding: 4px 9px;
+  border-radius: 0 12px 12px;
+  background: #284e46;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
