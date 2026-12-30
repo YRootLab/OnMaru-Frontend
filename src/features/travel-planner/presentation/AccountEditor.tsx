@@ -10,7 +10,7 @@ import {
 import type {
   PlannerActions as Planner,
   Trip,
-  Place,
+  NewVisit,
   Page,
   Day,
 } from '@/features/planner/application/planner';
@@ -110,7 +110,7 @@ export function LinkedTrip({ api, planId, loginHref, exit }: EditorProps & { pla
     </section>
   );
 }
-type Selected = { dayId: string; visit: Place | Day['stops'][number] };
+type Selected = { dayId: string; visit: NewVisit | Day['stops'][number] };
 export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { trip: Trip }) {
   const sync = useSchedule(api, trip);
   const { page, ready, error } = sync;
@@ -125,6 +125,11 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
   const day = Math.min(selected, (plan?.days ?? 1) - 1);
   const current = page?.days[day];
   const items = plan ? visits(plan, day) : [];
+  function choosePlace(visit: NewVisit) {
+    if (!ready || !current) return;
+    add(false);
+    edit({ visit, dayId: current.dayId });
+  }
   function pick(stopId: string) {
     const index = page?.days.findIndex((d) => d.stops.some((v) => v.stopId === stopId)) ?? -1;
     const target = page?.days[index];
@@ -201,6 +206,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 ))}
               </div>
               <div className={s.list} data-lenis-prevent key={current.dayId}>
+                {!ready && !error && <ConnectionNotice sync={sync} />}
                 {items.map((stop, i) => {
                   const visit = current.stops[i];
                   const leg = current.legs?.find((l) => l.fromStopId === stop.id);
@@ -235,10 +241,9 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 })}
                 {!items.length && <small>아직 방문 장소가 없어요.</small>}
                 <button className={s.add} onClick={() => add(true)}>
-                  ＋ 장소 추가
+                  {ready ? '＋ 장소 추가' : '장소 둘러보기'}
                 </button>
                 <small>계정 일정 · 버전 {page.meta.planRevision}</small>
-                {!ready && <small>실시간 연결 후 변경 사항을 저장할 수 있어요.</small>}
               </div>
             </section>
             <section className={s.map} aria-label="여행 경로 지도">
@@ -257,6 +262,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
             <AccountChat
               api={api}
               title={plan.title}
+              readOnly={!ready}
               planId={trip.planId}
               dayId={current.dayId}
               close={() => talk(false)}
@@ -286,7 +292,8 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
             />
           )}
           {adding && (
-            <Sheet title={day + 1 + '일차에 추가'} close={() => add(false)}>
+            <Sheet title={ready ? day + 1 + '일차에 추가' : '장소 둘러보기'} close={() => add(false)}>
+              {!ready && <ConnectionNotice sync={sync} />}
               <label className={s.search}>
                 <Icon name="search" />
                 <input
@@ -302,10 +309,9 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                   key={query.trim()}
                   api={api}
                   query={query.trim()}
-                  choose={(visit) => {
-                    add(false);
-                    edit({ visit, dayId: current.dayId });
-                  }}
+                  readOnly={!ready}
+                  choose={choosePlace}
+                  createCustom={choosePlace}
                 />
               ) : (
                 <p>지역이나 장소 이름을 입력해 주세요.</p>
@@ -325,6 +331,23 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
         </>
       )}
     </>
+  );
+}
+
+function ConnectionNotice({ sync }: { sync: ReturnType<typeof useSchedule> }) {
+  const message = {
+    connecting: '실시간 연결 중이에요.',
+    retrying: '연결이 끊겨 다시 연결하고 있어요.',
+    failed: '실시간 연결에 실패했어요.',
+    connected: '최신 일정을 확인하고 있어요.',
+  }[sync.link];
+  return (
+    <div className={s.accounts}>
+      <small role="status">{message} 연결이 완료되면 장소를 추가하고 일정을 수정할 수 있어요.</small>
+      {(sync.link === 'failed' || sync.link === 'retrying' || sync.error) && (
+        <button type="button" className={s.soft} onClick={sync.reconnect}>다시 연결</button>
+      )}
+    </div>
   );
 }
 
@@ -369,11 +392,7 @@ function EditVisit({
   return (
     <Sheet title={pending ? '저장 전 검토' : existing ? '방문 정보' : '일정에 담기'} close={dismiss}>
       <h3>{visit.name}</h3>
-      {!sync.ready && (
-        <p role="status">
-          실시간 연결을 기다리고 있어요. <button onClick={sync.reconnect}>다시 연결</button>
-        </p>
-      )}
+      {!sync.ready && <ConnectionNotice sync={sync} />}
       {existing && lock.notice && (
         <p role="status">
           {lock.notice} {locked && <button onClick={lock.retry}>다시 시도</button>}
@@ -383,7 +402,7 @@ function EditVisit({
         <TeamMemo
           planId={page.meta.planId}
           stop={current ?? existing}
-          proof={lock.leaseProofs[0]}
+          proof={sync.ready ? lock.leaseProofs[0] : undefined}
           refresh={sync.refresh}
         />
       )}
@@ -466,12 +485,13 @@ function EditVisit({
 
           <label className={s.row}>
             방문 시각
-            <input type="time" value={start} onChange={(e) => arrival(e.target.value)} />
+            <input disabled={blocked} type="time" value={start} onChange={(e) => arrival(e.target.value)} />
           </label>
           <label className={s.row}>
             머무는 시간 (분)
             <input
               type="number"
+              disabled={blocked}
               min={1}
               max={1440}
               required
@@ -483,6 +503,7 @@ function EditVisit({
             예상 지출 (원)
             <input
               type="number"
+              disabled={blocked}
               min={0}
               max={999999999}
               value={cost}
@@ -492,12 +513,12 @@ function EditVisit({
           {existing ? (
             <label className={s.row}>
               일정에서 빼기
-              <input type="checkbox" checked={remove} onChange={(e) => deleting(e.target.checked)} />
+              <input disabled={blocked} type="checkbox" checked={remove} onChange={(e) => deleting(e.target.checked)} />
             </label>
           ) : (
             <label className={s.row}>
               방문 메모
-              <input maxLength={240} value={memo} onChange={(e) => note(e.target.value)} />
+              <input disabled={blocked} maxLength={240} value={memo} onChange={(e) => note(e.target.value)} />
             </label>
           )}
           <button className={s.primary} disabled={blocked}>

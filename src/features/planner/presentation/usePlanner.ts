@@ -9,7 +9,7 @@ import {
   type VisitInput,
   type Command,
   type Page,
-  type Place,
+  type NewVisit,
   type Planner,
   type Preview,
   type Trip,
@@ -69,6 +69,7 @@ export function useSelectedTrip(api: Planner, planId: string) {
 }
 
 export function useSchedule(api: Planner, trip: Trip) {
+  const [link, setLink] = useState<'connecting' | 'retrying' | 'failed' | 'connected'>('connecting');
   const [roster, setRoster] = useState<Roster>();
   const refreshMembers = useRef<() => void>(() => {});
   const [page, setPage] = useState<Page>();
@@ -104,6 +105,9 @@ export function useSchedule(api: Planner, trip: Trip) {
     let staleReads = 0;
     let timer: ReturnType<typeof setTimeout>;
     let close: (() => void) | undefined;
+    let handshake: ReturnType<typeof setTimeout>;
+    let offline = () => {};
+    let waiting = false;
 
     const read = async (minimum = 0) => {
       if (minimum && (minimum <= revision || (reading && minimum <= target))) return;
@@ -167,7 +171,29 @@ export function useSchedule(api: Planner, trip: Trip) {
     };
 
     const connect = () => {
+      if (signal.aborted) return;
+      waiting = false;
       let disconnected = false;
+      const loseConnection = () => {
+        if (disconnected || signal.aborted) return;
+        disconnected = true;
+        waiting = true;
+        clearTimeout(handshake);
+        close?.();
+        close = undefined;
+        people.disconnect();
+        hasReady = false;
+        setSession(undefined);
+        setReady(false);
+        // A successful HTTP refresh must not clear a failed socket state.
+        void read();
+        if (attempts < 5) {
+          setLink('retrying');
+          timer = setTimeout(connect, 1000 * 2 ** attempts++);
+        } else setLink('failed');
+      };
+      offline = loseConnection;
+      handshake = setTimeout(loseConnection, 15000);
       close = api.subscribe(trip, (message) => {
         if (signal.aborted || disconnected) return;
         if (message.type === 'welcome') {
@@ -177,17 +203,10 @@ export function useSchedule(api: Planner, trip: Trip) {
         } else if (message.type === 'membersChanged') {
           void people.refresh();
         } else if (message.type === 'closed') {
-          disconnected = true;
-          close?.();
-          close = undefined;
-          void read();
-          people.disconnect();
-          hasReady = false;
-          setSession(undefined);
-          setReady(false);
-          if (attempts < 5) timer = setTimeout(connect, 1000 * 2 ** attempts++);
-          else setError('실시간 연결이 끊겼어요. 다시 연결해 주세요.');
+          loseConnection();
         } else if (message.type === 'ready') {
+          clearTimeout(handshake);
+          setLink('connected');
           hasReady = true;
           setSession(message.sessionId);
           attempts = 0;
@@ -205,6 +224,22 @@ export function useSchedule(api: Planner, trip: Trip) {
       setReady(false);
       void read(minimum);
     };
+    const onOnline = () => {
+      if (!waiting || signal.aborted) return;
+      clearTimeout(timer);
+      attempts = 0;
+      setLink('connecting');
+      connect();
+      void read();
+    };
+    const onOffline = () => offline();
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    signal.addEventListener('abort', () => {
+      clearTimeout(handshake);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    });
     connect();
     void read();
     void people.refresh();
@@ -216,7 +251,8 @@ export function useSchedule(api: Planner, trip: Trip) {
     };
   }, [api, trip, connection]);
   return {
-    roster: roster?.roomId === trip.roomId ? roster : undefined,
+    link,
+    roster: sessionId && roster?.self && roster.roomId === trip.roomId ? roster : undefined,
     refreshMembers: () => refreshMembers.current(),
     page,
     error,
@@ -224,6 +260,7 @@ export function useSchedule(api: Planner, trip: Trip) {
     sessionId,
     expired,
     reconnect: () => {
+      setLink('connecting');
       setRoster(undefined);
       setReady(false);
       setSession(undefined);
@@ -244,7 +281,7 @@ export function useVisitDraft(api: Planner, id: string, refresh: (revision?: num
   async function preview(
     page: Page,
     day: Page['days'][number],
-    place: Place | Page['days'][number]['stops'][number],
+    place: NewVisit | Page['days'][number]['stops'][number],
     input: VisitInput,
     leases: LeaseProof[],
     remove: boolean,
@@ -353,7 +390,7 @@ export function useCatalog(api: Planner, query: string, page: number) {
             if (!controller.signal.aborted) setError(status(failure));
           },
         ),
-      250,
+      300,
     );
     return () => {
       clearTimeout(timer);

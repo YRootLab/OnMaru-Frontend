@@ -35,6 +35,27 @@ export type Place = {
   lng?: number;
   category?: string;
 };
+export type ManualVisit = {
+  source: 'MANUAL';
+  name: string;
+  category: 'HANOK' | 'FOOD' | 'CAFE' | 'STAY' | 'SIGHT' | 'OTHER';
+};
+export type NewVisit = Place | ManualVisit;
+
+export function manualVisit(input: string, category: ManualVisit['category'] = 'OTHER'): ManualVisit | undefined {
+  const name = input.trim();
+  if (!name || name.length > 80 || /\p{Cc}/u.test(name)) return;
+  return { source: 'MANUAL', name, category };
+}
+
+function visitReference(place: NewVisit) {
+  if ('placeId' in place) {
+    return { placeId: place.placeId, catalogRevisionId: place.catalogRevisionId };
+  }
+  const manual = manualVisit(place.name, place.category);
+  if (!manual || place.source !== 'MANUAL') throw new Error('Invalid manual place');
+  return { custom: { name: manual.name, kind: manual.category, point: null } };
+}
 export type LeaseProof = { stopId: string; sessionId: string; leaseId: string };
 export type VisitInput = {
   stayMin: number;
@@ -108,7 +129,7 @@ export interface Planner {
 export function appendVisit(
   page: Page,
   day: Day,
-  place: Place,
+  place: NewVisit,
   stayMin: number,
   fixedStartMin: number | null,
   opId: string,
@@ -128,7 +149,7 @@ export function appendVisit(
         type: 'addVisit' as const,
         clientId,
         toDayId: day.dayId,
-        place: { placeId: place.placeId, catalogRevisionId: place.catalogRevisionId },
+        place: visitReference(place),
         anchor: { afterStopId: last?.stopId ?? null, beforeStopId: null },
         incomingLeg: last ? { mode: 'WALK' as const, travelMin: null } : null,
         outgoingLeg: null,

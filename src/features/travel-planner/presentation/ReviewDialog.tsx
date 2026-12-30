@@ -1,6 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import s from './ReviewDialog.module.css';
-import { Icon } from './Parts';
+import { Icon, usePlannerDialog } from './Parts';
 
 type DialogProps = {
   title: string;
@@ -10,12 +10,7 @@ type DialogProps = {
   heading?: boolean;
 };
 export function ReviewDialog({ title, close, children, className, heading }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const ref = usePlannerDialog();
   return (
     <dialog
       aria-label={title}

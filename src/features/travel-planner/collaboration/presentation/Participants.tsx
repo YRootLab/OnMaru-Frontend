@@ -251,7 +251,9 @@ export function Participants({
       )}
       {c.panel === 'people' && (
         <>
-          {c.members.length > 0 && (
+          {!liveMembers ? (
+            <p role="status">실시간 접속 상태를 확인할 수 없어요.</p>
+          ) : c.members.length > 0 && (
             <p>지금 {c.members.filter((m) => m.online).length}명이 이 일정을 보고 있어요.</p>
           )}
           {c.members.map((m) => {
@@ -278,7 +280,11 @@ export function Participants({
                   {m.displayName || '동행자'}
                   <small>
                     {owner && '여행을 만든 사람 · '}
-                    {lease ? (visit?.name || '방문') + ' 편집 중' : m.online ? '접속 중' : '오프라인'}
+                    {lease
+                      ? (visit?.name || '방문') + ' 편집 중'
+                      : !liveMembers
+                        ? '접속 상태 미확인'
+                        : m.online ? '접속 중' : '오프라인'}
                   </small>
                 </span>
                 {lease && <Icon name="right" />}

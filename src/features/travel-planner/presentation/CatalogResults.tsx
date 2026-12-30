@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth';
-import type { Planner, Place } from '@/features/planner/application/planner';
+import { manualVisit, type ManualVisit, type Planner, type Place } from '@/features/planner/application/planner';
 import { useCatalog } from '@/features/planner/presentation/usePlanner';
-import { fromCatalog } from '../application/account';
+import { categories, fromCatalog } from '../application/account';
 import { Thumb } from './VisitPanel';
 import s from './Visits.module.css';
 import base from './Planner.module.css';
@@ -10,6 +10,8 @@ type Props = {
   api: Planner;
   query: string;
   choose: (place: Place) => void;
+  readOnly?: boolean;
+  createCustom?: (place: ManualVisit) => void;
   manual?: () => void;
   reset?: () => void;
 };
@@ -42,12 +44,15 @@ function Results({
   query,
   page,
   choose,
+  readOnly,
+  createCustom,
   manual,
   reset,
   next,
   retry,
 }: Props & { page: number; next: (n: number) => void; retry: () => void }) {
   const { result, error } = useCatalog(api, query, page);
+  const [kind, setKind] = useState<ManualVisit['category']>('OTHER');
   if (error)
     return (
       <p role="alert">
@@ -55,6 +60,7 @@ function Results({
       </p>
     );
   if (!result) return <small role="status">장소 검색 중…</small>;
+  const custom = createCustom && manualVisit(query, kind);
   return (
     <div className={base.results}>
       {!result.items.length ? (
@@ -62,14 +68,46 @@ function Results({
           <h3>
             {result.coverage === 'UNSUPPORTED' ? '아직 지원하지 않는 지역이에요.' : '검색 결과가 없어요'}
           </h3>
-          <p>이름의 띄어쓰기나 주소를 확인해 주세요.</p>
+          <p role="status">
+            {result.coverage === 'PARTIAL'
+              ? '온마루가 제공하는 장소 목록에서 찾지 못했어요. 다른 이름이나 주소로 검색해 주세요.'
+              : '다른 이름이나 주소로 검색해 주세요.'}
+          </p>
+          {custom && createCustom && (
+            <>
+              <label className={base.row}>
+                장소 종류
+                <select
+                  value={kind}
+                  disabled={readOnly}
+                  onChange={(e) => setKind(e.target.value as ManualVisit['category'])}
+                >
+                  {Object.entries(categories).map(([key, label]) => (
+                    <option key={key} value={key}>{label}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className={base.choice}
+                disabled={readOnly}
+                onClick={() => createCustom(custom)}
+              >
+                입력한 이름으로 직접 추가
+              </button>
+              <small>
+                {readOnly
+                  ? '실시간 연결 후 장소를 추가할 수 있어요.'
+                  : '위치 없이 이름과 종류만 추가해요. 저장하면 동행에게도 보여요.'}
+              </small>
+            </>
+          )}
           {reset && (
             <button className={s.soft} onClick={reset}>
               다시 검색
             </button>
           )}
           {manual && (
-            <button className={s.plain} onClick={manual}>
+            <button className={s.plain} disabled={readOnly} onClick={manual}>
               내 장소 만들기
             </button>
           )}
@@ -78,16 +116,18 @@ function Results({
         <h3>검색 결과 {result.items.length}곳</h3>
       )}
       {result.items.map((p) => (
-        <button className={base.result + ' ' + s.hit} key={p.placeId} onClick={() => choose(p)}>
+        <button className={base.result + ' ' + s.hit} key={p.placeId} disabled={readOnly} onClick={() => choose(p)}>
           <Thumb place={fromCatalog(p)} />
           <span>
             {p.name}
             <small>{p.address}</small>
           </span>
-          <b>추가</b>
+          <b>{readOnly ? '읽기 전용' : '추가'}</b>
         </button>
       ))}
-      {result.coverage === 'PARTIAL' && <small>이 지역의 일부 장소만 검색할 수 있어요.</small>}
+      {!!result.items.length && result.coverage === 'PARTIAL' && (
+        <small>이 지역의 일부 장소만 검색할 수 있어요.</small>
+      )}
       <div className={base.actions}>
         {page > 1 && <button onClick={() => next(page - 1)}>이전 결과</button>}
         {result.hasMore &&
