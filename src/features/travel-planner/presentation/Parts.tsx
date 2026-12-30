@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { Place } from '../domain/plan';
 import s from './Planner.module.css';
 export const categories = ['한옥', '음식점', '카페', '숙소'];
@@ -38,6 +38,23 @@ export function Photo({ place }: { place: Place }) {
     />
   );
 }
+export function usePlannerDialog() {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      // Close before React detaches the dialog so native focus restoration runs.
+      dialog.close();
+      if (document.activeElement === document.body && opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+  return ref;
+}
+
 export function Sheet({
   title,
   close,
@@ -51,12 +68,7 @@ export function Sheet({
   large?: boolean;
   variant?: 'compact' | 'drawer' | 'login' | 'calendar';
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
+  const ref = usePlannerDialog();
   return (
     <dialog
       ref={ref}
@@ -65,6 +77,7 @@ export function Sheet({
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         close();
       }}
       onClick={(e) => {

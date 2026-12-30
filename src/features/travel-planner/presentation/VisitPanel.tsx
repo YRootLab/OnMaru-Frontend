@@ -1,6 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Image from 'next/image';
-import { Icon, Photo, categories } from './Parts';
+import { Icon, Photo, categories, usePlannerDialog } from './Parts';
 import type { Place } from '../domain/plan';
 import s from './Visits.module.css';
 import hanok from './visit-assets/hanok.svg';
@@ -41,12 +41,7 @@ export function Panel({
   custom?: boolean;
   cancel?: boolean;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const node = ref.current!;
-    node.showModal();
-    return () => node.close();
-  }, []);
+  const ref = usePlannerDialog();
   return (
     <dialog
       ref={ref}
@@ -54,6 +49,7 @@ export function Panel({
       aria-label={title}
       data-wide={wide}
       onKeyDown={(e) => {
+        if (e.target instanceof Element && e.target.closest('dialog') !== e.currentTarget) return;
         if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
           e.preventDefault();
           e.stopPropagation();
@@ -62,6 +58,7 @@ export function Panel({
       }}
       onCancel={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         close();
       }}
       onClick={(e) => {
