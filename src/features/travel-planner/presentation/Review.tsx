@@ -12,6 +12,7 @@ import { findEditableTrip, exportApi, type Journey, type ExportRef, type ReviewS
 import { useCommand, useExportDetail, useResource } from '../exports/presentation/useExports';
 import { ReviewDialog } from './ReviewDialog';
 import { SavedMap } from './PlannerMap';
+import { WalkLeg } from './WalkLeg';
 import { Photo } from './Parts';
 import r from './Review.module.css';
 import { AccountDiary } from './Diary';
@@ -763,10 +764,11 @@ function SavedJourney({
                     </div>
                     {index < items.length - 1 && (
                       <span className={r.leg}>
-                        {stop.mode}{' '}
-                        {snapshot?.days[i].legs?.find((leg) => leg.fromStopId === stop.id)?.travelMin === null
-                          ? '시간 미정'
-                          : minutes(stop.travel)}
+                        {snapshot?.days[i].legs?.find((leg) => leg.fromStopId === stop.id)?.travelMin === null ? (
+                          <WalkLeg from={stop} to={items[index + 1]} />
+                        ) : (
+                          stop.mode + ' ' + minutes(stop.travel)
+                        )}
                       </span>
                     )}
                   </div>

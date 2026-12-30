@@ -12,6 +12,7 @@ on:
       - master
 
 env:
+  NEXT_PUBLIC_STAMP_REWARDS_ENABLED: ${{ vars.NEXT_PUBLIC_STAMP_REWARDS_ENABLED || 'false' }}
   NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
 
 jobs:
