@@ -942,8 +942,7 @@ function PlaceChapter({
       custom={index}
       variants={reduce ? undefined : chapterVariants}
       initial={reduce ? false : "hidden"}
-      whileInView="show"
-      viewport={{ once: true, amount: 0, margin: "0px 0px 240px 0px" }}
+      animate="show"
       id={`journey-place-${index + 1}`}
       aria-label={`${index + 1}번째 추천 ${place.title}`}
       >
@@ -1297,7 +1296,7 @@ export default function JourneyStoryResult({
         <Compare
           aria-label="추천 장소 한눈에 비교"
           initial={reduce ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          animate={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: ENTER_MS, ease: EASE_OUT }}
         >
