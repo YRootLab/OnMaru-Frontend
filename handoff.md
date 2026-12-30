@@ -254,3 +254,7 @@ Orca 4개 작업 및 Lighthouse 24회, 최종 Playwright 16건 통과. docs/arch
 ## develop 통합
 
 Phase 0~4를 feat/architecture-foundation에서 develop으로 통합한다. develop 1d0af722의 재시도 및 질문 수정 흐름을 분리된 채팅 컴포넌트에 반영했다. 관련 52건과 타입, 린트, 경계 검사를 통과했다. 운영 배포는 범위 밖이다.
+
+## Phase 0~4 릴리스 이력
+
+추가 승인에 따라 develop의 PR #654를 release/architecture-654에서 PR #655로 master에 병합했다. master 3a1f8e72와 develop c3e820cf는 같은 파일 트리다. 운영 배포 실행은 GitHub Actions 52727675303에서 확인한다. PR #656은 이 병합 이력과 인수인계 기록을 develop에 동기화한다.
