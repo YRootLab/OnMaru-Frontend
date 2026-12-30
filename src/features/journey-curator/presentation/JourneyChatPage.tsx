@@ -131,8 +131,8 @@ export default function JourneyChatPage() {
       onDeleteConversation={deleteConversation}
       onLoadOlder={() => void conversation.loadOlderTurns()}
       onSend={async (query, clarificationAnswer) => {
-        if (conversation.activeExplorationId) await conversation.sendTurn(query, clarificationAnswer);
-        else await conversation.startConversation(query);
+        if (conversation.activeExplorationId) return conversation.sendTurn(query, clarificationAnswer);
+        return Boolean(await conversation.startConversation(query));
       }}
       onCancel={() => conversation.cancelRun()}
       onReaction={reportReaction}

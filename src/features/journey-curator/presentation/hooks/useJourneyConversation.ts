@@ -456,6 +456,7 @@ export function useJourneyConversation(
         if (code === 'VERSION_CONFLICT') {
           void loadConversation(snapshot.explorationId, { preserveTurns: true });
         }
+        return false;
       }
     } finally {
       requestInFlightRef.current = false;

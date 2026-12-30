@@ -353,7 +353,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
           continue;
         }
 
-        if (error.requestId && response.status !== 401) {
+        if (error.requestId && response.status !== 401 && error.code !== 'CSRF_INVALID') {
           console.error('[api] requestId:', error.requestId, sanitizeForLog(path), response.status);
         }
         throw error;

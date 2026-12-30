@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useId, useRef, useState } from "react";
+import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -63,7 +64,7 @@ type Props = {
   onSend: (
     query: string,
     clarificationAnswer?: ClarificationAnswer,
-  ) => Promise<void>;
+  ) => Promise<void | boolean>;
   onCancel: () => Promise<void>;
   /** 턴에 대한 내용 없는 사용자 반응을 알린다(issue #475). 실패해도 UI에는 영향이 없다. */
   onReaction?: (turnId: string, type: JourneyReactionType) => void;
@@ -254,40 +255,23 @@ const DrawerHeading = styled.p`
   }
 `;
 
+const EmptyHistory = styled.p`
+  margin: 18px 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #595754;
+  [data-theme="dark"] & { color: #ccc; }
+`;
+
 const NewChatButton = styled.button`
-  margin: 12px 12px 6px;
-  padding: 8px 12px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 0;
+  display: none;
+  border: 1px solid #dedad5;
+  background: transparent;
+  color: inherit;
   border-radius: 10px;
-  background: #ff5500;
-  color: #fff;
   font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.1s ease;
-
-  &:hover {
-    background: #e64c00;
-  }
-  &:active {
-    transform: scale(0.98);
-  }
-
-  [data-theme="dark"] & {
-    background: #ff6a10;
-    &:hover {
-      background: #ff8840;
-    }
-  }
-
+  @media (max-width: 720px) { display: block; }
   @media (max-width: 720px) {
     margin: 0;
     height: 34px;
@@ -1160,7 +1144,10 @@ const ComposerArea = styled.div`
 
 const ComposerError = styled.p`
   margin: 0;
-  padding: 12px 16px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 7px 12px;
   border: 1px solid #f3c7b3;
   border-radius: 14px;
   background: #fff5f0;
@@ -2003,7 +1990,7 @@ export default function JourneyChatInterface({
     sendingRef.current = true;
     setDraft("");
     try {
-      await onSend(query);
+      if ((await onSend(query)) === false) setDraft(current => current || query);
     } finally {
       sendingRef.current = false;
     }
@@ -2075,6 +2062,11 @@ export default function JourneyChatInterface({
             >
               새 대화
             </NewChatButton>
+            {!explorations.length && (
+              <EmptyHistory role="status">
+                {loading ? "대화를 불러오고 있어요." : error ? "대화 기록을 확인할 수 없어요." : "첫 질문을 보내면 여기에 대화가 남아요."}
+              </EmptyHistory>
+            )}
             <ConversationList>
               {explorations.map((conversation) => (
                 <ConversationRow key={conversation.explorationId}>
@@ -2238,7 +2230,17 @@ export default function JourneyChatInterface({
 
           <ComposerArea>
             <ComposerInner>
-              {error && <ComposerError role="alert">{error}</ComposerError>}
+              {error && (
+                <ComposerError role="alert">
+                  {error}
+                  {error === "로그인이 필요해요." && (
+                    <a style={{ color: "inherit", marginInlineStart: 10, fontWeight: 600 }}
+                      href={buildBackendKakaoLoginUrl(typeof window === "undefined" ? "/ko/journey" : window.location.pathname)}>
+                      카카오 로그인
+                    </a>
+                  )}
+                </ComposerError>
+              )}
               {(activeExplorationId || pendingQuery) && (
                 <ComposerChipsRow aria-label="추천 질문 키워드">
                   {DEFAULT_SUGGESTED_KEYWORDS.slice(0, 3).map((keyword) => (
