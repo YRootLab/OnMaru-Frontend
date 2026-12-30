@@ -15,8 +15,7 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
 import { meok, palette, fontSize } from '@/design-system/tokens';
-import JourneyFlowRail from '@/features/journey-curator/components/JourneyFlowRail';
-import JourneyPlaceCard from '@/features/journey-curator/components/JourneyPlaceCard';
+import { JourneyFlowRail, JourneyPlaceCard } from '@/features/journey-curator/public/cards';
 import {
   JOURNEY_BOARD_INITIAL,
   JOURNEY_PROPOSAL,
@@ -24,8 +23,8 @@ import {
   PLACE_SUSEONGDONG,
   PLACE_TONGIN,
   PLACE_DILKUSHA,
-} from '@/features/journey-curator/data/seochonExplorationFixtures';
-import type { JourneyBoard, ResourceRef } from '@/features/journey-curator/types/exploration.types';
+} from '@/features/journey-curator/public/preview';
+import type { JourneyBoard, ResourceRef } from '@/features/journey-curator';
 
 const Page = styled.main`
   max-width: 1120px;

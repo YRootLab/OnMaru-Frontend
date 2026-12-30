@@ -4,11 +4,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SkeletonBlock as SkeletonShimmer } from '@/shared/components/SkeletonBlock';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
-import { getSorimaruFallbackImage } from '@/features/sorimaru-audio/hooks/useSorimaruImage';
+import {
+  getSorimaruFallbackImage,
+  type RegionGroupsState,
+  type RegionStoriesState,
+} from '@/features/sorimaru-audio/public/explore';
 import { motion, type Variants } from 'framer-motion';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import type { SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
-import type { RegionGroupsState, RegionStoriesState } from '@/features/sorimaru-audio/presentation/hooks/useSorimaruRegionStories';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import type { SorimaruStorySummary } from '@/features/sorimaru-audio';
 import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
 import { SectionErrorFallback } from '@/shared/components/SectionErrorFallback/SectionErrorFallback';
 import { KOREA_MAP_VIEWBOX, KOREA_REGION_PATHS } from './koreaMapPaths';

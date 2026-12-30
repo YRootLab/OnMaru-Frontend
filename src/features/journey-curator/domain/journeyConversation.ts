@@ -1,4 +1,4 @@
-import type { JourneyClarification, JourneyRunSnapshot } from '../api/journeyContract';
+import type { JourneyClarification, JourneyRunSnapshot } from './journeyContract';
 import type { ExplorationTurn } from './conversation';
 
 const MAX_SAFE_QUERY_CODE_POINTS = 240;

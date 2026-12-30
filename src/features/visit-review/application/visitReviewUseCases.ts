@@ -1,4 +1,4 @@
-import { visitReviewToWarmth, visitReviewsToWarmths } from '@/features/map/warmth/visitReviewWarmthAdapter';
+import { visitReviewToWarmth, visitReviewsToWarmths } from '@/features/map/public/warmth';
 import type { Warmth } from '@/features/map/types';
 import type { VisitReviewRepository, ExternalPlaceInput } from './ports';
 import type { VisitReviewRegionItem } from '../domain/review';

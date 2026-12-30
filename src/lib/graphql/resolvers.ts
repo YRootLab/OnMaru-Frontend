@@ -1,14 +1,15 @@
 import { GraphQLError } from 'graphql';
-import { HanokDetailService } from '@/features/hanok-archive/services/hanokDetail.service';
-import { fetchBackendHanokPage } from '@/features/hanok-archive/infrastructure/backendHanokSource';
+import { HanokDetailService } from '@/features/hanok-archive/public/details';
+import { fetchBackendHanokPage } from '@/features/hanok-archive/public/catalog';
 import { isOnmaruApiError } from '@/shared/api/errors';
-import type { TopicCode, WorkType } from '@/features/k-culture-discovery/domain/types';
 import {
+  type TopicCode,
+  type WorkType,
   fetchDiscoveryPlaces,
   fetchDiscoveryPlaceDetail,
   fetchDiscoveryWorks,
   fetchDiscoveryWorkDetail,
-} from '@/features/k-culture-discovery/infrastructure/discoverySource';
+} from '@/features/k-culture-discovery';
 
 const TOPIC_CODES: readonly TopicCode[] = [
   'TRADITIONAL_SPACE_HERITAGE',

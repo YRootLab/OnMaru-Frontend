@@ -14,7 +14,7 @@ import {
   type PopularSound,
 } from '../api/homeApi';
 import { loadHanokSounds } from '../services/hanokSounds';
-import { PlaceService } from '@/features/map/services/place.service';
+import { PlaceService } from '@/features/map/public/places';
 import type { Item } from '@/features/map/types';
 
 type LoadState<T> = {

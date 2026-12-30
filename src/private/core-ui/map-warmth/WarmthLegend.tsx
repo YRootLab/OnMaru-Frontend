@@ -6,13 +6,13 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { MapPinIcon, FlameIcon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { useMapStore } from '@/features/map/public/stores';
 import {
   PERIOD_OPTIONS,
   filterByPeriod,
   moodStatOf,
   type WarmthPeriod,
-} from '@/features/map/warmth/heatScale';
+} from '@/features/map/public/warmth';
 import type { WarmthFilter } from '@/features/map/types';
 
 

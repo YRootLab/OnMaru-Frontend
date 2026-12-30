@@ -1,5 +1,4 @@
-import type { RunAccepted } from '../api/journeyApi';
-import type { JourneyRunSnapshot, JourneySseFrame } from '../api/journeyContract';
+import type { RunAccepted, JourneyRunSnapshot, JourneySseFrame } from '../domain/journeyContract';
 import type {
   ConversationSnapshot,
   ExplorationPage,

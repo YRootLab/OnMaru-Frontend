@@ -1,5 +1,5 @@
 import { useKeyword } from './useKeyword';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/features/auth';
 import {
   manualVisit,
@@ -7,7 +7,7 @@ import {
   type Planner,
   type Place,
 } from '@/features/planner/application/planner';
-import { useCatalog } from '@/features/planner/presentation/usePlanner';
+import { useCatalog } from '@/features/planner/public/editor';
 import { categories, fromCatalog } from '../application/account';
 import { Thumb } from './VisitPanel';
 import s from './Visits.module.css';
@@ -21,11 +21,12 @@ type Props = {
   chooseLocal?: (place: ManualVisit & { address: string }) => void;
   manual?: () => void;
   reset?: () => void;
+  onSearched?: (query: string) => void;
 };
 export function CatalogResults(props: Props) {
   const [page, set] = useState(1);
   const [attempt, retry] = useState(0);
-  const { isLoggedIn, isLoading, loginWithKakao } = useAuth();
+  const { user, isLoggedIn, isLoading, loginWithKakao } = useAuth();
   if (isLoading) return <small role="status">로그인 상태를 확인하고 있어요.</small>;
   if (!isLoggedIn)
     return (
@@ -38,7 +39,7 @@ export function CatalogResults(props: Props) {
     );
   return (
     <Results
-      key={[props.query, page, attempt].join(':')}
+      key={[user?.id, props.query, page, attempt].join(':')}
       {...props}
       page={page}
       next={set}
@@ -58,10 +59,14 @@ function Results({
   reset,
   next,
   retry,
+  onSearched,
 }: Props & { page: number; next: (n: number) => void; retry: () => void }) {
   const lookup = useKeyword(query);
   const { result, error } = useCatalog(api, query, page);
   const [kind, setKind] = useState<ManualVisit['category']>('OTHER');
+  useEffect(() => {
+    if (page === 1 && result && !error) onSearched?.(query);
+  }, [page, result, error, query, onSearched]);
   if (error)
     return (
       <p role="alert">

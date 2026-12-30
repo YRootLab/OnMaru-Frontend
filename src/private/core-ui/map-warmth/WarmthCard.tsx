@@ -6,9 +6,9 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { LandmarkIcon, Home01Icon, UtensilsIcon, Coffee01Icon, ShoppingBag01Icon, FlameIcon, ChevronUpIcon, ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, darkPalette, meok, surface, typographyRole } from '@/design-system/tokens';
 import { OniAvatar } from '@/features/profile/OniAvatar';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { toggleHelpful } from '@/features/map/warmth/warmthRepo';
-import { formatRelativeTime } from '@/features/map/utils/formatters';
+import { useMapStore } from '@/features/map/public/stores';
+import { toggleHelpful } from '@/features/map/public/warmth';
+import { formatRelativeTime } from '@/features/map/public/geometry';
 import type { WarmthReview } from '@/features/map/types';
 import MoodSelector from './MoodSelector';
 import TagGroup from './TagGroup';

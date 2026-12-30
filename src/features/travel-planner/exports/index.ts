@@ -8,7 +8,7 @@ export type {
   Job,
   DiaryPage,
 } from './application/port';
-import { plannerApi } from '@/features/planner/infrastructure/plannerApi';
+import { plannerApi } from '@/features/planner';
 
 export async function findEditableTrip(id: string, signal: AbortSignal) {
   const seen = new Set<string>();

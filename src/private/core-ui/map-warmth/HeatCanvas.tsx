@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { useMapStore } from '@/features/map/public/stores';
 import type { HeatSpot } from '@/features/map/types';
 
 

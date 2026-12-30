@@ -6,9 +6,7 @@
 
 import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
-import { AdminSidebar } from '@/features/admin/components/AdminSidebar';
-import { AdminHeader } from '@/features/admin/components/AdminHeader';
+import { useAdminAuth, AdminSidebar, AdminHeader } from '@/features/admin';
 import { meok, palette } from '@/design-system/tokens';
 import styles from './layout.module.css';
 import { HugeiconsIcon } from '@hugeicons/react'

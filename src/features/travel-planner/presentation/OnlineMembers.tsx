@@ -1,4 +1,4 @@
-import type { Roster } from '@/features/planner/application/presence';
+import type { Roster } from '@/features/planner';
 import styles from './OnlineMembers.module.css';
 
 function color(id: string) {

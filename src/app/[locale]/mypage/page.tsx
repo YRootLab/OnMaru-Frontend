@@ -4,22 +4,24 @@ import { memo, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Bookmark01Icon, Music01Icon, SparklesIcon, MapPinIcon, Compass01Icon, Comment01Icon } from '@hugeicons/core-free-icons';
-import type { SavedJourneyDetail } from '@/features/journey-curator/types/exploration.types';
+import type { SavedJourneyDetail } from '@/features/journey-curator';
 import { useAuth } from '@/features/auth';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import { CHARACTER_IDS, BACKGROUND_IDS, PROFILE_BACKGROUNDS, PROFILE_CHARACTER_NAMES } from '@/features/profile/assets';
-import { defaultMemberRepository } from '@/features/auth/api/memberApi';
-import { useBookmarkStore, useBookmarkSync } from '@/features/map/hooks/useBookmarkStore';
-import { loadWarmth } from '@/features/map/warmth/warmthRepo';
-import { formatRelativeTime } from '@/features/map/utils/formatters';
+import { useAuthSessionStore } from '@/features/auth/public/session';
+import { CHARACTER_IDS, BACKGROUND_IDS, PROFILE_BACKGROUNDS, PROFILE_CHARACTER_NAMES } from '@/features/profile';
+import { defaultMemberRepository } from '@/features/auth/public/member';
+import { useBookmarkStore, useBookmarkSync } from '@/features/map/public/stores';
+import { loadWarmth } from '@/features/map/public/warmth';
+import { formatRelativeTime } from '@/features/map/public/geometry';
 import { useOnmaruTheme } from '@/design-system/ThemeProvider';
-import { useSavedJourneyStore } from '@/features/journey-curator/store/useSavedJourneyStore';
-import { useJourneyStore } from '@/features/journey-curator/store/useJourneyStore';
-import { useSavedExplorationStore } from '@/features/journey-curator/store/useSavedExplorationStore';
+import {
+  useSavedJourneyStore,
+  useJourneyStore,
+  useSavedExplorationStore,
+} from '@/features/journey-curator/public/saved';
 import MonthlyTimeline from '@/features/member-timeline/components/MonthlyTimeline';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
-import { defaultJourneyThreadsRepository } from '@/features/journey-curator/api/journeyThreadsApi';
-import { defaultVisitReviewRepository } from '@/features/visit-review/api/visitReviewApi';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
+import { defaultJourneyThreadsRepository } from '@/features/journey-curator/public/history';
+import { defaultVisitReviewRepository } from '@/features/visit-review';
 import { useMyActivity } from './useMyActivity';
 import { useProfileEditor } from './useProfileEditor';
 import { ProfileSidebar, useProfileSidebar } from './ProfileSidebar';

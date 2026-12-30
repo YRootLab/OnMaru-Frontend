@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, LandmarkIcon } from '@hugeicons/core-free-icons'
 import { lightPalette, meok, surface, typographyRole } from '@/design-system/tokens';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { useMapStore } from '@/features/map/public/stores';
 import type { RankedPlace } from '@/features/map/types';
 
 const REGIONS = [

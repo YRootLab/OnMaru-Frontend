@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getDiscoveryTopics } from '../../application/useCases';
+import { getDiscoveryTopics } from '../../discovery';
 import type { DiscoveryTopic } from '../../domain/types';
 
 export interface UseDiscoveryTopicsResult {

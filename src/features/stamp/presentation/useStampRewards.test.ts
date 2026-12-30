@@ -9,14 +9,14 @@ const session = vi.hoisted(() => ({
   read: vi.fn(),
 }));
 
-vi.mock('../infrastructure/stampClientSession', () => ({
-  getStampClientSession: () => session.controller.signal,
-  subscribeStampAccountChange: (reset: () => void) => { session.reset = reset; },
+vi.mock('../stampAccount', () => ({
+  stampAccount: {
+    onChange: (reset: () => void) => { session.reset = reset; },
+    rewards: () => ({ signal: session.controller.signal, actions: { getRewards: session.read } }),
+  },
 }));
-vi.mock('../infrastructure/stampRepository', () => ({ defaultStampRepository: {} }));
 vi.mock('../application/rewardFeature', () => ({
   stampRewardsEnabled: true,
-  createStampRewardActions: () => ({ getRewards: session.read }),
 }));
 
 afterEach(cleanup);

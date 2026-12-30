@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react';
 import Script from 'next/script';
 import styled from '@emotion/styled';
 import { meok, palette, fontSize } from '@/design-system/tokens';
-import { KAKAO_SDK_SRC } from '@/features/map/hooks/useKakaoMap';
+import { KAKAO_SDK_SRC } from '@/features/map/public/sdk';
 import type { JourneyBoard, PlaceResource, ResourceRef } from '../types/exploration.types';
 
 const MapFrame = styled.div`

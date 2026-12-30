@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import type { PlanAnswer, PlannerActions, Question, Place } from '@/features/planner/application/planner';
-import { status } from '@/features/planner/presentation/usePlanner';
+import { status } from '@/features/planner/public/editor';
 import { Sheet, Icon } from './Parts';
 import s from './Planner.module.css';
 type Props = {

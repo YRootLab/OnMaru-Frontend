@@ -1,14 +1,14 @@
 'use client';
 import { useState } from 'react';
 import Image from 'next/image';
-import { getApiV1BaseUrl } from '@/lib/api/client';
+import { illustrationUrl, type IllustrationTheme } from '../illustrations';
 
 export function SharedIllustration({
   theme,
   alt,
   className,
 }: {
-  theme: 'garden' | 'hanok' | 'gate' | 'market';
+  theme: IllustrationTheme;
   alt: string;
   className?: string;
 }) {
@@ -22,7 +22,7 @@ export function SharedIllustration({
   return (
     <Image
       unoptimized
-      src={getApiV1BaseUrl() + '/planner/illustrations/v1/' + theme}
+      src={illustrationUrl(theme)}
       width={724}
       height={543}
       alt={alt}

@@ -1,13 +1,12 @@
 'use client';
 
+import { stampAccount } from '../stampAccount';
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
-import { createStampRewardActions, stampRewardsEnabled } from '../application/rewardFeature';
+import { useAuthSessionStore } from '@/features/auth/public/session';
+import { type createStampRewardActions, stampRewardsEnabled } from '../application/rewardFeature';
 import { claimEquipFor, newlyAvailableRewardCodes } from '../domain/rewardRules';
 import type { EquipableStampRewardSlot, StampReward, StampRewardCode, StampRewardProgress } from '../domain/models';
-import { getStampClientSession, subscribeStampAccountChange } from '../infrastructure/stampClientSession';
-import { defaultStampRepository } from '../infrastructure/stampRepository';
 
 const initial = {
   progress: null as StampRewardProgress | null,
@@ -19,19 +18,13 @@ const initial = {
 
 const useRewardState = create(() => initial);
 let pendingRead: { signal: AbortSignal; version: number; promise: Promise<void> } | undefined;
-subscribeStampAccountChange(() => {
+stampAccount.onChange(() => {
   pendingRead = undefined;
   useRewardState.setState(initial);
 });
 
 export function getStampRewardActions(accountId: string | null | undefined) {
-  const signal = getStampClientSession(accountId);
-  if (!stampRewardsEnabled || !signal) return null;
-  return { signal, actions: createStampRewardActions(defaultStampRepository, {
-    enabled: true,
-    signal,
-    createId: () => crypto.randomUUID(),
-  }) };
+  return stampAccount.rewards(accountId);
 }
 
 let readVersion = 0;

@@ -2,14 +2,14 @@
 
 import TripPocket from '@/features/trip-pocket/presentation/TripPocket';
 import React, { useMemo } from 'react';
-import { mapLink } from '@/features/map/domain/mapLink';
+import { mapLink } from '@/features/map/public/geometry';
 import { useLocale, useTranslations } from 'next-intl';
 import HanokDetailFrame, { SeasonIcon } from './HanokDetailFrame';
 import { cleanTourApiHtml, extractHomepageUrl } from '../services/hanokDetailContent';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Car01Icon, ChevronRightIcon, Clock01Icon, Coffee01Icon, ExternalLinkIcon, GlobeIcon, Home01Icon, Layers01Icon, MapPinIcon, Navigation01Icon, PhoneIcon, SparklesIcon } from '@hugeicons/core-free-icons';
 import { meok, surface, typographyRole } from '@/design-system/tokens';
-import { useBookmarkStore } from '@/features/map/hooks/useBookmarkStore';
+import { useBookmarkStore } from '@/features/map/public/stores';
 import type { Village } from '@/features/hanok-archive/types';
 import { useStayDetail } from '@/features/hanok-archive/hooks/useStayDetail';
 import { inferSeasonTags } from '@/features/hanok-archive/utils/villageInsights';

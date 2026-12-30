@@ -1,4 +1,4 @@
-import type { JourneyRunEngine, JourneyRunOutcome, JourneyRunStage, JourneyRunStatus } from '../api/journeyContract';
+import type { JourneyRunEngine, JourneyRunOutcome, JourneyRunStage, JourneyRunStatus } from './journeyContract';
 
 /**
  * 채팅 진행 타임라인의 문구 테이블. 컴포넌트에는 문장을 직접 쓰지 않고 이 파일만 고친다.

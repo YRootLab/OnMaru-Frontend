@@ -2,9 +2,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Bookmark01Icon } from "@hugeicons/core-free-icons";
-import { useBookmarkStore } from "@/features/map/hooks/useBookmarkStore";
-import { EligibleStampCheckInLink } from "@/features/stamp/presentation/StampCheckInLink";
-import { useStampEligibilityBatch } from "@/features/stamp/presentation/useStampEligibility";
+import { useBookmarkStore } from "@/features/map/public/stores";
+import { EligibleStampCheckInLink, useStampEligibilityBatch } from "@/features/stamp/public/activity";
 import type { PlaceResource } from "../types/exploration.types";
 import { subscribeToCuration, type CurationPlace, type CurationReview } from "../curationSource";
 import { categoryLabel, chapterText, mapHref, requestedPlaceCount, storyRows } from "./story/storyModel";

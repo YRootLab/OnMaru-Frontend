@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { meok, palette } from '@/design-system/tokens';
-import { useAdminAuth } from '@/features/admin/hooks/useAdminAuth';
+import { useAdminAuth } from '@/features/admin';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LockIcon, Mail01Icon, AlertCircleIcon } from '@hugeicons/core-free-icons'
 

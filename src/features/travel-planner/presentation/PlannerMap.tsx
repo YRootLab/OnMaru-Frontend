@@ -7,7 +7,7 @@ import { visits, time, type Plan, type Stop } from '../domain/plan';
 import s from './PlannerMap.module.css';
 
 import { bindMapCursors } from '../map';
-import type { CursorChannel } from '@/features/planner/application/cursors';
+import type { CursorChannel } from '@/features/planner';
 
 type Props = {
   plan: Plan;

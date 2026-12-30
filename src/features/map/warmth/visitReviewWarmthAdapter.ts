@@ -1,5 +1,5 @@
 import type { Warmth } from '@/features/map/types';
-import type { VisitReview } from '@/features/visit-review/api/visitReviewContract';
+import type { VisitReview } from '@/features/visit-review';
 
 export function visitReviewToWarmth(review: VisitReview): Warmth {
   return {

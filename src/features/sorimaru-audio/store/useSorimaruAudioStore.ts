@@ -5,9 +5,9 @@ import type { SorimaruRepository } from '@/features/sorimaru-audio/application/S
 import type { SorimaruStoryDetail, SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
 import { parseScriptToLines } from '@/features/sorimaru-audio/utils/scriptParser';
 import { toast } from 'sonner';
-import { hasAuthenticatedUser } from '@/features/auth/privateState';
+import { hasAuthenticatedUser } from '@/features/auth/public/session';
 import { saveOdiiStory, unsaveOdiiStory } from '@/features/sorimaru-audio/api/odiiEngagementApi';
-import { defaultSavedResourcesRepository } from '@/features/saved-resources/api/savedResourcesApi';
+import { defaultSavedResourcesRepository } from '@/features/saved-resources';
 
 let savedVersion = 0;
 

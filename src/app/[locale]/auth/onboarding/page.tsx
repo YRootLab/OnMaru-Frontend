@@ -15,11 +15,14 @@ import {
   PROFILE_CHARACTER_NAMES,
   type CharacterId,
   type BackgroundId,
-} from '@/features/profile/assets';
-import { defaultMemberRepository } from '@/features/auth/api/memberApi';
-import { useAuthSessionStore } from '@/features/auth/store/useAuthSessionStore';
+} from '@/features/profile';
+import { defaultMemberRepository } from '@/features/auth/public/member';
+import {
+  useAuthSessionStore,
+  isOnboardingComplete,
+  rememberLegacyOnboarding,
+} from '@/features/auth/public/session';
 
-import { isOnboardingComplete, rememberLegacyOnboarding } from '@/features/auth/services/onboarding';
 
 // open redirect 방지: 같은 오리진 상대 경로만 허용
 function safeNext(raw: string | null): string {

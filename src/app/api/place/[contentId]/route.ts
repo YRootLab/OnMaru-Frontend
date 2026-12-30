@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { PlaceService } from '@/features/map/services/place.service';
+import { PlaceService } from '@/features/map/public/places';
 
 
 

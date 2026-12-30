@@ -12,6 +12,8 @@ import { CatalogResults } from './CatalogResults';
 import s from './Visits.module.css';
 import { codes, provider, Search, Rows, Read, Pages, ExpandedCategory } from './VisitSearchResults';
 import { labels, useVisitSearch, type SearchState } from './useVisitSearch';
+import { useRecentPlaceSearches } from './useRecentPlaceSearches';
+import { RecentPlaceSearches } from './RecentPlaceSearches';
 
 type Props = {
   api: Planner;
@@ -27,9 +29,10 @@ type Props = {
 // Return the same Panel element type across transitions to preserve focus and scroll behavior.
 export function Add({ api, day, choose, close, onHistory, plan }: Props) {
   const state = useVisitSearch(plan, day, choose);
+  const history = useRecentPlaceSearches();
   switch (state.page) {
     case 'home': return renderHome(state, close, onHistory);
-    case 'national': return renderNational(state, api);
+    case 'national': return renderNational(state, api, history);
     case 'regions': return renderRegions(state);
     case 'landmark': return renderLandmark(state);
     case 'coverage': return renderCoverage(state);
@@ -93,6 +96,7 @@ function renderHome(
 function renderNational(
   { query, search, home, choose, manual, landmarks, focus, go, zoom, near }: SearchState,
   api: Planner,
+  history: ReturnType<typeof useRecentPlaceSearches>,
 ) {
   return (
     <Panel
@@ -101,6 +105,7 @@ function renderNational(
       height={query.trim() ? 622 : 765}
     >
       <Search query={query} set={search} placeholder="전국 지역, 한옥, 상호 검색" />
+      {query.trim() && <button type="button" className={s.soft} onClick={() => search('')}>최근 검색어 보기</button>}
       {query.trim() ? (
         <>
           <div style={{ height: 22 }} />
@@ -108,6 +113,7 @@ function renderNational(
             key={query.trim()}
             api={api}
             query={query.trim()}
+            onSearched={history.remember}
             chooseLocal={(p) =>
               choose({
                 name: p.name,
@@ -134,6 +140,7 @@ function renderNational(
         </>
       ) : (
         <>
+          <RecentPlaceSearches history={history} select={search} />
           <div className={s.info}>
             <h3>한옥을 중심으로 둘러보기</h3>
             <p>가고 싶은 곳 주변의 식당과 숙소를 찾아보세요.</p>

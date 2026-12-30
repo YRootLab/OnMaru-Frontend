@@ -1,24 +1,28 @@
-import { getFallbackScreenHanoks, type ScreenHanokItem, type ScreenHanokFilterParams } from '@/features/hanok-archive/data/screenHanokFallback';
-import {
-  fetchBackendScreenHanoks,
-  saveScreenHanokPlace,
-  unsaveScreenHanokPlace,
-} from '@/features/hanok-archive/infrastructure/screenHanokSource';
+import type { ScreenHanokItem, ScreenHanokFilterParams } from '../data/screenHanokFallback';
 
-export async function getScreenHanoks(params?: ScreenHanokFilterParams): Promise<ScreenHanokItem[]> {
-  try {
-    const items = await fetchBackendScreenHanoks(params);
-    return items.length > 0 ? items : getFallbackScreenHanoks(params);
-  } catch {
-    return getFallbackScreenHanoks(params);
-  }
+interface ScreenHanokSources {
+  list(params?: ScreenHanokFilterParams): Promise<ScreenHanokItem[]>;
+  fallback(params?: ScreenHanokFilterParams): ScreenHanokItem[];
+  save(placeId: string): Promise<void>;
+  unsave(placeId: string): Promise<void>;
 }
 
-export async function toggleScreenHanokSave(placeId: string, currentSaved: boolean): Promise<boolean> {
-  if (currentSaved) {
-    await unsaveScreenHanokPlace(placeId);
-    return false;
-  }
-  await saveScreenHanokPlace(placeId);
-  return true;
+export function createScreenHanokService(sources: ScreenHanokSources) {
+  return {
+    async getScreenHanoks(params?: ScreenHanokFilterParams): Promise<ScreenHanokItem[]> {
+      try {
+        const items = await sources.list(params);
+        if (items.length) return items;
+      } catch {
+        // The local catalog also covers a temporarily unavailable backend.
+      }
+      return sources.fallback(params);
+    },
+
+    async toggleSavePlace(placeId: string, currentSaved: boolean): Promise<boolean> {
+      if (currentSaved) await sources.unsave(placeId);
+      else await sources.save(placeId);
+      return !currentSaved;
+    },
+  };
 }

@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 
 import React from 'react';
-import { act, fireEvent, render, screen, cleanup } from '@testing-library/react';
+import { act, fireEvent, render, screen, cleanup, isInaccessible } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SorimaruRepository } from '@/features/sorimaru-audio/application/SorimaruRepository';
-import type { SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
-import { SorimaruDependencyProvider } from '@/features/sorimaru-audio/context/SorimaruDependencyContext';
+import type { SorimaruRepository, SorimaruStorySummary } from '@/features/sorimaru-audio';
+import { SorimaruDependencyProvider } from '@/features/sorimaru-audio/public/stories';
 import { SorimaruEditorialRail } from './SorimaruEditorialRail';
 
 vi.mock('next-intl', () => ({
@@ -157,15 +156,23 @@ describe('Sorimaru editorial rail', () => {
     const onSelectStory = renderRail();
 
     await act(async () => { await Promise.resolve(); });
+    // Limit the repeated accessibility check to the requested story across carousel clones.
+    const storyButton = (label: string) => {
+      const matches = screen.getAllByLabelText(label, { selector: 'button' })
+        .filter(button => !isInaccessible(button));
+      expect(matches).toHaveLength(1);
+      return matches[0];
+    };
+
     for (let step = 1; step <= 20; step += 1) {
       act(() => { vi.advanceTimersByTime(7000); });
-      expect(screen.getByRole('button', { name: `한옥 이야기 ${(step % 17) + 1} 현재 선택됨` })).toBeTruthy();
+      expect(storyButton(`한옥 이야기 ${(step % 17) + 1} 현재 선택됨`)).toBeTruthy();
     }
 
     for (let step = 1; step <= 17; step += 1) {
       const nextIndex = ((20 + step) % 17) + 1;
-      fireEvent.click(screen.getByRole('button', { name: `한옥 이야기 ${nextIndex}` }));
-      expect(screen.getByRole('button', { name: `한옥 이야기 ${nextIndex} 현재 선택됨` })).toBeTruthy();
+      fireEvent.click(storyButton(`한옥 이야기 ${nextIndex}`));
+      expect(storyButton(`한옥 이야기 ${nextIndex} 현재 선택됨`)).toBeTruthy();
     }
 
     const marketTab = screen.getByRole('button', { name: '#전통시장' });

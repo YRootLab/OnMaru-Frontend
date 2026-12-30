@@ -1,5 +1,5 @@
-import { DEFAULT_CENTER } from '@/features/map/hooks/useMapStore';
-import { MAP_LOAD_TIMEOUT_MS } from '@/features/map/infrastructure/fetchMapPlaces';
+import { DEFAULT_CENTER } from '@/features/map/public/stores';
+import { MAP_LOAD_TIMEOUT_MS } from '@/features/map/public/places';
 import type { KakaoMap } from '@/features/map/types';
 import { validPosition, type Located, type Locate } from '../application/map';
 import { dayColor, type Plan, type Stop } from '../domain/plan';

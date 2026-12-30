@@ -567,3 +567,10 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 ## Phase 4 성능과 사용성
 
 홈 대화 모듈을 지연 로드하고 채팅 입력의 반복 계산과 중복 조회를 줄였다. 모바일 지도 재시도와 인장 상세 키보드 복귀를 수정하고 Lighthouse 및 브라우저 회귀 검사를 추가했다.
+
+## Phase 5 기능 경계
+
+기능별 계약과 의존성 주입을 적용하고 앱 헤더와 지도 사전 로딩을 앱 셸로 옮겼다. 37개 공개 진입점은 이름을 명시한 내부 모듈 재내보내기만 허용하고 기존 의존성 위반 예외 목록은 비웠다.
+
+- 2026-12-30: Preserve selected account planner in the URL on open/create; remove stale creation parameters and clear selection on exit. Verified production tab-offline recovery to WebSocket 101.
+- 2026-12-31: 장소 추가 창에 최근 검색어 재사용·개별/전체 삭제를 추가했다. 기록은 회원별 현재 탭에 저장하고 로그아웃 시 제거한다. 긴 숙소명과 방문 시각의 겹침도 수정했다. 실제 두 계정으로 서울 1박 2일 8개 방문 저장과 오프라인 중 상대 수정 후 자동 복구를 검증했다.

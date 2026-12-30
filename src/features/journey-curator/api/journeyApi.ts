@@ -1,22 +1,12 @@
 import { apiRequest, getApiRootBaseUrl, type ApiRequestOptions, USE_MOCK } from '@/shared/api';
 import type { BentoJourneyPlan } from '../types/journey.types';
 import { JOURNEY_PLANS } from '../data/curatedJourneys';
-import type { JourneyRunSnapshot, JourneySchemaVersion, JourneySseFrame } from './journeyContract';
+import type { RunAccepted, JourneyRunSnapshot, JourneySchemaVersion, JourneySseFrame } from '../domain/journeyContract';
 import { parseJourneySseFrame } from '../reducers/journeySseParser';
-import type { components } from '@/types/api.generated';
+
+export type { RunAccepted } from '../domain/journeyContract';
 
 type RequestFn = <T>(path: string, options?: ApiRequestOptions) => Promise<T>;
-
-export type RunAccepted = {
-  schemaVersion: JourneySchemaVersion;
-  explorationId: string;
-  runId: string;
-  stateVersion: number;
-  runUrl: string;
-  eventsUrl: string;
-  snapshotUrl: string;
-  credit?: components['schemas']['CreditProjection'] | null;
-};
 
 export type ExplorationSnapshot = {
   schemaVersion: JourneySchemaVersion;

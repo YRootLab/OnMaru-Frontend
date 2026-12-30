@@ -5,7 +5,7 @@ import { Toaster } from 'sonner'
 import { ApolloProvider } from '@apollo/client/react'
 import { OnmaruThemeProvider, useOnmaruTheme } from '@/design-system/ThemeProvider'
 import { EmotionRegistry } from '@/design-system/EmotionRegistry'
-import { useAuthReturn } from '@/features/auth/hooks/useAuthReturn'
+import { useAuthReturn } from '@/features/auth'
 import RouteScrollManager from '@/shared/navigation/RouteScrollManager'
 import { apolloClient } from '@/lib/graphql/client'
 

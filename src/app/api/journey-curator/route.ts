@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { BentoJourneyPlan } from '@/features/journey-curator/types/journey.types';
-import { matchJourneyPlan } from '@/features/journey-curator/data/curatedJourneys';
+import { type BentoJourneyPlan, matchJourneyPlan } from '@/features/journey-curator';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
 const SYSTEM_PROMPT = `당신은 한국 전통 한옥과 문화유산, 지역 정취를 깊이 있게 연결하는 '온마루(OnMaru) AI 여정 큐레이터'입니다.

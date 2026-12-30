@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
 import { recordOdiiPlay } from '@/features/sorimaru-audio/api/odiiEngagementApi';
-import { useStampListening } from '@/features/stamp/presentation/useStampListening';
+import { useStampListening } from '@/features/stamp/public/activity';
 import { subscribeToAudio } from '../infrastructure/audioEvents';
 import { updateMediaPosition, usePlayerMediaSession } from './usePlayerMediaSession';
 

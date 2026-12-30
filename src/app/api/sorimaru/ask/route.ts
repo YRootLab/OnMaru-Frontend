@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { askSorimaruAssistant, validateSorimaruAssistantRequest } from '@/features/sorimaru-audio/api/sorimaruAssistant.service';
+import { askSorimaruAssistant, validateSorimaruAssistantRequest } from '@/features/sorimaru-audio/public/assistant';
 
 export async function POST(request: NextRequest) {
   try {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pickSavedPlaces } from './useSavedPlaces';
-import type { BookmarkedPlace } from '@/features/map/hooks/useBookmarkStore';
+import type { BookmarkedPlace } from '@/features/map/public/stores';
 
 const bookmark = (id: string): BookmarkedPlace => ({ id, name: `북마크 ${id}`, savedAt: 0 });
 

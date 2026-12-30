@@ -14,7 +14,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { PauseIcon, PlayIcon, MapPinIcon, Clock01Icon, CalendarDaysIcon, HeadphonesIcon } from '@hugeicons/core-free-icons'
 
 import { useJourneyStore } from '../store/useJourneyStore';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import type { NearbyAudioStory } from '../types/enrichment.types';
 import { palette, surface, ringShadow, fontSize } from '@/design-system/tokens';
 

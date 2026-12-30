@@ -5,8 +5,8 @@ import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PenLineIcon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
-import { useMapStore } from '@/features/map/hooks/useMapStore';
-import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/privateState';
+import { useMapStore } from '@/features/map/public/stores';
+import { hasAuthenticatedUser, showLoginRequiredToast } from '@/features/auth/public/session';
 import WriteWarmthModal from './WriteWarmthModal';
 
 const FloatingBtn = styled.button`
