@@ -81,8 +81,6 @@
   margin-bottom: 32px;
 }
 .user img {
-  background: var(--color-bg-surface);
-  border-radius: 50%;
   width: 64px;
   height: 64px;
 }
