@@ -93,8 +93,12 @@ const Places = styled.div`
   gap: 6px;
 `;
 
-const PlaceRow = styled.button`
+const PlaceItem = styled.div`
   position: relative;
+  min-width: 0;
+`;
+
+const PlaceRow = styled.button`
   display: flex;
   align-items: center;
   gap: 10px;
@@ -218,15 +222,17 @@ export default function CulturalDiscoveryCollection({
       )}
       {referenced.length > 0 && <Places>
         {referenced.map((place) => (
-          <PlaceRow key={place.id} type="button" aria-label={place.name} onClick={() => onPlaceSelect(place)}>
-            <PlaceCategoryTag $category={place.category}>
-              {placeCategoryLabel(place)}
-            </PlaceCategoryTag>
-            <PlaceName>{place.name}</PlaceName>
-            <PlaceSaveSlot onClick={(e) => e.stopPropagation()}>
+          <PlaceItem key={place.id}>
+            <PlaceRow type="button" aria-label={place.name} onClick={() => onPlaceSelect(place)}>
+              <PlaceCategoryTag $category={place.category}>
+                {placeCategoryLabel(place)}
+              </PlaceCategoryTag>
+              <PlaceName>{place.name}</PlaceName>
+            </PlaceRow>
+            <PlaceSaveSlot>
               <SavePlaceButton placeId={place.id} placeName={place.name} initialSaved={place.savedByMe} compact />
             </PlaceSaveSlot>
-          </PlaceRow>
+          </PlaceItem>
         ))}
       </Places>}
     </Section>

@@ -9,6 +9,7 @@ import { subscribeToCuration, type CurationPlace, type CurationReview } from "..
 import { categoryLabel, chapterText, mapHref, requestedPlaceCount, storyRows } from "./story/storyModel";
 import { ChapterEditorial, PlaceRecommendation, withHighlights } from "./story/ChapterEditorial";
 import { PlaceGallery, usePlaceGallery } from "./story/PlaceGallery";
+import { NearbyPlaces } from "./story/NearbyPlaces";
 import { StreamingLead } from "./story/StreamingLead";
 import { useChapterReveal, useJourneyCuration } from "./story/useJourneyCuration";
 import { EASE_OUT, ENTER_MS, bodyVariants, chapterVariants, lineVariants } from "./story/storyMotion";
@@ -110,6 +111,7 @@ function PlaceChapter({
             </PlaceDetails>
           ))}
         </motion.div>
+        {place.location && <NearbyPlaces key={place.ref.id} place={place} point={place.location} />}
         <PlaceRecommendation curated={curated} text={text} reduce={reduce} reason={reason} />
         <div>
           {recovery}

@@ -1,3 +1,7 @@
+## 2026-12-31 여정 주변 검색
+
+여정 탐색에서 추천 장소 기준으로 음식점·카페·숙소를 조회할 수 있게 추가했다.
+
 # changelog.md
 
 ## 플래너·수결첩 디자인 통일
@@ -36,6 +40,8 @@
 Lightweight human-readable summary of meaningful repository changes. This does not replace Git history.
 
 ## [Unreleased]
+
+- 지도 추천 목록에서 장소 버튼 안에 담기 버튼이 중첩돼 발생하던 hydration 오류를 고쳤다.
 
 - Playwright CI waits for the built Next.js app and reports test failures while retaining the browser report.
 

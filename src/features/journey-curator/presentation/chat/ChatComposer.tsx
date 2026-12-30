@@ -122,7 +122,7 @@ export function ChatComposer({
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path fill="currentColor" d="M8 1.5C3.9 1.5.6 4 .6 7.1c0 2 1.4 3.8 3.6 4.8l-.9 3 3.5-2.2 1.2.1c4.1 0 7.4-2.5 7.4-5.7S12.1 1.5 8 1.5Z"/>
               </svg>
-              카카오 로그인
+              로그인
             </LoginAction>
           ) : cancelable ? (
             <SendButton type="button" onClick={() => void onCancel()}>

@@ -4,6 +4,7 @@ const PRIVATE_STORAGE_KEYS = [
   'onmaru_refresh_token',
   'onmaru.mock_session',
   'onmaru.pendingSaveIntent.v1',
+  'onmaru_pending_save_v1',
   'onmaru.planner.recentSearches.v1',
 ];
 
