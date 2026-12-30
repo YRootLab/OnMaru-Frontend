@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { buildBackendKakaoLoginUrl } from "@/features/auth/api/kakaoAuth";
+import JourneySnow from "./JourneySnow";
 import styled from "@emotion/styled";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -1255,6 +1256,7 @@ const QuickChipButton = styled.button`
 `;
 
 const Composer = styled.form`
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
@@ -2281,6 +2283,7 @@ export default function JourneyChatInterface({
               )}
 
               <Composer onSubmit={submit}>
+                <JourneySnow rim />
                 <Input
                   ref={inputRef}
                   value={draft}

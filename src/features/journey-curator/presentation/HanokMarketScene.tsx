@@ -1,4 +1,5 @@
 import Image from "next/image";
+import JourneySnow from "./JourneySnow";
 import styled from "@emotion/styled";
 
 /** 실제 장소 사진이 아닌 탐색 장면. 배경과 온이를 분리해 캐릭터만 움직인다. */
@@ -31,6 +32,7 @@ export default function HanokMarketScene({ finished = false, stage }: { finished
         />
       </span>
 
+      {!finished && <JourneySnow />}
     </Scene>
   );
 }
