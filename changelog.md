@@ -549,3 +549,5 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 - Updated the planner route error boundary to use the retry callback documented by Next.js 16.4.6.
 
 - GitHub Actions에서 작업 ID 9개를 영문으로 변경해 워크플로 7개의 실행 전 오류를 수정하고 한국어 표시 이름을 유지했습니다.
+
+- 같은 날짜 릴리즈를 재사용하고 GitHub Actions 실행 요약에 링크를 표시합니다.
