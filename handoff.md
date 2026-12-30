@@ -169,3 +169,5 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 - #612 하단 로그인 액션 통합, 목록 오류와 재시도 분리, 로그인 질문 임시 보관. Vitest 173건과 로컬 비회원 Chrome 검증 통과.
 
 - #612 온이 탐색 동작과 작은 화면 정리. 여정 UI 29건, Spring JDBC 생성 경합 5건 통과. 로컬 Spring은 ONMARU_JOURNEY_EXPLORATION_STORE=jdbc 및 ONMARU_JOURNEY_WORKER_DRAIN_ENABLED=true 필요.
+
+- #612 사진 로드 후 출처 표시, 본문 순차 노출 후 피드백과 복사 표시, 장소 highlights와 AI highlight 병합. 여정 175개 테스트와 타입 검사 확인.

@@ -921,22 +921,11 @@ const ReferenceLinks = styled.nav`
   }
 `;
 
-const NarrativeBubble = styled.div`
-  width: 100%;
-  box-sizing: border-box;
-  padding: 16px 18px;
-  border-radius: 18px 18px 18px 4px;
-  background: #fff;
-  border: 1px solid #ededeb;
-  color: #242424;
+const AnswerFooter = styled.footer`
+  width: fit-content;
+  max-width: 100%;
   font-size: 15px;
-  line-height: 1.7;
-
-  [data-theme="dark"] & {
-    background: ${surface.dark.surface};
-    border-color: rgba(255, 255, 255, 0.08);
-    color: #f5f5f5;
-  }
+  line-height: 1.6;
 `;
 
 const NarrativeText = styled.div`
@@ -944,16 +933,12 @@ const NarrativeText = styled.div`
 `;
 
 const ActionRow = styled.div`
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid #f0f0ee;
-
-  [data-theme="dark"] & {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
+  gap: 4px;
+  color: #55555a;
+  font-size: 14px;
+  [data-theme="dark"] & { color: #dadada; }
 `;
 
 const ActionIconButton = styled.button<{ $active?: boolean }>`
@@ -1838,25 +1823,8 @@ function AssistantResponse({
     }
   };
 
-  return (
-    <ResponseContainer>
-      {/* 사진과 글 형식의 추천 이야기: 리드 문장이 흘러나온 뒤 장소 챕터가 차례로 드러난다. */}
-      {places.length > 0 ? (
-        <JourneyStoryResult
-          lead={storyLead}
-          places={places}
-          reasonByPlace={reasonByPlace}
-          onOpenPlace={() => react("CARD_CLICK")}
-          animate={fresh}
-          explorationId={explorationId}
-          runId={turn.runId}
-          query={turn.query}
-        />
-      ) : (
-        <NarrativeText>{textSummary}</NarrativeText>
-      )}
-
-      <NarrativeBubble>
+  const footer = (
+      <AnswerFooter>
         {needStateLabels.length > 0 && (
           <NeedStateBlock aria-label="이해한 조건">
             <NeedStateLabel>이해한 조건 · 눌러서 수정</NeedStateLabel>
@@ -1886,45 +1854,25 @@ function AssistantResponse({
             ))}
           </GroundingBox>
         ) : null}
-        {places.some((place) => place.image?.sourceName) && (
-          <Source>
-            사진 출처:{" "}
-            {places
-              .map((place) => place.image?.sourceName)
-              .filter(Boolean)
-              .join(", ")}
-          </Source>
-        )}
         {evidenceSources.length > 0 && (
           <Source>추천 근거: {evidenceSources.join(", ")}</Source>
         )}
         <ActionRow>
-          <ActionIconButton
-            type="button"
-            aria-label="도움이 되었어요"
-            title="좋아요"
-            $active={feedback === "up"}
-            onClick={() => {
-              const next = feedback === "up" ? null : "up";
-              setFeedback(next);
-              if (next) react("LIKE");
-            }}
-          >
-            <HugeiconsIcon icon={ThumbsUpIcon} size={16} />
-          </ActionIconButton>
-          <ActionIconButton
-            type="button"
-            aria-label="아쉬워요"
-            title="아쉬워요"
-            $active={feedback === "down"}
-            onClick={() => {
-              const next = feedback === "down" ? null : "down";
-              setFeedback(next);
-              if (next) react("DISLIKE");
-            }}
-          >
-            <HugeiconsIcon icon={ThumbsDownIcon} size={16} />
-          </ActionIconButton>
+          {feedback ? (
+            <span role="status">의견 고마워요!</span>
+          ) : (
+            <>
+              <span>도움이 됐나요?</span>
+              <ActionIconButton type="button" aria-label="도움이 되었어요" title="좋아요"
+                onClick={() => { setFeedback("up"); react("LIKE"); }}>
+                <HugeiconsIcon icon={ThumbsUpIcon} size={16} />
+              </ActionIconButton>
+              <ActionIconButton type="button" aria-label="아쉬워요" title="아쉬워요"
+                onClick={() => { setFeedback("down"); react("DISLIKE"); }}>
+                <HugeiconsIcon icon={ThumbsDownIcon} size={16} />
+              </ActionIconButton>
+            </>
+          )}
           <ActionIconButton
             type="button"
             aria-label={copyStatus === "error" ? "복사 실패" : "답변 복사하기"}
@@ -1942,7 +1890,28 @@ function AssistantResponse({
             )}
           </ActionIconButton>
         </ActionRow>
-      </NarrativeBubble>
+      </AnswerFooter>
+  );
+
+  return (
+    <ResponseContainer>
+      {/* 사진과 글 형식의 추천 이야기: 리드 문장이 흘러나온 뒤 장소 챕터가 차례로 드러난다. */}
+      {places.length > 0 ? (
+        <JourneyStoryResult
+          footer={footer}
+          lead={storyLead}
+          places={places}
+          reasonByPlace={reasonByPlace}
+          onOpenPlace={() => react("CARD_CLICK")}
+          animate={fresh}
+          explorationId={explorationId}
+          runId={turn.runId}
+          query={turn.query}
+        />
+      ) : (
+        <><NarrativeText>{textSummary}</NarrativeText>{footer}</>
+      )}
+
     </ResponseContainer>
   );
 }

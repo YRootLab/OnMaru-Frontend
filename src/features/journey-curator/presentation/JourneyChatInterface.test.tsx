@@ -383,7 +383,7 @@ describe("JourneyChatInterface", () => {
       expect(markup).toContain("이대로 찾아줘");
     });
 
-    it("renders reported unverified conditions and evidence sources", () => {
+    it("renders reported unverified conditions and evidence sources after the story", () => {
       const place = {
         ref: { type: "PLACE", id: "p1" },
         title: "한옥",
@@ -397,7 +397,7 @@ describe("JourneyChatInterface", () => {
       };
       const markup = renderChat({
         turns: [
-          turn({
+          { ...turn({
             board: {
               resources: [
                 place,
@@ -420,7 +420,7 @@ describe("JourneyChatInterface", () => {
             },
             unverifiedConditionsStatus: "REPORTED",
             unverifiedConditions: ["반려동물 동반 여부"],
-          }),
+          }), runId: null },
         ],
       });
       expect(markup).toContain("확인되지 않은 조건");
@@ -510,6 +510,21 @@ describe("JourneyChatInterface", () => {
       const markup = renderWithBoard([place({ address: "서울 종로구 사직로 161" })], "run-1");
       expect(markup).toContain("첫 번째 장소를 소개할게요");
       expect(markup).not.toContain("서울 종로구 사직로 161");
+      expect(markup).not.toContain("도움이 되었어요");
+      expect(markup).not.toContain("답변 복사하기");
+    });
+
+    it("keeps unique backend highlights without AI curation", () => {
+      const markup = renderWithBoard([place({ highlights: ["마당 산책", "마당 산책 ", "누마루"] })]);
+      expect(markup.match(/마당 산책/g)).toHaveLength(1);
+      expect(markup).toContain("누마루");
+    });
+
+    it("waits for the photo to load before crediting it", () => {
+      const markup = renderWithBoard([place({ image: { url: "/photo.webp", sourceName: "사진 제공처" } })]);
+      expect(markup).toContain("/photo.webp");
+      expect(markup).not.toContain("사진 제공처");
+      expect(markup).toContain("도움이 되었어요");
     });
 
     it("shows the address when the place has one", () => {

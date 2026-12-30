@@ -659,8 +659,10 @@ const VibeRow = styled.div`
 `;
 
 const Note = styled.div`
+  p[data-highlight] + p { margin-top: 8px; }
+  p[data-highlight] { font-weight: 600; line-height: 1.75; }
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
   max-width: 100%;
@@ -863,6 +865,7 @@ function withHighlights(text: string, phrases: string[] | undefined): React.Reac
   if (!phrases?.length || !text) return text;
   const ranges: Array<[number, number]> = [];
   for (const phrase of phrases) {
+    if (!phrase?.trim()) continue;
     const at = text.indexOf(phrase);
     if (at < 0) continue;
     const end = at + phrase.length;
@@ -916,6 +919,7 @@ function PlaceChapter({
   const images = place.images?.filter((image) => image.url) ?? [];
   const galleryImages = images.length ? images : place.image ? [place.image] : [];
   const selectedImage = galleryImages[Math.min(selectedImageIndex, galleryImages.length - 1)];
+  const [loadedPhoto, setLoadedPhoto] = useState<string>();
   const hasImage = Boolean(selectedImage?.url);
   const location = shortLocation(place.address);
   const category = categoryLabel(place.category);
@@ -924,6 +928,9 @@ function PlaceChapter({
     place.summary,
   );
 
+  const highlights = [...new Set([curated?.highlight, ...(place.highlights ?? [])]
+    .filter((value): value is string => typeof value === "string" && Boolean(value.trim()))
+    .map(value => value.trim()))];
   const hasDeepStory = Boolean(curated?.editorialLead || curated?.storyParagraphs?.length || curated?.narrative);
   const hasGuide = Boolean(curated?.experienceMoments?.length || curated?.practicalTips?.length || curated?.nearbySuggestions?.length);
   const hasDeepAside = Boolean(hasGuide || reviews?.length || curated?.sources?.length);
@@ -960,8 +967,12 @@ function PlaceChapter({
       {hasImage ? (
         <Gallery data-gallery>
           <Figure variants={reduce ? undefined : figureVariants} $fallback={false}>
-            <img src={selectedImage?.url || place.image!.url} alt={selectedImage?.alt || place.title} loading="lazy" />
-            <figcaption>사진: {selectedImage?.sourceName || "한국관광공사 TourAPI"}</figcaption>
+            <img key={selectedImage.url} src={selectedImage.url} alt={selectedImage.alt || place.title}
+              loading="lazy" onLoad={() => setLoadedPhoto(selectedImage.url)}
+              onError={() => setLoadedPhoto(undefined)} />
+            {loadedPhoto === selectedImage.url && (selectedImage.sourceName || place.image?.sourceName) && (
+              <figcaption>사진: {selectedImage.sourceName || place.image?.sourceName}</figcaption>
+            )}
           </Figure>
           {galleryImages.length > 1 && (
             <GalleryThumbnails aria-label={`${place.title} 사진 ${galleryImages.length}장`}>
@@ -993,7 +1004,7 @@ function PlaceChapter({
             </PlaceDetails>
           ))}
         </motion.div>
-        {(curated?.tasteTitle || curated?.whyForYou || reason || curated?.highlight || curated?.bestFor) && (
+        {(curated?.tasteTitle || curated?.whyForYou || reason || highlights.length > 0 || curated?.bestFor) && (
           <Recommendation aria-label="장소 추천 이유" data-arrival={!reduce && Boolean(curated)}>
             {curated?.tasteTitle ? (
               <motion.div data-title>
@@ -1010,22 +1021,24 @@ function PlaceChapter({
             {(curated?.whyForYou || reason) && (
               <WhyBlock data-reason>
                 <WhyLabel>이 여정에 어울리는 이유</WhyLabel>
-                <Why>{curated?.whyForYou || reason}</Why>
+                <Why>{withHighlights(curated?.whyForYou || reason || "", curated?.keyPhrases)}</Why>
               </WhyBlock>
             )}
-            {(curated?.highlight || curated?.bestFor) && (
+            {(highlights.length > 0 || curated?.bestFor) && (
               <motion.div>
                 <Note>
-                  {curated?.highlight && (
+                  {highlights.length > 0 && (
                     <div>
                       <strong>여기만의 포인트</strong>
-                      <p>{curated.highlight}</p>
+                      {highlights.map(text => (
+                        <p key={text} data-highlight>{withHighlights(text, curated?.keyPhrases)}</p>
+                      ))}
                     </div>
                   )}
                   {curated?.bestFor && (
                     <div>
                       <strong>이런 분께 추천해요</strong>
-                      <p>{curated.bestFor}</p>
+                      <p>{withHighlights(curated.bestFor, curated.keyPhrases)}</p>
                     </div>
                   )}
                 </Note>
@@ -1100,7 +1113,7 @@ function PlaceChapter({
                 ] as const).map(([label, items]) => items?.length ? (
                   <div key={label}>
                     <EditorialLabel>{label}</EditorialLabel>
-                    <ExperienceList>{items.map((item) => <li key={item}>{item}</li>)}</ExperienceList>
+                    <ExperienceList>{items.map((item) => <li key={item}>{withHighlights(item, curated?.keyPhrases)}</li>)}</ExperienceList>
                   </div>
                 ) : null)}
               </VisitGuide>
@@ -1163,6 +1176,7 @@ export default function JourneyStoryResult(props: Parameters<typeof JourneyResul
 }
 
 function JourneyResultRun({
+  footer,
   lead,
   places,
   reasonByPlace,
@@ -1172,6 +1186,7 @@ function JourneyResultRun({
   runId,
   query,
 }: {
+  footer?: React.ReactNode;
   lead: string | null;
   places: PlaceResource[];
   reasonByPlace: ReadonlyMap<string, string>;
@@ -1234,6 +1249,7 @@ function JourneyResultRun({
   );
 
   return (
+    <>
     <Story aria-label="추천 장소">
       {lead && (
         <StreamingLead
@@ -1251,7 +1267,7 @@ function JourneyResultRun({
           {curation.intro}
         </Intro>
       )}
-      {leadDone && (
+      {leadDone && visibleCount > 0 && (
         <PlaceSteps aria-label="추천 장소 순서">
           {rows.slice(0, visibleCount).map(({ place, index, curated }) => (
             <PlaceChapter
@@ -1310,5 +1326,7 @@ function JourneyResultRun({
         </Compare>
       )}
     </Story>
+    {leadDone && !curating && visibleCount >= rows.length && footer}
+    </>
   );
 }
