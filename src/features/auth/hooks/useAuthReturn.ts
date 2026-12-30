@@ -43,25 +43,26 @@ export function useAuthReturn(): void {
     let cancelled = false;
     const run = async () => {
       if (auth === 'success') {
+        const localePrefix = pathname.match(/^\/(ko|en|ja|zh)(?=\/|$)/)?.[0] ?? '';
         const success = USE_MOCK ? completeMockKakaoLogin() : await refreshSessionAfterKakaoLogin();
         if (cancelled) return;
         if (!success) {
           // 세션 확정 실패 — MyPage 가드와 router.replace 경쟁을 피하기 위해
           // 직접 로그인 화면으로 이동한다(cleanup URL로 가면 가드 redirect가 묻힌다).
-          router.replace('/auth/login');
+          router.replace(`${localePrefix}/auth/login`);
           return;
         }
         // 신규 가입자 → 온보딩 페이지로 이동
         const pendingSave = hasPendingSave();
         const user = useAuthSessionStore.getState().user;
         if (user && !isOnboardingComplete(user, { getItem: (key) => localStorage.getItem(key) })) {
-          const next = pendingSave ? '/' : buildAuthReturnCleanup(pathname, window.location.search);
-          router.replace(`/auth/onboarding?next=${encodeURIComponent(next)}`);
+          const next = pendingSave ? `${localePrefix || '/'}` : buildAuthReturnCleanup(pathname, window.location.search);
+          router.replace(`${localePrefix}/auth/onboarding?next=${encodeURIComponent(next)}`);
           return;
         }
         if (pendingSave) {
           // 온보딩 완료 후 원래 저장 intent를 이어간다.
-          router.replace('/');
+          router.replace(localePrefix || '/');
           return;
         }
       } else {
