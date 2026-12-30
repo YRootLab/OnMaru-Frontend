@@ -11,6 +11,12 @@ test('need-state chip edits submit a new refinement turn', async ({ page }) => {
   const api = '**/api/v1/explorations/' + explorationId;
   const snapshot = await fixture.getExploration(explorationId);
   const submitted: string[] = [];
+  await page.route('**/api/v1/members/me', route => route.fulfill({
+    json: { id: 'journey-member', displayName: '온이', onboardingCompleted: true },
+  }));
+  await page.route('**/api/v1/explorations?*', route => route.fulfill({
+    json: { items: [], nextCursor: null },
+  }));
   await page.route('**/auth/csrf', route => route.fulfill({
     json: { headerName: 'X-CSRF-Token', token: crypto.randomUUID() },
   }));
