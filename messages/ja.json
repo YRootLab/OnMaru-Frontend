@@ -44,7 +44,12 @@
     "openSource": "オープンソースライセンス",
     "copyright": "© OnMaru. All rights reserved.",
     "watermark": "韓屋の息吹と音をつなぐ",
-    "mascotAlt": "大切なものを抱くマスコットのオニ"
+    "mascotAlt": "大切なものを抱くマスコットのオニ",
+    "explore": "見て回る",
+    "myTrips": "マイ旅行",
+    "planner": "旅行プランナー",
+    "stamps": "スタンプ帳",
+    "activity": "旅行とアクティビティ"
   },
   "common": {
     "retry": "再試行",
