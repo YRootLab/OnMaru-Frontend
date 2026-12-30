@@ -72,6 +72,7 @@ export function useStampCheckIn() {
           void refreshStampRewardsAfterActivity(accountId);
           break;
       }
+      return outcome.kind;
     } catch (error) {
       if (signal?.aborted) return;
       const stampError = isOnmaruApiError(error) || error instanceof GeolocationClientError
@@ -85,6 +86,7 @@ export function useStampCheckIn() {
         beforeLogin?.();
         loginWithKakao();
       }
+      return stampError.code;
     } finally {
       pending.current = false;
       setCheckingIn(false);

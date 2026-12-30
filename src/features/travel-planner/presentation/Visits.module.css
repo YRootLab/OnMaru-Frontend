@@ -1,0 +1,645 @@
+dialog.panel {
+  --gray: #f3f5f6;
+  --ink: #1c282e;
+  --green: #00763d;
+  --muted: #52616c;
+  --line: #e2e8eb;
+  margin: auto;
+  inset: 0;
+  position: fixed;
+  padding: 0;
+  border: 0;
+  width: min(432px, 100vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  color: var(--ink);
+  background: white;
+  border-radius: 20px;
+  box-shadow: var(--lift);
+  overscroll-behavior: contain;
+}
+.panel::backdrop {
+  background: rgb(24 34 40 / 30%);
+}
+.panel[data-wide='true'] {
+  width: min(464px, 100vw);
+  border-radius: 24px;
+}
+.inner {
+  display: flex;
+  flex-direction: column;
+  padding: 0 22px 24px;
+  overflow-wrap: anywhere;
+}
+.inner > * {
+  flex-shrink: 0;
+}
+.inner button {
+  cursor: pointer;
+}
+.inner .heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 71px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 -22px;
+}
+.heading h2 {
+  font-size: 18px;
+}
+.heading button {
+  position: absolute;
+  left: 10px;
+  min-width: 48px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.panel[data-wide='true'] .inner {
+  padding: 0 30px 26px;
+}
+.panel[data-wide='true'] .heading {
+  margin: 0;
+  height: 78px;
+  justify-content: flex-start;
+  border: 0;
+  padding-top: 10px;
+}
+.panel[data-wide='true'] .heading h2 {
+  font-size: 24px;
+}
+.panel[data-wide='true'] .heading button {
+  left: auto;
+  right: -12px;
+  min-width: 44px;
+  border-radius: 50%;
+  background: var(--gray);
+  top: 17px;
+}
+.inner :is(.primary, .soft, .plain, .danger, .minor) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  font-weight: 700;
+  border-radius: 12px;
+  width: 100%;
+  gap: 8px;
+}
+.inner .primary {
+  background: #00c562;
+  color: #0e231b;
+}
+.inner .soft {
+  background: var(--gray);
+}
+.inner .minor {
+  background: #e5f9ed;
+  color: var(--green);
+}
+.inner .plain {
+  color: var(--green);
+  font-size: 15px;
+}
+.inner .danger {
+  background: #b93824;
+  color: white;
+}
+.inner .bottom {
+  margin-top: auto;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1.88fr;
+  gap: 8px;
+  margin-top: auto;
+}
+.inner .entry,
+.inner .row,
+.inner .summary,
+.inner .option,
+.inner .split,
+.inner .manual,
+.inner .search,
+.inner .mode,
+.inner .hit {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  text-align: left;
+}
+.inner .row,
+.inner .entry {
+  border-bottom: 1px solid var(--line);
+  min-height: 63px;
+  color: var(--muted);
+  font-size: 15px;
+  gap: 8px;
+}
+.inner .entry {
+  min-height: 100px;
+  padding-top: 8px;
+  gap: 14px;
+}
+.entry b {
+  font-size: 20px;
+  color: var(--ink);
+}
+.entry span,
+.hit span {
+  min-width: 0;
+}
+.entry img:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.inner .row b,
+.inner .row select {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: right;
+  max-width: 67%;
+}
+.inner .split {
+  justify-content: space-between;
+}
+.inner .field {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 32px;
+}
+.inner .field input,
+.inner .money {
+  display: flex;
+  align-items: center;
+  background: var(--gray);
+  padding: 0 16px;
+  border-radius: 12px;
+  height: 56px;
+  width: 100%;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+.inner .money {
+  height: 60px;
+  background: #f1f7f4;
+  color: var(--green);
+  font-size: 23px;
+  margin: 8px 0 12px;
+  gap: 5px;
+}
+.money input {
+  color: inherit;
+  text-align: right;
+  min-width: 0;
+  flex: 1;
+}
+.inner .types,
+.inner .times {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0 23px;
+}
+.inner .types button,
+.inner .times button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 11px;
+  outline: 1px solid #dee5e6;
+  outline-offset: -1px;
+  font-size: 14px;
+}
+.inner .types button[aria-pressed='true'] {
+  background: #ecf8f3;
+  outline-color: #008f58;
+  color: var(--green);
+}
+.inner .times button {
+  font-weight: 700;
+  background: var(--gray);
+  outline: none;
+  min-height: 48px;
+  color: var(--green);
+}
+.inner .times button[aria-pressed='true'] {
+  background: #e5f9ed;
+}
+.inner .clock {
+  padding: 30px 2px 0;
+}
+.inner .clock h2 {
+  font-size: 19px;
+}
+.inner .clock input[type='text'] {
+  font-size: 30px;
+  color: var(--green);
+  font-weight: 700;
+  width: 100%;
+  padding: 16px 0 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.inner .clock input[type='text']:focus-visible,
+.inner .money input:focus-visible {
+  outline-color: var(--green);
+  outline-width: 1px;
+}
+.inner .primary:disabled {
+  background: var(--gray);
+  color: var(--muted);
+  opacity: 1;
+}
+.inner .entry + .row {
+  min-height: 65px;
+}
+.row img {
+  filter: grayscale(1);
+}
+.panel[aria-label='내 장소 수정'] .heading:has(button[aria-label='취소']) {
+  border: 0;
+}
+.panel[aria-label='직접 입력'] .field {
+  margin-top: 42px;
+}
+.panel[aria-label='직접 입력'] .types {
+  margin-bottom: 38px;
+}
+.panel[aria-label='직접 입력'] .soft {
+  color: var(--green);
+}
+.panel[aria-label='직접 입력'] .soft + small {
+  margin-top: 20px;
+}
+.panel[aria-label='관광지 검색'] {
+  width: min(390px, 100vw);
+}
+.panel[aria-label='방문 시간 확인'] .info {
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.panel[aria-label='방문 시간 확인'] .row {
+  min-height: 58px;
+  border-bottom: 0;
+}
+.panel[aria-label='방문 시간 확인'] .info h3 {
+  font-size: 24px;
+}
+.panel[aria-label='방문 시간 확인'] .message {
+  min-height: 96px;
+  margin-top: 36px;
+}
+.panel[aria-label='방문 시각'] .times {
+  margin-top: 24px;
+  margin-bottom: 27px;
+}
+.panel[aria-label='방문 시각'] .inner {
+  padding-bottom: 30px;
+}
+.panel[aria-label='방문 메모'] .line {
+  text-align: left;
+}
+.panel[aria-label='방문 메모'] .heading + .split {
+  margin-top: 8px;
+  min-height: 56px;
+}
+.panel[aria-label='방문 메모'] .split button {
+  font-size: 14px;
+  padding: 10px;
+}
+.panel[aria-label='장소 선택'] .line:first-child {
+  min-height: 71px;
+  border-bottom: 1px solid var(--line);
+}
+.panel[aria-label='장소 선택'] .entry {
+  margin-bottom: 8px;
+}
+.panel[data-wide='true'][aria-label='이동 구간'] .heading {
+  height: 64px;
+}
+.panel[aria-label='이동 구간'] .split strong {
+  font-size: 14px;
+  margin-right: 44px;
+}
+.inner .clock input[type='number'] {
+  width: 72px;
+  padding: 5px;
+  background: var(--gray);
+  border-radius: 6px;
+}
+.inner .summary {
+  min-height: 46px;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.summary h3 {
+  font-size: 24px;
+}
+.inner .summary button {
+  width: 108px;
+  min-height: 46px;
+  flex: none;
+  font-size: 15px;
+}
+.inner .option {
+  padding: 10px 14px;
+  background: #f5f6f7;
+  min-height: 74px;
+  border-radius: 13px;
+  margin-bottom: 11px;
+  font-weight: 700;
+}
+.inner .option small,
+.inner .hit small,
+.entry small {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 3px;
+}
+.option > img:last-child,
+.hit > img:last-child {
+  margin-left: auto;
+}
+.inner .expense {
+  min-height: 52px;
+  font-size: 15px;
+}
+.expense small {
+  margin-left: auto;
+}
+.inner .line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  width: 100%;
+}
+.inner .red {
+  color: #be3b26;
+}
+.inner .badge {
+  background: #e5f9ed;
+  color: var(--green);
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.inner .memo {
+  background: #f6f7f8;
+  color: var(--muted);
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-top: 18px;
+}
+.memo textarea {
+  display: block;
+  background: transparent;
+  width: 100%;
+  resize: vertical;
+  min-height: 61px;
+  font: inherit;
+  font-size: 16px;
+  border: none;
+  padding: 0;
+  margin-top: 10px;
+  color: var(--ink);
+}
+.inner .sample {
+  min-height: 62px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.memo > span {
+  padding-left: 26px;
+  background: url('./visit-assets/memo.svg') no-repeat left center;
+}
+.sample > span {
+  padding-right: 28px;
+  padding-left: clamp(0px, 6vw, 44px);
+  background: url('./visit-assets/plus.svg') no-repeat right center;
+}
+.panel[aria-label='카카오맵에서 확인'] .info {
+  margin-top: 78px;
+}
+.panel[aria-label='카카오맵에서 확인'] .info h3 {
+  margin-bottom: 26px;
+}
+.panel[aria-label='카카오맵에서 확인'] .inner {
+  padding-bottom: 50px;
+}
+.panel[aria-label='장소 찾기'] .inner {
+  padding-bottom: 36px;
+}
+.panel[aria-label='장소 찾기'] .nearby img:first-child {
+  width: 42px;
+  height: 42px;
+}
+.inner .mode {
+  min-height: 50px;
+  padding: 0 16px;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.inner .mode[aria-pressed='true'] {
+  background: #e5f9ed;
+}
+.mode img:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.inner .search {
+  min-height: 52px;
+  padding: 0 14px;
+  background: #f3f5f5;
+  border-radius: 13px;
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 20px;
+  gap: 12px;
+}
+.search input {
+  min-width: 0;
+  flex: 1;
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.tabs {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border-bottom: 1px solid var(--line);
+}
+.inner .tabs button {
+  display: grid;
+  justify-items: center;
+  place-content: center;
+  min-height: 46px;
+  color: var(--muted);
+  font-size: 15px;
+  gap: 5px;
+  position: relative;
+}
+.inner .tabs button[aria-pressed='true'] {
+  font-weight: 700;
+  color: var(--green);
+}
+.tabs button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 32px;
+  border-bottom: 2px solid currentColor;
+}
+.inner .categories {
+  min-height: 84px;
+  margin-top: 15px;
+  margin-bottom: 27px;
+}
+.inner .categories button {
+  font-size: 14px;
+  color: #1d342a;
+}
+.inner .hit {
+  min-height: 79px;
+  gap: 15px;
+  font-weight: 700;
+}
+.inner .hit > b {
+  font-size: 15px;
+  padding: 11px 17px;
+  background: var(--gray);
+  border-radius: 11px;
+  color: var(--green);
+  margin-left: auto;
+  flex: none;
+}
+.inner .hit > small {
+  margin-left: auto;
+  flex: none;
+}
+.inner .nearby {
+  border-bottom: 1px solid var(--line);
+  min-height: 83px;
+  gap: 12px;
+}
+.inner .history {
+  position: relative;
+  margin: auto 0 12px 53px;
+  width: calc(100% - 53px);
+  min-height: 48px;
+  font-size: 15px;
+  color: var(--green);
+}
+.history img {
+  position: absolute;
+  left: -53px;
+}
+.inner .manual {
+  min-height: 54px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+  gap: 10px;
+  padding-left: 5px;
+  margin-bottom: 4px;
+}
+.inner .info {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.inner .info h3 {
+  color: var(--ink);
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+.inner .message {
+  background: #e5f9ed;
+  color: var(--green);
+  padding: 16px;
+  border-radius: 14px;
+  margin-top: 25px;
+}
+.inner .message small {
+  margin-top: 8px;
+}
+.inner .map {
+  height: 445px;
+  margin: 0 -22px;
+  position: relative;
+  overflow: hidden;
+  background: var(--gray);
+  display: grid;
+  place-items: center;
+}
+.map .canvas {
+  position: absolute;
+  inset: 0;
+}
+.map .pin {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--green);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.pin img {
+  filter: brightness(0) invert(1);
+}
+.inner .map .mapBack {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  top: 18px;
+  background: white;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  gap: 6px;
+  font-weight: 700;
+  border-radius: 10px;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .panel,
+  .panel[data-wide='true'] {
+    margin: auto auto 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .panel[data-wide='true'] .inner {
+    padding-inline: 22px;
+  }
+  .panel[data-wide='true'] .heading h2,
+  .summary h3 {
+    font-size: 22px;
+  }
+  .panel[data-wide='true'] .heading button {
+    right: -4px;
+  }
+}

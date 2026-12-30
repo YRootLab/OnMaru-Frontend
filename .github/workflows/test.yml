@@ -31,7 +31,9 @@ jobs:
         run: npm ci
 
       - name: 타입 검사
-        run: npx tsc --noEmit
+        run: |
+          npx next typegen
+          npx tsc --noEmit
 
   unit-test:
     name: 단위 테스트
