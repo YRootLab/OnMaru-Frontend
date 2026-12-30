@@ -24,6 +24,7 @@ import { useMyActivity } from './useMyActivity';
 import { useProfileEditor } from './useProfileEditor';
 import { ProfileSidebar, useProfileSidebar } from './ProfileSidebar';
 import { SavedJourneys, SavedExplorations } from './SavedJourneys';
+import { RecordNotice } from './RecordNotice';
 import { CollectionGrid } from './CollectionGrid';
 import { CollectionStart } from './EmptyState';
 import { SavedSounds, SavedPlaces } from './SavedPlacesAndSounds';
@@ -75,6 +76,8 @@ export default function MyPage() {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const collections = useMyCollections(user?.id);
   const { savedExplorations, bookmarks, savedSounds } = collections;
+  const soundReady = useSorimaruAudioStore(s => s.soundStatus === "ready");
+  const placesReady = useBookmarkStore(s => s.placeStatus === "ready");
   const editor = useProfileEditor(user, {
     checkNicknameAvailability: defaultMemberRepository.checkNicknameAvailability,
     updateMyProfile: defaultMemberRepository.updateMyProfile,
@@ -106,7 +109,7 @@ export default function MyPage() {
         <ProfileSidebar
           user={user} theme={theme} editor={editor} assets={assets} sidebar={sidebar}
           logout={logout} deleteAccount={deleteAccount}
-          counts={{ explorations: savedExplorations.length, bookmarks: bookmarks.length, sounds: savedSounds.length }}
+          counts={{ explorations: savedExplorations.length, bookmarks: placesReady ? bookmarks.length : null, sounds: soundReady ? savedSounds.length : null }}
         />
 
         <ActivityContent {...collections} activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -134,6 +137,13 @@ const ActivityContent = memo(function ActivityContent({
   const retrySounds = useSorimaruAudioStore(s => s.hydrateSavedStories);
   const retryPlaces = useBookmarkStore(s => s.retryPlaces);
   const noCollections = !journeyThreads.length && !myWarmths.length && !myVisitReviews.length && !savedJourneys.length && !savedExplorations.length && !bookmarks.length && !savedSounds.length;
+
+  const sources = ([
+    ['SOUND', sounds, '담은 소리', retrySounds, savedSounds.length],
+    ['BOOKMARK', places, '북마크', retryPlaces, bookmarks.length],
+  ] as const).filter(([tab]) => activeTab === 'ALL' || activeTab === tab);
+  const failed = sources.filter(([, status]) => status === 'error');
+  const loading = sources.some(([, status, , , count]) => status === 'loading' && !count);
 
   const rail = useRef<HTMLElement>(null);
   function showAll(tab: FilterTab) {
@@ -189,20 +199,13 @@ const ActivityContent = memo(function ActivityContent({
         ))}
       </TabContainer>
 
-      {([
-        ['SOUND', sounds, '담은 소리', retrySounds, savedSounds.length],
-        ['BOOKMARK', places, '저장한 장소', retryPlaces, bookmarks.length],
-      ] as const).map(([tab, status, title, retry, count]) => {
-        if (activeTab !== 'ALL' && activeTab !== tab) return null;
-        if (status === 'error') return (
-          <div role="alert" key={tab}>
-            {title} 목록을 불러오지 못했어요.{' '}
-            <button type="button" onClick={() => void retry()} style={{ minHeight: 44, textDecoration: 'underline' }}>다시 시도</button>
-          </div>
-        );
-        if (!count && status === 'loading') return <div role="status" key={tab}>{title} 목록을 불러오고 있어요.</div>;
-        return null;
-      })}
+      {failed.length > 0 ? (
+        <RecordNotice
+          compact={activeTab === 'ALL' && !noCollections}
+          labels={failed.map(item => item[2])}
+          retry={() => failed.forEach(item => { void item[3](); })}
+        />
+      ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
       {activeTab === 'ALL' && noCollections && sounds === 'ready' && places === 'ready' && <CollectionStart theme={theme} />}
 
       {/* 전체 탭의 분류별 미리보기 */}

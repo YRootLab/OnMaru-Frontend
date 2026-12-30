@@ -113,8 +113,9 @@ export function StampPreview() {
         <span>전체 보기 →</span>
       </Link>
       {failed ? (
-        <span>
-          도장을 불러오지 못했어요.{' '}
+        <div role="alert" style={{display:'flex', gap:10, alignItems:'center'}}>
+          <img src="/images/journey/oni-search-cutout.webp" alt="" style={{width:42, height:'auto', margin:0}} />
+          <div>온이가 도장을 찾지 못했어요.<br />{' '}
           <button
             type="button"
             onClick={() => {
@@ -122,9 +123,9 @@ export function StampPreview() {
               retry((n) => n + 1);
             }}
           >
-            다시 시도
-          </button>
-        </span>
+            도장 다시 불러오기
+          </button></div>
+        </div>
       ) : !book ? (
         <p role="status">도장을 불러오고 있어요.</p>
       ) : (

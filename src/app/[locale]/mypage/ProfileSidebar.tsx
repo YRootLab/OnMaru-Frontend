@@ -27,7 +27,7 @@ interface SidebarProps {
   user: { id: string; displayName: string; characterId?: string; backgroundId?: string };
   editor: ProfileEditor;
   assets: ProfileAssets;
-  counts: { explorations: number; bookmarks: number; sounds: number };
+  counts: { explorations: number; bookmarks: number | null; sounds: number | null };
   logout: () => void;
   deleteAccount: () => void;
   sidebar: ReturnType<typeof useProfileSidebar>;
@@ -107,11 +107,11 @@ export function ProfileSidebar({
                 <StatLabel $color={c.text.muted}>저장 여정</StatLabel>
               </StatItem>
               <StatItem>
-                <StatValue $color={c.text.primary}>{counts.bookmarks}</StatValue>
+                <StatValue $color={c.text.primary}>{counts.bookmarks ?? <span aria-label="개수 확인 중">—</span>}</StatValue>
                 <StatLabel $color={c.text.muted}>북마크</StatLabel>
               </StatItem>
               <StatItem>
-                <StatValue $color={c.text.primary}>{counts.sounds}</StatValue>
+                <StatValue $color={c.text.primary}>{counts.sounds ?? <span aria-label="개수 확인 중">—</span>}</StatValue>
                 <StatLabel $color={c.text.muted}>담은 소리</StatLabel>
               </StatItem>
             </StatGrid>

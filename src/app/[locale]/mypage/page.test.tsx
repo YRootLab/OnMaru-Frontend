@@ -125,6 +125,15 @@ describe('MyPage 닉네임 수정 및 검증 연동 (OnMaru-backend#640)', () =>
     expect(screen.queryByText('북마크한 장소')).toBeNull();
   });
 
+  it('소리와 장소 조회가 함께 실패하면 한 번에 다시 불러온다', async () => {
+    vi.mocked(savedApi.listOdiiStories).mockRejectedValueOnce(new Error());
+    vi.mocked(savedApi.listPlaces).mockRejectedValueOnce(new Error());
+    render(<MyPage />);
+    await screen.findByText(/담은 소리와 북마크 목록/);
+    fireEvent.click(screen.getByText('다시 시도'));
+    expect(await screen.findByText('다음 여행에 꺼내 볼 장소와 소리')).toBeTruthy();
+  });
+
   it('소리 조회 실패를 빈 목록으로 표시하지 않고 재시도하면 해설로 연결한다', async () => {
     vi.mocked(savedApi.listOdiiStories).mockRejectedValueOnce(new Error()).mockResolvedValueOnce({
       items: [{ title: '함라 한옥마을', storyId: 'story1', resourceId: 'story1', resourceType: 'ODII_STORY',
