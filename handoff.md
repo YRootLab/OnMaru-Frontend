@@ -155,3 +155,9 @@ CSRF 25분 갱신 및 중복 갱신 방지, 주간 추천 옵션 연결. API·�
 긴 설명과 방문 팁 중복 제거, 사진 없는 장소는 단일 열. 여정 테스트 171건 및 로컬 예시 390·1440px 사진 전환·원문 토글 검증. 미리보기 경로는 커밋 제외.
 
 #612 AI #208과 연동. 도입과 후기 이후 연속된 순번만 노출하고 종료 시 미생성분은 기본 정보로 표시. 여정 테스트 173건 및 역순 로컬 샘플 4개 폭 검증.
+
+## #612 실제 여정 화면에서 API 응답만 로컬로 교체
+- NEXT_PUBLIC_API_URL=/api/proxy NEXT_PUBLIC_JOURNEY_MOCK_ORIGIN=http://localhost:3613 node_modules/.bin/next dev --webpack -p 3612
+- 별도 터미널에서 node scripts/journey-local.cjs 실행 후 http://localhost:3613/ko/journey?exploration=fixture-exploration 열기. 실제 계정 없이 사용하고 개인 정보를 입력하지 않는다. 같은 로컬 서버의 메모리 기록을 공유하며 프로세스 종료 시 사라진다. 역순 키워드는 02부터 전송. 장소는 서촌 3곳으로 고정.
+- 빈 테스트 상태로 다시 실행하려면 인터셉터를 재시작한다. JOURNEY_LOCAL=1 node_modules/.bin/playwright test -c local612.config.ts intercept.local --workers=1
+- 2건 통과. 여정 173건 통과. 새 대화 선택을 URL 동기화가 취소하던 문제 수정.

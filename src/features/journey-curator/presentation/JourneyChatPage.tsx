@@ -74,7 +74,11 @@ export default function JourneyChatPage() {
     }
   }, [conversation]);
 
+  const previousActiveId = useRef<string | null>(null);
   useEffect(() => {
+    // 새 대화나 뒤로가기로 URL만 먼저 바뀐 경우 이전 대화 ID를 다시 쓰지 않는다.
+    if (previousActiveId.current === conversation.activeExplorationId) return;
+    previousActiveId.current = conversation.activeExplorationId;
     if (!conversation.activeExplorationId || conversation.activeExplorationId === selectedExplorationId) return;
     const url = new URL(window.location.href);
     url.searchParams.set('exploration', conversation.activeExplorationId);
