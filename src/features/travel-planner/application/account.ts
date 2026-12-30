@@ -1,11 +1,12 @@
 import type { Page, Place as CatalogPlace } from '@/features/planner/application/planner';
 import type { Plan, Place } from '../domain/plan';
-const categories: Record<string, string> = {
+export const categories: Record<string, string> = {
   HANOK: '한옥',
   FOOD: '음식점',
   CAFE: '카페',
   STAY: '숙소',
   SIGHT: '관광지',
+  OTHER: '기타',
 };
 const modes: Record<string, string> = {
   WALK: '도보',

@@ -1,7 +1,28 @@
 import { describe, expect, it, vi } from 'vitest';
-import { appendVisit, catchUp, type Day, type Page, type Planner } from './planner';
+import { appendVisit, catchUp, manualVisit, type Day, type Page, type Planner } from './planner';
 
 describe('planner commands', () => {
+  it('submits manually entered names without a fabricated catalog ID, revision or coordinates', () => {
+    const day: Day = { dayId: 'day', dayVersion: 1, date: '2027-02-01', stops: [] };
+    const page: Page = {
+      roomId: 'room',
+      meta: {
+        planId: 'plan', title: 'Trip', startDate: day.date, endDate: day.date, planRevision: 2, metaVersion: 1,
+      },
+      days: [day],
+      summary: [day],
+    };
+    const visit = manualVisit('  경기전  ');
+    expect(visit).toBeDefined();
+    const command = appendVisit(page, day, visit!, 30, null, 'operation', 'visit');
+    expect(command.operations[0].place).toStrictEqual({
+      custom: { name: '경기전', kind: 'OTHER', point: null },
+    });
+    expect(manualVisit('  ')).toBeUndefined();
+    expect(manualVisit('a'.repeat(81))).toBeUndefined();
+    expect(manualVisit('a\u0000b')).toBeUndefined();
+  });
+
   it('anchors a new visit to the last stop and preserves the catalog revision', () => {
     const day: Day = {
       dayId: 'today',

@@ -103,6 +103,49 @@ describe('plan revision synchronization', () => {
       },
     };
   }
+  it('keeps the exhausted socket state after REST refresh and reconnects only on a new session', async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    try {
+      await act(async () => f.ready());
+      for (let attempt = 0; attempt <= 5; attempt++) {
+        await act(async () => f.disconnect());
+        if (attempt < 5) await act(async () => { await vi.advanceTimersByTimeAsync(1000 * 2 ** attempt); });
+      }
+      expect(f.result.current.link).toBe('failed');
+      expect(f.result.current.page).toBeDefined();
+      expect(f.result.current.ready).toBe(false);
+      await act(async () => f.ready());
+      expect(f.result.current.sessionId).toBeUndefined();
+      await act(async () => f.result.current.reconnect());
+      expect(f.result.current.link).toBe('connecting');
+      await act(async () => f.ready());
+      expect(f.result.current.ready).toBe(true);
+    } finally {
+      f.unmount();
+      vi.useRealTimers();
+    }
+  });
+  it('recovers immediately on network restoration and times out a missing PLAN_READY', async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    try {
+      await act(async () => f.ready());
+      await act(async () => { window.dispatchEvent(new Event('offline')); });
+      expect(f.result.current.ready).toBe(false);
+      expect(f.result.current.sessionId).toBeUndefined();
+      await act(async () => { window.dispatchEvent(new Event('online')); });
+      expect(f.result.current.link).toBe('connecting');
+      await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+      expect(f.result.current.link).toBe('retrying');
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      await act(async () => f.ready());
+      expect(f.result.current.ready).toBe(true);
+    } finally {
+      f.unmount();
+      vi.useRealTimers();
+    }
+  });
   it('clears the schedule after access is revoked while disconnected', async () => {
     const f = fixture();
     await act(async () => f.ready());
