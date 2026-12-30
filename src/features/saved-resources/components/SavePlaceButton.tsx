@@ -14,6 +14,7 @@ type SavePlaceButtonProps = {
   placeId: string;
   placeName: string;
   initialSaved?: boolean;
+  controlled?: { saved: boolean; toggle: () => Promise<void> };
   repository?: SavedResourcesRepository;
   className?: string;
   compact?: boolean;
@@ -62,11 +63,13 @@ export default function SavePlaceButton({
   placeId,
   placeName,
   initialSaved = false,
+  controlled,
   repository = defaultSavedResourcesRepository,
   className,
   compact = false,
 }: SavePlaceButtonProps) {
-  const [saved, setSaved] = useState(initialSaved);
+  const [localSaved, setSaved] = useState(initialSaved);
+  const saved = controlled?.saved ?? localSaved;
   const [pending, setPending] = useState(false);
 
   const handleClick = async (event: React.MouseEvent) => {
@@ -78,6 +81,11 @@ export default function SavePlaceButton({
       return;
     }
 
+    if (controlled) {
+      setPending(true);
+      try { await controlled.toggle(); } finally { setPending(false); }
+      return;
+    }
     const previous = saved;
     const next = !saved;
     setSaved(next);

@@ -15,7 +15,8 @@ export function resolveBrowserApiBase(configured: string): string {
 }
 
 const DEFAULT_BASE = resolveBrowserApiBase(process.env.NEXT_PUBLIC_API_URL || '');
-export const USE_MOCK = !DEFAULT_BASE;
+// An unset API address must never enable simulated sessions in a deployed build.
+export const USE_MOCK = process.env.NODE_ENV !== 'production' && !DEFAULT_BASE;
 
 function sanitizeForLog(value: unknown): string {
   return String(value).replace(/[\r\n]/g, '');
@@ -225,6 +226,7 @@ async function request<T>(
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
   if (!apiClientConfig.baseUrl) {
+    if (process.env.NODE_ENV === 'production') throw new Error('API base URL is not configured');
     await mockDelay();
 
     const handlerKey = `${method} ${normalizedPath.split('?')[0]}`;

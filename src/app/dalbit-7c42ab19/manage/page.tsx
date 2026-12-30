@@ -21,6 +21,12 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, FlameIcon, ShieldAlertIcon } from '@hugeicons/core-free-icons'
 
+function formatCount(value: number | null | undefined, unit: '건' | '회') {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? value.toLocaleString('ko-KR') + unit
+    : '집계 준비 중';
+}
+
 function formatPipelineDate(value: string | null | undefined): string {
   if (!value) return '성공 이력 없음';
   return new Intl.DateTimeFormat('ko-KR', {
@@ -355,7 +361,7 @@ export default function AdminDashboardPage() {
           >
             <div style={{ fontSize: '13px', color: meok[500], fontWeight: 500, marginBottom: '6px' }}>최근 실행 실패 항목</div>
             <div style={{ fontSize: '16px', fontWeight: 700, color: meok[800], fontVariantNumeric: 'tabular-nums' }}>
-              {pipelineSummary ? `${pipelineSummary.failureCount.toLocaleString()}건` : '집계 준비 중'}
+              {formatCount(pipelineSummary?.failureCount, '건')}
             </div>
           </div>
 
@@ -376,7 +382,7 @@ export default function AdminDashboardPage() {
                   color: (pipelineSummary?.cumulativeFailureRunCount ?? 0) > 0 ? palette.danpung[500] : meok[800],
                 }}
               >
-                {pipelineSummary ? `${pipelineSummary.cumulativeFailureRunCount.toLocaleString()}회` : '집계 준비 중'}
+                {formatCount(pipelineSummary?.cumulativeFailureRunCount, '회')}
               </span>
               {isAdmin && pipelineSummary && pipelineSummary.failureCount > 0 && (
                 <Link

@@ -43,6 +43,7 @@ describe('AdminLayout auth guard', () => {
 
     expect(screen.queryByText('보호된 대시보드')).toBeNull();
     expect(screen.queryByText('관리자 사이드바')).toBeNull();
+    expect(screen.getByRole('link', { name: '관리자 로그인 바로가기' }).getAttribute('href')).toBe('/dalbit-7c42ab19/manage/login');
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/dalbit-7c42ab19/manage/login'));
   });
 });
