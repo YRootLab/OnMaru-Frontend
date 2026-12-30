@@ -187,6 +187,11 @@ export const SearchInput = styled.input`
   &:focus {
     border-color: ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
   }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+    outline-offset: 2px;
+  }
 `
 
 

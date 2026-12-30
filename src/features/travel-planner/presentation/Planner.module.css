@@ -16,6 +16,15 @@
   letter-spacing: 0;
   color-scheme: light;
 }
+:global(html[data-theme='dark']) .root {
+  --ink: var(--color-text-primary, #f8f9fa);
+  --muted: var(--color-text-secondary, #b0b8c1);
+  --line: rgba(255, 255, 255, 0.14);
+  --gray: var(--color-bg-surface, #202020);
+  background: var(--color-bg-app, #151515);
+  color: var(--ink);
+  color-scheme: dark;
+}
 .root * {
   box-sizing: border-box;
   letter-spacing: inherit;
