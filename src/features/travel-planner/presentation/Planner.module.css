@@ -27,7 +27,15 @@
 /* The shared menu is a bottom bar on narrow screens and a 68px left rail with 14px insets on wide ones. */
 @media screen and (max-width: 1023px) {
   .root {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    --nav: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: var(--nav);
+  }
+  /* The map and panel run to the screen edge behind the floating menu. Only their content stays above it. */
+  .root:has(> .workspace) {
+    padding-bottom: 0;
+  }
+  .workspace .list {
+    padding-bottom: var(--nav);
   }
 }
 @media screen and (min-width: 1024px) {
@@ -450,6 +458,15 @@
 }
 .workspace[data-collapsed='true'] .handle {
   right: -44px;
+}
+/* Here the map also sits behind the bottom menu, so its controls move up. */
+@media screen and (min-width: 761px) and (max-width: 1023px) {
+  .workspace .map {
+    --map-bottom: var(--nav);
+  }
+  .workspace .map .oni {
+    bottom: calc(26px + var(--nav));
+  }
 }
 /* Beside the left rail the map fills the page and the panel floats on it, like the map page. */
 @media screen and (min-width: 1024px) {
@@ -1222,7 +1239,7 @@
   }
   .workspace[data-collapsed='true'] .panel {
     box-shadow: 0 -6px 20px rgb(0 0 0 / 16%);
-    height: 88px;
+    height: calc(88px + var(--nav));
     width: 100%;
   }
   .title {
