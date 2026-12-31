@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { NextIntlClientProvider } from 'next-intl';
+import ko from '../../../../messages/ko.json';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { StampGuestLoginDialog } from './StampGuestLoginDialog';
@@ -14,7 +16,7 @@ describe('guest stamp login dialog', () => {
     });
     const onLogin = vi.fn();
     const onDismiss = vi.fn();
-    const { unmount } = render(<StampGuestLoginDialog onLogin={onLogin} onDismiss={onDismiss} />);
+    const { unmount } = render(<NextIntlClientProvider locale="ko" messages={ko}><StampGuestLoginDialog onLogin={onLogin} onDismiss={onDismiss} /></NextIntlClientProvider>);
     try {
       const dialog = screen.getByRole('dialog');
       const preview = screen.getByRole('button', { name: '나중에 로그인하고 둘러보기' });

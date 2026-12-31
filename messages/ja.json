@@ -33,7 +33,12 @@
     "login": "ログイン",
     "menu": "メニュー",
     "mainNav": "メインナビゲーション",
-    "goHome": "オンマルのホームへ"
+    "goHome": "オンマルのホームへ",
+    "planner": "プランナー",
+    "plannerFull": "旅行プランナー",
+    "stamps": "スタンプ帳",
+    "activity": "旅とアクティビティ",
+    "more": "もっと見る"
   },
   "footer": {
     "brand": "OnMaru",
@@ -813,16 +818,17 @@
       "showNational": "を表示します。"
     },
     "footer": {
-      "sectionLabel": "また訪問する",
-      "solarDefault": "節気のお知らせ",
-      "solarToday": "{name} 今日",
-      "solarTomorrow": "{name} 明日",
-      "solarDday": "{name}まであと{days}日",
-      "heading": "次の季節にも、新しい物語に出会おう",
-      "description": "季節や日付が変わると、今日の代表的な物語も新しくなります。\n次に来た時は、別の場所の温もりを聴いてみてください。",
-      "mapCta": "全国韓屋マップで探す",
-      "homeCta": "オンマル3D韓屋ストーリーを見る",
-      "subText": "今日の音は、明日また新しい場面につながります。"
+      "ariaLabel": "次の季節にも訪れる",
+      "solarFallback": "節気のお知らせ",
+      "solarToday": "今日は{name}",
+      "solarTomorrow": "明日は{name}",
+      "solarDaysLeft": "{name}まであと{days}日",
+      "heading": "次の季節も、新しい物語に出会おう",
+      "description": "季節や日付が変わると、今日の代表的な物語も新しく開かれます。また訪れたときに別の場所の温もりを聴いてみてください。",
+      "primaryCta": "全国の韓屋マップで探す",
+      "secondaryCta": "3D韓屋の物語を見る",
+      "subText": "今日の音は、明日また別の風景へと続きます。",
+      "nearbyFallback": "半径3km以内に登録された物語がまだありません。全国のキュレーションを表示します。"
     },
     "assistant": {
       "heading": "どんな物語をお探しですか？",
@@ -979,7 +985,9 @@
       "jeonnam": "全南",
       "gyeongbuk": "慶北",
       "gyeongnam": "慶南",
-      "jeju": "済州"
+      "jeju": "済州",
+      "other": "全国・その他",
+      "all": "全国"
     },
     "carousel": {
       "editorialLabel": "おすすめピックアップ",
@@ -1016,6 +1024,7 @@
     "seasonNavLabel": "四季のシーンへジャンプ",
     "viewOnMap": "地図で見る",
     "sourceDetails": "資料出典",
+    "sourcePlaceData": "場所データ: {source}",
     "sourceOnmaruApi": "オンマルPlaces API",
     "sourceTourSnapshot": "TourAPIスナップショット {date}",
     "sourcePhotoLive": "Places API",
@@ -1045,7 +1054,33 @@
     "oniSpring": "春のオニ",
     "oniSummer": "夏のオニ",
     "oniAutumn": "秋のオニ",
-    "oniWinter": "冬のオニ"
+    "oniWinter": "冬のオニ",
+    "scenes": {
+      "spring": {
+        "title": "中庭に光が留まる季節。",
+        "thought": "一軒の家より先に、村の佇まいを見てみてください。",
+        "detail": "土地の起伏と塀の間を歩いていくと、韓屋と風景の結びつきが見えてきます。",
+        "focus": "宗宅一軒だけでなく、良洞村の小道や他の家々が置かれた高さの違いも一緒に見てみましょう。"
+      },
+      "summer": {
+        "title": "風が通り抜ける家。",
+        "thought": "板の間と開かれた空間を間近に読み解く季節。",
+        "detail": "木で造られた場と家の周囲の地形をあわせて眺めてみてください。",
+        "focus": "家の境界で少し立ち止まり、中庭と周囲の地形がどのようにつながっているか見てみましょう。"
+      },
+      "autumn": {
+        "title": "木の歳月が浮かび上がる季節。",
+        "thought": "柱や塀に刻まれた年月をゆっくりと眺めます。",
+        "detail": "韓屋の形だけでなく、その家を受け継いできた人々の時間も読み取ってみてください。",
+        "focus": "素山村の道から養素堂を望み、宗宅と村が出会う場所に目を留めてみましょう。"
+      },
+      "winter": {
+        "title": "静かな屋根の下、再び家へ。",
+        "thought": "閉じた扉と開かれた中庭の対比を感じてみてください。",
+        "detail": "寒い季節を過ごす家の境界と暮らしを思い浮かべてみます。",
+        "focus": "屋根の線と塀、家の外の風景を一望に収め、ゆっくり見比べてみてください。"
+      }
+    }
   },
   "hanok": {
     "common": {
@@ -1743,6 +1778,24 @@
     "all": "全地域のスタンプを集めました。",
     "eligible": "対象の韓屋のみ表示します。",
     "mapLoading": "地図を読み込み中…",
-    "seasonAlt": "{season}の韓屋"
+    "seasonAlt": "{season}の韓屋",
+    "checkInOnMap": "マップで訪問認証する",
+    "guestTitle": "ログインして記録を残そう",
+    "guestCopyLine1": "韓屋とスタンプ条件は誰でも見られます。",
+    "guestCopyLine2": "訪問の記録はログイン後に保存されます。",
+    "guestLogin": "ログインする",
+    "guestLater": "あとでログインして見る",
+    "loadCatalogError": "スタンプ一覧を読み込めませんでした",
+    "loadBookError": "スタンプ帳を読み込めませんでした",
+    "retryDesc": "しばらくしてからもう一度お試しください。",
+    "sealLegendary": "伝説の御宝",
+    "sealRare": "レアスタンプ",
+    "sealRegional": "地域スタンプ",
+    "sealDefault": "韓屋スタンプ",
+    "sealRequiredRegions": "必要エリア {n}か所",
+    "sealAcquiredAt": "獲得日 {date}",
+    "sealFindOnMap": "マップで認証スポットを探す",
+    "sealSavedBtn": "スタンプ帳に保存しました",
+    "sealConfirmBtn": "確認しました"
   }
 }
