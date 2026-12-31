@@ -26,6 +26,7 @@ const navMessages: Record<string, string> = {
 };
 
 vi.mock("next-intl", () => ({
+  useLocale: () => 'ko',
   useTranslations: () => (key: string) => navMessages[key] ?? key,
 }));
 

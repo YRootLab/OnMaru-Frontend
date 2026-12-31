@@ -8,6 +8,7 @@ import { SorimaruDependencyProvider } from '@/features/sorimaru-audio/public/sto
 import { SorimaruEditorialRail } from './SorimaruEditorialRail';
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'ko',
   useTranslations: (ns: string) => (key: string) => {
     const map: Record<string, string> = {
       'sorimaru.error:title': '잠시 연결이 불안정해요',
@@ -180,9 +181,8 @@ describe('Sorimaru editorial rail', () => {
     fireEvent.focus(marketTab);
     fireEvent.click(marketTab);
 
-    const storyIds = new Set(stories.map((story) => story.storyId));
-    const renderedIds = screen.getAllByTestId('sorimaru-editorial-card').map((card) => card.dataset.storyId);
-    expect(renderedIds.every((storyId) => storyId !== undefined && storyIds.has(storyId))).toBe(true);
+    // No market story exists in this fixture. Never recycle unrelated hanok results.
+    expect(screen.queryAllByTestId('sorimaru-editorial-card')).toHaveLength(0);
     expect(repository.listStories).not.toHaveBeenCalled();
     expect(repository.getStoryDetail).not.toHaveBeenCalled();
     expect(repository.getStoryList).not.toHaveBeenCalled();

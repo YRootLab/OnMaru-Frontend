@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { buildMeta, fetchBackendHanokPage, toVillage } from '../infrastructure/backendHanokSource';
+import { useLocale } from 'next-intl';
+import { useEffect, useState } from 'react';
 import type { Village, VillageMeta } from '@/features/hanok-archive/types';
 import { decodeHanokArchivePayload } from '@/features/hanok-archive/data/hanokArchiveFallback';
 import { swrFetch } from '@/lib/cache/tabMemoryCache';
@@ -7,8 +9,8 @@ import { reconcileArchiveCollection } from '@/features/hanok-archive/domain/reco
 
 type ArchiveData = { villages: Village[]; meta: VillageMeta };
 
-async function fetchArchive(): Promise<ArchiveData> {
-  const response = await fetch('/api/tourapi', { cache: 'no-store' });
+async function fetchArchive(locale: string): Promise<ArchiveData> {
+  const response = await fetch(`/api/tourapi?locale=${locale}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`한옥 아카이브 API 오류: ${response.status}`);
   const payload = decodeHanokArchivePayload(await response.json());
   if (!payload) throw new Error('한옥 아카이브 payload 파싱 실패');
@@ -16,31 +18,49 @@ async function fetchArchive(): Promise<ArchiveData> {
 }
 
 export function useArchiveData(villages: Village[], meta: VillageMeta) {
-  const [archiveData, setArchiveData] = useState<ArchiveData>({ villages, meta });
-  const mountedRef = useRef(false);
+  const locale = useLocale();
+  const [pending, setPending] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [archiveData, setArchiveData] = useState<ArchiveData>({ villages: locale === 'en' ? [] : villages, meta });
 
   useEffect(() => {
-    if (mountedRef.current) return;
-    mountedRef.current = true;
     let active = true;
 
-    swrFetch(CK.hanokArchive(), fetchArchive, TTL_MS.HANOK_ARCHIVE, {
+    async function load() {
+      if (locale !== 'en') return fetchArchive(locale);
+      const pages = new Map<string,Village>();
+      let cursor: string | undefined;
+      const seen = new Set<string>();
+      do {
+        const page = await fetchBackendHanokPage({locale, cursor, limit: 50});
+        for (const item of page.items) pages.set(item.placeId, toVillage(item));
+        const items = Array.from(pages.values());
+        if (active && !cursor) setArchiveData({villages:items,meta:buildMeta(items)});
+        if (!page.hasMore) return {villages:items,meta:buildMeta(items)};
+        if (!page.nextCursor || seen.has(page.nextCursor)) throw new Error('Invalid archive cursor');
+        cursor = page.nextCursor;
+        seen.add(cursor);
+      } while (cursor);
+      throw new Error('Incomplete archive');
+    }
+
+    swrFetch(CK.hanokArchive() + ':' + locale, load, TTL_MS.HANOK_ARCHIVE, {
       validate: (v) => Array.isArray(v.villages) && v.villages.length > 0,
       onRevalidate: (fresh) => {
-        if (active) setArchiveData((current) => reconcileArchiveCollection(current, fresh));
+        if (active) setArchiveData((current) => locale === 'en' ? fresh : reconcileArchiveCollection(current, fresh));
       },
     })
       .then((result) => {
-        if (active) setArchiveData((current) => reconcileArchiveCollection(current, result.value));
+        if (active) setArchiveData((current) => locale === 'en' ? result.value : reconcileArchiveCollection(current, result.value));
       })
       .catch(() => {
-        // fallback(초기값)으로 유지
-      });
+        if (active) setFailed(true);
+      }).finally(() => { if (active) setPending(false); });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
-  return archiveData;
+  return {...archiveData, pending, failed};
 }

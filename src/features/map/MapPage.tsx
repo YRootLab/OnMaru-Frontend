@@ -25,7 +25,6 @@ import { focusMapTarget, showJourneyPin } from './utils/focusTarget';
 import { snapshotFromMap } from './hooks/useKakaoMap';
 import { useMapData } from './hooks/useMapData';
 import { useMapNearbyStories } from './hooks/useMapNearbyStories';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import BottomSheet from './components/BottomSheet';
 import CategoryChips from './components/CategoryChips';
 import DetailPanel from './components/DetailPanel';
@@ -53,7 +52,6 @@ import { useStampStore } from '@/features/stamp/public/activity';
 
 const WriteButton = dynamic(() => import('@/private/core-ui/map-warmth/WriteButton'), { loading: () => null });
 const WarmthLegend = dynamic(() => import('@/private/core-ui/map-warmth/WarmthLegend'), { loading: () => null });
-const LocalMiniPlayer = dynamic(() => import('@/private/core-ui/sorimaru/LocalMiniPlayer').then(mod => mod.LocalMiniPlayer));
 const StampSealAnimation = dynamic(() => import('@/features/stamp/public/animation'));
 
 const FloatingPanelsContainer = styled(motion.div, transientProps)`
@@ -480,7 +478,6 @@ export default function MapPage() {
   const isRouteEntrance = useMapEntranceStore((s) => s.isRouteEntrance);
   const setRouteEntrance = useMapEntranceStore((s) => s.setRouteEntrance);
 
-  const hasStory = useSorimaruAudioStore((s) => Boolean(s.currentStory));
   const activeStampModal = useStampStore((s) => s.activeStampModal);
   const activeModalIsAward = useStampStore((s) => s.activeModalIsAward);
   const closeStampModal = useStampStore((s) => s.closeStampModal);
@@ -595,7 +592,6 @@ export default function MapPage() {
         onClose={closeStampModal}
       />
 
-      {hasStory && <LocalMiniPlayer />}
     </>
   );
 }

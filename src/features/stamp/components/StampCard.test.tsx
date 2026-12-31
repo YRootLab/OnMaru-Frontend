@@ -6,6 +6,7 @@ import type { StampCatalogResponse } from '../domain/models';
 import { mergeStampCatalog } from '../domain/stampRules';
 import StampCard from './StampCard';
 
+vi.mock('next-intl', () => ({useLocale: () => 'ko'}));
 vi.mock('../utils/sound', () => ({ stampAudio: { playMapClickSound: vi.fn() } }));
 afterEach(cleanup);
 

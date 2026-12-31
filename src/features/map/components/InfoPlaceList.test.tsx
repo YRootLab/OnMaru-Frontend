@@ -14,6 +14,7 @@ const { listInfoPlaces, loadMapViewport, useFestivals } = vi.hoisted(() => ({
 vi.mock('../services/infoMap.service', () => ({ listInfoPlaces, loadMapViewport }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'ko',
   useTranslations: () => (key: string) => key,
 }));
 

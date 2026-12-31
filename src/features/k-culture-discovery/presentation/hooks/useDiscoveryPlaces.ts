@@ -58,7 +58,14 @@ export function useDiscoveryPlaces(options: UseDiscoveryPlacesOptions = {}): Use
     setItems([]);
     setNextCursor(null);
 
-    getDiscoveryPlaces({ topic, regionCode, placeRole, type, workId, limit })
+    const load = () => getDiscoveryPlaces({ topic, regionCode, placeRole, type, workId, limit });
+    load().catch(async error => {
+      if (!isOnmaruApiError(error) || !([502,503,504].includes(error.status) ||
+        ['NETWORK_ERROR','REQUEST_TIMEOUT'].includes(error.code))) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500));
+      if (ignore) throw error;
+      return load();
+    })
       .then((page) => {
         if (!ignore) {
           setItems(page.items);

@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import React from 'react';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
@@ -324,7 +325,7 @@ const MiniHeartBtn = styled(motion.button)<{ $saved: boolean }>`
 `;
 
 interface FloatingPlayerProps {
-  story: { title: string; imageUrl: string | null; category: string };
+  story: { title: string; audioTitle?: string | null; imageUrl: string | null; category: string };
   currentTime: number;
   duration: number;
   isPlaying: boolean;
@@ -344,6 +345,7 @@ export function FloatingPlayer({
   story, currentTime, duration, isPlaying, isSaved, audioProgress, showOniBubble, useStillImage,
   onToggleBubble, onVideoError, onExpand, onTogglePlayback, onToggleSaved, onOpenTranscript,
 }: FloatingPlayerProps) {
+  const english = useLocale() === 'en';
   return (
     <FloatingBarContainer
       key="mini-player-floating-bar"
@@ -379,7 +381,7 @@ export function FloatingPlayer({
         <ExpandButton type="button" onClick={onExpand}>
           <ThumbnailImg decoding="async" src={story.imageUrl || FALLBACK_IMAGE} alt="" />
           <MetaTextCol>
-            <StoryTitle>{story.title}</StoryTitle>
+            <StoryTitle>{story.audioTitle || story.title}</StoryTitle>
             <StorySubMeta>
               <span className="category">{story.category}</span>
               <span className="time">{formatTime(currentTime)} / {formatTime(duration)}</span>
@@ -410,7 +412,7 @@ export function FloatingPlayer({
           type="button"
           onClick={onOpenTranscript}
         >
-          대본 보기
+          {english ? 'Transcript' : '대본 보기'}
         </ScriptOpenBtn>
       </MiniPlayerContent>
 

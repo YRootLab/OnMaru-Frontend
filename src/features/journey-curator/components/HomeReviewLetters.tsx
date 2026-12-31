@@ -1,5 +1,6 @@
 'use client';
 
+import ReviewTranslation from '@/shared/components/ReviewTranslation';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SectionHeading from '@/shared/components/SectionHeading';
@@ -261,6 +262,7 @@ function Letter({ selection, close }: { selection: Selection; close: () => void 
         {sample(review) && <small>{t('samplePostcard')}</small>}
         <h3 id="letter-place">{review.placeName}</h3>
         <p>{reviewBody(review)}</p>
+            <ReviewTranslation key={reviewBody(review)} text={reviewBody(review)} />
         <Signature review={review} />
         {review.placeId && review.lat >= 33 && review.lat <= 39 && review.lng >= 124 && review.lng <= 132
           ? <Link prefetch onNavigate={() => useMapEntranceStore.getState().setRouteEntrance(

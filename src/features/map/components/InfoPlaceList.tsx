@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { StaySuggestions } from './StaySuggestions';
@@ -213,6 +214,7 @@ export default function InfoPlaceList() {
 }
 
 function BrowsePlaces() {
+  const english = useLocale() === 'en';
   const infoCategory = useMapStore((s) => s.infoCategory);
   const canZoomOut = useMapStore((s) => !!s.map && s.level < 10);
   const infoRegionCode = useMapStore((s) => s.infoRegionCode);
@@ -353,10 +355,10 @@ function BrowsePlaces() {
   };
 
   const categoryLabel = infoCategory === 'hanok'
-    ? '지도에서 찾은 곳'
+    ? (english ? 'Places on the map' : '지도에서 찾은 곳')
     : CATEGORY_LABELS[infoCategory] ?? '장소';
   const headerTitle = infoCategory === 'hanok'
-    ? '지도에서 찾은 곳'
+    ? (english ? 'Places on the map' : '지도에서 찾은 곳')
     : isListLoading && listItems.length === 0
       ? `${categoryLabel} 목록`
       : `${categoryLabel} ${listTotalCount.toLocaleString()}곳`;
@@ -386,10 +388,10 @@ function BrowsePlaces() {
           <BreadcrumbBtn
             type="button"
             onClick={returnToInfoHome}
-            aria-label="지도 홈으로 가기"
+            aria-label={(english ? 'Map home' : '지도 홈으로 가기')}
           >
             <HugeiconsIcon icon={ChevronLeftIcon} size={13} strokeWidth={2} />
-            지도 홈으로 가기
+            {(english ? 'Map home' : '지도 홈으로 가기')}
           </BreadcrumbBtn>
         </Breadcrumb>
       )}
@@ -398,7 +400,7 @@ function BrowsePlaces() {
         <RegionSection>
           <RegionSectionTitle>
             <HugeiconsIcon icon={Location01Icon} size={15} strokeWidth={2} color={meok[600]} />
-            지역별 탐색
+            {(english ? 'Browse regions' : '지역별 탐색')}
           </RegionSectionTitle>
           <RegionChips>
             {regionGroups.map((r) => (
@@ -434,7 +436,7 @@ function BrowsePlaces() {
           <span>축제·기획전을 불러오지 못했어요</span>
           <RetryBtn type="button" onClick={retryFestivals} aria-label="축제·기획전 다시 시도">
             <HugeiconsIcon icon={RotateCcwIcon} size={14} strokeWidth={2} />
-            다시 시도
+            {(english ? 'Retry' : '다시 시도')}
           </RetryBtn>
         </InlineError>
       )}
@@ -451,25 +453,25 @@ function BrowsePlaces() {
       ) : listError && listItems.length === 0 ? (
         <OniSearchEmpty
           size="md"
-          title="정보를 가져오지 못했어요"
-          description={listError}
+          title={(english ? 'Unable to load places' : '정보를 가져오지 못했어요')}
+          description={english ? 'Check your connection and try again.' : listError}
           action={
             <RetryBtn type="button" onClick={handleRetry}>
               <HugeiconsIcon icon={RotateCcwIcon} size={14} strokeWidth={2} />
-              다시 시도
+              {(english ? 'Retry' : '다시 시도')}
             </RetryBtn>
           }
         />
       ) : initialLoadTimedOut && isListLoading && !listError && listItems.length === 0 ? (
         <OniSearchEmpty
           size="md"
-          title="목록 요청이 지연되고 있어요"
-          description="아직 장소 정보를 불러오는 중이에요."
+          title={(english ? 'This is taking longer than usual' : '목록 요청이 지연되고 있어요')}
+          description={(english ? 'Loading places…' : '아직 장소 정보를 불러오는 중이에요.')}
         />
       ) : listItems.length === 0 ? (
         <OniSearchEmpty
           size="md"
-          title="등록된 장소가 없어요"
+          title={(english ? 'No places found' : '등록된 장소가 없어요')}
           description={
             infoRegionName
               ? `${infoRegionName} 지역에는 이 카테고리의 장소가 아직 등록되지 않았어요.`
@@ -478,7 +480,7 @@ function BrowsePlaces() {
           action={
             infoRegionCode ? (
               <RetryBtn type="button" onClick={() => setInfoRegionCode(null)}>
-                <span>전국 목록 보기</span>
+                <span>{(english ? 'Browse all regions' : '전국 목록 보기')}</span>
               </RetryBtn>
             ) : canZoomOut ? (
               <RetryBtn type="button" onClick={widenMap}>
@@ -493,9 +495,9 @@ function BrowsePlaces() {
             <InlineError role="status">
               <HugeiconsIcon icon={AlertCircleIcon} size={15} strokeWidth={2} />
               <span>{listError}</span>
-              <RetryBtn type="button" onClick={handleRetry} aria-label="다시 시도">
+              <RetryBtn type="button" onClick={handleRetry} aria-label={(english ? 'Retry' : '다시 시도')}>
                 <HugeiconsIcon icon={RotateCcwIcon} size={14} strokeWidth={2} />
-                다시 시도
+                {(english ? 'Retry' : '다시 시도')}
               </RetryBtn>
             </InlineError>
           )}
@@ -525,7 +527,7 @@ function BrowsePlaces() {
             )}
           <Sentinel ref={sentinelRef} />
           {isListLoading && listItems.length > 0 && (
-            <LoadingMore>불러오는 중…</LoadingMore>
+            <LoadingMore>{(english ? 'Loading…' : '불러오는 중…')}</LoadingMore>
           )}
         </>
       )}

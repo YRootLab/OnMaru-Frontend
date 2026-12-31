@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import styled from '@emotion/styled';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -42,6 +43,7 @@ const Tools = styled.div`
 `;
 
 export function ExploreTools({ regions, themes }: { regions: ReactNode; themes: ReactNode }) {
+  const english = useLocale() === 'en';
   const [open, setOpen] = useState<'region' | 'theme' | null>(null);
   const id = useId();
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -84,11 +86,11 @@ export function ExploreTools({ regions, themes }: { regions: ReactNode; themes: 
           setOpen(key);
         }}>
         {key === 'region' && <HugeiconsIcon icon={Location01Icon} size={17} aria-hidden />}
-        {key === 'region' ? '지역 이동' : '테마'}
+        {key === 'region' ? (english ? 'Region' : '지역 이동') : (english ? 'Theme' : '테마')}
         <HugeiconsIcon icon={ArrowDown01Icon} size={15} aria-hidden />
       </button>)}
       <button type="button" disabled={!map} onClick={() => nearby(radius)} aria-label={'지도 중심 ' + distance + ' 이내 장소 찾기'}>
-        <HugeiconsIcon icon={Target02Icon} size={17} aria-hidden />반경 {distance} 검색
+        <HugeiconsIcon icon={Target02Icon} size={17} aria-hidden />{english ? `Within ${distance}` : `반경 ${distance} 검색`}
       </button>
     </nav>
     <div id={id}>

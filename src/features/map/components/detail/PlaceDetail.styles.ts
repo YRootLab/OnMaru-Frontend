@@ -162,6 +162,8 @@ export const PlaceAddress = styled.p`
 `;
 
 export const BadgeRow = styled.div`
+  margin-block: 8px;
+  line-height: 1.5;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

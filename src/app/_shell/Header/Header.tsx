@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import styled from "@emotion/styled";
@@ -370,6 +370,7 @@ function HomeLogo({ resetJourney, priority, label }: { resetJourney: () => void;
 }
 
 export default function Header() {
+  const locale = useLocale();
   const t = useTranslations("nav");
   const pathname = usePathname();
   const isMapPage = pathname.startsWith("/map");
@@ -381,6 +382,18 @@ export default function Header() {
   const isNarrowMapChrome = useNarrowMapChrome(isMapPage);
   const { usesDarkSurface, isScrolled, isHidden } = useHeaderSurface(isLandingPage, menu.isMobileMenuOpen);
   const tabProps = { pathname, resetJourney, isLoggedIn, isLanding: usesDarkSurface };
+  const languagePicker = (
+          <select value={locale} aria-label={({ko:'언어',en:'Language',ja:'言語',zh:'语言'} as Record<string,string>)[locale]}
+            style={{background:'transparent',color:'inherit',border:0,marginRight:8,cursor:'pointer',fontSize:13}}
+            onChange={({target}) => {
+              const url = new URL(window.location.href);
+              url.pathname = url.pathname.replace(/^\/(ko|en|ja|zh)(?=\/|$)/, '/' + target.value);
+              window.location.assign(url.href);
+            }}>
+            <option value="ko">한국어</option><option value="en">English</option>
+            <option value="ja">日本語</option><option value="zh">中文</option>
+          </select>
+  );
   const accountHref = isLoggedIn ? '/mypage' : '/auth/login';
 
   useEffect(() => {
@@ -410,6 +423,7 @@ export default function Header() {
 
       <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage || pathname === "/planner"}>
         <HomeLogo resetJourney={resetJourney} label={t("goHome")} />
+        <div style={{marginLeft:"auto"}}>{languagePicker}</div>
       </MobileTopBar>
 
       <HeaderContainer
@@ -436,6 +450,7 @@ export default function Header() {
         />
 
         <RightSection $isMapPage={isMapPage}>
+          {languagePicker}
           <LoginButton
             href={accountHref}
             $isLanding={usesDarkSurface}

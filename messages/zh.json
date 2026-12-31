@@ -878,6 +878,7 @@
     "heroSub": "探索韩剧、电影、K-POP的实际拍摄地。",
     "searchPlaceholder": "按地名搜索",
     "searchLabel": "搜索地点",
+    "reload": "重试",
     "serviceTitle": "探索服务准备中",
     "serviceSub": "内容审核完成后将公开。",
     "worksLink": "作品列表 →",
@@ -1182,6 +1183,8 @@
     },
     "grid": {
       "sectionTitle": "全国韩屋图鉴",
+      "loadingRecords": "加载中…",
+      "partialRecords": "未能加载全部记录",
       "recordCount": "{count}处记录",
       "noSearchResult": "未找到“{query}”的结果",
       "noFilterResult": "未找到符合条件的韩屋",

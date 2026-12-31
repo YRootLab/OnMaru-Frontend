@@ -13,6 +13,7 @@ export interface BackendHanokItem {
   lat?: number | null;
   lng?: number | null;
   addr?: string;
+  address?: string;
   overview?: string;
 }
 
@@ -42,11 +43,11 @@ export async function fetchBackendHanokPage(options: { cursor?: string; limit?: 
   };
 }
 
-export async function fetchBackendHanoks(): Promise<BackendHanokItem[]> {
+export async function fetchBackendHanoks(locale?: string): Promise<BackendHanokItem[]> {
   const all: BackendHanokItem[] = [];
   let cursor: string | undefined;
   do {
-    const res = await fetchBackendHanokPage({ limit: 50, ...(cursor ? { cursor } : {}) });
+    const res = await fetchBackendHanokPage({ locale, limit: 50, ...(cursor ? { cursor } : {}) });
     all.push(...res.items);
     if (!res.hasMore || !res.nextCursor) break;
     cursor = res.nextCursor;
@@ -54,13 +55,13 @@ export async function fetchBackendHanoks(): Promise<BackendHanokItem[]> {
   return all;
 }
 
-function toVillage(item: BackendHanokItem): Village {
+export function toVillage(item: BackendHanokItem): Village {
   return {
     id: item.placeId,
     name: item.name,
     rawTitle: item.name,
     region: item.regionName,
-    addr: item.addr ?? '',
+    addr: item.address ?? item.addr ?? '',
     lat: item.lat ?? null,
     lng: item.lng ?? null,
     type: item.category === 'HANOK_STAY' ? STAY_TYPE : item.category,
@@ -72,7 +73,7 @@ function toVillage(item: BackendHanokItem): Village {
   };
 }
 
-function buildMeta(villages: Village[]): VillageMeta {
+export function buildMeta(villages: Village[]): VillageMeta {
   const byType: Record<string, number> = {};
   const badgeStats: Record<string, number> = {};
   let imageCount = 0;
@@ -91,8 +92,8 @@ function buildMeta(villages: Village[]): VillageMeta {
   };
 }
 
-export async function fetchBackendHanoksAsArchive(): Promise<{ villages: Village[]; meta: VillageMeta }> {
-  const items = await fetchBackendHanoks();
+export async function fetchBackendHanoksAsArchive(locale?: string): Promise<{ villages: Village[]; meta: VillageMeta }> {
+  const items = await fetchBackendHanoks(locale);
   const villages = items.map(toVillage);
   return { villages, meta: buildMeta(villages) };
 }

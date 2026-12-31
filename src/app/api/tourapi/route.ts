@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { fetchBackendHanoksAsArchive } from '@/features/hanok-archive/public/catalog';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const data = await fetchBackendHanoksAsArchive();
+    const data = await fetchBackendHanoksAsArchive(new URL(request.url).searchParams.get('locale') === 'en' ? 'en' : 'ko');
     return NextResponse.json(data);
   } catch (error: unknown) {
     return NextResponse.json(

@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import { useAuth } from '@/features/auth';
 import styled from '@emotion/styled';
 import { useState } from 'react';
@@ -295,11 +296,12 @@ function Walk({ start }: { start: Stop }) {
   );
 }
 export default function WalkPanel({ start }: { start: Stop }) {
+  const english = useLocale() === 'en';
   const [open, setOpen] = useState(false);
   return (
     <Panel>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        여기서 산책하기<small>반경 500m</small>
+        {(english ? 'Walk from here' : '여기서 산책하기')}<small>{(english ? 'Within 500 m' : '반경 500m')}</small>
         <HugeiconsIcon
           icon={ArrowDown01Icon}
           size={16}

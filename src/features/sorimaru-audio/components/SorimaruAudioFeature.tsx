@@ -290,7 +290,7 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
   const isPlaying = useSorimaruAudioStore((s) => s.isPlaying);
   const selectAndLoadStory = useSorimaruAudioStore((s) => s.selectAndLoadStory);
   const hydrateSavedStories = useSorimaruAudioStore((s) => s.hydrateSavedStories);
-  const korean = locale === 'ko';
+
   const t = useTranslations('sorimaru.feature');
   const { catalog, initialData, initialError, initialLoading, currentPage, goToPage, retry } = useSorimaruCatalog(
     activeApiService, selectedCategory, undefined, initialPage,
@@ -317,6 +317,10 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
     return [story.title, story.audioTitle, story.region.name, ...story.contentTags]
       .some((value) => value.toLowerCase().includes(keyword));
   });
+  const loadTheme = useCallback(async (category: string) => {
+    const page = await activeApiService.listStories({language:'ko-KR', category, limit:20});
+    return page.items;
+  }, [activeApiService]);
   const editorialRailStories = React.useMemo(
     () => initialData?.heroStories
       ?? initialHeroStorySets?.['추천']
@@ -409,11 +413,6 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
             {}
             <HeroStageDiv data-sorimaru-stage="featured">
               <SorimaruAutoSliceRail stories={storyList} storySets={heroStorySets} />
-              {initialData?.archive?.languageStatus === 'FALLBACK' && !korean && (
-                <p role="status" style={{ width: 'min(1140px, calc(100% - 32px))', margin: '0 auto' }}>
-                  {locale === 'ja' ? 'この言語の音声がないため、韓国語で再生します。' : locale === 'zh' ? '暂无该语言的音频，将播放韩语原声。' : 'Audio is currently available in Korean. You can still save and share it.'}
-                </p>
-              )}
             </HeroStageDiv>
 
             {}
@@ -432,6 +431,7 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
                   </div>
                   <div style={{ marginTop: '0.5rem' }}>
                     <SorimaruEditorialRail
+                      loadTheme={loadTheme}
                       stories={editorialRailStories}
                       storySets={heroStorySets}
                       isActive={editorialSectionActive}

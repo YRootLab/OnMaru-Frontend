@@ -950,6 +950,7 @@
     "heroSub": "드라마·영화·K-팝의 실제 공간을 탐색하세요.",
     "searchPlaceholder": "작품명 또는 장소로 검색",
     "searchLabel": "장소 검색",
+    "reload": "다시 시도",
     "serviceTitle": "탐색 서비스 준비 중입니다",
     "serviceSub": "콘텐츠 검수 완료 후 공개 예정입니다.",
     "worksLink": "작품 목록 →",
@@ -1254,6 +1255,8 @@
     },
     "grid": {
       "sectionTitle": "전국 한옥 도감",
+      "loadingRecords": "목록을 불러오는 중이에요",
+      "partialRecords": "전체 목록을 불러오지 못했어요",
       "recordCount": "{count}곳의 기록",
       "noSearchResult": "'{query}' 검색 결과가 없어요",
       "noFilterResult": "조건에 맞는 한옥을 찾지 못했어요",

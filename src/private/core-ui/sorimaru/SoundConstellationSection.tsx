@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SkeletonBlock as SkeletonShimmer } from '@/shared/components/SkeletonBlock';
 import styled from '@emotion/styled';
@@ -530,7 +531,7 @@ const RegionStoryListSkeleton: React.FC = () => (
 
 function getStoryExcerpt(story: SorimaruStorySummary): string {
   if (story.audioTitle && story.audioTitle !== story.title) {
-    return story.audioTitle;
+    return story.title;
   }
   return story.region.name ? `${story.region.name}에 남은 오디오 소리 이야기` : '이 장소에 머무는 오디오 이야기';
 }
@@ -553,6 +554,7 @@ function RegionStoryItem({
   const fallbackImage = getSorimaruFallbackImage(story);
   const imgSrc = story.imageUrl || fallbackImage;
   const seconds = Math.max(0, Math.floor(story.durationSeconds));
+  const english = useLocale() === 'en';
   const formattedDuration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   return (
     <StoryItemButton
@@ -580,14 +582,14 @@ function RegionStoryItem({
       <StoryInfo>
         <StoryHeadRow>
           <StoryTitle isActive={active}>
-            {story.title}
+            {story.audioTitle || story.title}
           </StoryTitle>
           <DurationStatus isActive={active}>
-            {active && isPlaying ? '재생 중' : formattedDuration}
+            {active && isPlaying ? (english ? 'Playing' : '재생 중') : formattedDuration}
           </DurationStatus>
         </StoryHeadRow>
         <ExcerptText>
-          {getStoryExcerpt(story)}
+          {english && story.audioTitle === story.title ? story.region.name : getStoryExcerpt(story)}
         </ExcerptText>
       </StoryInfo>
     </StoryItemButton>
@@ -621,6 +623,8 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
   const [renderScrollTop, setRenderScrollTop] = useState(0);
   const [containerHeight, setContainerHeight] = useState(500);
 
+  const en = useLocale() === 'en';
+  const names: Record<string,string> = {seoul:'Capital area',gangwon:'Gangwon',chungbuk:'Chungbuk',chungnam:'Chungnam',jeonbuk:'Jeonbuk',jeonnam:'Jeonnam',gyeongbuk:'Gyeongbuk',gyeongnam:'Gyeongnam',jeju:'Jeju'};
   const regionGroups = groupsState.data;
   const hasMore = regionStoriesState.hasMore;
 
@@ -750,17 +754,17 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
       <InnerContainer variants={sectionVariants}>
         <SectionHeader variants={titleVariants}>
           <MainHeading id="sound-map-heading">
-            지도로 듣는 이야기
+            {en ? 'Stories on the map' : '지도로 듣는 이야기'}
           </MainHeading>
           <SubDesc>
-            대한민국 지도에서 지역을 눌러 그곳에 남은 오디오 이야기를 들어보세요.
+            {en ? 'Choose a region to hear its stories.' : '대한민국 지도에서 지역을 눌러 그곳에 남은 오디오 이야기를 들어보세요.'}
           </SubDesc>
         </SectionHeader>
 
         <LayoutGrid variants={contentVariants}>
           <MapStage>
             <MapHintPill>
-              <PulseDot /> 지역을 눌러 탐색해보세요
+              <PulseDot /> {en ? 'Select a region' : '지역을 눌러 탐색해보세요'}
             </MapHintPill>
 
             <MapSvgWrapper>
@@ -855,11 +859,11 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                   >
                     <RegionPinButton
                       type="button"
-                      aria-label={region.label}
+                      aria-label={en ? names[region.id] : region.label}
                       onClick={() => selectRegion(region.id)}
                       aria-pressed={active}
                     >
-                      {region.id === 'seoul' ? '수도권' : region.shortLabel}
+                      {en ? names[region.id] : region.id === 'seoul' ? '수도권' : region.shortLabel}
                     </RegionPinButton>
                   </RegionPin>
                 );
@@ -869,11 +873,11 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
 
           <AsidePanel aria-live="polite">
             <AsideHeader>
-              <RegionLabel>{selectedRegion.label}</RegionLabel>
+              <RegionLabel>{en ? names[selectedRegion.id] : selectedRegion.label}</RegionLabel>
               <StoriesCount>
                 {isRegionLoading
-                  ? '조회 중…'
-                  : regionError ? '불러오지 못함' : `${storyCount.toLocaleString('ko-KR')}편의 이야기`}
+                  ? (en ? 'Loading…' : '조회 중…')
+                  : regionError ? (en ? 'Unavailable' : '불러오지 못함') : en ? `${storyCount} stories` : `${storyCount.toLocaleString('ko-KR')}편의 이야기`}
               </StoriesCount>
             </AsideHeader>
 
@@ -883,16 +887,16 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
               <RegionErrorFallback
                 compact
                 error={regionError}
-                title={`${selectedRegion.label} 이야기를 불러오지 못했어요`}
-                description="네트워크 연결 상태를 확인하고 다시 시도해 주세요."
+                title={en ? 'Could not load stories' : `${selectedRegion.label} 이야기를 불러오지 못했어요`}
+                description={en ? 'Check your connection and try again.' : '네트워크 연결 상태를 확인하고 다시 시도해 주세요.'}
                 onRetry={onRetry}
               />
             ) : isRegionEmpty ? (
               <OniSearchEmpty
                 size="sm"
                 compact
-                title="이 지역의 이야기를 준비 중이에요"
-                description="다른 지역을 눌러 새로운 소리를 찾아보세요."
+                title={en ? 'No stories here yet' : '이 지역의 이야기를 준비 중이에요'}
+                description={en ? 'Choose another region.' : '다른 지역을 눌러 새로운 소리를 찾아보세요.'}
               />
             ) : (
               <ScrollWrapper>
@@ -940,13 +944,13 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                   {isFetchingNextPage && (
                     <LoadingSpinnerWrapper>
                       <span className="spinner" />
-                      <span>추가 이야기 불러오는 중…</span>
+                      <span>{en ? 'Loading more stories…' : '추가 이야기 불러오는 중…'}</span>
                     </LoadingSpinnerWrapper>
                   )}
 
                   {!hasMore && regionStories.length > 5 && (
                     <p style={{ padding: '0.75rem 0', textAlign: 'center', fontSize: typographyRole.caption.fontSize, color: meok[500] }}>
-                      {selectedRegion.label}의 모든 오디오 이야기를 확인했어요.
+                      {en ? names[selectedRegion.id] : selectedRegion.label}{en ? ' · All stories loaded' : '의 모든 오디오 이야기를 확인했어요.'}
                     </p>
                   )}
                 </ScrollContent>

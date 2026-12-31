@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import Image from 'next/image';
 import styled from '@emotion/styled';
@@ -185,6 +186,7 @@ const Divider = styled.div`
 
 
 export default function MapNavRail() {
+  const english = useLocale() === 'en';
   const router = useRouter();
   const { user, isLoggedIn } = useAuth();
   const mode = useMapStore((s) => s.mode);
@@ -256,26 +258,26 @@ export default function MapNavRail() {
           type="button"
           $active={false}
           onClick={() => router.push('/sorimaru')}
-          aria-label="소리마루"
-          title="소리마루"
+          aria-label={(english ? 'Audio' : '소리마루')}
+          title={(english ? 'Audio' : '소리마루')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={HeadphonesIcon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>소리마루</NavItemLabel>
+          <NavItemLabel>{(english ? 'Audio' : '소리마루')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/hanok')}
-          aria-label="한옥마루"
-          title="한옥마루"
+          aria-label={(english ? 'Hanok' : '한옥마루')}
+          title={(english ? 'Hanok' : '한옥마루')}
         >
           <NavItemIcon>
             <HanokIcon size={22} />
           </NavItemIcon>
-          <NavItemLabel>한옥마루</NavItemLabel>
+          <NavItemLabel>{(english ? 'Hanok' : '한옥마루')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
@@ -283,64 +285,64 @@ export default function MapNavRail() {
           $active={false}
           onClick={handleGoHome}
           aria-label="AI홈마루로 이동"
-          title="AI홈마루"
+          title={(english ? 'Home' : 'AI홈마루')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Home01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>AI홈마루</NavItemLabel>
+          <NavItemLabel>{(english ? 'Home' : 'AI홈마루')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={isMapActive}
           onClick={handleSelectInfoMap}
-          aria-label="지도마루"
-          title="지도마루"
+          aria-label={(english ? 'Map' : '지도마루')}
+          title={(english ? 'Map' : '지도마루')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={MapIcon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>지도마루</NavItemLabel>
+          <NavItemLabel>{(english ? 'Map' : '지도마루')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/discover')}
-          aria-label="K-마루"
-          title="K-마루"
+          aria-label={(english ? 'K-Culture' : 'K-마루')}
+          title={(english ? 'K-Culture' : 'K-마루')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Film01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>K-마루</NavItemLabel>
+          <NavItemLabel>{(english ? 'K-Culture' : 'K-마루')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/stamps')}
-          aria-label="수결첩"
-          title="수결첩"
+          aria-label={(english ? 'Stamps' : '수결첩')}
+          title={(english ? 'Stamps' : '수결첩')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Award01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>수결첩</NavItemLabel>
+          <NavItemLabel>{(english ? 'Stamps' : '수결첩')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/planner')}
-          aria-label="여행 플래너"
-          title="여행 플래너"
+          aria-label={(english ? 'Trip planner' : '여행 플래너')}
+          title={(english ? 'Trip planner' : '여행 플래너')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Route01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>여행 플래너</NavItemLabel>
+          <NavItemLabel>{(english ? 'Trip planner' : '여행 플래너')}</NavItemLabel>
         </NavItemBtn>
       </NavList>
 
@@ -355,21 +357,21 @@ export default function MapNavRail() {
             setCategory('bookmark');
             if (!panelOpen) setPanelOpen(true);
           }}
-          aria-label="모음마루"
-          title="모음마루"
+          aria-label={(english ? 'Saved' : '모음마루')}
+          title={(english ? 'Saved' : '모음마루')}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Bookmark01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>모음마루</NavItemLabel>
+          <NavItemLabel>{(english ? 'Saved' : '모음마루')}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push(isLoggedIn ? '/mypage' : '/auth/login')}
-          aria-label={isLoggedIn ? '마이페이지' : '로그인'}
-          title={isLoggedIn ? (user?.displayName ?? '마이페이지') : '로그인'}
+          aria-label={isLoggedIn ? '마이페이지' : (english ? 'Log in' : '로그인')}
+          title={isLoggedIn ? (user?.displayName ?? '마이페이지') : (english ? 'Log in' : '로그인')}
         >
           <NavItemIcon>
             {isLoggedIn ? (
@@ -378,7 +380,7 @@ export default function MapNavRail() {
               <HugeiconsIcon icon={UserIcon} size={19} strokeWidth={2} />
             )}
           </NavItemIcon>
-          <NavItemLabel>{isLoggedIn ? (user?.displayName || '마이') : '마이'}</NavItemLabel>
+          <NavItemLabel>{isLoggedIn ? (user?.displayName || (english ? 'Profile' : '마이')) : (english ? 'Profile' : '마이')}</NavItemLabel>
         </NavItemBtn>
       </BottomArea>
     </RailContainer>

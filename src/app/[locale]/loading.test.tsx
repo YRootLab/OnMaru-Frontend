@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
+vi.mock('next-intl', () => ({useLocale: () => 'ko'}));
 
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, vi, describe, expect, it } from 'vitest';
 import Loading from './loading';
 
 describe('global route loading footprint', () => {

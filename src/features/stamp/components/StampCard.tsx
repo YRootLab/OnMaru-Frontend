@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { StampArtwork } from './StampArtwork';
 import styled from '@emotion/styled';
 import type { CollectedStamp, StampDef } from '../types';
@@ -111,6 +112,7 @@ const Status = styled.span<{ $unlocked: boolean }>`
 `;
 
 export default function StampCard({ stamp, bookArtwork, collected, onClick, personalStateLocked = false }: StampCardProps) {
+  const english = useLocale() === 'en';
   const isUnlocked = Boolean(collected);
   const isChallenge = stamp.id === 'stamp_night_hanok' && !isUnlocked;
   const displayName = stamp.name;
@@ -125,7 +127,7 @@ export default function StampCard({ stamp, bookArtwork, collected, onClick, pers
     <CardButton
       type="button"
       onClick={handleActivate}
-      aria-label={`${displayName} — ${personalStateLocked ? '로그인 후 획득 상태 확인' : isUnlocked ? '획득 완료' : isChallenge ? '도전하기' : '미획득'}`}
+      aria-label={`${displayName} — ${personalStateLocked ? '로그인 후 획득 상태 확인' : isUnlocked ? (english ? 'Collected' : '획득 완료') : isChallenge ? '도전하기' : (english ? 'Not collected' : '미획득')}`}
     >
       <SealFrame
         $unlocked={isUnlocked}
@@ -137,9 +139,9 @@ export default function StampCard({ stamp, bookArtwork, collected, onClick, pers
           <StampArtwork stamp={stamp} color={bookArtwork || isUnlocked} size={76} />
         </ArtworkWrap>
       </SealFrame>
-      <StampName>{compactStampName(stamp.id, displayName)}</StampName>
+      <StampName>{english ? ({'북촌':'Bukchon','은평':'Eunpyeong','전주':'Jeonju','달빛 야행인':'Moonlight Walker','수원':'Suwon','강릉':'Gangneung','아산':'Asan','구례':'Gurye','안동':'Andong','경주':'Gyeongju','제주':'Jeju','팔도어보':'Eight Provinces'} as Record<string,string>)[compactStampName(stamp.id, displayName)] ?? displayName : compactStampName(stamp.id, displayName)}</StampName>
       <Status $unlocked={isUnlocked}>
-        {personalStateLocked ? '로그인 후 확인' : isUnlocked ? '획득 완료' : isChallenge ? '도전하기  ›' : '미획득'}
+        {personalStateLocked ? (english ? 'Log in to check' : '로그인 후 확인') : isUnlocked ? (english ? 'Collected' : '획득 완료') : isChallenge ? (english ? 'Try it  ›' : '도전하기  ›') : (english ? 'Not collected' : '미획득')}
       </Status>
     </CardButton>
   );

@@ -74,6 +74,10 @@ describe('mapStoryDetail', () => {
 });
 
 describe('mapRegionGroups', () => {
+  it('keeps the capital area selectable after translating the ODII label', () => {
+    const group = {label:'Seoul, Gyeonggi, and Incheon',regionCodes:['kr-11'],storyCount:1098};
+    expect(mapRegionGroups({groups:[group]}).groups[0]).toEqual({...group,label:'서울·경기·인천'});
+  });
   it('maps groups and preserves an empty success response', () => {
     expect(mapRegionGroups({ groups: [{ label: '서울', regionCodes: ['kr-11'], storyCount: 3 }] })).toEqual({
       groups: [{ label: '서울', regionCodes: ['kr-11'], storyCount: 3 }],

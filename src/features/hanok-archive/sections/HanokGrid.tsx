@@ -159,6 +159,8 @@ const ResetAll = styled.button`
 `;
 
 interface HanokGridProps {
+  pending?: boolean;
+  failed?: boolean;
   villages: Village[];
   onSelectVillage: (v: Village) => void;
   initialFilters: HanokFilterState;
@@ -166,6 +168,7 @@ interface HanokGridProps {
 }
 
 export default function HanokGrid({
+  pending, failed,
   villages,
   onSelectVillage,
   initialFilters,
@@ -214,7 +217,7 @@ export default function HanokGrid({
       <SectionHeader
         id="grid-heading"
         title={t('sectionTitle')}
-        subtitle={t('recordCount', { count: filteredCount })}
+        subtitle={pending ? t('loadingRecords') : failed ? t('partialRecords') : t('recordCount', { count: filteredCount })}
       />
 
       <RailNavigation label={t('sectionTitle')} compact>

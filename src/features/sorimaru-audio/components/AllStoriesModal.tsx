@@ -470,7 +470,7 @@ export const AllStoriesModal: React.FC<AllStoriesModalProps> = ({
                   <CardLeft>
                     <CardThumb
                       src={story.imageUrl || 'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=800&q=80'}
-                      alt={story.title}
+                      alt={story.audioTitle || story.title}
                     />
                     <CardInfo>
                       <MetaRow>
@@ -483,7 +483,7 @@ export const AllStoriesModal: React.FC<AllStoriesModalProps> = ({
                         </DurationText>
                       </MetaRow>
                       <StoryTitle>
-                        {story.title}
+                        {story.audioTitle || story.title}
                       </StoryTitle>
                       <StoryDesc>
                         <span className="loc">{story.region.name || story.title}</span>
