@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useState, useRef, type CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
-import { lightTheme } from '@/design-system/tokens';
+import { lightTheme, ringShadow } from '@/design-system/tokens';
 import {
   blank,
   conflicts,
@@ -193,7 +193,7 @@ export default function Planner({
     <main
       className={s.root}
       style={
-        { '--lift': lightTheme.shadow.lg, '--card': lightTheme.shadow.ring.cardElevated } as CSSProperties
+        { '--lift': lightTheme.shadow.lg, '--card': lightTheme.shadow.ring.cardElevated, '--panel': ringShadow.light.mapPanel } as CSSProperties
       }
     >
       {account ? (
@@ -473,7 +473,7 @@ export default function Planner({
               </div>
             </section>
             <section className={s.map} aria-label="여행 경로 지도" data-map-actions>
-              <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
+              <PlannerMap collapsed={collapsed} plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
               <button
                 className={s.tools}
                 data-over-map

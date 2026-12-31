@@ -1,12 +1,12 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="train-front-tunnel" clip-path="url(#clip0_0_110)">
-<path id="Vector" d="M1.83333 20.1667V11C1.83333 8.56885 2.7991 6.23727 4.51819 4.51819C6.23727 2.7991 8.56885 1.83333 11 1.83333C13.4312 1.83333 15.7627 2.7991 17.4818 4.51819C19.2009 6.23727 20.1667 8.56885 20.1667 11V20.1667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
-<path id="Vector_2" d="M13.75 6.23332V7.51666C13.75 8.19738 13.4603 8.85022 12.9445 9.33156C12.4288 9.81291 11.7293 10.0833 11 10.0833C10.2707 10.0833 9.57118 9.81291 9.05546 9.33156C8.53973 8.85022 8.25 8.19738 8.25 7.51666V6.23332" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
-<path id="Vector_3" d="M9.16667 13.75H9.17667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
-<path id="Vector_4" d="M12.8333 13.75H12.8433" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
-<path id="Vector_5" d="M9.16667 17.4167C8.19421 17.4167 7.26158 17.0304 6.57394 16.3427C5.88631 15.6551 5.5 14.7225 5.5 13.75V11C5.5 9.54131 6.07946 8.14236 7.11091 7.11091C8.14236 6.07946 9.54131 5.5 11 5.5C12.4587 5.5 13.8576 6.07946 14.8891 7.11091C15.9205 8.14236 16.5 9.54131 16.5 11V13.75C16.5 14.7225 16.1137 15.6551 15.4261 16.3427C14.7384 17.0304 13.8058 17.4167 12.8333 17.4167H9.16667Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
-<path id="Vector_6" d="M8.25 17.4167L6.41667 20.1667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
-<path id="Vector_7" d="M13.75 17.4167L15.5833 20.1667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#CC4300"/>
+<path id="Vector" d="M1.83333 20.1667V11C1.83333 8.56885 2.7991 6.23727 4.51819 4.51819C6.23727 2.7991 8.56885 1.83333 11 1.83333C13.4312 1.83333 15.7627 2.7991 17.4818 4.51819C19.2009 6.23727 20.1667 8.56885 20.1667 11V20.1667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
+<path id="Vector_2" d="M13.75 6.23332V7.51666C13.75 8.19738 13.4603 8.85022 12.9445 9.33156C12.4288 9.81291 11.7293 10.0833 11 10.0833C10.2707 10.0833 9.57118 9.81291 9.05546 9.33156C8.53973 8.85022 8.25 8.19738 8.25 7.51666V6.23332" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
+<path id="Vector_3" d="M9.16667 13.75H9.17667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
+<path id="Vector_4" d="M12.8333 13.75H12.8433" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
+<path id="Vector_5" d="M9.16667 17.4167C8.19421 17.4167 7.26158 17.0304 6.57394 16.3427C5.88631 15.6551 5.5 14.7225 5.5 13.75V11C5.5 9.54131 6.07946 8.14236 7.11091 7.11091C8.14236 6.07946 9.54131 5.5 11 5.5C12.4587 5.5 13.8576 6.07946 14.8891 7.11091C15.9205 8.14236 16.5 9.54131 16.5 11V13.75C16.5 14.7225 16.1137 15.6551 15.4261 16.3427C14.7384 17.0304 13.8058 17.4167 12.8333 17.4167H9.16667Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
+<path id="Vector_6" d="M8.25 17.4167L6.41667 20.1667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
+<path id="Vector_7" d="M13.75 17.4167L15.5833 20.1667" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#4E5968"/>
 </g>
 <defs>
 <clipPath id="clip0_0_110">
