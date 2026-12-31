@@ -35,3 +35,11 @@ describe('홈 한옥 해설', () => {
     expect(items[0].score).toBeUndefined();
   });
 });
+
+it('선택 언어 제목을 우선하고 한국어 원본과 검색 필터는 보존한다', () => {
+  const sound = {storyId:'1', title:'公州韩屋村', audioTitle:'열린관광지 - 공주 한옥마을'};
+  expect(soundEpisodeTitle(sound,'zh')).toBe('公州韩屋村');
+  expect(soundEpisodeTitle(sound)).toBe(sound.audioTitle);
+  expect(selectHanokSounds([sound])).toEqual([sound]);
+  expect(soundEpisodeTitle({...sound,title:sound.audioTitle},'zh')).not.toMatch(/[가-힣]/);
+});
