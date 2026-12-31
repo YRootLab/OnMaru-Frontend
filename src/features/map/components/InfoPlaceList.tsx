@@ -9,6 +9,7 @@ import { ExploreTools } from './ExploreTools';
 import { CatalogList } from './CatalogList';
 import { useCatalog } from '../hooks/useCatalogSearch';
 import SearchBar from './SearchBar';
+import SavedPlaceList from './SavedPlaceList';
 import PlaceListSkeleton from './PlaceListSkeleton';
 import { isOnmaruApiError } from '@/shared/api/errors';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -210,9 +211,10 @@ const MobileSearch = styled.div`
 
 export default function InfoPlaceList() {
   const active = useCatalog(s => !!s.request);
+  const saved = useMapStore(s => s.category === 'bookmark');
   return <>
     <MobileSearch><SearchBar /></MobileSearch>
-    {active ? <CatalogList /> : <BrowsePlaces />}
+    {active ? <CatalogList /> : saved ? <SavedPlaceList /> : <BrowsePlaces />}
   </>;
 }
 

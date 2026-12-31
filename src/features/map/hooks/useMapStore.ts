@@ -215,6 +215,7 @@ export const useMapStore = create<MapState>((set, get) => ({
 
   setInfoCategory: (infoCategory) =>
     set({
+      category: null,
       infoCategory,
       infoRegionCode: null,
       infoRegionName: null,

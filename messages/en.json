@@ -1464,6 +1464,9 @@
     "map": "Map"
   },
   "exploreCopy": {
+    "NoSavedPlaces": "No saved places yet",
+    "NoSavedPlacesHint": "Save a place you like and it will appear here.",
+    "LogInToSeeSaved": "Log in to see your saved places",
     "todayHanok": "Today's hanok",
     "audioPicks": "Audio picks",
     "audioThemes": "Themes",
