@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { focusMapTarget } from '@/features/map/utils/focusTarget';
@@ -18,7 +19,29 @@ async function locationPermission(): Promise<PermissionState> {
   return localStorage.getItem(LOC_PERMISSION_KEY) === 'granted' ? 'granted' : 'prompt';
 }
 
+// 정밀 측위만 먼저 기다리면 GPS 없는 PC에서 오래 걸린다. 둘을 같이 요청해 먼저 온 위치를 쓴다.
+// 이후 정밀한 위치는 watchPosition이 이어서 맞춘다.
+function findPosition(): Promise<GeolocationPosition> {
+  const attempts = [
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+  ];
+  return new Promise((resolve, reject) => {
+    let failed = 0;
+    attempts.forEach((options) =>
+      navigator.geolocation.getCurrentPosition(
+        resolve,
+        (error) => {
+          if (++failed === attempts.length) reject(error);
+        },
+        options,
+      ),
+    );
+  });
+}
+
 export function useMapLocation(map: KakaoMap | null) {
+  const t = useTranslations('map.kakaoMap');
   const [isLocating, setIsLocating] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const hasAutoLocatedRef = useRef(false);
@@ -51,36 +74,30 @@ export function useMapLocation(map: KakaoMap | null) {
     return () => cancelAnimationFrame(frame);
   }, [map, hasQueryCoords, parsedQueryLat, parsedQueryLng]);
 
-  const doAutoLocate = () => {
-    if (!navigator.geolocation || map !== useMapStore.getState().map) return;
-    useMapStore.getState().setIsLocating(true);
-    const onSuccess = (pos: GeolocationPosition) => {
-      if (map !== useMapStore.getState().map) return;
-      useMapStore.getState().setIsLocating(false);
-      const currentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      const level = useMapStore.getState().mode === 'info' ? 7 : 5;
-      moveTo(currentPos, level, pos.coords.accuracy);
+  const runLocate = async (setBusy: (busy: boolean) => void, level: number, notify: boolean) => {
+    const isCurrentMap = () => map === useMapStore.getState().map;
+    if (!map || !navigator.geolocation || !isCurrentMap()) return;
+    setBusy(true);
+    try {
+      const { coords } = await findPosition();
+      if (!isCurrentMap()) return;
+      moveTo(
+        { lat: coords.latitude, lng: coords.longitude },
+        useMapStore.getState().mode === 'info' ? 7 : level,
+        coords.accuracy,
+      );
       localStorage.setItem(LOC_PERMISSION_KEY, 'granted');
-    };
-    navigator.geolocation.getCurrentPosition(
-      onSuccess,
-      () => {
-        if (map !== useMapStore.getState().map) return;
-        navigator.geolocation.getCurrentPosition(
-          onSuccess,
-          (err) => {
-            if (map !== useMapStore.getState().map) return;
-            useMapStore.getState().setIsLocating(false);
-            if (err.code === err.PERMISSION_DENIED) {
-              toast.error('브라우저 상단 주소창 왼쪽의 위치 권한을 [허용]으로 변경해 주세요.');
-            }
-          },
-          { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 },
-        );
-      },
-      { enableHighAccuracy: true, timeout: 6000, maximumAge: 120000 },
-    );
+    } catch (error) {
+      if (!isCurrentMap() || !notify) return;
+      const denied = (error as GeolocationPositionError).code === 1;
+      toast.error(t(denied ? 'locationPermission' : 'locationFailed'));
+    } finally {
+      if (isCurrentMap()) setBusy(false);
+    }
   };
+
+  const doAutoLocate = (notify: boolean) => void runLocate(useMapStore.getState().setIsLocating, 5, notify);
+  const locateNow = () => void runLocate(setIsLocating, 3, true);
 
   useEffect(() => {
     if (!map || hasAutoLocatedRef.current || hasQueryCoords || searchParams?.get('planId')) return;
@@ -90,14 +107,14 @@ export function useMapLocation(map: KakaoMap | null) {
 
     // 첫 화면에서는 묻지 않는다. 이미 허용한 방문자만 현재 위치로 이동한다.
     void locationPermission().then((state) => {
-      if (state === 'granted') doAutoLocate();
+      if (state === 'granted') doAutoLocate(false);
     });
   }, [map, hasQueryCoords, searchParams]);
 
   // 사용자가 위치 버튼을 눌렀을 때만 안내 창을 띄운다.
   const requestLocation = async (run: () => void) => {
     if (!navigator.geolocation) {
-      toast.error('현재 환경에서는 위치 정보를 지원하지 않아요.');
+      toast.error(t('locationUnsupported'));
       return;
     }
     const state = await locationPermission();
@@ -115,45 +132,8 @@ export function useMapLocation(map: KakaoMap | null) {
   useEffect(() => {
     if (myLocationNonce === myLocationNonceInitRef.current) return;
     if (!map) return;
-    void requestLocation(doAutoLocate);
+    void requestLocation(() => doAutoLocate(true));
   }, [myLocationNonce, map]);
-
-  const locateNow = () => {
-    if (!map) return;
-    setIsLocating(true);
-
-    const onSuccess = (pos: GeolocationPosition) => {
-      if (map !== useMapStore.getState().map) return;
-      setIsLocating(false);
-      const currentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      moveTo(currentPos, useMapStore.getState().mode === 'info' ? 7 : 3, pos.coords.accuracy);
-      localStorage.setItem(LOC_PERMISSION_KEY, 'granted');
-    };
-
-    const onError = () => {
-      if (map !== useMapStore.getState().map) return;
-      navigator.geolocation.getCurrentPosition(
-        onSuccess,
-        (fallbackErr) => {
-          if (map !== useMapStore.getState().map) return;
-          setIsLocating(false);
-          if (fallbackErr.code === fallbackErr.PERMISSION_DENIED) {
-            toast.error('브라우저 상단 주소창 왼쪽의 위치 권한을 [허용]으로 변경해 주세요.');
-          } else {
-            toast.error('현재 위치를 가져올 수 없어요. 기본 위치로 보여드릴게요.');
-          }
-        },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 },
-      );
-    };
-
-    navigator.geolocation.getCurrentPosition(onSuccess, onError, {
-      enableHighAccuracy: true,
-      timeout: 8000,
-      maximumAge: 0,
-    });
-  };
-
 
   // ── Modal handlers ──────────────────────────────────────────────────────────
   const handleLocationAllow = () => {

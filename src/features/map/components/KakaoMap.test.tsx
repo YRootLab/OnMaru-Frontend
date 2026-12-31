@@ -9,6 +9,7 @@ import KakaoMap from './KakaoMap';
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), reset: vi.fn() }));
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('next/script', () => ({
   default: (props: { onReady?: () => void; onError?: () => void; src: string }) => (
