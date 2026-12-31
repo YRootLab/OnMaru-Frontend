@@ -19,17 +19,27 @@ afterEach(() => {
   clear();
   vi.unstubAllGlobals();
 });
-function swipe(target: Element, dy: number, dx = 0) {
-  const fire = (type: string, x: number, y: number) => {
-    const e = new Event(type, { bubbles: true, cancelable: true });
-    const touch = [{ clientX: x, clientY: y }];
-    Object.assign(e, { touches: type === 'touchend' ? [] : touch, changedTouches: touch });
-    target.dispatchEvent(e);
-  };
-  fire('touchstart', 100, 300);
-  fire('touchmove', 100 + dx, 300 + dy);
-  fire('touchend', 100 + dx, 300 + dy);
+function fire(target: Element, type: string, x: number, y: number, fingers = 1) {
+  const e = new Event(type, { bubbles: true, cancelable: true });
+  const touch = Array(fingers).fill({ clientX: x, clientY: y });
+  Object.assign(e, { touches: type === 'touchend' ? [] : touch, changedTouches: touch });
+  target.dispatchEvent(e);
 }
+function swipe(target: Element, dy: number, dx = 0) {
+  fire(target, 'touchstart', 100, 300);
+  fire(target, 'touchmove', 100 + dx, 300 + dy);
+  fire(target, 'touchend', 100 + dx, 300 + dy);
+}
+it('returns to where it was when a second finger lands', () => {
+  fire(title, 'touchstart', 100, 300);
+  fire(title, 'touchmove', 100, 400);
+  expect(workspace.style.getPropertyValue('--drag')).toBe('400px');
+  fire(title, 'touchstart', 100, 400, 2);
+  fire(title, 'touchend', 100, 400);
+  expect(workspace.style.getPropertyValue('--drag')).toBe('');
+  expect(workspace.dataset.dragging).toBeUndefined();
+  expect(workspace.dataset.collapsed).toBe('false');
+});
 it('folds when pulled down and opens when pulled up', () => {
   swipe(title, 200);
   expect(workspace.dataset.collapsed).toBe('true');

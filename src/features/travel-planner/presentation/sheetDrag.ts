@@ -4,7 +4,15 @@ export function bindSheetDrag(panel: HTMLElement, collapse: (collapsed: boolean)
   let from: { x: number; y: number; height: number; list: Element | null; at: number } | undefined;
   let dragging = false;
   let folded = false;
+  const settle = (collapsed: boolean) => {
+    collapse(collapsed);
+    dragging = false;
+    delete workspace.dataset.dragging;
+    workspace.style.removeProperty('--drag');
+  };
   const start = (e: TouchEvent) => {
+    // A second finger cancels the drag.
+    if (dragging) settle(folded);
     from = undefined;
     if (e.touches.length !== 1 || window.matchMedia('(min-width: 761px)').matches) return;
     const list = (e.target as Element).closest('[data-lenis-prevent]');
@@ -37,12 +45,9 @@ export function bindSheetDrag(panel: HTMLElement, collapse: (collapsed: boolean)
       const dy = e.changedTouches[0].clientY - from.y;
       const far = Math.abs(dy) > 80 || Math.abs(dy) / Math.max(1, e.timeStamp - from.at) > 0.5;
       const toward = dy > 0 !== folded;
-      collapse(far && toward && e.type !== 'touchcancel' ? !folded : folded);
-      delete workspace.dataset.dragging;
-      workspace.style.removeProperty('--drag');
+      settle(far && toward && e.type !== 'touchcancel' ? !folded : folded);
     }
     from = undefined;
-    dragging = false;
   };
   panel.addEventListener('touchstart', start, { passive: true });
   panel.addEventListener('touchmove', move, { passive: false });

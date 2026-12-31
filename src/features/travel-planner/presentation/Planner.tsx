@@ -223,15 +223,14 @@ export default function Planner({
                 aria-label={collapsed ? '일정 펼치기' : '지도 넓게 보기'}
                 onClick={() => collapse(!collapsed)}
               />
-              {collapsed && (
-                <button className={s.mini} onClick={() => collapse(false)}>
-                  {shownTitle}
-                  <small>
-                    {label(plan.start, 0, true).split(' ')[0]} –{' '}
-                    {label(plan.start, plan.days - 1, true).split(' ')[0]}
-                  </small>
-                </button>
-              )}
+              {/* Hidden by CSS, not unmounted: a drag that starts here would lose its touch events. */}
+              <button className={s.mini} onClick={() => collapse(false)}>
+                {shownTitle}
+                <small>
+                  {label(plan.start, 0, true).split(' ')[0]} –{' '}
+                  {label(plan.start, plan.days - 1, true).split(' ')[0]}
+                </small>
+              </button>
               <div className={s.title}>
                 {title === undefined ? (
                   <h1>

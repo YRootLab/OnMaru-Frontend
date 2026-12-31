@@ -1990,6 +1990,8 @@
   .map .toolbox {
     top: 64px;
     right: 64px;
+    max-height: calc(100% - 64px - var(--map-bottom));
+    overflow-y: auto;
   }
   .map .near {
     top: 10px;
@@ -2182,5 +2184,11 @@
 @media (prefers-reduced-motion: reduce) {
   .panel {
     transition: none;
+  }
+}
+/* Landscape phones: the map strip is too short to stack Oni under the tools button. */
+@media (max-width: 760px) and (max-height: 500px) {
+  .map .oni {
+    right: 64px;
   }
 }
