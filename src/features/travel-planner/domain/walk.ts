@@ -20,14 +20,16 @@ export function walk(from: Visit, to: Visit) {
   if (!located(from) || !located(to)) return null;
   const meters = distanceKm(from, to) * 1000 * DETOUR;
   const min = Math.max(1, Math.ceil(meters / METERS_PER_MINUTE));
+  const far = min > FAR_MINUTES;
   // Names typed by the member stay on this device; only catalog names go into the link.
   const end = (visit: Visit & Point, fallback: string) =>
     [encodeURIComponent(visit.placeId ? visit.name : fallback), visit.lat, visit.lng].join(',');
   return {
     min,
-    far: min > FAR_MINUTES,
+    far,
     distance:
       meters < 995 ? Math.max(10, Math.round(meters / 10) * 10) + 'm' : (meters / 1000).toFixed(1) + 'km',
-    href: `https://map.kakao.com/link/from/${end(from, '출발')}/to/${end(to, '도착')}`,
+    // Opens on foot, or by public transport when the walk is too long.
+    href: `https://map.kakao.com/link/by/${far ? 'traffic' : 'walk'}/${end(from, '출발')}/${end(to, '도착')}`,
   };
 }
