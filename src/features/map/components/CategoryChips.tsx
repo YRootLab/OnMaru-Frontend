@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -256,7 +256,7 @@ interface CategoryChipsProps {
 }
 
 export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
-  const english = useLocale() === 'en';
+  const copy = useExploreCopy();
   const mode = useMapStore((s) => s.mode);
   const category = useMapStore((s) => s.category);
   const setCategory = useMapStore((s) => s.setCategory);
@@ -450,7 +450,7 @@ export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
                   ) : (
                     <HugeiconsIcon icon={item.icon} size={16} aria-hidden />
                   )}
-                  <span>{english ? ({hanok:'Hanok',stay:'Stays',food:'Dining',cafe:'Cafés',market:'Markets',spot:'Historic homes',culture:'Heritage',experience:'Activities',all:'All reviews',busy:'Busy',quiet:'Quiet',today:'Today',mine:'My reviews'} as Record<string,string>)[item.id] ?? item.label : item.label}</span>
+                  <span>{copy(item.id)}</span>
                 </Chip>
               </ChipWrap>
             );

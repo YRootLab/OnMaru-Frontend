@@ -5,7 +5,7 @@
  * PLACE 타입은 PlaceMarkers가 담당.
  */
 
-import { useLocale } from 'next-intl';
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useEffect, useRef } from 'react';
 import { mapIconSvg } from '../utils/mapIconSvg';
 import { toast } from 'sonner';
@@ -137,7 +137,7 @@ function buildAggregateEl(item: ViewportItem, onZoom: () => void, category?: str
 type OverlayRef = { overlay: any; el: HTMLElement; map: any; signature: string };
 
 export default function ViewportOverlays() {
-  const english = useLocale() === 'en';
+  const copy = useExploreCopy();
   const map = useMapStore((s) => s.map);
   const mode = useMapStore((s) => s.mode);
   const viewportItems = useMapStore((s) => s.viewportItems);
@@ -322,7 +322,7 @@ export default function ViewportOverlays() {
           pointerEvents: 'none',
         }}
       >
-        {(english ? 'Updating places…' : '지도 장소를 업데이트하고 있어요')}
+        {(copy('UpdatingPlaces'))}
       </div>
     );
   }
@@ -368,7 +368,7 @@ export default function ViewportOverlays() {
           cursor: 'pointer',
         }}
       >
-        {(english ? 'Retry' : '다시 시도')}
+        {(copy('Retry'))}
       </button>
     </div>
   );

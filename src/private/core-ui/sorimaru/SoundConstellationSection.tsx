@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useLocale } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SkeletonBlock as SkeletonShimmer } from '@/shared/components/SkeletonBlock';
@@ -554,7 +555,8 @@ function RegionStoryItem({
   const fallbackImage = getSorimaruFallbackImage(story);
   const imgSrc = story.imageUrl || fallbackImage;
   const seconds = Math.max(0, Math.floor(story.durationSeconds));
-  const english = useLocale() === 'en';
+  const english = useLocale() !== 'ko';
+  const copy = useExploreCopy();
   const formattedDuration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   return (
     <StoryItemButton
@@ -585,7 +587,7 @@ function RegionStoryItem({
             {story.audioTitle || story.title}
           </StoryTitle>
           <DurationStatus isActive={active}>
-            {active && isPlaying ? (english ? 'Playing' : '재생 중') : formattedDuration}
+            {active && isPlaying ? (copy('Playing')) : formattedDuration}
           </DurationStatus>
         </StoryHeadRow>
         <ExcerptText>
@@ -623,7 +625,8 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
   const [renderScrollTop, setRenderScrollTop] = useState(0);
   const [containerHeight, setContainerHeight] = useState(500);
 
-  const en = useLocale() === 'en';
+  const en = useLocale() !== 'ko';
+  const copy = useExploreCopy();
   const names: Record<string,string> = {seoul:'Capital area',gangwon:'Gangwon',chungbuk:'Chungbuk',chungnam:'Chungnam',jeonbuk:'Jeonbuk',jeonnam:'Jeonnam',gyeongbuk:'Gyeongbuk',gyeongnam:'Gyeongnam',jeju:'Jeju'};
   const regionGroups = groupsState.data;
   const hasMore = regionStoriesState.hasMore;
@@ -754,17 +757,17 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
       <InnerContainer variants={sectionVariants}>
         <SectionHeader variants={titleVariants}>
           <MainHeading id="sound-map-heading">
-            {en ? 'Stories on the map' : '지도로 듣는 이야기'}
+            {copy('StoriesOnTheMap')}
           </MainHeading>
           <SubDesc>
-            {en ? 'Choose a region to hear its stories.' : '대한민국 지도에서 지역을 눌러 그곳에 남은 오디오 이야기를 들어보세요.'}
+            {copy('ChooseARegionToHearItsStories')}
           </SubDesc>
         </SectionHeader>
 
         <LayoutGrid variants={contentVariants}>
           <MapStage>
             <MapHintPill>
-              <PulseDot /> {en ? 'Select a region' : '지역을 눌러 탐색해보세요'}
+              <PulseDot /> {copy('SelectARegion')}
             </MapHintPill>
 
             <MapSvgWrapper>
@@ -859,11 +862,11 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                   >
                     <RegionPinButton
                       type="button"
-                      aria-label={en ? names[region.id] : region.label}
+                      aria-label={en ? copy(region.id) : region.label}
                       onClick={() => selectRegion(region.id)}
                       aria-pressed={active}
                     >
-                      {en ? names[region.id] : region.id === 'seoul' ? '수도권' : region.shortLabel}
+                      {en ? copy(region.id) : region.id === 'seoul' ? '수도권' : region.shortLabel}
                     </RegionPinButton>
                   </RegionPin>
                 );
@@ -873,11 +876,11 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
 
           <AsidePanel aria-live="polite">
             <AsideHeader>
-              <RegionLabel>{en ? names[selectedRegion.id] : selectedRegion.label}</RegionLabel>
+              <RegionLabel>{en ? copy(selectedRegion.id) : selectedRegion.label}</RegionLabel>
               <StoriesCount>
                 {isRegionLoading
-                  ? (en ? 'Loading…' : '조회 중…')
-                  : regionError ? (en ? 'Unavailable' : '불러오지 못함') : en ? `${storyCount} stories` : `${storyCount.toLocaleString('ko-KR')}편의 이야기`}
+                  ? (copy('LoadingLabel'))
+                  : regionError ? (copy('Unavailable')) : copy('stories',{count:storyCount})}
               </StoriesCount>
             </AsideHeader>
 
@@ -888,15 +891,15 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                 compact
                 error={regionError}
                 title={en ? 'Could not load stories' : `${selectedRegion.label} 이야기를 불러오지 못했어요`}
-                description={en ? 'Check your connection and try again.' : '네트워크 연결 상태를 확인하고 다시 시도해 주세요.'}
+                description={copy('CheckYourConnectionAndTryAgain')}
                 onRetry={onRetry}
               />
             ) : isRegionEmpty ? (
               <OniSearchEmpty
                 size="sm"
                 compact
-                title={en ? 'No stories here yet' : '이 지역의 이야기를 준비 중이에요'}
-                description={en ? 'Choose another region.' : '다른 지역을 눌러 새로운 소리를 찾아보세요.'}
+                title={copy('NoStoriesHereYet')}
+                description={copy('ChooseAnotherRegion')}
               />
             ) : (
               <ScrollWrapper>
@@ -944,13 +947,13 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
                   {isFetchingNextPage && (
                     <LoadingSpinnerWrapper>
                       <span className="spinner" />
-                      <span>{en ? 'Loading more stories…' : '추가 이야기 불러오는 중…'}</span>
+                      <span>{copy('LoadingMoreStories')}</span>
                     </LoadingSpinnerWrapper>
                   )}
 
                   {!hasMore && regionStories.length > 5 && (
                     <p style={{ padding: '0.75rem 0', textAlign: 'center', fontSize: typographyRole.caption.fontSize, color: meok[500] }}>
-                      {en ? names[selectedRegion.id] : selectedRegion.label}{en ? ' · All stories loaded' : '의 모든 오디오 이야기를 확인했어요.'}
+                      {en ? copy(selectedRegion.id) : selectedRegion.label}{copy('AllStoriesLoaded')}
                     </p>
                   )}
                 </ScrollContent>

@@ -1,4 +1,4 @@
-import { useLocale } from 'next-intl';
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
@@ -139,7 +139,7 @@ interface CollectionProps {
 }
 
 export function StampBookCollection({ model, loading, personalStateLocked, onOpenStamp, openNightConditions }: CollectionProps) {
-  const english = useLocale() === 'en';
+  const copy = useExploreCopy();
   const { stamps, nightStamp, cover, summary: { collectedCount: unlockedCount } } = model;
   return (
     <MainContent data-stamp-main>
@@ -161,20 +161,20 @@ export function StampBookCollection({ model, loading, personalStateLocked, onOpe
           priority
         />
         <HeroCopy data-stamp-hero-copy>
-          <HeroTitle>{nightStamp?.collected ? (english ? 'Jeonju by night' : '전주의 밤을 담았어요') : (english ? 'Moonrise in Jeonju' : '전주에 달이 뜨면')}</HeroTitle>
+          <HeroTitle>{nightStamp?.collected ? (copy('JeonjuByNight')) : (copy('MoonriseInJeonju'))}</HeroTitle>
           <HeroDescription>
-            <span data-stamp-hero-desktop>{nightStamp?.collected ? `청사초롱온이와 함께 찍은 ${unlockedCount}번째 인장` : (english ? 'Collect Lantern Oni and the Moonlight Walker stamp.' : '청사초롱온이와 달빛 야행인을 모아 보세요.')}</span>
-            <span data-stamp-hero-mobile>{nightStamp?.collected ? (english ? 'Moonlight Walker collected' : '달빛 야행인 획득 완료') : (english ? 'A night walk with Oni' : '청사초롱온이와 밤 산책')}</span>
+            <span data-stamp-hero-desktop>{nightStamp?.collected ? `청사초롱온이와 함께 찍은 ${unlockedCount}번째 인장` : (copy('CollectLanternOniAndTheMoonlightWalkerStamp'))}</span>
+            <span data-stamp-hero-mobile>{nightStamp?.collected ? (copy('MoonlightWalkerCollected')) : (copy('ANightWalkWithOni'))}</span>
           </HeroDescription>
           <HeroButton type="button" onClick={openNightConditions} disabled={!nightStamp}>
-            {nightStamp?.collected ? (english ? 'Try again' : '다시 체험하기') : (english ? 'How to earn it' : '획득 조건 보기')}
+            {nightStamp?.collected ? (copy('TryAgain')) : (copy('HowToEarnIt'))}
           </HeroButton>
         </HeroCopy>
       </Hero>
 
       <div data-stamp-collection>
         <CollectionHeader>
-          <CollectionTitle>{(english ? 'Stamp collection' : '인장 모음')}</CollectionTitle>
+          <CollectionTitle>{(copy('StampCollection'))}</CollectionTitle>
         </CollectionHeader>
         <StampsGrid data-stamp-grid>
           {loading ? STAMP_CODES.map((code) => (

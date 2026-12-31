@@ -31,6 +31,7 @@ vi.mock("next-intl", () => ({
 }));
 
 vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({replace:vi.fn()}),
   Link: ({
     children,
     href,

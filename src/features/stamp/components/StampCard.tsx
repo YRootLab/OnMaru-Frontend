@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useLocale } from 'next-intl';
 import { StampArtwork } from './StampArtwork';
 import styled from '@emotion/styled';
@@ -112,7 +113,8 @@ const Status = styled.span<{ $unlocked: boolean }>`
 `;
 
 export default function StampCard({ stamp, bookArtwork, collected, onClick, personalStateLocked = false }: StampCardProps) {
-  const english = useLocale() === 'en';
+  const english = useLocale() !== 'ko';
+  const copy = useExploreCopy();
   const isUnlocked = Boolean(collected);
   const isChallenge = stamp.id === 'stamp_night_hanok' && !isUnlocked;
   const displayName = stamp.name;
@@ -127,7 +129,7 @@ export default function StampCard({ stamp, bookArtwork, collected, onClick, pers
     <CardButton
       type="button"
       onClick={handleActivate}
-      aria-label={`${displayName} — ${personalStateLocked ? '로그인 후 획득 상태 확인' : isUnlocked ? (english ? 'Collected' : '획득 완료') : isChallenge ? '도전하기' : (english ? 'Not collected' : '미획득')}`}
+      aria-label={`${displayName} — ${personalStateLocked ? '로그인 후 획득 상태 확인' : isUnlocked ? (copy('Collected')) : isChallenge ? '도전하기' : (copy('NotCollected'))}`}
     >
       <SealFrame
         $unlocked={isUnlocked}
@@ -139,9 +141,9 @@ export default function StampCard({ stamp, bookArtwork, collected, onClick, pers
           <StampArtwork stamp={stamp} color={bookArtwork || isUnlocked} size={76} />
         </ArtworkWrap>
       </SealFrame>
-      <StampName>{english ? ({'북촌':'Bukchon','은평':'Eunpyeong','전주':'Jeonju','달빛 야행인':'Moonlight Walker','수원':'Suwon','강릉':'Gangneung','아산':'Asan','구례':'Gurye','안동':'Andong','경주':'Gyeongju','제주':'Jeju','팔도어보':'Eight Provinces'} as Record<string,string>)[compactStampName(stamp.id, displayName)] ?? displayName : compactStampName(stamp.id, displayName)}</StampName>
+      <StampName>{english ? ({'북촌':copy('북촌'),'은평':copy('은평'),'전주':copy('전주'),'달빛 야행인':copy('달빛 야행인'),'수원':copy('수원'),'강릉':copy('강릉'),'아산':copy('아산'),'구례':copy('구례'),'안동':copy('안동'),'경주':copy('경주'),'제주':copy('제주'),'팔도어보':copy('팔도어보')} as Record<string,string>)[compactStampName(stamp.id, displayName)] ?? displayName : compactStampName(stamp.id, displayName)}</StampName>
       <Status $unlocked={isUnlocked}>
-        {personalStateLocked ? (english ? 'Log in to check' : '로그인 후 확인') : isUnlocked ? (english ? 'Collected' : '획득 완료') : isChallenge ? (english ? 'Try it  ›' : '도전하기  ›') : (english ? 'Not collected' : '미획득')}
+        {personalStateLocked ? (copy('LogInToCheck')) : isUnlocked ? (copy('Collected')) : isChallenge ? (copy('TryIt')) : (copy('NotCollected'))}
       </Status>
     </CardButton>
   );

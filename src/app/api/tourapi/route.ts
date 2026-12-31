@@ -3,7 +3,8 @@ import { fetchBackendHanoksAsArchive } from '@/features/hanok-archive/public/cat
 
 export async function GET(request: Request) {
   try {
-    const data = await fetchBackendHanoksAsArchive(new URL(request.url).searchParams.get('locale') === 'en' ? 'en' : 'ko');
+    const locale = new URL(request.url).searchParams.get('locale') ?? 'ko';
+    const data = await fetchBackendHanoksAsArchive(['en','ja','zh'].includes(locale) ? locale : 'ko');
     return NextResponse.json(data);
   } catch (error: unknown) {
     return NextResponse.json(

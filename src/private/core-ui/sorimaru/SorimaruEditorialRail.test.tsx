@@ -244,3 +244,9 @@ describe('Sorimaru editorial rail', () => {
     expect(screen.getAllByRole('button', { name: '송정마을 대숲길' }).length).toBeGreaterThan(0);
   });
 });
+
+vi.mock('@/i18n/useExploreCopy', async () => {
+  const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return {useExploreCopy: () => createTranslator({locale:'ko', messages, namespace:'exploreCopy'})};
+});

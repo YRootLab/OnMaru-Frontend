@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useLocale } from 'next-intl';
 import { usePlanMap } from '../hooks/usePlanMap';
 import WalkPanel from './WalkPanel';
@@ -82,7 +83,8 @@ import { EmphasisBadge } from './EmphasisBadge';
 const log = logger('map');
 
 export default function PlaceDetail() {
-  const english = useLocale() === 'en';
+  const english = useLocale() !== 'ko';
+  const copy = useExploreCopy();
   const detailId = useMapStore((s) => s.detailId);
   const mode = useMapStore((s) => s.mode);
   const setDetailId = useMapStore((s) => s.setDetailId);
@@ -474,7 +476,7 @@ export default function PlaceDetail() {
               {badges.length > 0 && (
                 <BadgeRow>
                   {placeIsHanok && (
-                    <EmphasisBadge size="sm" showIcon>{english ? 'Hanok' : '한옥'}</EmphasisBadge>
+                    <EmphasisBadge size="sm" showIcon>{copy('Hanok')}</EmphasisBadge>
                   )}
                   {badges.map((badge, idx) => (
                     <Badge key={idx}>{badge}</Badge>
@@ -511,9 +513,9 @@ export default function PlaceDetail() {
                   width={22}
                   height={22}
                 />
-                <span>{english ? 'Traveler reviews' : warmthMetrics.label}</span>
+                <span>{english ? copy('travelerReviews') : warmthMetrics.label}</span>
               </LiveWarmthStatus>
-              <LiveWarmthCount>{english ? 'Write a review' : warmthMetrics.countLabel}</LiveWarmthCount>
+              <LiveWarmthCount>{english ? copy('addReview') : warmthMetrics.countLabel}</LiveWarmthCount>
             </LiveWarmthMeter>
 
             {}
@@ -536,7 +538,7 @@ export default function PlaceDetail() {
                 title="현장 360도 로드뷰 둘러보기"
               >
                 <HugeiconsIcon icon={Camera01Icon} size={18} strokeWidth={2} />
-                <span>{english ? 'Street view' : '로드뷰'}</span>
+                <span>{copy('StreetView')}</span>
               </HeroActionTile>
 
               {hasValidCoords ? (
@@ -548,12 +550,12 @@ export default function PlaceDetail() {
                   title="카카오맵 길찾기"
                 >
                   <HugeiconsIcon icon={Navigation01Icon} size={18} strokeWidth={2} />
-                  <span>{english ? 'Directions' : '길찾기'}</span>
+                  <span>{copy('Directions')}</span>
                 </HeroActionLink>
               ) : (
                 <HeroActionTile type="button" disabled title="좌표 정보 없음">
                   <HugeiconsIcon icon={Navigation01Icon} size={18} strokeWidth={2} />
-                  <span>{english ? 'Directions' : '길찾기'}</span>
+                  <span>{copy('Directions')}</span>
                 </HeroActionTile>
               )}
 
@@ -567,7 +569,7 @@ export default function PlaceDetail() {
                 title="온기 남기기"
               >
                 <HugeiconsIcon icon={FlameIcon} size={18} strokeWidth={2} />
-                <span>{english ? 'Write a review' : '온기 남기기'}</span>
+                <span>{copy('WriteAReview')}</span>
               </HeroActionTile>
             </HeroActionGrid>
 
@@ -623,16 +625,16 @@ export default function PlaceDetail() {
 
             <CoreInfoBox>
               <CoreRow>
-                <CoreLabel>{english ? 'Place type' : '공간 분류'}</CoreLabel>
+                <CoreLabel>{copy('PlaceType')}</CoreLabel>
                 <CoreValue>
-                  {english ? (isRealTraditional ? 'Traditional architecture and culture' : 'Nearby amenities') : isRealTraditional
+                  {english ? (isRealTraditional ? copy('architectureCulture') : copy('nearAmenities')) : isRealTraditional
                     ? '정통 한옥 및 전통 문화 공간'
                     : '주변 연계 편의 공간'}
                 </CoreValue>
               </CoreRow>
 
               <CoreRow>
-                <CoreLabel>{english ? 'Category' : '카테고리'}</CoreLabel>
+                <CoreLabel>{copy('Category')}</CoreLabel>
                 <CoreValue>
                   {english ? badges[placeIsHanok ? 0 : 1] : selectedItem?.category === 'stay'
                     ? isRealTraditional ? '한옥 숙소' : '주변 숙소'
@@ -654,56 +656,56 @@ export default function PlaceDetail() {
 
               {bldStructure && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Structure' : '건축 구조'}</CoreLabel>
+                  <CoreLabel>{copy('Structure')}</CoreLabel>
                   <BuildingSpecValue>{bldStructure}</BuildingSpecValue>
                 </CoreRow>
               )}
 
               {bldRoof && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Roof' : '지붕 양식'}</CoreLabel>
+                  <CoreLabel>{copy('Roof')}</CoreLabel>
                   <BuildingSpecValue>{bldRoof}</BuildingSpecValue>
                 </CoreRow>
               )}
 
               {bldYear && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Year built' : '건축 연도'}</CoreLabel>
+                  <CoreLabel>{copy('YearBuilt')}</CoreLabel>
                   <BuildingSpecValue>{bldYear}</BuildingSpecValue>
                 </CoreRow>
               )}
 
               {data?.intro?.['이용시간'] && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Hours' : '이용시간'}</CoreLabel>
+                  <CoreLabel>{copy('Hours')}</CoreLabel>
                   <CoreValue>{data.intro['이용시간']}</CoreValue>
                 </CoreRow>
               )}
 
               {data?.intro?.['쉬는날'] && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Closed' : '쉬는날'}</CoreLabel>
+                  <CoreLabel>{copy('Closed')}</CoreLabel>
                   <CoreValue>{data.intro['쉬는날']}</CoreValue>
                 </CoreRow>
               )}
 
               {data?.intro?.['주차시설'] && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Parking' : '주차'}</CoreLabel>
+                  <CoreLabel>{copy('Parking')}</CoreLabel>
                   <CoreValue>{data.intro['주차시설']}</CoreValue>
                 </CoreRow>
               )}
 
               {data?.intro?.['이용요금'] && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Admission' : '이용요금'}</CoreLabel>
+                  <CoreLabel>{copy('Admission')}</CoreLabel>
                   <CoreValue>{data.intro['이용요금']}</CoreValue>
                 </CoreRow>
               )}
 
               {tel && (
                 <CoreRow>
-                  <CoreLabel>{english ? 'Contact' : '문의전화'}</CoreLabel>
+                  <CoreLabel>{copy('Contact')}</CoreLabel>
                   <CoreValue>{tel}</CoreValue>
                 </CoreRow>
               )}
@@ -711,7 +713,7 @@ export default function PlaceDetail() {
 
             {data?.overview && (
               <OverviewSection>
-                <SectionTitle>{english ? 'About' : '소개'}</SectionTitle>
+                <SectionTitle>{copy('About')}</SectionTitle>
                 <OverviewText $expanded={isOverviewExpanded}>{data.overview}</OverviewText>
                 {data.overview.length > 120 && (
                   <ToggleMoreBtn
@@ -731,7 +733,7 @@ export default function PlaceDetail() {
 
             {nearbyItems.length > 0 && (
               <RelatedSection>
-                <SectionTitle>{english ? 'Nearby' : '관련 위치'}</SectionTitle>
+                <SectionTitle>{copy('Nearby')}</SectionTitle>
                 <RelatedScroller>
                   {nearbyItems.map((item) => (
                     <RelatedCard
@@ -804,7 +806,7 @@ export default function PlaceDetail() {
             aria-label="카카오맵으로 길찾기"
           >
             <HugeiconsIcon icon={Navigation01Icon} size={16} strokeWidth={2} />
-            <span>{english ? 'Directions' : '길찾기'}</span>
+            <span>{copy('Directions')}</span>
           </NavButton>
         )}
       </BottomActionArea>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useLocale } from 'next-intl';
 import ReviewTranslation from '@/shared/components/ReviewTranslation';
 import React, { useState } from 'react';
@@ -323,7 +324,9 @@ export default function PlaceWarmthSection({
   lat,
   lng,
 }: PlaceWarmthSectionProps) {
-  const english = useLocale() === 'en';
+  const locale = useLocale();
+  const english = locale !== 'ko';
+  const copy = useExploreCopy();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { data: matchedWarmths, loading, error, prepend } = usePlaceVisitReviews(placeId);
 
@@ -338,12 +341,12 @@ export default function PlaceWarmthSection({
         <SectionHeader>
           <TitleBox>
             <HugeiconsIcon icon={FlameIcon} size={16} strokeWidth={2} color={palette.juhong[500]} />
-            <SectionTitle>{english ? 'Traveler reviews' : '머문 이들의 온기'}</SectionTitle>
+            <SectionTitle>{copy('TravelerReviewsLabel')}</SectionTitle>
             <CountBadge>{matchedWarmths.length}</CountBadge>
           </TitleBox>
           <WriteButton type="button" onClick={handleOpenModal}>
             <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={2} />
-            <span>{english ? 'Write a review' : '온기 남기기'}</span>
+            <span>{copy('WriteAReview')}</span>
           </WriteButton>
         </SectionHeader>
 
@@ -355,12 +358,12 @@ export default function PlaceWarmthSection({
                   <LeftBadges>
                     <MoodBadge $mood={item.mood}>
                       {item.mood === '한적' ? <HugeiconsIcon icon={Leaf01Icon} size={12} strokeWidth={2} /> : <HugeiconsIcon icon={UsersIcon} size={12} strokeWidth={2} />}
-                      <span>{english ? (item.mood === '한적' ? 'Quiet' : 'Busy') : item.mood}</span>
+                      <span>{english ? (item.mood === '한적' ? copy('moodQuiet') : copy('moodBusy')) : item.mood}</span>
                     </MoodBadge>
                   </LeftBadges>
                   <TimeAndMine>
-                    {item.mine && <MineBadge>{english ? 'My review' : '내가 남김'}</MineBadge>}
-                    <TimeText>{english ? new Date(item.createdAt).toLocaleDateString('en') : formatRelativeTime(item.createdAt)}</TimeText>
+                    {item.mine && <MineBadge>{copy('MyReview')}</MineBadge>}
+                    <TimeText>{english ? new Date(item.createdAt).toLocaleDateString(locale) : formatRelativeTime(item.createdAt)}</TimeText>
                   </TimeAndMine>
                 </CardTop>
 
@@ -390,11 +393,11 @@ export default function PlaceWarmthSection({
             <EmptyIconBox>
               <HugeiconsIcon icon={MessageCircleIcon} size={20} strokeWidth={2} />
             </EmptyIconBox>
-            <EmptyTitle>{english ? 'No reviews yet' : '아직 남긴 온기가 없어요'}</EmptyTitle>
-            <EmptySub>{english ? (error ? 'Unable to load reviews' : 'Share the first review.') : error ? '후기를 불러오지 못했습니다.' : '첫 번째 이야기를 남겨보세요.'}</EmptySub>
+            <EmptyTitle>{copy('NoReviewsYet')}</EmptyTitle>
+            <EmptySub>{error ? copy('reviewsFailed') : copy('firstReview')}</EmptySub>
             <EmptyActionBtn type="button" onClick={handleOpenModal}>
               <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={2} />
-              <span>{english ? 'Share a story' : '이야기 남기기'}</span>
+              <span>{copy('ShareAStory')}</span>
             </EmptyActionBtn>
           </EmptyBox>
         ) : null}

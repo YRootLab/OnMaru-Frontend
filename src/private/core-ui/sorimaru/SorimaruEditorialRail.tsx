@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useLocale } from 'next-intl';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
@@ -676,6 +677,7 @@ const IndicatorDot = styled.button<{ $active: boolean }>`
 export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
   function SorimaruEditorialRail({ stories, storySets, loadTheme, isActive = true, isLoading = false, error = null, onRetry, onSelectStory }) {
     const locale = useLocale();
+    const copy = useExploreCopy();
     const [selectedKeyword, setSelectedKeyword] = useState(SORIMARU_THEME_CATEGORIES[0].keyword);
     const [cachedImageUrls, setCachedImageUrls] = useState<Record<string, string>>(() => {
       if (typeof window === 'undefined') return {};
@@ -916,7 +918,7 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
                         aria-pressed={isSelected}
                         $isSelected={isSelected}
                       >
-                        #{locale === 'en' ? ({hanok:'Hanok',market:'Traditional markets',village:'Traditional villages',palace:'Palaces',sound:'Music',nature:'Nature'} as Record<string,string>)[category.id] : category.keyword === '시장' ? '전통시장' : category.keyword === '마을' ? '전통마을' : category.keyword === '궁' ? '궁궐' : category.keyword === '길' ? '자연' : category.keyword}
+                        #{copy(category.id === 'market' ? 'allMarkets' : category.id)}
                       </CategoryTabButton>
                     );
                   })}

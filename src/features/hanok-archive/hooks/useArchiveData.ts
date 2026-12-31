@@ -21,13 +21,13 @@ export function useArchiveData(villages: Village[], meta: VillageMeta) {
   const locale = useLocale();
   const [pending, setPending] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [archiveData, setArchiveData] = useState<ArchiveData>({ villages: locale === 'en' ? [] : villages, meta });
+  const [archiveData, setArchiveData] = useState<ArchiveData>({ villages: locale !== 'ko' ? [] : villages, meta });
 
   useEffect(() => {
     let active = true;
 
     async function load() {
-      if (locale !== 'en') return fetchArchive(locale);
+      if (locale === 'ko') return fetchArchive(locale);
       const pages = new Map<string,Village>();
       let cursor: string | undefined;
       const seen = new Set<string>();
@@ -47,11 +47,11 @@ export function useArchiveData(villages: Village[], meta: VillageMeta) {
     swrFetch(CK.hanokArchive() + ':' + locale, load, TTL_MS.HANOK_ARCHIVE, {
       validate: (v) => Array.isArray(v.villages) && v.villages.length > 0,
       onRevalidate: (fresh) => {
-        if (active) setArchiveData((current) => locale === 'en' ? fresh : reconcileArchiveCollection(current, fresh));
+        if (active) setArchiveData((current) => locale !== 'ko' ? fresh : reconcileArchiveCollection(current, fresh));
       },
     })
       .then((result) => {
-        if (active) setArchiveData((current) => locale === 'en' ? result.value : reconcileArchiveCollection(current, result.value));
+        if (active) setArchiveData((current) => locale !== 'ko' ? result.value : reconcileArchiveCollection(current, result.value));
       })
       .catch(() => {
         if (active) setFailed(true);

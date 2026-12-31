@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import ReviewTranslation from '@/shared/components/ReviewTranslation';
 import React, { useState } from 'react';
 import styled from '@emotion/styled';
@@ -248,7 +248,7 @@ function renderCategoryIcon(type: string) {
 }
 
 export default function WarmthCard({ review, onHover }: WarmthCardProps) {
-  const english = useLocale() === 'en';
+  const copy = useExploreCopy();
   const map = useMapStore((s) => s.map);
   const items = useMapStore((s) => s.items);
   const setSelectedId = useMapStore((s) => s.setSelectedId);
@@ -327,12 +327,12 @@ export default function WarmthCard({ review, onHover }: WarmthCardProps) {
                 {review.crowdMood === '북적' ? (
                   <>
                     <MascotBadgeIcon src="/images/character/Oni_sogo.png" alt="" width={14} height={14} aria-hidden="true" />
-                    <span>{english ? 'Lively' : '북적이는 활기'}</span>
+                    <span>{copy('Lively')}</span>
                   </>
                 ) : (
                   <>
                     <MascotBadgeIcon src="/images/character/Oni_tea.png" alt="" width={14} height={14} aria-hidden="true" />
-                    <span>{english ? 'Quiet' : '고즈넉한 쉼'}</span>
+                    <span>{copy('Quiet')}</span>
                   </>
                 )}
               </CrowdMoodBadge>
@@ -369,12 +369,12 @@ export default function WarmthCard({ review, onHover }: WarmthCardProps) {
               >
                 {isExpanded ? (
                   <>
-                    <span>{english ? 'Less' : '접기'}</span>
+                    <span>{copy('Less')}</span>
                     <HugeiconsIcon icon={ChevronUpIcon} size={13} strokeWidth={2} />
                   </>
                 ) : (
                   <>
-                    <span>{english ? 'More' : '더보기'}</span>
+                    <span>{copy('More')}</span>
                     <HugeiconsIcon icon={ChevronDownIcon} size={13} strokeWidth={2} />
                   </>
                 )}
@@ -409,7 +409,7 @@ export default function WarmthCard({ review, onHover }: WarmthCardProps) {
           title="따뜻해요 공감 남기기"
         >
           <HugeiconsIcon icon={FlameIcon} size={14} strokeWidth={2} color={helpful ? lightPalette.hwanggeum[500] : undefined} />
-          <span>{english ? 'Helpful' : '따뜻해요'} {helpfulCount > 0 ? helpfulCount : ''}</span>
+          <span>{copy('Helpful')} {helpfulCount > 0 ? helpfulCount : ''}</span>
         </HelpfulButton>
       </FooterMeta>
     </CardWrapper>

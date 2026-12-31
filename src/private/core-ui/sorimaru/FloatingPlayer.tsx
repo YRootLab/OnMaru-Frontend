@@ -1,4 +1,4 @@
-import { useLocale } from 'next-intl';
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React from 'react';
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
@@ -345,7 +345,7 @@ export function FloatingPlayer({
   story, currentTime, duration, isPlaying, isSaved, audioProgress, showOniBubble, useStillImage,
   onToggleBubble, onVideoError, onExpand, onTogglePlayback, onToggleSaved, onOpenTranscript,
 }: FloatingPlayerProps) {
-  const english = useLocale() === 'en';
+  const copy = useExploreCopy();
   return (
     <FloatingBarContainer
       key="mini-player-floating-bar"
@@ -412,7 +412,7 @@ export function FloatingPlayer({
           type="button"
           onClick={onOpenTranscript}
         >
-          {english ? 'Transcript' : '대본 보기'}
+          {copy('Transcript')}
         </ScriptOpenBtn>
       </MiniPlayerContent>
 
