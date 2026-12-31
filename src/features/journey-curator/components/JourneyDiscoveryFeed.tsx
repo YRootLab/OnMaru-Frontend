@@ -899,7 +899,7 @@ function SoundSection() {
   const status = useSorimaruAudioStore(s => s.soundStatus);
   useEffect(() => { if (userId) void hydrate(); }, [userId, hydrate]);
 
-  const soundTitle = soundEpisodeTitle;
+  const soundLocale = useLocale();
   const uniqueSounds = popularSounds;
   const ranked = uniqueSounds.some(sound => (sound.score ?? 0) > 0);
   if (!soundsLoading && !soundsFailed && !uniqueSounds.length) return null;
@@ -926,8 +926,8 @@ function SoundSection() {
           ) : uniqueSounds.map((sound) => {
             const story = sound.story;
             const storyId = story?.storyId ?? sound.storyId;
-            const title = soundTitle(sound);
-            const location = story?.region?.name ?? sound.locationName;
+            const title = soundEpisodeTitle(sound, soundLocale);
+            const location = localizeRegionLabel(story?.region?.name ?? sound.locationName ?? '', soundLocale);
             const seconds = story?.durationSeconds;
             const duration = seconds && seconds > 0
               ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
