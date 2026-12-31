@@ -82,6 +82,7 @@ it('matches the exact name and does not draw a route through an unknown location
           }
         },
       },
+      CopyrightPosition: {},
       LatLng: class {},
       LatLngBounds: class {
         extend() {}
@@ -97,9 +98,15 @@ it('matches the exact name and does not draw a route through an unknown location
   });
   const position = await locate(a.name);
   expect(position).toEqual({ lat: 35, lng: 126 });
+  const element = document.createElement('div');
+  document.body.append(element);
+  const map = {
+    relayout: vi.fn(), setCopyrightPosition: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panTo: vi.fn(), panBy: vi.fn(),
+    getProjection: () => ({ containerPointFromCoords: () => ({ x: 200, y: 0 }) }),
+  };
   const clear = drawRoute(
-    { relayout: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panTo: vi.fn() },
-    document.createElement('div'),
+    map,
+    element,
     example,
     0,
     [
@@ -119,6 +126,12 @@ it('matches the exact name and does not draw a route through an unknown location
   expect(hover).toHaveBeenCalledWith(c.id);
   pins[1].click();
   expect(select).toHaveBeenCalledWith(c);
+  // A floating panel covers the left 500px, so the pin moves to the middle of what is still visible.
+  element.style.setProperty('--map-left', '500px');
+  pins[1].click();
+  expect(map.panTo).toHaveBeenCalledTimes(1);
+  expect(map.panBy).toHaveBeenCalledWith(-50, 0);
   clear();
   expect(removed).toHaveBeenCalledTimes(2);
+  element.remove();
 });
