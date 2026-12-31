@@ -75,6 +75,7 @@ interface MapState {
   hoveredId: string | null;
   detailId: string | null;
   popularPanelOpen: boolean;
+  festivalPanelOpen: boolean;
   fromPopularRanking: boolean;
   sortOrder: 'dist' | 'name';
   currentAddress: string;
@@ -164,6 +165,7 @@ interface MapState {
   setDetailFromPopular: (id: string) => void;
   goBackToPopularRanking: () => void;
   setPopularPanelOpen: (open: boolean) => void;
+  setFestivalPanelOpen: (open: boolean) => void;
   setSortOrder: (sortOrder: 'dist' | 'name') => void;
   setCurrentAddress: (currentAddress: string) => void;
   markSearchDirty: () => void;
@@ -344,6 +346,7 @@ export const useMapStore = create<MapState>((set, get) => ({
   hoveredId: null,
   detailId: null,
   popularPanelOpen: false,
+  festivalPanelOpen: false,
   fromPopularRanking: false,
   sortOrder: 'dist',
   currentAddress: '대한민국 전국',
@@ -379,6 +382,7 @@ export const useMapStore = create<MapState>((set, get) => ({
       detailId: null,
       selectedHeatSpot: null,
       popularPanelOpen: false,
+      festivalPanelOpen: false,
       fromPopularRanking: false,
     })),
   setCategory: (category) =>
@@ -388,6 +392,7 @@ export const useMapStore = create<MapState>((set, get) => ({
       hoveredId: null,
       detailId: null,
       popularPanelOpen: false,
+      festivalPanelOpen: false,
       fromPopularRanking: false,
     }),
   setWarmthViewType: (warmthViewType) => set({ warmthViewType }),
@@ -434,6 +439,8 @@ export const useMapStore = create<MapState>((set, get) => ({
     set({ detailId: null, popularPanelOpen: true, fromPopularRanking: false }),
   setPopularPanelOpen: (popularPanelOpen) =>
     set({ popularPanelOpen, detailId: popularPanelOpen ? null : get().detailId, fromPopularRanking: false }),
+  setFestivalPanelOpen: (festivalPanelOpen) =>
+    set({ festivalPanelOpen, detailId: null, popularPanelOpen: false, fromPopularRanking: false }),
   setSortOrder: (sortOrder) => set({ sortOrder }),
   setCurrentAddress: (currentAddress) => set({ currentAddress }),
   markSearchDirty: () => set({ isSearchDirty: true }),

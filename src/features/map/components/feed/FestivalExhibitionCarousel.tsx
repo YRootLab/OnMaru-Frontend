@@ -65,14 +65,13 @@ import { ChevronRightIcon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
 import { festivalPeriod } from '@/features/map/domain/festivalPeriod';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { openFestival } from '@/features/map/presentation/openFestival';
 import type { Item } from '@/features/map/types';
 import { CardScroller } from './CardScroller';
 
 interface FestivalExhibitionCarouselProps {
   festivals: Item[];
   loading?: boolean;
-  onShowAll?: () => void;
-  onSelect?: (item: Item) => void;
 }
 
 const SectionWrapper = styled.div`
@@ -230,11 +229,7 @@ const MAX_CARDS = 30;
 export default function FestivalExhibitionCarousel({
   festivals,
   loading: loadingOverride,
-  onShowAll,
-  onSelect,
 }: FestivalExhibitionCarouselProps) {
-  const map = useMapStore((s) => s.map);
-  const setCategory = useMapStore((s) => s.setCategory);
   const legacyLoading = useMapStore((s) => s.loading);
   const items = useMapStore((s) => s.items);
   const showSkeleton = loadingOverride ?? (legacyLoading && items.length === 0);
@@ -276,23 +271,10 @@ export default function FestivalExhibitionCarousel({
     );
   }
 
-  const handleClick = (item: Item) => {
-    if (onSelect) {
-      onSelect(item);
-      return;
-    }
-    const store = useMapStore.getState();
-    if (!store.items.some((i) => i.id === item.id)) {
-      store.setItems([item, ...store.items]);
-    }
-    store.setSelectedId(item.id);
-    store.setDetailId(item.id);
-    store.setSheetSnap('full');
-
-    if (map && window.kakao?.maps) {
-      map.panTo(new window.kakao.maps.LatLng(item.lat, item.lng));
-      map.setLevel(4, { animate: true });
-    }
+  const showAll = () => {
+    const { setFestivalPanelOpen, setSheetSnap } = useMapStore.getState();
+    setFestivalPanelOpen(true);
+    setSheetSnap('full');
   };
 
   return (
@@ -301,7 +283,7 @@ export default function FestivalExhibitionCarousel({
         <TitleGroup>
           <SectionTitle>축제·기획전</SectionTitle>
         </TitleGroup>
-        <MoreBtn type="button" onClick={onShowAll ?? (() => setCategory('festival'))}>
+        <MoreBtn type="button" onClick={showAll}>
           <span>전체보기</span>
           <HugeiconsIcon icon={ChevronRightIcon} size={13} strokeWidth={2} />
         </MoreBtn>
@@ -311,7 +293,7 @@ export default function FestivalExhibitionCarousel({
           {festivals.slice(0, MAX_CARDS).map((item) => {
             const period = festivalPeriod(item.eventStart, item.eventEnd);
             return (
-              <FestivalCard key={item.id} type="button" onClick={() => handleClick(item)}>
+              <FestivalCard key={item.id} type="button" onClick={() => openFestival(item)}>
                 <ThumbBox $src={item.image ?? null}>
                   {item.image ? (
                     <Image

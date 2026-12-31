@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import Image from 'next/image';
 import { lightTheme } from '@/design-system/tokens';
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 
 const Dialog = styled.dialog`
   width: min(calc(100% - 40px), 420px); box-sizing: border-box;
@@ -31,6 +32,7 @@ export function StampGuestLoginDialog({ onLogin, onDismiss }: {
   onDismiss: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const t = useTranslations('visit');
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -49,11 +51,11 @@ export function StampGuestLoginDialog({ onLogin, onDismiss }: {
       dismiss();
     }}>
       <Image src="/images/stamps/guest-oni.png" width={120} height={120} alt="" />
-      <Title id="stamp-login-title">로그인하고 기록을 남겨요</Title>
-      <Copy>한옥과 수결 조건은 누구나 볼 수 있어요.<br />로그인 후에만 방문을 기록해요.</Copy>
+      <Title id="stamp-login-title">{t('guestTitle')}</Title>
+      <Copy>{t('guestCopyLine1')}<br />{t('guestCopyLine2')}</Copy>
       <Actions>
-        <Login type="button" onClick={onLogin}>로그인하기</Login>
-        <Dismiss type="button" onClick={dismiss}>나중에 로그인하고 둘러보기</Dismiss>
+        <Login type="button" onClick={onLogin}>{t('guestLogin')}</Login>
+        <Dismiss type="button" onClick={dismiss}>{t('guestLater')}</Dismiss>
       </Actions>
     </Dialog>
   );

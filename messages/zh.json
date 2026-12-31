@@ -33,7 +33,12 @@
     "login": "登录",
     "menu": "菜单",
     "mainNav": "主导航",
-    "goHome": "前往OnMaru首页"
+    "goHome": "前往OnMaru首页",
+    "planner": "规划",
+    "plannerFull": "旅行规划",
+    "stamps": "印章册",
+    "activity": "旅行与活动",
+    "more": "更多"
   },
   "footer": {
     "brand": "OnMaru",
@@ -338,6 +343,7 @@
   },
   "map": {
     "detail": {
+      "tag": { "stay": "住宿", "experience": "体验", "culture": "文化遗产", "festival": "庆典", "food": "美食", "cafe": "咖啡厅", "market": "传统市场", "spot": "旅游景点" },
       "regionLabel": "地点详情",
       "backToRanking": "返回实时热门排行",
       "backToRankingTitle": "返回实时热门排行列表",
@@ -385,6 +391,7 @@
       "warmthQuiet": "体感 {temp}℃ · 宁静温暖的休憩",
       "warmthCount": "已留下 {count} 份温暖",
       "spaceType": "空间分类",
+      "originalKorean": "查看韩语原文",
       "traditionalSpace": "正统韩屋及传统文化空间",
       "nearbySpace": "周边便利设施",
       "categoryLabel": "类别",
@@ -709,6 +716,12 @@
       "viewportServerError": "地图服务连接不稳定，请重试。",
       "viewportLoadFailed": "无法加载地图数据。"
     },
+    "geo": {
+      "walkMin": "步行 {min}分钟",
+      "driveMin": "驾车 {min}分钟",
+      "fromYou": "距当前位置",
+      "fromMapCenter": "距地图中心"
+    },
     "placeDetail": {
       "detailLoadFailed": "无法加载地点详细信息。",
       "networkError": "网络连接不稳定。"
@@ -813,16 +826,17 @@
       "showNational": "为您展示。"
     },
     "footer": {
-      "sectionLabel": "下次再来",
-      "solarDefault": "节气提醒",
-      "solarToday": "{name} 今天",
-      "solarTomorrow": "{name} 明天",
-      "solarDday": "距{name}还有{days}天",
-      "heading": "下一个季节，遇见新的故事",
-      "description": "季节和日期变化时，今日推荐故事也会焕然一新。\n下次回来时，聆听另一个地方的温暖。",
-      "mapCta": "在全国韩屋地图上探索",
-      "homeCta": "查看温马鲁3D韩屋故事",
-      "subText": "今天的声音，明天将延续为另一个新场景。"
+      "ariaLabel": "下个季节再来探索",
+      "solarFallback": "节气提醒",
+      "solarToday": "今日{name}",
+      "solarTomorrow": "明日{name}",
+      "solarDaysLeft": "距{name}还有{days}天",
+      "heading": "下个季节，遇见新的故事",
+      "description": "随着季节与日期更迭，今日代表故事也会焕新开启。下次再来时，继续聆听另一处空间的温度吧。",
+      "primaryCta": "在全国韩屋地图中探索",
+      "secondaryCta": "查看 3D 韩屋故事",
+      "subText": "今日之声，将在明日延续至另一幅风景。",
+      "nearbyFallback": "半径3公里内暂无已收录的故事，为您展示全国精选内容。"
     },
     "assistant": {
       "heading": "在找什么样的故事？",
@@ -979,7 +993,9 @@
       "jeonnam": "全南",
       "gyeongbuk": "庆北",
       "gyeongnam": "庆南",
-      "jeju": "济州"
+      "jeju": "济州",
+      "other": "全国/其他",
+      "all": "全国"
     },
     "carousel": {
       "editorialLabel": "精选推荐",
@@ -1016,6 +1032,7 @@
     "seasonNavLabel": "跳转到某个季节",
     "viewOnMap": "在地图中查看",
     "sourceDetails": "资料来源",
+    "sourcePlaceData": "地点数据：{source}",
     "sourceOnmaruApi": "温丸地点API",
     "sourceTourSnapshot": "TourAPI快照 {date}",
     "sourcePhotoLive": "地点API",
@@ -1045,7 +1062,33 @@
     "oniSpring": "春天的温尼",
     "oniSummer": "夏天的温尼",
     "oniAutumn": "秋天的温尼",
-    "oniWinter": "冬天的温尼"
+    "oniWinter": "冬天的温尼",
+    "scenes": {
+      "spring": {
+        "title": "阳光停留在庭院里的季节。",
+        "thought": "先看整个村落的格局，再细看单栋房屋。",
+        "detail": "沿着地势高低与院墙之间漫步，就能看见韩屋与风景之间的呼应。",
+        "focus": "不要只看一栋宗宅，也请留意良洞村的小路以及周围房屋的高低错落。"
+      },
+      "summer": {
+        "title": "清风穿堂而过的房子。",
+        "thought": "近距离感受木地板与开放空间的季节。",
+        "detail": "将木构空间与房屋周边的地形一并细细观察。",
+        "focus": "在房屋的边界稍作停留，看看庭院是如何与周围地势自然相连的。"
+      },
+      "autumn": {
+        "title": "木头沉淀的时光显现的季节。",
+        "thought": "放慢脚步，细看立柱与院墙上留下的岁月痕迹。",
+        "detail": "不只看韩屋的形制，也试着读懂这栋房子延续下来的人间时光。",
+        "focus": "从素山村的小路望向养素堂，留意宗宅与村落交汇的位置。"
+      },
+      "winter": {
+        "title": "在静谧的屋檐下，再次回到家中。",
+        "thought": "感受紧闭的门扉与开阔庭院之间的对比。",
+        "detail": "想象这栋房子在寒冷季节里的边界与日常生活。",
+        "focus": "将屋脊线、院墙与屋外的风景收入眼底，慢慢对照欣赏。"
+      }
+    }
   },
   "hanok": {
     "common": {
@@ -1333,7 +1376,7 @@
     },
     "structure": {
       "sectionTitle": "韩屋为什么长成这样？",
-      "sunlightBadge": "夏至 77° ➔ 동지 29°",
+      "sunlightBadge": "夏至 77° ➔ 冬至 29°",
       "sunlightTitle": "屋檐为何夏送阴凉，冬迎暖阳？",
       "sunlightTopic": "自然光线与日照科学",
       "sunlightDesc1": "滑动滑块，体验春夏秋冬二十四节气。",
@@ -1425,6 +1468,8 @@
     "searchInput": "输入地点或地区",
     "findTrip": "查找行程",
     "oniPreparing": "温妮正在准备行程",
+    "oniLightingIdle": "温妮正在照亮前路",
+    "oniLightingTyping": "温妮正在为你引路",
     "mood": {
       "quiet": {
         "label": "安静散步",
@@ -1743,6 +1788,24 @@
     "all": "已收齐地区印章。",
     "eligible": "仅显示可签到的韩屋。",
     "mapLoading": "正在加载地图…",
-    "seasonAlt": "{season}季韩屋"
+    "seasonAlt": "{season}季韩屋",
+    "checkInOnMap": "在地图上签到",
+    "guestTitle": "登录以保存您的足迹",
+    "guestCopyLine1": "所有人都可以浏览韩屋与印章条件。",
+    "guestCopyLine2": "仅在登录后才会记录您的到访。",
+    "guestLogin": "立即登录",
+    "guestLater": "先逛逛，稍后登录",
+    "loadCatalogError": "无法加载印章列表",
+    "loadBookError": "无法加载印章册",
+    "retryDesc": "请稍后再试。",
+    "sealLegendary": "传说御宝",
+    "sealRare": "稀有印章",
+    "sealRegional": "地区印章",
+    "sealDefault": "韩屋印章",
+    "sealRequiredRegions": "需要 {n} 个地区",
+    "sealAcquiredAt": "获得日期 {date}",
+    "sealFindOnMap": "在地图上查找签到地点",
+    "sealSavedBtn": "已存入印章册",
+    "sealConfirmBtn": "知道了"
   }
 }

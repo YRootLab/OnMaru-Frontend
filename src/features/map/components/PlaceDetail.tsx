@@ -1,7 +1,7 @@
 'use client';
 
 import { useExploreCopy } from '@/i18n/useExploreCopy';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { usePlanMap } from '../hooks/usePlanMap';
 import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -20,7 +20,8 @@ import {
   selectInfoMarkerItems,
 } from '@/features/map/services/infoMarker.service';
 import { useStampStore, useStampCheckIn, useStampEligibility } from '@/features/stamp/public/activity';
-import { calculateTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
+import { calculateTravelEstimate, formatTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
+import { containsHangul, localizeKoreanAddress, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';
 import PlaceWarmthSection from '@/private/core-ui/map-warmth/PlaceWarmthSection';
@@ -81,7 +82,11 @@ import { detailTags } from '../domain/detailTags';
 const log = logger('map');
 
 export default function PlaceDetail() {
-  const english = useLocale() !== 'ko';
+  const locale = useLocale();
+  const english = locale !== 'ko';
+  const t = useTranslations('map.detail');
+  const tDetail = useTranslations('map.detail.tag');
+  const tGeo = useTranslations('map.geo');
   const copy = useExploreCopy();
   const detailId = useMapStore((s) => s.detailId);
   const mode = useMapStore((s) => s.mode);
@@ -116,6 +121,8 @@ export default function PlaceDetail() {
   }, [currentItem, detailId]);
   const selectedItem = currentItem ?? (lastItem?.id === detailId ? lastItem : undefined);
 
+  // 축제는 온마루 장소가 아니라 관광공사 번호로 온다. 장소 API에는 없어 404가 난다.
+  const isTourApiId = /^\d+$/.test(detailId ?? '');
   const { data, loading, error, reload } = usePlaceDetail(
     detailId,
     selectedItem?.category === 'stay'
@@ -131,7 +138,7 @@ export default function PlaceDetail() {
               : selectedItem?.category === 'market'
                 ? '38'
                 : '12',
-    mode === 'info' ? 'canonical' : 'legacy',
+    mode === 'info' && !isTourApiId ? 'canonical' : 'legacy',
   );
 
   const [isOverviewExpanded, setIsOverviewExpanded] = useState(false);
@@ -184,8 +191,11 @@ export default function PlaceDetail() {
 
   const rawTitle = data?.title;
   const isGenericTitle = !rawTitle || rawTitle === '한옥 명소 상세' || rawTitle === '상세 정보';
-  const title = isGenericTitle ? selectedItem?.name || rawTitle || '장소 상세' : rawTitle;
-  const addr = data?.addr1 || selectedItem?.addr || '';
+  const title = localizeKoreanPlaceName(isGenericTitle ? selectedItem?.name || rawTitle || t('placeDetailFallback') : rawTitle, locale);
+  const rawAddr = data?.addr1 || selectedItem?.addr || '';
+  const addr = locale !== 'ko' && rawAddr && containsHangul(rawAddr)
+    ? localizeKoreanAddress(rawAddr, locale)
+    : rawAddr;
   const tel = data?.tel || selectedItem?.tel;
 
   const placeIsHanok = useMemo(() => {
@@ -223,18 +233,25 @@ export default function PlaceDetail() {
     return calculateTravelEstimate(selectedItem, userLocation, center);
   }, [selectedItem, userLocation, center]);
 
+  const formattedTravel = useMemo(
+    () =>
+      formatTravelEstimate(travelEstimate, {
+        walkMin: (min) => tGeo('walkMin', { min }),
+        driveMin: (min) => tGeo('driveMin', { min }),
+        fromYou: tGeo('fromYou'),
+        fromMapCenter: tGeo('fromMapCenter'),
+      }),
+    [travelEstimate, tGeo],
+  );
+
   const tags = detailTags({
     category: selectedItem?.category,
     hanok: placeIsHanok,
-    english,
+    label: (kind) => tDetail(kind),
     contentTags: data?.contentTags,
   });
   // 위치를 모르면 지도 중심에서 잰 값이라 상세를 여는 순간 늘 0m에 가깝다.
-  const distance = !travelEstimate.isFromUserLocation
-    ? ''
-    : english
-      ? travelEstimate.fullLabel.replace('내 위치에서','From you').replace('차량','Drive').replace('도보','Walk').replace('분',' min')
-      : travelEstimate.fullLabel;
+  const distance = travelEstimate.isFromUserLocation ? formattedTravel.fullLabel : '';
 
   let lat = Number(data?.mapy) || selectedItem?.lat || 0;
   let lng = Number(data?.mapx) || selectedItem?.lng || 0;
@@ -334,7 +351,7 @@ export default function PlaceDetail() {
 
   const isPlaceVisited = useStampStore((s) => s.isPlaceVisited(detailId || ''));
   const { checkIn, checkingIn, retryAt, isUnavailable } = useStampCheckIn();
-  const stampPlaceId = mode === 'info' ? detailId : null;
+  const stampPlaceId = mode === 'info' && !isTourApiId ? detailId : null;
   const stampEligibility = useStampEligibility(stampPlaceId);
   const stampUnavailable = stampPlaceId !== null && isUnavailable(stampPlaceId);
 
@@ -560,16 +577,16 @@ export default function PlaceDetail() {
                   {retryAt ? (
                     <span>{new Date(retryAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} 이후 가능</span>
                   ) : checkingIn ? (
-                    <span>위치 확인 중...</span>
+                    <span>{t('checkingLocation')}</span>
                   ) : isPlaceVisited ? (
                     <>
                       <HugeiconsIcon icon={CheckmarkCircle01Icon} size={13} strokeWidth={2.5} />
-                      <span>방문 완료</span>
+                      <span>{t('visitComplete')}</span>
                     </>
                   ) : (
                     <>
                       <HugeiconsIcon icon={Award01Icon} size={13} strokeWidth={2} />
-                      <span>도장 찍기</span>
+                      <span>{t('stampIt')}</span>
                     </>
                   )}
                 </StampActionBtn>
@@ -580,30 +597,28 @@ export default function PlaceDetail() {
               <CoreRow>
                 <CoreLabel>{copy('PlaceType')}</CoreLabel>
                 <CoreValue>
-                  {english ? (isRealTraditional ? copy('architectureCulture') : copy('nearAmenities')) : isRealTraditional
-                    ? '정통 한옥 및 전통 문화 공간'
-                    : '주변 연계 편의 공간'}
+                  {isRealTraditional ? t('traditionalSpace') : t('nearbySpace')}
                 </CoreValue>
               </CoreRow>
 
               <CoreRow>
                 <CoreLabel>{copy('Category')}</CoreLabel>
                 <CoreValue>
-                  {english ? tags.find((tag) => !tag.startsWith('#')) ?? copy('Hanok') : selectedItem?.category === 'stay'
-                    ? isRealTraditional ? '한옥 숙소' : '주변 숙소'
+                  {selectedItem?.category === 'stay'
+                    ? isRealTraditional ? t('catHanokStay') : t('catNearbyStay')
                     : selectedItem?.category === 'experience'
-                      ? '전통 체험'
+                      ? t('catTraditionalExp')
                       : selectedItem?.category === 'culture'
-                        ? '문화유산'
+                        ? t('catCulturalHeritage')
                         : selectedItem?.category === 'festival'
-                          ? '축제'
+                          ? t('catFestival')
                           : selectedItem?.category === 'food'
-                            ? isRealTraditional ? '전통 맛집' : '일반 음식점'
+                            ? isRealTraditional ? t('catTraditionalFood') : t('catGeneralFood')
                             : selectedItem?.category === 'cafe'
-                              ? isRealTraditional ? '한옥 카페' : '일반 카페'
+                              ? isRealTraditional ? t('catHanokCafe') : t('catGeneralCafe')
                               : selectedItem?.category === 'market'
-                                ? '전통 시장'
-                                : isRealTraditional ? '고택' : '명소'}
+                                ? t('catTraditionalMarket')
+                                : isRealTraditional ? t('catHistoricHouse') : t('catTouristSpot')}
                 </CoreValue>
               </CoreRow>
 
@@ -664,16 +679,27 @@ export default function PlaceDetail() {
               )}
             </CoreInfoBox>
 
-            {data?.overview && (
+            {data?.overview && (() => {
+              const displayOverview =
+                locale !== 'ko' && containsHangul(data.overview)
+                  ? (isRealTraditional ? t('traditionalSpace') : t('nearbySpace'))
+                  : data.overview;
+              return (
               <OverviewSection>
                 <SectionTitle>{copy('About')}</SectionTitle>
-                <OverviewText $expanded={isOverviewExpanded}>{data.overview}</OverviewText>
-                {data.overview.length > 120 && (
+                <OverviewText $expanded={isOverviewExpanded}>{displayOverview}</OverviewText>
+                {displayOverview !== data.overview && (
+                  <details>
+                    <summary>{t('originalKorean')}</summary>
+                    <p lang="ko">{data.overview}</p>
+                  </details>
+                )}
+                {displayOverview.length > 120 && (
                   <ToggleMoreBtn
                     type="button"
                     onClick={() => setIsOverviewExpanded((prev) => !prev)}
                   >
-                    <span>{isOverviewExpanded ? '접기' : '더보기'}</span>
+                    <span>{isOverviewExpanded ? t('collapse') : t('showMore')}</span>
                     {isOverviewExpanded ? (
                       <HugeiconsIcon icon={ChevronUpIcon} size={12} strokeWidth={2} />
                     ) : (
@@ -682,7 +708,8 @@ export default function PlaceDetail() {
                   </ToggleMoreBtn>
                 )}
               </OverviewSection>
-            )}
+              );
+            })()}
 
             {nearbyItems.length > 0 && (
               <RelatedSection>

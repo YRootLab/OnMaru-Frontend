@@ -10,6 +10,7 @@ import { livelyModalSpring } from '@/shared/motion/modalMotion';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 
 const PlaceDetail = dynamic(() => import('./PlaceDetail'));
+const FestivalPanel = dynamic(() => import('./FestivalPanel'));
 const PopularPlacesPanel = dynamic(() => import('@/private/core-ui/map-warmth/PopularPlacesPanel'));
 
 const PANEL_WIDTH = 380;
@@ -69,9 +70,10 @@ export default function DetailPanel() {
   const map = useMapStore((s) => s.map);
   const detailId = useMapStore((s) => s.detailId);
   const popularPanelOpen = useMapStore((s) => s.popularPanelOpen);
+  const festivalPanelOpen = useMapStore((s) => s.festivalPanelOpen);
   const prefersReducedMotion = useReducedMotion();
 
-  const isOpen = Boolean(detailId) || popularPanelOpen;
+  const isOpen = Boolean(detailId) || popularPanelOpen || festivalPanelOpen;
 
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function DetailPanel() {
     return () => clearTimeout(timer);
   }, [isOpen, map]);
 
-  const contentKey = popularPanelOpen ? 'popular' : detailId || 'empty';
+  const contentKey = popularPanelOpen ? 'popular' : detailId || (festivalPanelOpen ? 'festivals' : 'empty');
 
   return (
     <DetailAside
@@ -109,6 +111,8 @@ export default function DetailPanel() {
               <PopularPlacesPanel />
             ) : detailId ? (
               <PlaceDetail />
+            ) : festivalPanelOpen ? (
+              <FestivalPanel />
             ) : null}
           </ContentSwap>
         </AnimatePresence>

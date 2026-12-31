@@ -109,6 +109,8 @@
     "searchInput": "Enter a place or region",
     "findTrip": "Find a trip",
     "oniPreparing": "Oni is preparing your trip",
+    "oniLightingIdle": "Oni is lighting the way",
+    "oniLightingTyping": "Oni is guiding your search",
     "mood": {
       "quiet": {
         "label": "Quiet walks",
@@ -435,6 +437,7 @@
   },
   "map": {
     "detail": {
+      "tag": { "stay": "Stay", "experience": "Activity", "culture": "Heritage", "festival": "Festival", "food": "Dining", "cafe": "Café", "market": "Market", "spot": "Attraction" },
       "regionLabel": "Place details",
       "backToRanking": "Back to popular ranking list",
       "backToRankingTitle": "Go back to popular ranking list",
@@ -482,6 +485,7 @@
       "warmthQuiet": "Feels like {temp}°C · Peaceful and warm",
       "warmthCount": "{count} warmth notes left",
       "spaceType": "Space type",
+      "originalKorean": "Read original in Korean",
       "traditionalSpace": "Traditional hanok & cultural space",
       "nearbySpace": "Nearby convenience facility",
       "categoryLabel": "Category",
@@ -806,6 +810,12 @@
       "viewportServerError": "Map service connection is unstable. Please try again.",
       "viewportLoadFailed": "Could not load map data."
     },
+    "geo": {
+      "walkMin": "Walk {min} min",
+      "driveMin": "Drive {min} min",
+      "fromYou": "From you",
+      "fromMapCenter": "From map center"
+    },
     "placeDetail": {
       "detailLoadFailed": "Could not load place details.",
       "networkError": "Network connection is unstable."
@@ -910,16 +920,17 @@
       "showNational": " is shown instead."
     },
     "footer": {
-      "sectionLabel": "Visit again next time",
-      "solarDefault": "Solar term alert",
+      "ariaLabel": "Visit again next season",
+      "solarFallback": "Solar term",
       "solarToday": "{name} today",
       "solarTomorrow": "{name} tomorrow",
-      "solarDday": "D-{days} until {name}",
-      "heading": "New stories await next season",
-      "description": "As the season changes, today's featured stories refresh too.\nCome back to hear the warmth of a different place.",
-      "mapCta": "Explore the hanok map",
-      "homeCta": "See the OnMaru 3D hanok story",
-      "subText": "Today's sound continues as tomorrow's new scene."
+      "solarDaysLeft": "D-{days} until {name}",
+      "heading": "Meet new stories in the next season",
+      "description": "Featured stories refresh with the seasons and dates. Come back anytime to hear the warmth of another place.",
+      "primaryCta": "Explore on the Hanok Map",
+      "secondaryCta": "Explore 3D Hanok Stories",
+      "subText": "Today’s sounds continue into another scene tomorrow.",
+      "nearbyFallback": "No stories registered within 3 km yet. Showing nationwide curations instead."
     },
     "assistant": {
       "heading": "What story are you looking for?",
@@ -1076,7 +1087,9 @@
       "jeonnam": "Jeonnam",
       "gyeongbuk": "Gyeongbuk",
       "gyeongnam": "Gyeongnam",
-      "jeju": "Jeju"
+      "jeju": "Jeju",
+      "other": "Nationwide / Other",
+      "all": "Nationwide"
     },
     "carousel": {
       "editorialLabel": "Curated Pick",
@@ -1113,6 +1126,7 @@
     "seasonNavLabel": "Jump to a season",
     "viewOnMap": "View on map",
     "sourceDetails": "Sources",
+    "sourcePlaceData": "Place data: {source}",
     "sourceOnmaruApi": "OnMaru Place API",
     "sourceTourSnapshot": "TourAPI Snapshot {date}",
     "sourcePhotoLive": "Place API",
@@ -1142,7 +1156,33 @@
     "oniSpring": "Oni in spring",
     "oniSummer": "Oni in summer",
     "oniAutumn": "Oni in autumn",
-    "oniWinter": "Oni in winter"
+    "oniWinter": "Oni in winter",
+    "scenes": {
+      "spring": {
+        "title": "A season when light lingers in the courtyard.",
+        "thought": "Look at the village setting before focusing on a single house.",
+        "detail": "Walking along the slopes and walls reveals how hanok relate to the surrounding landscape.",
+        "focus": "Look beyond a single head house and notice the lanes of Yangdong Village and the elevation of neighboring homes."
+      },
+      "summer": {
+        "title": "A house where the breeze passes through.",
+        "thought": "A season to read the wooden maru and open spaces up close.",
+        "detail": "Observe the timber floor together with the terrain around the house.",
+        "focus": "Pause at the threshold of the house and see how the courtyard connects to the surrounding land."
+      },
+      "autumn": {
+        "title": "A season when the age of wood comes into view.",
+        "thought": "Take your time reading the years left on pillars and walls.",
+        "detail": "Read not only the form of the hanok, but the time carried by the people who lived there.",
+        "focus": "View Yangsodang from the lanes of Sosan Village and notice where the head house meets the village."
+      },
+      "winter": {
+        "title": "Beneath a quiet roof, back home again.",
+        "thought": "Feel the contrast between closed doors and the open courtyard.",
+        "detail": "Imagine the boundaries and daily life of a house passing through the cold season.",
+        "focus": "Take in the roofline, walls, and scenery beyond the house at once and compare them slowly."
+      }
+    }
   },
   "hanok": {
     "common": {
@@ -1748,6 +1788,24 @@
     "all": "All regional stamps collected.",
     "eligible": "Only eligible hanoks are shown.",
     "mapLoading": "Loading map…",
-    "seasonAlt": "Hanok · {season}"
+    "seasonAlt": "Hanok · {season}",
+    "checkInOnMap": "Check in on the map",
+    "guestTitle": "Log in to keep your records",
+    "guestCopyLine1": "Anyone can browse hanoks and stamp conditions.",
+    "guestCopyLine2": "Visits are recorded only after logging in.",
+    "guestLogin": "Log in",
+    "guestLater": "Browse first, log in later",
+    "loadCatalogError": "Could not load the stamp list",
+    "loadBookError": "Could not load your stamp book",
+    "retryDesc": "Please try again in a moment.",
+    "sealLegendary": "Legendary Seal",
+    "sealRare": "Rare Seal",
+    "sealRegional": "Regional Seal",
+    "sealDefault": "Hanok Stamp",
+    "sealRequiredRegions": "Requires {n} regions",
+    "sealAcquiredAt": "Collected {date}",
+    "sealFindOnMap": "Find check-in spots on map",
+    "sealSavedBtn": "Saved to Stamp Book",
+    "sealConfirmBtn": "Done"
   }
 }
