@@ -1,7 +1,7 @@
 dialog.panel {
   --gray: var(--color-bg-surface);
   --ink: var(--color-text-primary);
-  --accent: var(--color-action-primary-text);
+  --accent: var(--color-text-primary);
   --muted: var(--color-text-secondary);
   --line: var(--color-border-subtle);
   margin: auto;
@@ -238,7 +238,7 @@ dialog.panel {
 }
 .inner .types button[aria-pressed='true'] {
   background: var(--color-action-primary-bg);
-  outline-color: var(--color-action-primary);
+  outline-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
 }
