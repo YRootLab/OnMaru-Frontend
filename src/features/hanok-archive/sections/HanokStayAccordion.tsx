@@ -791,7 +791,7 @@ export default function HanokStayAccordion({
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
     setIsMobile(mediaQuery.matches);
     const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
     mediaQuery.addEventListener('change', handler);
@@ -951,7 +951,7 @@ export default function HanokStayAccordion({
 
                   {!isActive && (
                     <MobileCollapsedRow>
-                      <MobileRegionBadge>{item.region}</MobileRegionBadge>
+                      <MobileRegionBadge>{getRegionDisplay(item.region)}</MobileRegionBadge>
                       <MobileName>{item.name}</MobileName>
                       <HugeiconsIcon icon={ChevronDownIcon} size={15} strokeWidth={2} style={{ flexShrink: 0, opacity: 0.7 }} />
                     </MobileCollapsedRow>
@@ -967,7 +967,7 @@ export default function HanokStayAccordion({
                       >
                         <ContentHeader>
                           <TagRow>
-                            <StayTag>{item.region}</StayTag>
+                            <StayTag>{getRegionDisplay(item.region)}</StayTag>
                           </TagRow>
                           <StayTitle>{item.name}</StayTitle>
                           <StayAddress>
