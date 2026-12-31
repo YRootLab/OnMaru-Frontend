@@ -1,5 +1,5 @@
-import Loading from './loading';
 'use client';
+import Loading from './loading';
 
 import { Suspense, useEffect, useState } from 'react';
 import { preconnect } from 'react-dom';
