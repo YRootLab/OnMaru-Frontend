@@ -143,7 +143,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
   }
   return (
     <>
-      <header className={s.accountHeader}>
+      <header className={s.accountHeader} data-collapsed={collapsed}>
         <button onClick={exit}>
           <Icon name="back" />내 플랜
         </button>

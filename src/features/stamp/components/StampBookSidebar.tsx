@@ -9,7 +9,7 @@ import { ACCENT, PROGRESS, TEXT, TEXT_SUBTLE, DIVIDER, PrimaryActionButton, Retr
 
 const Sidebar = styled.aside`
   min-width: 0;
-  padding: 47px 36px 48px;
+  padding: 47px 36px 48px 0;
   border-right: 1px solid ${DIVIDER};
 
   @media (max-width: 1120px) {
@@ -136,6 +136,7 @@ const GiftCard = styled.button`
   border: 0;
   font: inherit;
   text-align: left;
+  word-break: keep-all;
   cursor: pointer;
   margin-top: 27px;
   padding: 18px 16px; display: flex; flex-direction: column;

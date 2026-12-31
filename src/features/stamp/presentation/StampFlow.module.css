@@ -1,4 +1,4 @@
-.nav { display:flex; align-items:center; justify-content:flex-end; gap:8px; max-width:1320px; margin:auto; padding:8px 38px 0; }
+.nav { display:flex; align-items:center; justify-content:flex-end; gap:8px; width:var(--stamp-width); margin:auto; padding:8px 0 0; }
 .nav button { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 16px; border:0; border-radius:12px; background:transparent; color:var(--color-text-primary); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
 .nav button:nth-child(2) { background:var(--color-action-primary-bg); color:var(--color-action-primary-text); }
 .nav button:last-child { padding:0; }
@@ -104,7 +104,6 @@
   .gift strong { font-size:clamp(18px,1.8vw,24px); margin-bottom:56px; }
 }
 @media(max-width: 900px) {
-  .nav { padding:8px 16px 0; }
   .nav button:first-child, .nav button:last-child { display:none; }
 }
 /* Sits beside the logo row that the shared header renders on phones. */
