@@ -70,7 +70,7 @@ export default function SoriMaruBridgeCard({ stories, hanokName }: SoriMaruBridg
 
 const CardContainer = styled.div`
   background: #f8f8f7;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 20px 22px;
   margin-top: 16px;
   margin-bottom: 24px;
@@ -163,7 +163,7 @@ const GuideDesc = styled.p`
 `;
 
 const DurationText = styled.span`
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[700]};
 
   [data-theme='dark'] & {
@@ -187,7 +187,7 @@ const ListenInSoriMaruBtn = styled.button`
   background: ${palette.jangmi[500]};
   color: #ffffff;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;

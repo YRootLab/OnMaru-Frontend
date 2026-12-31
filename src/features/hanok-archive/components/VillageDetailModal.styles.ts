@@ -21,7 +21,7 @@ export const Overlay = styled(motion.div)`
 
 export const ModalCard = styled(motion.div)`
   background: #ffffff;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   max-width: 720px;
   width: 100%;
   max-height: 88vh;
@@ -160,7 +160,7 @@ export const TypeBadge = styled.span`
   background: #f0f0ee;
   color: ${meok[800]};
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   padding: 4px 12px;
   border-radius: 9999px;
   border: none;
@@ -182,7 +182,7 @@ export const AddrText = styled.span`
 
 export const CuratorsNoteSection = styled.div`
   background: #f5f5f4;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 20px 22px;
   margin-bottom: 24px;
   border: none;
@@ -198,7 +198,7 @@ export const NoteHeader = styled.div`
   align-items: center;
   justify-content: space-between;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
   margin-bottom: 12px;
 
@@ -258,7 +258,7 @@ export const ExpandBtn = styled.button`
   background: transparent;
   color: ${palette.juhong[600]};
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   padding: 6px 0 0;
   margin-top: 8px;
@@ -385,7 +385,7 @@ export const RepeatList = styled.div`
 
 export const RepeatItemCard = styled.div`
   background: #f5f5f4;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 12px 16px;
   border: none;
   box-shadow: none;
@@ -397,7 +397,7 @@ export const RepeatItemCard = styled.div`
 
 export const RepeatTitleText = styled.div`
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[700]};
   margin-bottom: 4px;
 
@@ -540,10 +540,10 @@ export const BookingModalBtn = styled.a`
   color: #ffffff;
   border-radius: 14px;
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   border: none;
-  box-shadow: 0 4px 14px rgba(224, 86, 36, 0.28);
+  box-shadow: var(--shadow-md);
   transition: background 0.15s ease, transform 0.15s ease;
 
   &:hover {
@@ -696,8 +696,8 @@ export const LightboxImg = styled(motion.img)`
   max-width: 90vw;
   max-height: 78vh;
   object-fit: contain;
-  border-radius: 16px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
 `;
 
 export const LightboxNavBtn = styled.button<{ $dir: 'left' | 'right' }>`
@@ -763,7 +763,7 @@ export const InsightBadge = styled.span<{ $color: string }>`
   padding: 4px 10px;
   border-radius: 9999px;
   font-size: ${typographyRole.caption.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${({ $color }) => $color};
   background: ${({ $color }) => $color}16;
   border: none;
@@ -779,7 +779,7 @@ export const MapPreviewCard = styled.a`
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: #f8f8f7;
   border: none;
   text-decoration: none;
@@ -791,13 +791,13 @@ export const MapPreviewCard = styled.a`
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-lg);
   }
 
   [data-theme='dark'] & {
     background: ${surface.dark.surface};
     &:hover {
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow-lg);
     }
   }
 `;
@@ -825,7 +825,7 @@ export const MapPreviewLabel = styled.div`
   align-items: center;
   gap: 4px;
   font-size: ${typographyRole.caption.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${palette.juhong[600]};
   margin-bottom: 3px;
   letter-spacing: 0.02em;
@@ -838,7 +838,7 @@ export const MapPreviewLabel = styled.div`
 
 export const MapPreviewName = styled.div`
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
   letter-spacing: -0.02em;
   margin-bottom: 2px;
@@ -869,7 +869,7 @@ export const MapPreviewAction = styled.div`
   align-items: center;
   gap: 3px;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${palette.juhong[600]};
   white-space: nowrap;
   position: relative;
@@ -896,7 +896,7 @@ export const ExpguideLabel = styled.div`
   align-items: center;
   gap: 5px;
   font-size: ${typographyRole.caption.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[600]};
   margin-bottom: 8px;
   letter-spacing: 0.01em;
@@ -921,7 +921,7 @@ export const ExpguideText = styled.p`
 
 export const QuickInfoContainer = styled.section`
   background: #f8f8f7;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 20px 22px;
   margin-bottom: 24px;
   border: none;
@@ -932,7 +932,7 @@ export const QuickInfoContainer = styled.section`
 
   @media (max-width: 560px) {
     padding: 16px 16px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 `;
 
@@ -948,7 +948,7 @@ export const QuickInfoTitle = styled.h3`
   align-items: center;
   gap: 7px;
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
   margin: 0;
 
@@ -1026,7 +1026,7 @@ export const QuickInfoItemValue = styled.div`
   a {
     color: ${palette.juhong[600]};
     text-decoration: underline;
-    font-weight: 600;
+    font-weight: 500;
     &:hover {
       color: ${palette.juhong[700]};
     }

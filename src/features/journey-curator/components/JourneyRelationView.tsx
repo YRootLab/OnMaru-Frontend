@@ -96,7 +96,7 @@ const BusLine = styled.div`
   bottom: 0;
   width: 2px;
   background: ${meok[200]};
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   overflow: hidden;
 
   [data-theme='dark'] & {
@@ -110,7 +110,7 @@ const BusGlow = styled(motion.div)`
   width: 100%;
   height: 48px;
   background: linear-gradient(180deg, transparent, ${palette.juhong[400]}, transparent);
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
 `;
 
 const MotionRow = motion(Row);

@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations as usePageText } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -821,6 +822,10 @@ const BackToToday = styled.button`
 
 
 export default function SolarShadowPanel({ onSeasonChange }) {
+  const txt = usePageText('visit');
+  const locale = useLocale();
+  const term = (name) => txt('terms').split('~')[SHADOW.stops.findIndex(stop => stop.name === name)] ?? name;
+  const dateLabel = date => new Intl.DateTimeFormat(locale, {month:'short',day:'numeric'}).format(date);
   const reduced = usePrefersReducedMotion();
   const [showGuide, setShowGuide] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -1010,7 +1015,7 @@ export default function SolarShadowPanel({ onSeasonChange }) {
   const tint = termTint(view.id);
 
   return (
-    <Stage aria-label="절기에 따른 처마 그림자" style={tint}>
+    <Stage aria-label={txt('solar')} style={tint}>
       <Copy>
         <Headline key={animKey}>{view.headline}</Headline>
 
@@ -1018,15 +1023,14 @@ export default function SolarShadowPanel({ onSeasonChange }) {
 
         <TermTag>
           {touched
-            ? `${view.name} · ${view.month}월 ${view.day}일 기준`
-            : `오늘 ${today.getMonth() + 1}월 ${today.getDate()}일 · ${view.name} 무렵`}
+            ? term(view.name)+' · '+dateLabel(new Date(2024,view.month-1,view.day)) : dateLabel(today)+' · '+term(view.name)}
         </TermTag>
       </Copy>
 
       <Controller>
         <HelpButton
           type="button"
-          aria-label="절기 그래프 사용 방법"
+          aria-label={txt('move')}
           aria-expanded={helpOpen}
           aria-controls={helpOpen ? helpId : undefined}
           onClick={() => {
@@ -1038,25 +1042,25 @@ export default function SolarShadowPanel({ onSeasonChange }) {
         </HelpButton>
         {helpOpen && (
           <HelpCard id={helpId} role="note">
-            <strong>절기를 움직여 보세요</strong>
-            <p>그래프를 좌우로 끌거나 절기 이름을 누르면 한옥에 드는 볕과 그림자가 달라져요.</p>
-            <button type="button" onClick={dismissGuide}>알겠어요</button>
+            <strong>{txt('move')}</strong>
+            <p>{txt('hint')}</p>
+            <button type="button" onClick={dismissGuide}>{txt('ok')}</button>
           </HelpCard>
         )}
         {showReturn ? (
           <BackToToday type="button" onClick={returnToBase}>
-            오늘로 돌아가기
+            {txt('today')}
           </BackToToday>
         ) : (
           !touched && (
-            <Hint>{showGuide ? '↔ 손잡이를 좌우로 움직여 보세요' : '절기를 옮겨 그림자를 보세요'}</Hint>
+            <Hint>{showGuide ? txt('drag') : txt('shift')}</Hint>
           )
         )}
 
         <Card>
           <Stats>
             <Stat>
-              <StatLabel>1m당 그림자</StatLabel>
+              <StatLabel>{txt('shadow')}</StatLabel>
               <StatValue key={`${animKey}-shadow`} data-lead="true">
                 {Math.round(view.shadow)}
                 <small>cm</small>
@@ -1064,7 +1068,7 @@ export default function SolarShadowPanel({ onSeasonChange }) {
             </Stat>
 
             <Stat>
-              <StatLabel>남중고도</StatLabel>
+              <StatLabel>{txt('height')}</StatLabel>
               <StatValue key={`${animKey}-altitude`}>
                 {view.altitude.toFixed(2)}
                 <small>°</small>
@@ -1075,11 +1079,11 @@ export default function SolarShadowPanel({ onSeasonChange }) {
           <Track
             tabIndex={0}
             role="slider"
-            aria-label="절기"
+            aria-label={txt('solar')}
             aria-valuemin={0}
             aria-valuemax={LAST}
             aria-valuenow={trackPosition}
-            aria-valuetext={`${touched ? view.name : '오늘'}, 남중고도 ${view.altitude.toFixed(2)}도, 1미터당 그림자 ${Math.round(view.shadow)}센티미터`}
+            aria-valuetext={term(view.name)+' · '+view.altitude.toFixed(2)+'° · '+Math.round(view.shadow)+' cm'}
             onPointerDown={start}
             onPointerMove={move}
             onPointerUp={end}
@@ -1148,34 +1152,32 @@ export default function SolarShadowPanel({ onSeasonChange }) {
                 }}
                 onClick={() => moveTo(i)}
               >
-                {stop.name}
+                {term(stop.name)}
               </Label>
             ))}
           </Labels>
 
           <Basis>
             <span>
-              {SHADOW.place} 정오 기준 · 오늘 {today.getMonth() + 1}월 {today.getDate()}일{' '}
-              {cityName}
-              {locationState === 'granted' ? '' : ' 기준'} 고도 {Math.round(todayAltitude)}°
+              {locationState === 'granted' ? cityName : txt('basis')} · {dateLabel(today)} · {txt('height')} {Math.round(todayAltitude)}°
             </span>
 
             {isSecure && locationState === 'idle' && (
               <LocationButton type="button" onClick={requestLocation}>
                 <HugeiconsIcon icon={MapPinIcon} size={13} strokeWidth={2} aria-hidden="true" />
-                내 위치로 보기
+                {txt('here')}
               </LocationButton>
             )}
 
             {isSecure && locationState === 'requesting' && (
               <LocationButton type="button" disabled>
-                확인 중…
+                {txt('checking')}
               </LocationButton>
             )}
 
             {locationState === 'denied' && (
               <LocationButton type="button" disabled style={{ color: INK_WEAK }}>
-                위치 권한 차단됨
+                {txt('denied')}
               </LocationButton>
             )}
           </Basis>

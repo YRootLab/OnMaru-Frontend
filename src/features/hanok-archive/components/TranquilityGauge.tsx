@@ -84,7 +84,7 @@ const Container = styled.div`
   background: #f5f5f4;
   border: none;
   box-shadow: none;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 22px 24px;
   margin-top: 16px;
   margin-bottom: 24px;
@@ -223,7 +223,7 @@ const InfoPill = styled.div`
 `;
 
 const PillLabel = styled.span`
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[500]};
 
   [data-theme='dark'] & {

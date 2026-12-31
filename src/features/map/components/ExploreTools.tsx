@@ -18,14 +18,14 @@ const destinations = [
 const Tools = styled.div`
   --accent: #ae4000;
   color: #252321;
-  [data-theme='dark'] & { color:#f6f4ee; --accent:#ff995b; }
+  [data-theme='dark'] & { color: var(--color-text-primary); --accent:#ff995b; }
   border-bottom: 1px solid #8883;
   button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   nav { display:flex; align-items:center; gap:8px; padding:4px 14px; }
   nav button, ul button {
     display:flex; align-items:center; gap:5px; min-height:44px;
     border:0; background:transparent; font:inherit; font-size:14px;
-    font-weight:600; letter-spacing:-.025em; color:inherit; cursor:pointer;
+    font-weight:500; letter-spacing:-.025em; color:inherit; cursor:pointer;
     padding:0 3px; white-space:nowrap;
   }
   nav button:last-child { margin-left:auto; color:var(--accent); }

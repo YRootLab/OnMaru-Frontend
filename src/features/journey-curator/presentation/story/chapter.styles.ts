@@ -68,7 +68,7 @@ export const Chapter = styled(motion.article, {
     font-weight: 700;
     letter-spacing: normal;
   }
-  [data-theme="dark"] & > [data-chapter-rule] .position { color: #f5f1ea; }
+  [data-theme="dark"] & > [data-chapter-rule] .position { color: var(--color-text-primary); }
   [data-theme="dark"] & > [data-chapter-rule] small { color: #c8c2ba; }
 
   /* 사진은 첫 행에 고정한다. order를 쓰면 아래 행(본문·버튼)보다 뒤로 밀린다. */
@@ -103,7 +103,7 @@ export const Figure = styled(motion.figure, { shouldForwardProp: (prop) => prop 
   margin: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: ${({ $fallback }) => ($fallback ? "linear-gradient(160deg, #f6efe4 0%, #efe3d2 55%, #e7d6c0 100%)" : "#eee")};
 
   img {
@@ -123,7 +123,7 @@ export const Figure = styled(motion.figure, { shouldForwardProp: (prop) => prop 
     left: 12px;
     bottom: 10px;
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: rgba(255, 255, 255, 0.86);
     color: #55555a;
     font-size: 13px;
@@ -155,7 +155,7 @@ export const GalleryThumbnails = styled.div`
     padding: 0;
     overflow: hidden;
     border: 2px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: #f5f5f4;
     cursor: pointer;
   }
@@ -196,7 +196,7 @@ export const PlaceName = styled.h3`
   a:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 3px; border-radius: 4px; }
 
   [data-theme="dark"] & {
-    color: #f5f1ea;
+    color: var(--color-text-primary);
   }
 `;
 
@@ -206,7 +206,7 @@ export const Meta = styled.p`
   line-height: 1.6;
   color: #55555a;
   word-break: keep-all;
-  strong { font-weight: 650; color: #242424; }
+  strong { font-weight: 700; color: #242424; }
   strong + span::before { content: "·"; margin: 0 8px; color: #ff8a3d; }
   [data-theme="dark"] & { color: #ddd; strong { color: #fff; } }
 `;
@@ -226,7 +226,7 @@ export const WhyLabel = styled.p`
   font-weight: 700;
 
   [data-theme="dark"] & {
-    color: #f5f1ea;
+    color: var(--color-text-primary);
   }
 `;
 
@@ -263,7 +263,7 @@ export const PlaceDetails = styled.details`
     color: #353535;
     cursor: pointer;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
     list-style: none;
   }
   summary::-webkit-details-marker { display: none; }
@@ -292,7 +292,7 @@ export const Actions = styled.div`
     align-items: center;
     gap: 6px;
     padding: 8px 13px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     border: 1px solid rgba(31, 29, 26, 0.14);
     background: transparent;
     color: #2b2925;
@@ -316,7 +316,7 @@ export const Actions = styled.div`
   [data-theme="dark"] & {
     a,
     button {
-      color: #f5f1ea;
+      color: var(--color-text-primary);
       border-color: rgba(255, 255, 255, 0.18);
     }
   }
@@ -337,7 +337,7 @@ export const Recovery = styled.div`
     background: transparent;
     border: 0;
     color: #242424;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: underline;
     text-underline-offset: 4px;
     cursor: pointer;

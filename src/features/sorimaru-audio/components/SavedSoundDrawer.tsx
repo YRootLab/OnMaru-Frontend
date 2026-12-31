@@ -26,11 +26,11 @@ const FloatingOpenButton = styled.button`
   background-color: #f8f8f7;
   padding: 0.625rem 0.875rem;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   border-radius: 9999px;
   transition: color 0.2s ease, background-color 0.2s ease;
 
@@ -38,7 +38,7 @@ const FloatingOpenButton = styled.button`
     background-color: rgba(32, 32, 32, 0.95);
     color: ${meok[100]};
     border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-md);
   }
 
   &:hover {
@@ -69,7 +69,7 @@ const DrawerAside = styled(motion.aside)`
   background-color: #f8f8f7;
   padding: 1.5rem;
   color: ${meok[900]};
-  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg);
 
   [data-theme='dark'] & {
     background-color: ${surface.dark.card};
@@ -145,7 +145,7 @@ const ThumbBox = styled.div<{ $src: string }>`
   width: 5rem;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-image: url("${({ $src }) => $src}");
   background-size: cover;
   background-position: center;
@@ -238,7 +238,7 @@ export const SavedSoundDrawer: React.FC<SavedSoundDrawerProps> = ({
             >
               <DrawerHeader>
                 <div>
-                  <p style={{ fontSize: '0.75rem', fontWeight: 600, color: palette.cheongrok[500] }}>{t('subtitle')}</p>
+                  <p style={{ fontSize: '0.75rem', fontWeight: 500, color: palette.cheongrok[500] }}>{t('subtitle')}</p>
                   <h2 style={{ marginTop: '0.25rem', fontFamily: 'var(--font-hanok)', fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.045em' }}>
                     {t('title')}
                   </h2>
@@ -297,7 +297,7 @@ export const SavedSoundDrawer: React.FC<SavedSoundDrawerProps> = ({
                             <button
                               type="button"
                               onClick={() => handlePlay(story)}
-                              style={{ fontSize: typographyRole.caption.fontSize, fontWeight: 600, color: palette.juhong[500], background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                              style={{ fontSize: typographyRole.caption.fontSize, fontWeight: 500, color: palette.juhong[500], background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                             >
                               {isCurrentPlaying ? t('playPause') : t('playStart')}
                             </button>

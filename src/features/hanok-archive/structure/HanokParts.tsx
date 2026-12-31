@@ -64,7 +64,7 @@ const Row = styled.button`
   padding: clamp(18px, 2.4vh, 26px) clamp(10px, 1.2vw, 16px);
   margin: 0 clamp(-10px, -1.2vw, -16px);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: none;
   font-family: inherit;
   text-align: left;

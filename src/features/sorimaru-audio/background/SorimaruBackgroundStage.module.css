@@ -80,7 +80,7 @@
   position: absolute;
   inset: -8% auto -8% -13px;
   width: 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: rgba(var(--sorimaru-bg-shadow-rgb), .7);
 }
 
@@ -152,7 +152,7 @@
   border: 1px solid rgba(var(--sorimaru-bg-shadow-rgb), .05);
   border-radius: 10px 0 0 10px;
   background: linear-gradient(135deg, rgba(var(--sorimaru-bg-light-rgb), .98), rgba(var(--sorimaru-bg-light-rgb), .82));
-  box-shadow: -14px 18px 42px rgba(var(--sorimaru-bg-shadow-rgb), .035);
+  box-shadow: var(--shadow-xl);
   rotate: 1.4deg;
   transition:
     right 1.2s cubic-bezier(.22, 1, .36, 1),
@@ -168,7 +168,7 @@
   height: 78px;
   border-radius: 4px;
   background: rgba(var(--sorimaru-bg-accent-rgb), .065);
-  box-shadow: 0 92px 0 rgba(var(--sorimaru-bg-accent-rgb), .05), 0 184px 0 rgba(var(--sorimaru-bg-accent-rgb), .04);
+  box-shadow: var(--shadow-xl);
   transition: top 1.2s cubic-bezier(.22, 1, .36, 1);
 }
 
@@ -179,7 +179,7 @@
   width: 18vw;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(var(--sorimaru-bg-shadow-rgb), .065));
-  box-shadow: 0 14px 0 rgba(var(--sorimaru-bg-shadow-rgb), .022), 0 28px 0 rgba(var(--sorimaru-bg-shadow-rgb), .018);
+  box-shadow: var(--shadow-lg);
 }
 
 .paperSeal {
@@ -189,7 +189,7 @@
   width: 18px;
   height: 18px;
   border: 1px solid rgba(var(--sorimaru-bg-accent-rgb), .08);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   rotate: 4deg;
   opacity: 0;
   transition: opacity 1s ease, right 1.2s ease, bottom 1.2s ease;
@@ -392,7 +392,7 @@
 .stage[data-variant='hanji-journey'] .paperSheet {
   right: -1.5%;
   width: 38vw;
-  box-shadow: -18px 22px 52px rgba(var(--sorimaru-bg-shadow-rgb), .04);
+  box-shadow: var(--shadow-xl);
 }
 
 .stage[data-variant='hanji-journey'][data-stage='themes'] .paperSheet { right: 3%; top: 13%; rotate: -1deg; }
@@ -423,7 +423,7 @@
 
 .stage[data-category='hanok'] .thresholdShadow { rotate: -1deg; }
 .stage[data-category='village'] .edgeVignette { opacity: .78; }
-.stage[data-category='palace'] .thresholdShadow { border-radius: 48% 48% 12px 12px; rotate: 2deg; }
+.stage[data-category='palace'] .thresholdShadow { border-radius: 48% 48% var(--radius-md) var(--radius-md); rotate: 2deg; }
 .stage[data-category='nature'] .gardenShadow { opacity: calc(.105 * var(--sorimaru-bg-garden)); }
 
 .stage[data-breathing='true'] .hospitalityLight {
@@ -530,7 +530,7 @@
 :global([data-theme='dark']) .paperSheet {
   border-color: rgba(255, 255, 255, 0.08);
   background: linear-gradient(135deg, rgba(32, 32, 32, 0.96), rgba(21, 21, 21, 0.9));
-  box-shadow: -14px 18px 42px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-xl);
 }
 
 :global([data-theme='dark']) .deckleBody {

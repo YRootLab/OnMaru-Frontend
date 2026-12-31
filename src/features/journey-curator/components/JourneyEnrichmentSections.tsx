@@ -62,7 +62,7 @@ const BlockHeader = styled.div`
 const BlockTitle = styled.h3`
   font-family: var(--font-hanok);
   font-size: clamp(18px, 2.2vw, 22px);
-  font-weight: 600;
+  font-weight: 500;
   color: #0f172a;
   letter-spacing: -0.025em;
   margin: 0 0 6px;
@@ -134,7 +134,7 @@ const DoganHeroImage = styled.img`
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   display: block;
   box-shadow: ${ringShadow.light.card};
 
@@ -160,7 +160,7 @@ const DoganThumb = styled.img`
   width: calc(33.33% - 6px);
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   box-shadow: ${ringShadow.light.button};
   transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
@@ -195,7 +195,7 @@ const DoganTextCol = styled.div`
 const DoganLede = styled.p`
   font-family: var(--font-hanok);
   font-size: clamp(16px, 1.8vw, 20px);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.55;
   color: #0f172a;
   margin: 0 0 10px;
@@ -282,7 +282,7 @@ const AudioList = styled.div`
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 8px 20px;
   box-shadow: ${ringShadow.light.card};
 
@@ -329,13 +329,13 @@ const PlayButton = styled(motion.button)`
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(255, 85, 0, 0.28);
+  box-shadow: var(--shadow-md);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
     background: ${palette.juhong[800]};
     transform: scale(1.06);
-    box-shadow: 0 5px 14px rgba(255, 85, 0, 0.38);
+    box-shadow: var(--shadow-md);
   }
 
   &:active {
@@ -344,7 +344,7 @@ const PlayButton = styled(motion.button)`
 
   [data-theme='dark'] & {
     background: ${palette.juhong[700]};
-    box-shadow: 0 3px 12px rgba(255, 110, 30, 0.32);
+    box-shadow: var(--shadow-md);
 
     &:hover {
       background: ${palette.juhong[800]};
@@ -377,7 +377,7 @@ const AudioTitleRow = styled.div`
 
 const AudioTitle = styled.span`
   font-size: ${fontSize.sm};
-  font-weight: 600;
+  font-weight: 500;
   color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
@@ -531,14 +531,14 @@ const FoodImage = styled.div<{ $bg: string | null }>`
 
   @media (max-width: 640px) {
     height: 115px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     margin-bottom: 8px;
   }
 `;
 
 const FoodTitle = styled.p`
   font-size: ${fontSize.sm};
-  font-weight: 600;
+  font-weight: 500;
   color: #0f172a;
   margin: 0 0 4px;
   white-space: nowrap;

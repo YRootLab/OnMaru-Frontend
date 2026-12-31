@@ -29,7 +29,7 @@ function buildCursorEl(displayName: string, memberId: string): HTMLElement {
   const el = document.createElement('div');
   el.style.cssText = 'pointer-events: none; user-select: none; position: relative;';
   el.innerHTML = `
-    <div style="display:flex;align-items:center;gap:4px;background:${color};color:white;font-size:11px;font-weight:600;padding:3px 8px 3px 5px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.2);transform:translate(8px,-50%);">
+    <div style="display:flex;align-items:center;gap:4px;background:${color};color:white;font-size:11px;font-weight:500;padding:3px 8px 3px 5px;border-radius:10px;white-space:nowrap;box-shadow: var(--shadow-sm);transform:translate(8px,-50%);">
       ${pinIcon}${escapeHtml(displayName)}
     </div>
   `;

@@ -53,7 +53,7 @@ const ThemePillButton = styled.button<{ $selected: boolean }>`
       ? `
         background-color: ${palette.juhong[50]};
         color: ${palette.juhong[700]};
-        box-shadow: 0 2px 8px rgba(255, 85, 0, 0.12);
+        box-shadow: var(--shadow-sm);
       `
       : `
         background-color: transparent;
@@ -72,7 +72,7 @@ const ThemePillButton = styled.button<{ $selected: boolean }>`
         ? `
           background-color: rgba(255, 85, 0, 0.16);
           color: ${palette.juhong[300]};
-          box-shadow: 0 2px 10px rgba(255, 85, 0, 0.18);
+          box-shadow: var(--shadow-md);
         `
         : `
           background-color: transparent;

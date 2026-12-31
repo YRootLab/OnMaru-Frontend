@@ -28,8 +28,8 @@ export const Sidebar = styled.aside`
       background: #fff;
       border: 1px solid #e5e5e3;
       border-left: 0;
-      border-radius: 0 20px 20px 0;
-      box-shadow: 18px 0 40px rgba(25, 25, 25, 0.08);
+      border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+      box-shadow: var(--shadow-xl);
       opacity: 0;
       transform: translateX(-10px);
       pointer-events: none;
@@ -91,7 +91,7 @@ export const Rail = styled.div`
     align-items: center;
     justify-content: center;
     border: 1px solid #e5e5e3;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background: #fff;
     color: #3a3833;
     cursor: pointer;
@@ -100,7 +100,7 @@ export const Rail = styled.div`
       border-color 160ms ease;
   }
   button:hover {
-    background: #fff1e8;
+    background: var(--color-action-primary-bg);
     border-color: rgba(255, 138, 61, 0.35);
   }
   button[data-primary] {
@@ -131,7 +131,7 @@ export const DrawerHeading = styled.p`
     display: none;
   }
   [data-theme="dark"] & {
-    color: #f5f1ea;
+    color: var(--color-text-primary);
   }
 `;
 
@@ -196,7 +196,7 @@ export const ConversationDeleteButton = styled.button`
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: #9a9a97;
   cursor: pointer;
@@ -233,15 +233,15 @@ export const ConversationButton = styled.button<{ $active: boolean }>`
   width: 100%;
   padding: 11px 34px 11px 12px;
   border: 0;
-  border-radius: 12px;
-  background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
+  border-radius: var(--radius-md);
+  background: ${({ $active }) => ($active ? 'var(--color-action-primary-bg)' : "transparent")};
   color: inherit;
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;
 
   &:hover {
-    background: ${({ $active }) => ($active ? "#FFF1E8" : "#e5e5e3")};
+    background: ${({ $active }) => ($active ? 'var(--color-action-primary-bg)' : "#e5e5e3")};
   }
 
   [data-theme="dark"] & {

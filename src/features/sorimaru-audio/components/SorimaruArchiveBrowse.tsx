@@ -237,7 +237,7 @@ const PlayIconBtn = styled.button`
   color: #171513;
   border: none;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, background 0.15s ease;
 
   &:hover {
@@ -311,7 +311,7 @@ const StoryRowTitle = styled.h3<{ $isCurrent: boolean }>`
 const DurationPill = styled.span`
   flex-shrink: 0;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[500]};
   background-color: rgba(0, 0, 0, 0.04);
   padding: 0.12rem 0.45rem;
@@ -450,7 +450,7 @@ function StoryRow({ story, index }: StoryRowProps) {
 
 
 const PlaceGroupContainer = styled.section`
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background-color: #f8f8f7;
   padding: 1.125rem;
   border: none;
@@ -512,12 +512,12 @@ const PlaceGroupTitle = styled.h3`
 
 const PlaceCountBadge = styled.span`
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[700]};
   background-color: #ffffff;
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
   white-space: nowrap;
 
   [data-theme='dark'] & {

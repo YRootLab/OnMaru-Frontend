@@ -156,7 +156,7 @@ const Peg = styled.div<{ $tilt?: number }>`
   transform: translateX(-50%) rotate(${({ $tilt }) => $tilt || 0}deg);
   width: 8.5px;
   height: 25px;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
   background: linear-gradient(
     to right,
     #e2be92 0%,
@@ -164,8 +164,7 @@ const Peg = styled.div<{ $tilt?: number }>`
     #dfba8e 70%,
     #be925f 100%
   );
-  box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.35),
+  box-shadow: var(--shadow-sm)
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
   z-index: 5;
   pointer-events: none;
@@ -178,8 +177,7 @@ const Peg = styled.div<{ $tilt?: number }>`
       #9e774c 70%,
       #704d27 100%
     );
-    box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.55),
+    box-shadow: var(--shadow-sm)
       inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
 
@@ -202,7 +200,7 @@ const Peg = styled.div<{ $tilt?: number }>`
     left: -1px;
     right: -1px;
     height: 3.5px;
-    border-radius: 1px;
+    border-radius: var(--radius-xs);
     background: linear-gradient(
       to bottom,
       #b8bec7 0%,
@@ -210,7 +208,7 @@ const Peg = styled.div<{ $tilt?: number }>`
       #8d949c 80%,
       #61676f 100%
     );
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-sm);
   }
 `;
 

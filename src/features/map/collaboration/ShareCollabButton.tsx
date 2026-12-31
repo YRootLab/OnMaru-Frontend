@@ -13,7 +13,7 @@ import { meok, ringShadow } from '@/design-system/tokens';
 
 const Btn = styled.button<{ $copied: boolean }>`
   display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px;
-  border: none; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600;
+  border: none; border-radius: var(--radius-xl); cursor: pointer; font-size: 13px; font-weight: 500;
   letter-spacing: -0.01em; white-space: nowrap; pointer-events: auto;
   transition: background 0.15s ease, transform 0.15s ease; flex-shrink: 0;
   background: ${({ $copied }) => ($copied ? '#2a7a4b' : 'rgba(255,255,255,0.92)')};

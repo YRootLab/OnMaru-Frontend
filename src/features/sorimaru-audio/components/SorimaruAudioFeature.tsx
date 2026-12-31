@@ -88,17 +88,17 @@ const ErrorAlert = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background-color: #f8f8f7;
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   color: ${meok[700]};
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
 
   [data-theme='dark'] & {
     background-color: ${surface.dark.card};
     color: ${meok[200]};
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-md);
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 `;
@@ -128,7 +128,7 @@ const RetryButton = styled.button`
   background-color: ${palette.juhong[700]};
   padding: 0.375rem 0.75rem;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: #ffffff;
   border: none;
   cursor: pointer;
@@ -238,10 +238,10 @@ const LocationButton = styled.button`
   min-height: 44px;
   align-items: center;
   gap: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   padding: 0 18px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   background: #242424;
   color: white;
   cursor: pointer;

@@ -15,11 +15,11 @@ export const EditorialLead = styled(motion.p)`
   margin: 0;
   color: #1f1d1a;
   font-size: 21px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.6;
   letter-spacing: -0.02em;
   word-break: keep-all;
-  [data-theme="dark"] & { color: #f5f1ea; }
+  [data-theme="dark"] & { color: var(--color-text-primary); }
   @media (max-width: 760px) { font-size: 18px; }
 `;
 
@@ -124,7 +124,7 @@ export const VibeRow = styled.div`
   margin-top: 10px;
   span {
     padding: 4px 11px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: #fff2eb;
     color: #a13900;
     font-size: 13px;
@@ -137,7 +137,7 @@ export const VibeRow = styled.div`
 
 export const Note = styled.div`
   p[data-highlight] + p { margin-top: 8px; }
-  p[data-highlight] { font-weight: 600; line-height: 1.75; }
+  p[data-highlight] { font-weight: 500; line-height: 1.75; }
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -182,7 +182,7 @@ export const Reviews = styled.div`
     gap: 2px;
     padding: 10px 12px;
     border: 1px solid rgba(31, 29, 26, 0.1);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     color: inherit;
     text-decoration: none;
     transition: background-color 160ms ease;
@@ -192,7 +192,7 @@ export const Reviews = styled.div`
   }
   .t {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f1d1a;
   }
   .s {
@@ -211,7 +211,7 @@ export const Reviews = styled.div`
   [data-theme="dark"] & {
     strong,
     .t {
-      color: #f5f1ea;
+      color: var(--color-text-primary);
     }
     a {
       border-color: rgba(255, 255, 255, 0.12);
@@ -228,9 +228,9 @@ export const Recommendation = styled.section`
 export const Ink = styled(motion.mark)`
   padding: 0 2px;
   color: inherit;
-  font-weight: 650;
+  font-weight: 700;
   background: linear-gradient(transparent 68%, rgba(255, 154, 64, 0.24) 68%) no-repeat;
   text-decoration: none;
   box-decoration-break: clone;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 `;
