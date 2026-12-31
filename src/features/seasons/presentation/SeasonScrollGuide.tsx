@@ -43,7 +43,7 @@ const SHORT_REGIONS: Record<string, string> = {
 function shortLocation(place: SeasonPlace): string {
   const parts = place.address.trim().split(/\s+/);
   const region = SHORT_REGIONS[place.region] ?? (place.region === '주변 한옥' ? SHORT_REGIONS[parts[0]] ?? parts[0] : place.region);
-  const district = parts.slice(1).find((part) => /(?:시|군|구)$/.test(part));
+  const district = parts.slice(1).find((part) => /(?:시|군|구|-(?:si|gun|gu))$/i.test(part));
   return district ? `${region} · ${district}` : region;
 }
 

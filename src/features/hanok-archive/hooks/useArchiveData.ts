@@ -53,7 +53,7 @@ export function useArchiveData(villages: Village[], meta: VillageMeta) {
       const seen = new Set<string>();
       do {
         const page = await fetchBackendHanokPage({locale, cursor, limit: cursor ? 250 : 50});
-        for (const item of page.items) pages.set(item.placeId, toVillage(item));
+        for (const item of page.items) pages.set(item.placeId, toVillage(item, locale));
         const items = Array.from(pages.values());
         if (active && !cursor && !cached) {
           setArchiveData({villages:items,meta:buildMeta(items)});

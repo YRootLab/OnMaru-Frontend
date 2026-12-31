@@ -109,6 +109,8 @@
     "searchInput": "여행하고 싶은 한옥이나 지역 입력",
     "findTrip": "맞춤 코스 찾기",
     "oniPreparing": "온이가 여정을 준비하고 있어요",
+    "oniLightingIdle": "온이가 길을 밝히고 있어요",
+    "oniLightingTyping": "온이가 길을 비추고 있어요",
     "mood": {
       "quiet": {
         "label": "조용한 산책",
@@ -482,6 +484,7 @@
       "warmthQuiet": "체감 {temp}℃ · 고즈넉하고 따뜻한 쉼",
       "warmthCount": "머문 온기 {count}건",
       "spaceType": "공간 분류",
+      "originalKorean": "한국어 원문 보기",
       "traditionalSpace": "정통 한옥 및 전통 문화 공간",
       "nearbySpace": "주변 연계 편의 공간",
       "categoryLabel": "카테고리",
@@ -805,6 +808,12 @@
       "viewportBadRequest": "지도 요청 조건을 확인해 주세요",
       "viewportServerError": "지도 서비스 연결이 원활하지 않아요. 다시 시도해 주세요",
       "viewportLoadFailed": "지도 데이터를 불러오지 못했어요"
+    },
+    "geo": {
+      "walkMin": "도보 {min}분",
+      "driveMin": "차량 {min}분",
+      "fromYou": "내 위치에서",
+      "fromMapCenter": "지도 중심에서"
     },
     "placeDetail": {
       "detailLoadFailed": "장소 상세 정보를 불러오지 못했어요.",

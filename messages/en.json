@@ -109,6 +109,8 @@
     "searchInput": "Enter a place or region",
     "findTrip": "Find a trip",
     "oniPreparing": "Oni is preparing your trip",
+    "oniLightingIdle": "Oni is lighting the way",
+    "oniLightingTyping": "Oni is guiding your search",
     "mood": {
       "quiet": {
         "label": "Quiet walks",
@@ -482,6 +484,7 @@
       "warmthQuiet": "Feels like {temp}°C · Peaceful and warm",
       "warmthCount": "{count} warmth notes left",
       "spaceType": "Space type",
+      "originalKorean": "Read original in Korean",
       "traditionalSpace": "Traditional hanok & cultural space",
       "nearbySpace": "Nearby convenience facility",
       "categoryLabel": "Category",
@@ -805,6 +808,12 @@
       "viewportBadRequest": "Please check the map request conditions.",
       "viewportServerError": "Map service connection is unstable. Please try again.",
       "viewportLoadFailed": "Could not load map data."
+    },
+    "geo": {
+      "walkMin": "Walk {min} min",
+      "driveMin": "Drive {min} min",
+      "fromYou": "From you",
+      "fromMapCenter": "From map center"
     },
     "placeDetail": {
       "detailLoadFailed": "Could not load place details.",

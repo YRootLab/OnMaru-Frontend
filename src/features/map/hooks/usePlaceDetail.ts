@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { PlaceDetailData } from '@/features/map/types';
 import { loadCanonicalPlaceDetail } from '@/features/map/services/canonicalPlaceDetail.service';
 
@@ -12,12 +13,13 @@ interface CacheEntry {
 const detailCache = new Map<string, CacheEntry>();
 const pending = new Map<string, Promise<PlaceDetailData>>();
 
-function canonicalDetail(id: string) {
-  const previous = pending.get(id);
+function canonicalDetail(id: string, locale: string) {
+  const key = `${locale}:${id}`;
+  const previous = pending.get(key);
   if (previous) return previous;
   const request = loadCanonicalPlaceDetail(id, AbortSignal.timeout(10000))
-    .finally(() => pending.delete(id));
-  pending.set(id, request);
+    .finally(() => pending.delete(key));
+  pending.set(key, request);
   return request;
 }
 
@@ -30,6 +32,8 @@ export function usePlaceDetail(
   contentTypeId?: string,
   source: PlaceDetailSource = 'legacy',
 ) {
+  const locale = useLocale();
+  const t = useTranslations('map.placeDetail');
   const [data, setData] = useState<PlaceDetailData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +42,7 @@ export function usePlaceDetail(
   const fetchDetail = useCallback(async (id: string, typeId?: string) => {
 
     const version = ++sequence.current;
-    const cacheKey = `${source}:${id}`;
+    const cacheKey = `${locale}:${source}:${id}`;
     const cached = detailCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       setData(cached.data);
@@ -53,7 +57,7 @@ export function usePlaceDetail(
 
     try {
       if (source === 'canonical') {
-        const detail = await canonicalDetail(id);
+        const detail = await canonicalDetail(id, locale);
         if (version !== sequence.current) return;
         detailCache.set(cacheKey, {
           data: detail,
@@ -78,17 +82,17 @@ export function usePlaceDetail(
         });
         setData(json);
       } else {
-        setError('장소 상세 정보를 불러오지 못했어요.');
+        setError(t('detailLoadFailed'));
         setData(null);
       }
     } catch {
       if (version !== sequence.current) return;
-      setError('네트워크 연결이 원활하지 않아요.');
+      setError(t('networkError'));
       setData(null);
     } finally {
       if (version === sequence.current) setLoading(false);
     }
-  }, [source]);
+  }, [locale, source, t]);
 
   useEffect(() => {
     if (!contentId) {
@@ -104,10 +108,10 @@ export function usePlaceDetail(
 
   const reload = useCallback(() => {
     if (contentId) {
-      detailCache.delete(`${source}:${contentId}`);
+      detailCache.delete(`${locale}:${source}:${contentId}`);
       fetchDetail(contentId, contentTypeId);
     }
-  }, [contentId, contentTypeId, fetchDetail, source]);
+  }, [contentId, contentTypeId, fetchDetail, locale, source]);
 
   return { data, loading, error, reload };
 }

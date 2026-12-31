@@ -390,6 +390,7 @@
       "warmthQuiet": "体感 {temp}℃ · 穏やかであたたかい休息",
       "warmthCount": "残されたぬくもり {count}件",
       "spaceType": "空間分類",
+      "originalKorean": "韓国語の原文を読む",
       "traditionalSpace": "正統韓屋・伝統文化空間",
       "nearbySpace": "周辺便利施設",
       "categoryLabel": "カテゴリー",
@@ -713,6 +714,12 @@
       "viewportBadRequest": "マップのリクエスト条件をご確認ください。",
       "viewportServerError": "マップサービスの接続が不安定です。もう一度お試しください。",
       "viewportLoadFailed": "マップデータを読み込めませんでした。"
+    },
+    "geo": {
+      "walkMin": "徒歩 {min}分",
+      "driveMin": "車 {min}分",
+      "fromYou": "現在地から",
+      "fromMapCenter": "地図の中心から"
     },
     "placeDetail": {
       "detailLoadFailed": "場所の詳細情報を読み込めませんでした。",
@@ -1460,6 +1467,8 @@
     "searchInput": "場所や地域を入力",
     "findTrip": "旅を探す",
     "oniPreparing": "オニが旅を準備しています",
+    "oniLightingIdle": "オニが道を照らしています",
+    "oniLightingTyping": "オニが道案内をしています",
     "mood": {
       "quiet": {
         "label": "静かな散歩",
