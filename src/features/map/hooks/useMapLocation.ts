@@ -8,10 +8,21 @@ import { useLocationOverlay } from './useLocationOverlay';
 
 const LOC_PERMISSION_KEY = 'om_location_permission_granted';
 
+// 브라우저가 알려주는 상태가 우선이고, 알 수 없을 때만 이전 허용 기록을 쓴다.
+async function locationPermission(): Promise<PermissionState> {
+  try {
+    if (navigator.permissions) return (await navigator.permissions.query({ name: 'geolocation' })).state;
+  } catch {
+    // 위치 권한 조회를 지원하지 않는 브라우저
+  }
+  return localStorage.getItem(LOC_PERMISSION_KEY) === 'granted' ? 'granted' : 'prompt';
+}
+
 export function useMapLocation(map: KakaoMap | null) {
   const [isLocating, setIsLocating] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const hasAutoLocatedRef = useRef(false);
+  const pendingLocateRef = useRef<(() => void) | null>(null);
   const moveTo = useLocationOverlay(map);
   useEffect(() => {
     setIsLocating(false);
@@ -40,7 +51,6 @@ export function useMapLocation(map: KakaoMap | null) {
     return () => cancelAnimationFrame(frame);
   }, [map, hasQueryCoords, parsedQueryLat, parsedQueryLng]);
 
-  // ── Auto-locate on mount with permission flow ───────────────────────────────
   const doAutoLocate = () => {
     if (!navigator.geolocation || map !== useMapStore.getState().map) return;
     useMapStore.getState().setIsLocating(true);
@@ -78,47 +88,37 @@ export function useMapLocation(map: KakaoMap | null) {
 
     if (typeof window === 'undefined' || !navigator.geolocation) return;
 
-    const alreadyGranted = localStorage.getItem(LOC_PERMISSION_KEY) === 'granted';
-    if (alreadyGranted) {
-      // Silently auto-locate
-      doAutoLocate();
-    } else {
-      // Check actual permission state first (no prompt yet)
-      if ('permissions' in navigator) {
-        navigator.permissions.query({ name: 'geolocation' }).then((result) => {
-          if (map !== useMapStore.getState().map) return;
-          if (result.state === 'granted') {
-            localStorage.setItem(LOC_PERMISSION_KEY, 'granted');
-            doAutoLocate();
-          } else if (result.state === 'denied') {
-            // Don't show modal if already denied at browser level
-          } else {
-            // 'prompt' state – show our custom modal
-            setShowLocationModal(true);
-          }
-        }).catch(() => {
-          if (map === useMapStore.getState().map) setShowLocationModal(true);
-        });
-      } else {
-        setShowLocationModal(true);
-      }
-    }
+    // 첫 화면에서는 묻지 않는다. 이미 허용한 방문자만 현재 위치로 이동한다.
+    void locationPermission().then((state) => {
+      if (state === 'granted') doAutoLocate();
+    });
   }, [map, hasQueryCoords, searchParams]);
+
+  // 사용자가 위치 버튼을 눌렀을 때만 안내 창을 띄운다.
+  const requestLocation = async (run: () => void) => {
+    if (!navigator.geolocation) {
+      toast.error('현재 환경에서는 위치 정보를 지원하지 않아요.');
+      return;
+    }
+    const state = await locationPermission();
+    if (map !== useMapStore.getState().map) return;
+    if (state === 'prompt') {
+      pendingLocateRef.current = run;
+      setShowLocationModal(true);
+    } else {
+      run();
+    }
+  };
 
   const myLocationNonce = useMapStore((s) => s.myLocationNonce);
   const myLocationNonceInitRef = useRef(myLocationNonce);
   useEffect(() => {
     if (myLocationNonce === myLocationNonceInitRef.current) return;
     if (!map) return;
-    doAutoLocate();
+    void requestLocation(doAutoLocate);
   }, [myLocationNonce, map]);
 
-  const locate = () => {
-    if (typeof window === 'undefined' || !navigator.geolocation) {
-      toast.error('현재 환경에서는 위치 정보를 지원하지 않아요.');
-      return;
-    }
-
+  const locateNow = () => {
     if (!map) return;
     setIsLocating(true);
 
@@ -127,6 +127,7 @@ export function useMapLocation(map: KakaoMap | null) {
       setIsLocating(false);
       const currentPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       moveTo(currentPos, useMapStore.getState().mode === 'info' ? 7 : 3, pos.coords.accuracy);
+      localStorage.setItem(LOC_PERMISSION_KEY, 'granted');
     };
 
     const onError = () => {
@@ -157,12 +158,14 @@ export function useMapLocation(map: KakaoMap | null) {
   // ── Modal handlers ──────────────────────────────────────────────────────────
   const handleLocationAllow = () => {
     setShowLocationModal(false);
-    doAutoLocate();
+    pendingLocateRef.current?.();
   };
 
   const handleLocationDeny = () => {
     setShowLocationModal(false);
   };
+
+  const locate = () => void requestLocation(locateNow);
 
   return { locate, isLocating, showLocationModal, handleLocationAllow, handleLocationDeny };
 }
