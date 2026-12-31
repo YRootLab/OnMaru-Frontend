@@ -1,3 +1,4 @@
+import Loading from './loading';
 import { Suspense } from 'react';
 import { SorimaruAudioFeature } from '@/features/sorimaru-audio/components/SorimaruAudioFeature';
 import { Metadata } from 'next';
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function SoriMaruPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Loading />}>
       <SorimaruAudioFeature backgroundVariant="hanji-journey" />
     </Suspense>
   );

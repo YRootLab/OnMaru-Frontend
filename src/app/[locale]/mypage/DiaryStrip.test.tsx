@@ -46,3 +46,11 @@ it('일기와 저장 목록 조회가 실패하면 예시와 공통 재시도 �
   fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
   for (const fn of [sound, place, retry]) expect(fn).toHaveBeenCalledTimes(1);
 });
+
+it('일기 로딩은 최종 일기 프레임의 스켈레톤을 유지하며 기다림 문구와 예시를 섞지 않는다', () => {
+  read.mockReturnValue({});
+  render(<DiaryStrip loading />);
+  expect(screen.getByRole('status', { name: '여행 일기 불러오는 중' }).getAttribute('aria-busy')).toBe('true');
+  expect(screen.queryByText('온이가 기록을 찾고 있어요.')).toBeNull();
+  expect(screen.queryByText('AI 그림일기')).toBeNull();
+});

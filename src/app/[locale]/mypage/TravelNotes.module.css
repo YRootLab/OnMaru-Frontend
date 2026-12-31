@@ -83,7 +83,7 @@
 }
 .notes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 22px;
 }
 .notes section {
@@ -106,22 +106,23 @@
 }
 .atlas {
   display: grid;
-  grid-template-columns: 60% 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
   align-items: center;
+  min-height: 220px;
 }
-.atlas svg {
-  width: 100%;
-}
-.atlas button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 0 10px;
-}
-.atlas button[aria-pressed='true'] {
-  box-shadow: inset 3px 0 #ff893c;
-  background: #ff883314;
-}
+.atlas svg { display: block; width: 100%; height: 214px; }
+.atlas path { transition: fill .25s ease; }
+.regionChoices { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 120px; }
+.atlas button { display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 12px; min-width: 80px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.atlas button span { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.atlas button[aria-pressed='true'] { background: #ff893c12; font-weight: 650; }
+.atlas button:hover { background: #8888880d; }
+.atlas button:focus-visible { outline: 2px solid #ff893c; outline-offset: 2px; }
+.legend { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 2px 0 18px; color: var(--color-text-secondary); font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend i { display: inline-block; width: 13px; height: 7px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .atlas path { transition: none; } }
 .visit {
   min-height: 44px;
   border-top: 1px solid #8882;
@@ -229,3 +230,10 @@
 }
 .pages button:hover { background: #95805914; }
 .pages button:focus-visible, .start:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+.diarySkeleton { min-height: 232px; background: transparent; border: 1px solid var(--color-border-subtle, #e5e5e3); }
+.diarySkeleton .art, .diarySkeleton i { background: var(--color-border-subtle, #e5e5e3); }
+.diarySkeleton .writing { width: 100%; display: grid; gap: 16px; padding-top: 32px; }
+.diarySkeleton i { display: block; height: 14px; border-radius: 4px; }
+.diarySkeleton i:first-child { width: 75%; height: 27px; margin-bottom: 8px; }
+.diarySkeleton i:last-child { width: 60%; margin-top: 18px; }
