@@ -162,9 +162,7 @@ export function drawRoute(
       map.relayout();
       if (unique.size > 1) {
         const pad = Math.min(80, element.clientHeight / 4);
-        // The floating menu covers the top of the planner map.
-        const menu = parseFloat(getComputedStyle(element).getPropertyValue('--menu-gap')) || 0;
-        map.setBounds(bounds, pad + menu, 64, pad, 64);
+        map.setBounds(bounds, pad, 64, pad, 64);
       } else if (first) {
         map.setLevel(4);
         map.setCenter(first);

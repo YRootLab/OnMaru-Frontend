@@ -3,7 +3,7 @@ import { prepareMap } from '../prepareMap';
 import {
   desktopLinks,
   headerLinkEvents,
-  isHeaderLinkActive,
+  isHeaderLinkActive, usesNavRail,
   menuLinks,
   mobileMoreTabs,
   mobilePrimaryTabs,
@@ -26,6 +26,11 @@ describe('header navigation', () => {
     expect(mobileTabs(false).at(-1)?.href).toBe('/auth/login');
     expect(isHeaderLinkActive('/hanok/1', '/')).toBe(false);
     expect(isHeaderLinkActive('/hanok/1', '/hanok')).toBe(true);
+  });
+
+  it('swaps the header for the left rail on the map and planner only', () => {
+    expect(['/map', '/planner', '/planner/invite', '/', '/hanok'].map(usesNavRail))
+      .toEqual([true, true, false, false, false]);
   });
 
   it('prepares the map only on intent and resets the journey only for home', () => {

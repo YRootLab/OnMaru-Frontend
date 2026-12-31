@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { transientProps } from '@/design-system/styled';
 import { meok } from '@/design-system/tokens';
 import { HeadphonesFilledEars } from './GlobalMobileTabs';
-import { desktopLinks, headerLinkEvents, isHeaderLinkActive } from './headerNavigation';
+import { desktopLinks, headerLinkEvents, isHeaderLinkActive, usesNavRail } from './headerNavigation';
 
 interface LandingProps {
   $isLanding?: boolean;
@@ -140,7 +140,7 @@ export function DesktopNavigation({ pathname, usesDarkSurface, resetJourney, han
   const t = useTranslations('nav');
   const isSoriMaruPage = pathname.startsWith('/sorimaru');
   return (
-    <CenterNav $isMapPage={pathname.startsWith('/map')}>
+    <CenterNav $isMapPage={usesNavRail(pathname)}>
       {desktopLinks.map((item) => {
         const isSelected = isHeaderLinkActive(pathname, item.href);
         return (
