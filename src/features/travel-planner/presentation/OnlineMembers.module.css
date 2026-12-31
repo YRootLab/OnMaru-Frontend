@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
   overflow: hidden;
   border: 2px solid var(--color-bg-page, var(--color-bg-card));
   animation: join 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);

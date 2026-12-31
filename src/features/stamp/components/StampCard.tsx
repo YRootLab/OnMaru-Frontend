@@ -28,7 +28,7 @@ const CardButton = styled.button`
   color: var(--color-text-primary);
   font: inherit;
   cursor: pointer;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   transition: background-color 160ms ease, transform 160ms ease;
 
   &:hover {

@@ -80,7 +80,7 @@ const Root = styled.main`
     [data-stamp-count] > :last-child:not(:first-child) { margin-left: 5px; }
     [data-stamp-segments] { grid-column: 1 / -1; margin: 5px 0 19px; gap: 3px; }
     [data-stamp-segments] > * { height: 5px; }
-    [data-stamp-hero] { grid-row: 2; min-height: 163px; aspect-ratio: 358 / 163; border-radius: 17px; }
+    [data-stamp-hero] { grid-row: 2; min-height: 163px; aspect-ratio: 358 / 163; border-radius: var(--radius-xl); }
     [data-stamp-hero-oni] { right: -8px; bottom: -8px; width: min(45.25%, 280px); opacity: 1; }
     [data-stamp-hero-copy] { width: 68%; padding: 16px 0 16px 15px; }
     [data-stamp-hero-copy] h2 { font-size: 21px; }

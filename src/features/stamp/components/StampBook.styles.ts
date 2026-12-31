@@ -13,7 +13,7 @@ export const RetryButton = styled.button`
   align-items: center;
   gap: 7px;
   border: 1px solid var(--color-border-default);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--color-bg-card);
   color: ${TEXT};
   font: inherit;
@@ -22,7 +22,7 @@ export const RetryButton = styled.button`
 
 export const PrimaryActionButton = styled.button`
   border: 0;
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   background: var(--color-action-primary-fill);
   color: #ffffff;
   font: inherit;

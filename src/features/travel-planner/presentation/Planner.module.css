@@ -59,7 +59,7 @@
   z-index: 2;
   min-height: 52px;
   padding-block: 4px;
-  font-weight: 600;
+  font-weight: 700;
   background: var(--color-bg-card);
   border-bottom: 1px solid var(--line);
 }
@@ -86,7 +86,7 @@
   top: calc(100% - 8px);
   right: 20px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--color-bg-card);
   box-shadow: var(--lift);
   font-size: var(--type-body-sm);
@@ -159,7 +159,7 @@
   margin-bottom: 16px;
 }
 .accounts :is(button, a) {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
 }
 .accounts .row {
@@ -181,13 +181,13 @@
   margin-bottom: 8px;
   padding: 12px 20px;
   background: var(--color-bg-card);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--card);
 }
 .trips .row {
   justify-content: space-between;
   gap: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: left;
 }
 .trips .tripsError {
@@ -204,7 +204,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 .trips small + .primary {
   width: auto;
@@ -245,7 +245,7 @@
   overflow-wrap: anywhere;
 }
 .root :is(h2, h3) {
-  font-weight: 600;
+  font-weight: 700;
 }
 .root h3 {
   font-size: var(--type-card-title);
@@ -258,7 +258,7 @@
 }
 /* Without this, b and strong inside 600 text render at 900. */
 .root :where(b, strong) {
-  font-weight: 600;
+  font-weight: 700;
 }
 .root strong {
   color: var(--accent);
@@ -269,9 +269,9 @@
   justify-content: center;
   min-height: 52px;
   background: var(--color-action-primary-fill);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
   width: 100%;
   gap: 4px;
 }
@@ -426,7 +426,7 @@
   z-index: 1;
   background: var(--color-bg-card);
   padding: 0 20px;
-  box-shadow: 6px 0 20px rgb(0 0 0 / 16%);
+  box-shadow: var(--shadow-lg);
 }
 .panel .handle {
   position: absolute;
@@ -446,7 +446,7 @@
   width: 2px;
   height: 54px;
   background: var(--color-border-default);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
 }
 .workspace[data-collapsed='true'] .panel {
   width: 0;
@@ -523,7 +523,7 @@
 .title input {
   font-size: 18px;
   letter-spacing: 0.015em;
-  font-weight: 600;
+  font-weight: 700;
   min-width: 0;
   overflow: hidden;
 }
@@ -554,7 +554,7 @@
   background: var(--gray);
   width: 76px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: 15px;
   font-weight: 700;
 }
@@ -562,7 +562,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 46px;
   border-bottom: 1px solid var(--line);
 }
@@ -586,7 +586,7 @@
 .strip button {
   flex: 0 0 calc(100% / 7);
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
   position: relative;
 }
 .strip small {
@@ -628,7 +628,7 @@
 }
 .visit {
   height: 64px;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 10px;
 }
 .visit {
@@ -683,7 +683,7 @@
   width: 46px;
   height: 46px;
   flex: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--gray);
 }
 .photo,
@@ -720,13 +720,13 @@
 .summary {
   border-top: 1px solid var(--line);
   padding: 18px 0 30px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .summary small {
   margin-top: 7px;
 }
 .list .day {
-  font-weight: 600;
+  font-weight: 700;
   border-top: 1px solid var(--line);
   height: 54px;
   width: 100%;
@@ -804,7 +804,7 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--lift);
@@ -897,7 +897,7 @@
   text-align: right;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   min-width: 0;
 }
 .body .result input {
@@ -910,7 +910,7 @@
   min-height: 79px;
   gap: 15px;
   width: 100%;
-  font-weight: 600;
+  font-weight: 700;
   text-align: left;
 }
 .body .result b,
@@ -925,8 +925,8 @@
 .body .choice {
   padding: 12px 16px;
   gap: 12px;
-  font-weight: 600;
-  border-radius: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
   background: var(--gray);
   min-height: 50px;
 }
@@ -937,12 +937,12 @@
 .body button[data-range='true'] {
   background: var(--color-action-primary-bg);
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 .body .search {
   gap: 12px;
   padding: 0 14px;
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-surface);
   min-height: 52px;
 }
@@ -975,7 +975,7 @@
   background: var(--color-bg-card);
   text-decoration: underline;
   text-underline-offset: 10px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .calendar {
   grid-template-columns: repeat(7, 1fr);
@@ -984,12 +984,12 @@
 }
 .calendar button {
   height: 40px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
 }
 .calendar button[aria-pressed='true'] {
   background: var(--strong);
   color: white;
-  font-weight: 600;
+  font-weight: 700;
 }
 .results {
   max-height: 39dvh;
@@ -1010,7 +1010,7 @@
 }
 .body .manual {
   gap: 10px;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 54px;
   color: var(--muted);
 }
@@ -1034,7 +1034,7 @@
   transform: translateX(-50%);
   z-index: 3;
   padding: 14px 22px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: white;
   background: #303842;
 }
@@ -1091,7 +1091,7 @@
   min-width: 110px;
   min-height: 44px;
   border-radius: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .analysis {
   grid-column: 2;
@@ -1111,12 +1111,12 @@
   width: 100%;
   height: 10px;
   background: #ff7954;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .bar div {
   height: 100%;
   background: #527ef5;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .scale {
   display: flex;
@@ -1130,7 +1130,7 @@
   border-top: 1px solid var(--line);
   gap: 10px;
   text-align: left;
-  font-weight: 600;
+  font-weight: 700;
 }
 .reviewRow .names {
   font-size: var(--type-body);
@@ -1411,7 +1411,7 @@
   }
   .sheet {
     margin: auto auto 0;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 }
 @media print {
@@ -1498,9 +1498,9 @@
   background: var(--color-bg-card);
   color: var(--ink);
   font-size: var(--type-caption);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
   width: 54px;
   padding: 4px;
   margin: -4px 0 0 12px;
@@ -1521,11 +1521,11 @@
   right: 24px;
   width: 190px;
   background: var(--color-bg-card);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--lift);
   padding: 3px 16px;
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
 }
 .toolbox :is(button, a) {
   display: flex;
@@ -1580,7 +1580,7 @@
   color: #ffffff;
   font-size: var(--type-body-sm);
   border-radius: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .heat button + button {
   background: #843a19;
@@ -1604,7 +1604,7 @@
   height: 44px;
   border-radius: 11px;
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
   background: var(--gray);
 }
 .preview .soft {
@@ -1624,7 +1624,7 @@
   justify-content: space-between;
   max-width: 96vw;
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
 }
 .sheet[data-variant] {
   border-radius: 24px;
@@ -1663,8 +1663,8 @@
   align-content: center;
   gap: 8px;
   background: var(--color-bg-surface);
-  border-radius: 13px;
-  font-weight: 600;
+  border-radius: var(--radius-lg);
+  font-weight: 700;
   font-size: var(--type-body);
 }
 .palette button:last-child {
@@ -1688,7 +1688,7 @@
   gap: 12px;
   text-align: left;
   padding: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .course span:nth-child(2) {
   min-width: 0;
@@ -1705,12 +1705,12 @@
   justify-content: space-between;
   font-size: var(--type-body);
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .authTop button,
 .body .recommend {
   background: var(--gray);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--muted);
   padding: 11px 16px;
 }
@@ -1720,9 +1720,9 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   min-height: 44px;
 }
 .body .kakao {
@@ -1806,7 +1806,7 @@
 .body .bubble {
   align-self: flex-end;
   padding: 13px 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--ink);
   background: var(--color-action-primary-bg);
   font-size: var(--type-body);
@@ -1818,10 +1818,10 @@
   text-align: left;
   padding: 14px 17px;
   min-height: 79px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
   width: 100%;
   margin-bottom: 10px;
 }
@@ -1843,14 +1843,14 @@
 .body .again {
   background: var(--gray);
   min-height: 50px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   margin-top: auto;
-  font-weight: 600;
+  font-weight: 700;
 }
 .body .recommend {
   align-self: flex-start;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
 }
 .month h3 {
   margin: 22px 0 12px;
@@ -1881,7 +1881,7 @@
   background: var(--strong);
   color: white;
   border-radius: 50%;
-  font-weight: 600;
+  font-weight: 700;
 }
 .body .records {
   text-align: center;
@@ -1901,7 +1901,7 @@
   text-align: left;
   font-size: var(--type-body);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 .records .row small {
   margin-top: 9px;
@@ -1929,7 +1929,7 @@
   gap: 16px;
   width: 100%;
   height: 89px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .threadPlaces img {
   margin-left: auto;
@@ -1973,7 +1973,7 @@
   color: var(--accent);
   flex: 1;
   height: 44px;
-  font-weight: 600;
+  font-weight: 700;
 }
 @media (max-width: 760px) {
   .map .pointer {
@@ -2155,7 +2155,7 @@
   background: #303842;
   color: #ffb380;
   min-height: 54px;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 10px;
   margin-top: 20px;
 }

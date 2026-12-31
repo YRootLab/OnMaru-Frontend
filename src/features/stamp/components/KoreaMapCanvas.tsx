@@ -5,6 +5,7 @@ import styled from '@emotion/styled';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { KOREA_MAP_VIEWBOX, KOREA_REGION_PATHS } from '@/shared/data/koreaMapPaths';
+import { palette } from '@/design-system/tokens';
 import type { RegionCode } from '../types';
 import { stampAudio } from '../utils/sound';
 
@@ -62,14 +63,14 @@ const RegionGroup = styled.g`
   outline: none;
 
   &:focus-visible path {
-    stroke: #D9281C;
+    stroke: ${palette.danpung[600]};
     stroke-width: 3px;
   }
 `;
 
 const RegionPath = styled.path<{ $active: boolean; $unlocked: boolean }>`
   stroke: ${({ $active, $unlocked }) =>
-    $active ? '#C9221A' : $unlocked ? '#9A6010' : 'rgba(255,255,255,0.1)'};
+    $active ? palette.danpung[700] : $unlocked ? palette.hwanggeum[800] : 'rgba(255,255,255,0.1)'};
 
   stroke-width: ${({ $active }) => ($active ? '2px' : '0.8px')};
   stroke-linejoin: round;

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import styled from '@emotion/styled';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PlayIcon } from '@hugeicons/core-free-icons';
 import { lightPalette, meok, surface, typographyRole } from '@/design-system/tokens';
@@ -10,6 +10,7 @@ import { lightPalette, meok, surface, typographyRole } from '@/design-system/tok
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { distanceInMeters } from '@/features/map/utils/geo';
+import { containsHangul, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 
 // useMapNearbyStories의 조회 반경과 같다. 저장소에는 지나온 지역의 이야기도 쌓여 있다.
 const NEARBY_RADIUS_M = 5000;
@@ -130,8 +131,27 @@ const StartBtn = styled.button`
   }
 `;
 
+const OriginalTitleDetails = styled.details`
+  margin: -6px 0 10px;
+  font-size: ${typographyRole.caption.fontSize};
+  color: ${meok[500]};
+  [data-theme='dark'] & { color: ${meok[400]}; }
+  summary {
+    cursor: pointer;
+    user-select: none;
+  }
+  p {
+    margin: 4px 0 0;
+    line-height: 1.4;
+    color: ${meok[700]};
+    [data-theme='dark'] & { color: ${meok[300]}; }
+  }
+`;
+
 export default function SorimaruSpotlightBanner() {
+  const locale = useLocale();
   const t = useTranslations('map.feed');
+  const tDetail = useTranslations('map.detail');
   const availableStories = useSorimaruAudioStore((s) => s.availableStories);
   const selectAndLoadStory = useSorimaruAudioStore((s) => s.selectAndLoadStory);
   const center = useMapStore((s) => s.center);
@@ -152,16 +172,36 @@ export default function SorimaruSpotlightBanner() {
 
   if (!spotlightStory) return null;
 
+  const translatedTitle = spotlightStory.title && !containsHangul(spotlightStory.title)
+    ? spotlightStory.title
+    : null;
+  const sourceTitle = spotlightStory.audioTitle || spotlightStory.title;
+  const displayTitle = locale !== 'ko' && containsHangul(sourceTitle)
+    ? translatedTitle || localizeKoreanPlaceName(spotlightStory.title, locale)
+    : sourceTitle;
+  const showOriginalAudioTitle = Boolean(
+    locale !== 'ko'
+    && spotlightStory.audioTitle
+    && containsHangul(spotlightStory.audioTitle)
+    && displayTitle !== spotlightStory.audioTitle,
+  );
+
   return (
     <section>
       <SectionHeading>{t('sorimaruHeading')}</SectionHeading>
       <CardContainer>
         <TopRow>
-          <StoryTitle>{spotlightStory.audioTitle || spotlightStory.title}</StoryTitle>
+          <StoryTitle>{displayTitle}</StoryTitle>
           {spotlightStory.durationSeconds > 0 && (
             <DurationText>{t('durationMinutes', { min: Math.ceil(spotlightStory.durationSeconds / 60) })}</DurationText>
           )}
         </TopRow>
+        {showOriginalAudioTitle && (
+          <OriginalTitleDetails>
+            <summary>{tDetail('originalKorean')}</summary>
+            <p lang="ko">{spotlightStory.audioTitle}</p>
+          </OriginalTitleDetails>
+        )}
         <StoryExcerpt>{spotlightStory.region.name}</StoryExcerpt>
         <ActionRow>
           <DocentTag><span>{t('audioGuideLabel')}</span></DocentTag>
