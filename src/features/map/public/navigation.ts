@@ -1,2 +1,2 @@
 export { HanokIcon } from '../components/HanokIcon';
-export { RAIL_INSET, RAIL_WIDTH } from '../components/MapNavRail';
+export { default as MapNavRail, RAIL_INSET, RAIL_WIDTH } from '../components/MapNavRail';
