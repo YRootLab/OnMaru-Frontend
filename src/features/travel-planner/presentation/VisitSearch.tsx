@@ -16,6 +16,7 @@ import s from './Visits.module.css';
 import { codes, provider, Search, Rows, Read, Pages, ExpandedCategory } from './VisitSearchResults';
 import { labels, useVisitSearch, type SearchState } from './useVisitSearch';
 import { useRecentPlaceSearches } from './useRecentPlaceSearches';
+import { SavedPlaces } from './SavedPlaces';
 import { RecentPlaceSearches, ShowRecentSearches } from './RecentPlaceSearches';
 
 type Props = {
@@ -78,6 +79,7 @@ function renderHome(
           </button>
         ))}
       </div>
+      <SavedPlaces choose={(p) => choose(fromLocal(p))} />
       {current && validPosition(current) && (
         <>
           <h3>{current.name} 주변 한옥</h3>
