@@ -567,7 +567,7 @@
     "kakaoMap": {
       "locationPermission": "ブラウザのアドレスバーから位置情報を許可してください。",
       "locationUnsupported": "この環境では位置情報に対応していません。",
-      "locationFailed": "現在地を取得できません。デフォルトの位置を表示します。",
+      "locationFailed": "現在地が見つかりませんでした。端末の位置情報サービスとWi-Fiがオンになっているか確認してください。",
       "mapAriaLabel": "韓屋ロケーションマップ",
       "loadErrorTitle": "マップを読み込めません",
       "retryMapLoad": "マップを再読み込み",
