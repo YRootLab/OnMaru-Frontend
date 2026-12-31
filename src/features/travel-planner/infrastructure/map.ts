@@ -33,12 +33,8 @@ export function initialize(container: HTMLElement, ready: (map: KakaoMap) => voi
         center: new maps.LatLng(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng),
         level: 12,
       });
-      // The floating panel covers the bottom left, where the Kakao logo sits by default.
       const left = coveredLeft(container);
-      if (left) {
-        map.setCopyrightPosition(maps.CopyrightPosition.BOTTOMRIGHT, true);
-        map.panBy(-left / 2, 0);
-      }
+      if (left) map.panBy(-left / 2, 0);
       ready(map);
     } catch {
       failed();
@@ -174,6 +170,8 @@ export function drawRoute(
     const fit = () => {
       map.relayout();
       const left = coveredLeft(element);
+      // The floating panel covers the bottom left, where the Kakao logo sits by default.
+      map.setCopyrightPosition(maps.CopyrightPosition[left ? 'BOTTOMRIGHT' : 'BOTTOMLEFT'], !!left);
       if (unique.size > 1) {
         const pad = Math.min(80, element.clientHeight / 4);
         map.setBounds(bounds, pad, 64, pad, 64 + left);

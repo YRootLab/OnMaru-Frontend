@@ -189,6 +189,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
             <section className={s.map} aria-label="여행 경로 지도">
               <PlannerMap
                 cursors={api.cursors?.(trip)}
+                collapsed={collapsed}
                 plan={plan}
                 day={day}
                 onSelect={(v) => pick(v.id)}

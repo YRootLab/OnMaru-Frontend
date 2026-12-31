@@ -82,6 +82,7 @@ it('matches the exact name and does not draw a route through an unknown location
           }
         },
       },
+      CopyrightPosition: {},
       LatLng: class {},
       LatLngBounds: class {
         extend() {}
@@ -100,7 +101,7 @@ it('matches the exact name and does not draw a route through an unknown location
   const element = document.createElement('div');
   document.body.append(element);
   const map = {
-    relayout: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panTo: vi.fn(), panBy: vi.fn(),
+    relayout: vi.fn(), setCopyrightPosition: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panTo: vi.fn(), panBy: vi.fn(),
     getProjection: () => ({ containerPointFromCoords: () => ({ x: 200, y: 0 }) }),
   };
   const clear = drawRoute(
