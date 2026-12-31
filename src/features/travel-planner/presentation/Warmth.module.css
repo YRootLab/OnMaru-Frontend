@@ -37,8 +37,12 @@
   box-shadow: var(--card);
   font-size: var(--type-caption);
 }
-.note button {
-  margin-left: 8px;
+/* Inline padding widens the touch area without making the note taller. */
+.note :is(a, button) {
+  display: inline;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   color: var(--accent);
   font-weight: 600;
 }
