@@ -37,6 +37,10 @@ export interface Item {
 
   dist: number | null;
 
+  /** 축제 기간 (YYYYMMDD) */
+  eventStart?: string;
+  eventEnd?: string;
+
   cuisineLabel?: '찻집' | '한식';
   isTraditional?: boolean;
 

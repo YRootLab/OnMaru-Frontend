@@ -126,14 +126,42 @@ describe('PlaceService.getNearbyPlaces backend-first (FE #90)', () => {
     expect(tourApiGetMock).not.toHaveBeenCalled();
   });
 
-  it('rejects when every festival query fails, without caching the failure', async () => {
+  it('rejects when the festival query fails, without caching the failure', async () => {
     const { PlaceService } = await import('./place.service');
     const query = { lat: 36.5, lng: 127.5, radius: 300_000, category: 'festival' as const };
     await expect(PlaceService.getNearbyPlaces(query)).rejects.toThrow();
 
-    const item = { contentid: '1', title: '전주 야행', mapx: '127.1', mapy: '35.8' };
+    const item = { contentid: '1', title: '전주 야행', mapx: '127.1', mapy: '35.8', eventstartdate: '20200101', eventenddate: '20991231' };
     tourApiGetMock.mockResolvedValueOnce({ response: { body: { items: { item } } } });
     await expect(PlaceService.getNearbyPlaces(query)).resolves.toMatchObject([{ id: '1', category: 'festival' }]);
+  });
+
+  it('requests festivals from today, drops ended or undated ones, and puts the soonest change first', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-31T03:00:00Z'), toFake: ['Date'] });
+    try {
+      const row = (contentid: string, eventstartdate?: string, eventenddate?: string) => (
+        { contentid, title: contentid, mapx: '127.1', mapy: '35.8', eventstartdate, eventenddate }
+      );
+      tourApiGetMock.mockResolvedValueOnce({ response: { body: { items: { item: [
+        row('long', '20221101', '20281231'),
+        row('ended', '20261201', '20261230'),
+        row('undated'),
+        row('soon', '20270105', '20270112'),
+        row('ending', '20261201', '20270101'),
+      ] } } } });
+
+      const { PlaceService } = await import('./place.service');
+      const items = await PlaceService.getNearbyPlaces({ lat: 36.5, lng: 127.5, radius: 300_000, category: 'festival' });
+
+      expect(tourApiGetMock).toHaveBeenCalledTimes(1);
+      expect(tourApiGetMock).toHaveBeenCalledWith(
+        'searchFestival2', expect.objectContaining({ eventStartDate: '20261231' }), expect.anything(),
+      );
+      expect(items.map((item) => item.id)).toEqual(['ending', 'soon', 'long']);
+      expect(items[0]).toMatchObject({ eventStart: '20261201', eventEnd: '20270101' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('maps festival, culture, experience, food, and market backend categories accurately', async () => {
