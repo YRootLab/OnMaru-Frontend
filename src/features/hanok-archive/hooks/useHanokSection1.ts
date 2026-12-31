@@ -5,6 +5,7 @@ import { defaultHanokRepository } from '@/features/hanok-archive/api/hanokApi';
 import type { BackendHanokListItem } from '@/features/hanok-archive/api/hanokApi';
 import { swrFetch } from '@/lib/cache/tabMemoryCache';
 import { TTL_MS } from '@/lib/cache/cacheKeys';
+import { resolveRegion } from '@/features/hanok-archive/domain/region';
 
 const SECTION1_CACHE_KEY = 'hanok:section1';
 const SECTION1_LIMIT = 13;
@@ -14,7 +15,7 @@ function mapToVillage(item: BackendHanokListItem): Village {
     id: item.placeId,
     name: item.name,
     rawTitle: item.name,
-    region: item.regionName,
+    region: resolveRegion(item.regionName),
     addr: '',
     lat: null,
     lng: null,

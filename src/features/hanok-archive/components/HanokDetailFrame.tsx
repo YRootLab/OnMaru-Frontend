@@ -10,6 +10,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { modalCardMotion, overlayMotion } from '@/shared/components/modalMotionProps';
 import { galleryImages } from '../services/hanokDetailContent';
+import { useRegionName } from '@/features/hanok-archive/hooks/useRegionName';
 import type { Village } from '../types';
 import {
   Overlay, ModalCard, ModalScrollContent, CloseBtn, ImageHero, HeroContent, HeroRegion,
@@ -45,6 +46,7 @@ export default function HanokDetailFrame({
   kind, place, photos, children, actions, bookmarked, onBookmark, onClose,
 }: HanokDetailFrameProps) {
   const tCommon = useTranslations('hanok.common');
+  const regionLabel = useRegionName();
   const t = useTranslations(kind === 'stay' ? 'hanok.stay' : 'hanok.dogam');
   const [isMobile, setIsMobile] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState<number | null>(null);
@@ -73,7 +75,7 @@ export default function HanokDetailFrame({
           <ModalScrollContent>
             <ImageHero $bg={currentHeroImage}>
               <HeroContent>
-                <HeroRegion>{place.region} · {t(kind === 'stay' ? 'heroSubtitle' : 'heroRegionSuffix')}</HeroRegion>
+                <HeroRegion>{regionLabel(place.region)} · {t(kind === 'stay' ? 'heroSubtitle' : 'heroRegionSuffix')}</HeroRegion>
                 <HeroTitle>{place.name}</HeroTitle>
               </HeroContent>
               {currentHeroImage && (
