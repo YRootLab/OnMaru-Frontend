@@ -1,3 +1,4 @@
+import { useTranslations as usePageText } from 'next-intl';
 import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React from 'react';
 import Image from 'next/image';
@@ -136,6 +137,7 @@ interface CollectionProps {
 
 export function StampBookCollection({ model, loading, personalStateLocked, onOpenStamp, openNightConditions }: CollectionProps) {
   const copy = useExploreCopy();
+  const txt = usePageText('visit');
   const { stamps, nightStamp, cover, summary: { collectedCount: unlockedCount } } = model;
   return (
     <MainContent data-stamp-main>
@@ -159,7 +161,7 @@ export function StampBookCollection({ model, loading, personalStateLocked, onOpe
         <HeroCopy data-stamp-hero-copy>
           <HeroTitle>{nightStamp?.collected ? (copy('JeonjuByNight')) : (copy('MoonriseInJeonju'))}</HeroTitle>
           <HeroDescription>
-            <span data-stamp-hero-desktop>{nightStamp?.collected ? `청사초롱온이와 함께 찍은 ${unlockedCount}번째 인장` : (copy('CollectLanternOniAndTheMoonlightWalkerStamp'))}</span>
+            <span data-stamp-hero-desktop>{nightStamp?.collected ? txt('lantern',{n:unlockedCount}) : (copy('CollectLanternOniAndTheMoonlightWalkerStamp'))}</span>
             <span data-stamp-hero-mobile>{nightStamp?.collected ? (copy('MoonlightWalkerCollected')) : (copy('ANightWalkWithOni'))}</span>
           </HeroDescription>
           <HeroButton type="button" onClick={openNightConditions} disabled={!nightStamp}>

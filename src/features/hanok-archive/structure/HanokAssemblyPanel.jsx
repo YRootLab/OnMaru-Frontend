@@ -2,6 +2,7 @@
 
  
 
+import { useTranslations as usePageText } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -338,6 +339,7 @@ const Result = styled(motion.p)`
 
 
 export default function HanokAssemblyPanel({ local }) {
+  const txt = usePageText('visit');
   const setAssembling = useSceneStore((s) => s.setAssembling);
 
 
@@ -355,7 +357,7 @@ export default function HanokAssemblyPanel({ local }) {
   const showResult = local >= RESULT_AT;
 
   return (
-    <Stage aria-label="한옥 7단계 조립 과정">
+    <Stage aria-label={txt('structure')}>
       <Left>
         <TextStack>
           <AnimatePresence initial={false} mode="popLayout">
@@ -370,7 +372,7 @@ export default function HanokAssemblyPanel({ local }) {
                 transition={{ duration: 0.4, ease: EASE }}
               >
                 <Result>
-                하나의 쇠못 없이 맞물려,<br /> 천 년을 지탱하는 <br />견고한 뼈대입니다.
+                {txt('joinery')}
                 </Result>
               </ResultWrapper>
             ) : (
@@ -383,7 +385,7 @@ export default function HanokAssemblyPanel({ local }) {
               >
                 <TitleLine>
                   <StepNumber>{String(stage.step).padStart(2, '0')}</StepNumber>
-                  {stage.nameKo}
+                  {txt('parts').split('~')[stage.step-1]}
                 </TitleLine>
               </Layer>
             )}
