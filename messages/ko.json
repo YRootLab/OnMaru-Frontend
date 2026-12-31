@@ -1399,7 +1399,7 @@
     }
   },
   "routeLoading": {
-    "page": "페이지 로딩 중",
+    "page": "화면 불러오는 중",
     "discover": "K-마루",
     "sorimaru": "소리마루",
     "stamps": "나의 수결첩",

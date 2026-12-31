@@ -6,7 +6,7 @@ export function RouteSkeleton({ route, layout = 'gallery' }: Props) {
   const t = useTranslations('routeLoading');
   const title = route ? t(route) : null;
   return (
-    <div className={`${s.root} ${s[layout]}`} role="status" aria-label={t('page')} style={{width:'100%',minHeight:'100dvh'}} aria-busy="true">
+    <div className={`${s.root} ${s[layout]}`} role="status" aria-label={t('page')} aria-busy="true">
       {layout === 'map' ? <><div className={s.mapSide}><i /><i /><i /><i /></div><div className={s.mapCanvas} /></> : <>
         <header>{title ? <h1>{title}</h1> : <i className={s.title} />}<i className={s.description} /></header>
         {layout === 'chat' ? <div className={s.chatFrame}><i /><i /><div /></div> : <>
