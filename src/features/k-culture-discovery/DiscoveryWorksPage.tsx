@@ -105,7 +105,7 @@ const Chip = styled.button<{ $active: boolean }>`
   padding: 6px 14px;
   border-radius: 9999px;
   border: none;
-  background: ${({ $active }) => ($active ? lightPalette.juhong[500] : '#f5f5f4')};
+  background: ${({ $active }) => ($active ? lightPalette.juhong[700] : '#f5f5f4')};
   color: ${({ $active }) => ($active ? '#ffffff' : meok[600])};
   font-size: ${fontSize.xs};
   font-weight: ${({ $active }) => ($active ? 700 : 500)};

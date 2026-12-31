@@ -37,7 +37,7 @@ const FilterChip = styled.button<{ $active: boolean }>`
   padding: 8px 16px;
   border-radius: 9999px;
   border: 1px solid ${({ $active }) => ($active ? lightPalette.juhong[500] : 'rgba(78,89,104,0.16)')};
-  background: ${({ $active }) => ($active ? lightPalette.juhong[500] : 'transparent')};
+  background: ${({ $active }) => ($active ? lightPalette.juhong[700] : 'transparent')};
   color: ${({ $active }) => ($active ? '#ffffff' : meok[700])};
   font-size: ${typographyRole.bodySm.fontSize};
   font-weight: 600;

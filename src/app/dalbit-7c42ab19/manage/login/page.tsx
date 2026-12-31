@@ -175,7 +175,7 @@ export default function AdminLoginPage() {
               width: '100%',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: palette.juhong[500],
+              backgroundColor: palette.juhong[700],
               color: '#FFFFFF',
               fontSize: '14px',
               fontWeight: 700,

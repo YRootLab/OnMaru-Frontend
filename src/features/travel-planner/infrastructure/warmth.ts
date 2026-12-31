@@ -41,12 +41,22 @@ const WIDE_LEVEL = 9;
 export function warmthView(map: KakaoMap): WarmthView & { wide: boolean } {
   const bounds = map.getBounds();
   const [a, b] = [bounds.getSouthWest(), bounds.getNorthEast()];
-  const { clientWidth, clientHeight } = map.getNode();
+  const node = map.getNode();
+  const { clientWidth, clientHeight } = node;
+  const origin = node.getBoundingClientRect();
   const sw = { lat: a.getLat(), lng: a.getLng() };
   const ne = { lat: b.getLat(), lng: b.getLng() };
+  const position = (x: number, y: number) => ({
+    lat: ne.lat - ((ne.lat - sw.lat) * (y - origin.top)) / clientHeight,
+    lng: sw.lng + ((ne.lng - sw.lng) * (x - origin.left)) / clientWidth,
+  });
   return {
     sw,
     ne,
+    controls: [...document.querySelectorAll('[data-over-map]')].map((element) => {
+      const box = element.getBoundingClientRect();
+      return { sw: position(box.left, box.bottom), ne: position(box.right, box.top) };
+    }),
     gap: {
       lat: ((ne.lat - sw.lat) * BUBBLE.height) / clientHeight,
       lng: ((ne.lng - sw.lng) * BUBBLE.width) / clientWidth,

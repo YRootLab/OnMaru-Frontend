@@ -245,7 +245,7 @@ const Segment = styled.button<{ $active: boolean }>`
 const SegmentPill = styled(motion.div)`
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, ${palette.juhong[500]} 0%, ${palette.juhong[700]} 100%);
+  background: linear-gradient(135deg, ${palette.juhong[700]} 0%, ${palette.juhong[800]} 100%);
   border-radius: 9999px;
   z-index: 0;
 `;

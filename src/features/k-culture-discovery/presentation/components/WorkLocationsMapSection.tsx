@@ -218,7 +218,7 @@ const StopNumber = styled.span<{ $focused: boolean }>`
   justify-content: center;
   font-size: 11px;
   font-weight: 800;
-  background: ${({ $focused }) => ($focused ? lightPalette.juhong[500] : meok[900])};
+  background: ${({ $focused }) => ($focused ? lightPalette.juhong[700] : meok[900])};
   color: #ffffff;
   transition: background 0.16s ease, transform 0.16s ease;
   transform: ${({ $focused }) => ($focused ? 'scale(1.08)' : 'scale(1)')};
@@ -459,7 +459,7 @@ function WorkLocationsKakaoMap({
           el.setAttribute('aria-label', `${order}. ${loc.name}`);
           el.style.cssText =
             'display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;' +
-            `background:${lightPalette.juhong[500]};color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;` +
+            `background:${lightPalette.juhong[700]};color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;` +
             'box-shadow:0 2px 6px rgba(0,0,0,0.28);cursor:pointer;transition:transform 0.16s ease;';
           el.textContent = String(order);
           el.addEventListener('click', () => onFocusRef.current(loc.placeId));

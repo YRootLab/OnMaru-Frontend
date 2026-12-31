@@ -131,11 +131,11 @@ const ChipButton = styled.button<{ isSelected: boolean }>`
   border: 1px solid ${(props) => (props.isSelected ? palette.juhong[500] : 'rgba(255, 255, 255, 0.1)')};
   cursor: pointer;
   transition: all 0.2s ease;
-  background-color: ${(props) => (props.isSelected ? palette.juhong[500] : 'rgba(255, 255, 255, 0.05)')};
+  background-color: ${(props) => (props.isSelected ? palette.juhong[700] : 'rgba(255, 255, 255, 0.05)')};
   color: ${(props) => (props.isSelected ? '#ffffff' : meok[500])};
 
   &:hover {
-    background-color: ${(props) => (props.isSelected ? palette.juhong[600] : 'rgba(255, 255, 255, 0.1)')};
+    background-color: ${(props) => (props.isSelected ? palette.juhong[800] : 'rgba(255, 255, 255, 0.1)')};
     color: #ffffff;
   }
 `;
@@ -229,7 +229,7 @@ const CategoryTag = styled.span`
   padding: 0.125rem 0.5rem;
   font-size: ${typographyRole.caption.fontSize};
   font-weight: 700;
-  background-color: ${palette.juhong[500]};
+  background-color: ${palette.juhong[700]};
   color: #ffffff;
   border-radius: 0.25rem;
 `;
@@ -291,12 +291,12 @@ const PlayActionBtn = styled.button<{ isPlaying: boolean }>`
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
-  background-color: ${(props) => (props.isPlaying ? palette.juhong[500] : 'rgba(255, 255, 255, 0.1)')};
+  background-color: ${(props) => (props.isPlaying ? palette.juhong[700] : 'rgba(255, 255, 255, 0.1)')};
   color: #ffffff;
   animation: ${(props) => (props.isPlaying ? `${pulseAnim} 2s infinite` : 'none')};
 
   &:hover {
-    background-color: ${palette.juhong[600]};
+    background-color: ${palette.juhong[800]};
   }
 `;
 

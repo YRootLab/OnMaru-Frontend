@@ -126,6 +126,9 @@ const createGlobalStyles = (theme: OnmaruTheme, mode: ColorMode) => css`
     --color-action-primary:         ${theme.colors.action.primary};
     --color-action-primary-hover:   ${theme.colors.action.primaryHover};
     --color-action-primary-pressed: ${theme.colors.action.primaryPressed};
+    /* Orange that keeps white text readable on top of it. */
+    --color-action-primary-fill:       ${theme.colors.action.primaryFill};
+    --color-action-primary-fill-hover: ${theme.colors.action.primaryFillHover};
     /* Orange that stays readable as small text on cards and tints. */
     --color-action-primary-text:    ${mode === 'dark' ? theme.colors.action.primaryHover : theme.colors.action.primaryPressed};
     --color-action-primary-bg:      ${theme.colors.action.primaryBg};

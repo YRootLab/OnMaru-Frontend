@@ -181,7 +181,7 @@ const PrimaryCtaLink = styled(Link)`
   gap: 0.5rem;
   overflow: hidden;
   border-radius: 9999px;
-  background: linear-gradient(to right, ${palette.juhong[500]}, ${palette.juhong[700]});
+  background: linear-gradient(to right, ${palette.juhong[700]}, ${palette.juhong[800]});
   padding: 0.875rem 1.75rem;
   font-size: ${typographyRole.label.fontSize};
   font-weight: 700;
@@ -191,7 +191,7 @@ const PrimaryCtaLink = styled(Link)`
 
   &:hover {
     transform: translateY(-2px);
-    background: linear-gradient(to right, ${palette.juhong[600]}, ${palette.juhong[800]});
+    background: linear-gradient(to right, ${palette.juhong[800]}, ${palette.juhong[800]});
   }
 
   @media (min-width: 640px) {

@@ -8,8 +8,9 @@ export type WarmthSpot = Position & {
   reviews: VisitReview[];
 };
 
-/** The visible map. `gap` is the size of one speech bubble in degrees. */
-export type WarmthView = { sw: Position; ne: Position; gap: Position };
+type Area = { sw: Position; ne: Position };
+/** The visible map. `gap` is the size of one speech bubble in degrees, `controls` the buttons that lie over the map. */
+export type WarmthView = Area & { gap: Position; controls: Area[] };
 
 /** The review API names a city by its legal district code, except Jongno. */
 export function reviewRegion(districtCode: string) {
@@ -24,12 +25,16 @@ function majority(rated: VisitReview[]) {
   return busy ? (busy > 0 ? '북적' : '한적') : rated[0].mood!;
 }
 
-/** One spot per place in view, newest first. A spot whose bubble would cover an earlier one waits for a closer zoom. */
-export function warmthSpots(reviews: VisitReview[], { sw, ne, gap }: WarmthView): WarmthSpot[] {
+/**
+ * One spot per place in view, newest first. A spot whose bubble would cover an earlier one, lie under a button
+ * or be cut off at the top waits until the map moves.
+ */
+export function warmthSpots(reviews: VisitReview[], { sw, ne, gap, controls }: WarmthView): WarmthSpot[] {
   const places = new Map<string, VisitReview[]>();
   for (const review of [...reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
     const { lat, lng, mood, placeId } = review;
-    if (!mood || lat < sw.lat || lat > ne.lat || lng < sw.lng || lng > ne.lng) continue;
+    // A bubble stands on its place.
+    if (!mood || lat < sw.lat || lat + gap.lat > ne.lat || lng < sw.lng || lng > ne.lng) continue;
     const group = places.get(placeId);
     if (group) group.push(review);
     else places.set(placeId, [review]);
@@ -37,9 +42,13 @@ export function warmthSpots(reviews: VisitReview[], { sw, ne, gap }: WarmthView)
   const spots: WarmthSpot[] = [];
   for (const group of places.values()) {
     const [{ placeId, placeName, lat, lng }] = group;
-    const covered = spots.some(
-      (spot) => Math.abs(spot.lat - lat) < gap.lat && Math.abs(spot.lng - lng) < gap.lng,
-    );
+    const covered =
+      spots.some((spot) => Math.abs(spot.lat - lat) < gap.lat && Math.abs(spot.lng - lng) < gap.lng) ||
+      controls.some(
+        (area) =>
+          lat < area.ne.lat && lat + gap.lat > area.sw.lat &&
+          lng - gap.lng / 2 < area.ne.lng && lng + gap.lng / 2 > area.sw.lng,
+      );
     if (!covered) spots.push({ placeId, name: placeName, lat, lng, mood: majority(group), reviews: group });
   }
   return spots;

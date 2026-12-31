@@ -207,10 +207,10 @@ export default function Planner({
           <header className={s.header} data-collapsed={collapsed}>
             <button onClick={() => show('menu')}>플래너 메뉴</button>
             <button onClick={library}>내 플랜</button>
-            <button className={s.people} aria-label="함께 여행하는 사람" onClick={() => show('team')}>
+            <button className={s.people} data-over-map aria-label="함께 여행하는 사람" onClick={() => show('team')}>
               함께 편집
             </button>
-            <button className={s.primary} onClick={() => show('review')}>
+            <button className={s.primary} data-over-map onClick={() => show('review')}>
               <span>일정 </span>저장
             </button>
           </header>
@@ -476,6 +476,7 @@ export default function Planner({
               <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
               <button
                 className={s.tools}
+                data-over-map
                 aria-expanded={screen === 'tools'}
                 aria-label="지도 도구"
                 onClick={() => (screen === 'tools' ? close() : show('tools'))}

@@ -170,7 +170,7 @@
 }
 .join .primary {
   color: #ffffff;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
 }
 .join .kakao {
   color: #231b13;
