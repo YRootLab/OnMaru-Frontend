@@ -1,6 +1,7 @@
 import { apiGet } from '@/shared/api';
 import type { Village, VillageMeta } from '@/features/hanok-archive/types';
 import { STAY_TYPE } from '@/features/hanok-archive/domain/village';
+import { resolveRegion } from '@/features/hanok-archive/domain/region';
 
 export interface BackendHanokItem {
   placeId: string;
@@ -44,10 +45,12 @@ export async function fetchBackendHanokPage(options: { cursor?: string; limit?: 
 }
 
 export async function fetchBackendHanoks(locale?: string): Promise<BackendHanokItem[]> {
+  // Korean needs no translation, so large pages are fast; translated pages get slower with size.
+  const limit = !locale || locale === 'ko' ? 500 : 50;
   const all: BackendHanokItem[] = [];
   let cursor: string | undefined;
   do {
-    const res = await fetchBackendHanokPage({ locale, limit: 50, ...(cursor ? { cursor } : {}) });
+    const res = await fetchBackendHanokPage({ locale, limit, ...(cursor ? { cursor } : {}) });
     all.push(...res.items);
     if (!res.hasMore || !res.nextCursor) break;
     cursor = res.nextCursor;
@@ -60,7 +63,7 @@ export function toVillage(item: BackendHanokItem): Village {
     id: item.placeId,
     name: item.name,
     rawTitle: item.name,
-    region: item.regionName,
+    region: resolveRegion(item.regionName),
     addr: item.address ?? item.addr ?? '',
     lat: item.lat ?? null,
     lng: item.lng ?? null,

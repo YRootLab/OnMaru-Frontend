@@ -2,6 +2,9 @@ import type { Village, VillageMeta } from '@/features/hanok-archive/types';
 
 export type HanokArchiveCollection = { villages: Village[]; meta: VillageMeta };
 
+/** The bundled snapshot stores the raw TourAPI id; the backend prefixes the same id. */
+const placeKey = (id: string) => id.replace(/^p-tourapi-/, '');
+
 function countByType(villages: Village[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const village of villages) {
@@ -47,9 +50,9 @@ export function reconcileArchiveCollection(
   if (incompleteTypes.size === 0) return incoming;
 
   const villages = [...incoming.villages];
-  const incomingIds = new Set(villages.map((village) => village.id));
+  const incomingIds = new Set(villages.map((village) => placeKey(village.id)));
   for (const village of current.villages) {
-    if (incompleteTypes.has(village.type) && !incomingIds.has(village.id)) {
+    if (incompleteTypes.has(village.type) && !incomingIds.has(placeKey(village.id))) {
       villages.push(village);
     }
   }
