@@ -447,6 +447,47 @@
 .workspace[data-collapsed='true'] .handle {
   right: -44px;
 }
+/* Beside the left rail the map fills the page and the panel floats on it, like the map page. */
+@media screen and (min-width: 1024px) {
+  .root:has(> .workspace) {
+    position: relative;
+    padding-left: 0;
+  }
+  .root > :is(.header, .accountHeader) {
+    padding-left: 116px;
+  }
+  .header > button,
+  .accountHeader > button,
+  .accountHeader .live {
+    margin-top: 22px;
+  }
+  .workspace .panel {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 96px;
+    border-radius: 24px;
+    box-shadow: var(--panel);
+  }
+  .workspace .panel .handle,
+  .workspace[data-collapsed='true'] .panel .handle {
+    top: calc(50% - 24px);
+    right: -24px;
+    width: 24px;
+    height: 48px;
+    box-shadow: 6px 0 10px -4px rgb(0 0 0 / 18%);
+  }
+  .workspace .handle::after {
+    height: 20px;
+  }
+  /* The part of the map under the rail and panel. Map controls and route fitting read it. */
+  .workspace .map {
+    --map-left: 496px;
+  }
+  .workspace[data-collapsed='true'] .map {
+    --map-left: 96px;
+  }
+}
 .title {
   display: flex;
   align-items: center;

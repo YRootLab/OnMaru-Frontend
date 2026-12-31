@@ -7,9 +7,9 @@
 }
 .frame .status {
   position: absolute;
-  left: 14px;
+  left: calc(14px + var(--map-left, 0px));
   bottom: 28px;
-  max-width: calc(100% - 104px);
+  max-width: calc(100% - 104px - var(--map-left, 0px));
   max-height: 65%;
   overflow: auto;
   background: var(--color-bg-card);

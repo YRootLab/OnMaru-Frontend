@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useState, useRef, type CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
-import { lightTheme } from '@/design-system/tokens';
+import { lightTheme, ringShadow } from '@/design-system/tokens';
 import {
   blank,
   conflicts,
@@ -193,7 +193,7 @@ export default function Planner({
     <main
       className={s.root}
       style={
-        { '--lift': lightTheme.shadow.lg, '--card': lightTheme.shadow.ring.cardElevated } as CSSProperties
+        { '--lift': lightTheme.shadow.lg, '--card': lightTheme.shadow.ring.cardElevated, '--panel': ringShadow.light.mapPanel } as CSSProperties
       }
     >
       {account ? (

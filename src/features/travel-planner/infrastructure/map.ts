@@ -29,17 +29,26 @@ export function initialize(container: HTMLElement, ready: (map: KakaoMap) => voi
   maps.load(() => {
     if (!container.isConnected) return;
     try {
-      ready(
-        new maps.Map(container, {
-          center: new maps.LatLng(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng),
-          level: 12,
-        }),
-      );
+      const map = new maps.Map(container, {
+        center: new maps.LatLng(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng),
+        level: 12,
+      });
+      // The floating panel covers the bottom left, where the Kakao logo sits by default.
+      const left = coveredLeft(container);
+      if (left) {
+        map.setCopyrightPosition(maps.CopyrightPosition.BOTTOMRIGHT, true);
+        map.panBy(-left / 2, 0);
+      }
+      ready(map);
     } catch {
       failed();
     }
   });
 }
+
+/** Width of the map hidden under the floating panel, set by the planner layout. */
+const coveredLeft = (element: HTMLElement) =>
+  parseFloat(getComputedStyle(element).getPropertyValue('--map-left')) || 0;
 
 export function drawRoute(
   map: KakaoMap,
@@ -143,7 +152,11 @@ export function drawRoute(
       label.textContent = stop.name;
       pin.append(label);
       pin.onclick = () => {
-        map.panTo(here);
+        const left = coveredLeft(element);
+        if (left) {
+          const at = map.getProjection().containerPointFromCoords(here);
+          map.panBy(at.x - (element.clientWidth + left) / 2, at.y - element.clientHeight / 2);
+        } else map.panTo(here);
         select(stop);
       };
       pin.onmouseenter = () => hover?.(stop.id);
@@ -160,12 +173,14 @@ export function drawRoute(
     }
     const fit = () => {
       map.relayout();
+      const left = coveredLeft(element);
       if (unique.size > 1) {
         const pad = Math.min(80, element.clientHeight / 4);
-        map.setBounds(bounds, pad, 64, pad, 64);
+        map.setBounds(bounds, pad, 64, pad, 64 + left);
       } else if (first) {
         map.setLevel(4);
         map.setCenter(first);
+        if (left) map.panBy(-left / 2, 0);
       }
     };
     fit();
