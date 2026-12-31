@@ -16,10 +16,10 @@ const SkeletonCuratedCard = styled.div`
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: #ffffff;
   border: 1px solid rgba(25, 31, 40, 0.07);
-  box-shadow: 0 1px 3px rgba(25, 31, 40, 0.02);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 
   [data-theme='dark'] & {
@@ -138,7 +138,7 @@ const FloatingNavBtn = styled.button<{ $direction: 'left' | 'right' }>`
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(25, 31, 40, 0.08);
-  box-shadow: 0 4px 14px rgba(25, 31, 40, 0.16);
+  box-shadow: var(--shadow-md);
   color: ${meok[700]};
   cursor: pointer;
 
@@ -150,7 +150,7 @@ const FloatingNavBtn = styled.button<{ $direction: 'left' | 'right' }>`
     background: #ffffff;
     color: ${meok[900]};
     transform: translateY(-50%) scale(1.1);
-    box-shadow: 0 6px 18px rgba(25, 31, 40, 0.22);
+    box-shadow: var(--shadow-lg);
   }
 
   [data-theme='dark'] & {
@@ -194,10 +194,10 @@ const CuratedCard = styled.button`
   display: flex;
   flex-direction: column;
 
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: #ffffff;
   border: 1px solid rgba(25, 31, 40, 0.07);
-  box-shadow: 0 1px 3px rgba(25, 31, 40, 0.02);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   text-align: left;
   cursor: pointer;
@@ -207,7 +207,7 @@ const CuratedCard = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(25, 31, 40, 0.04);
+    box-shadow: var(--shadow-md);
     border-color: rgba(25, 31, 40, 0.12);
 
     img {

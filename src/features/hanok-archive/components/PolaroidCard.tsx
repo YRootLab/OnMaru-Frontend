@@ -31,7 +31,7 @@ const Frame = styled.div`
   background: #ffffff;
   padding: 12px 12px 60px;
   box-shadow: ${ringShadow.light.card};
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   position: relative;
   overflow: visible;
 
@@ -103,7 +103,7 @@ const HandWritingCaption = styled.div`
 `;
 
 const HandWritingText = styled.p`
-  font-family: 'GeuriunXGukhanbakSingoyangI', var(--font-hanok);
+  font-family: var(--font-sans);
   /* ponytail: 예외 — 폴라로이드 손글씨 캡션, 수기 폰트 감성 크기 */
   font-size: ${fontSize.xl};
   font-weight: 400;
@@ -127,7 +127,7 @@ const TapeStrip = styled.div<{ $left?: boolean }>`
   width: 44px;
   height: 22px;
   background: ${lightPalette.juhong[300]}47;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   transform: rotate(${({ $left }) => ($left ? '-5deg' : '4deg')});
   z-index: 10;
 

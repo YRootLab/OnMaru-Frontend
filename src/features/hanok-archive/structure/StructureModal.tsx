@@ -36,9 +36,9 @@ const Shell = styled.div`
   width: min(1180px, calc(100vw - 24px));
   height: min(760px, calc(100dvh - 24px));
   overflow: hidden;
-  border-radius: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--radius-2xl);
   background: ${surface.light.base};
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
   animation: ${livelyModalEnter} 0.4s cubic-bezier(0.19, 1.15, 0.22, 1) both;
 
   [data-theme='dark'] & {

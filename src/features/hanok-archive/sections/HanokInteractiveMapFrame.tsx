@@ -43,7 +43,7 @@ const Frame = styled.div`
   width: 100%;
   height: clamp(360px, 60vh, 580px);
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   background: #ffffff;
   border: 1px solid rgba(255, 85, 0, 0.12);
   box-shadow: none;
@@ -343,7 +343,7 @@ const MiniCard = styled(motion.div)`
   gap: 10px;
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 85, 0, 0.1);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 7px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -382,7 +382,7 @@ const MiniThumb = styled.div<{ $bg: string | null }>`
   @media (max-width: 900px) {
     width: 34px;
     height: 34px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
 `;
 

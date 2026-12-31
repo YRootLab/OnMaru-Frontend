@@ -142,7 +142,7 @@ const Chip = styled.button<{
     font-weight 0.18s ease;
 
   /* 폰트: 전체 카테고리 칩 통일 */
-  font-family: 'Spoqa Han Sans Neo', sans-serif;
+  font-family: var(--font-sans);
   font-weight: ${({ $active }) => ($active ? 700 : 500)};
   font-size: ${typographyRole.label.fontSize};
   letter-spacing: -0.02em;

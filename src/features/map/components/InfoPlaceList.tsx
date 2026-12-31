@@ -139,12 +139,12 @@ const ExpandStay = styled.button`
   min-height: 46px;
   border: 0;
   border-radius: 10px;
-  background: #f6f4ef;
+  background: var(--color-bg-surface);
   color: #453d32;
   [data-theme='dark'] & { background:#ffffff0f; color:#eee7dc; }
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   &:hover, &:focus-visible { background: #8882; }
 `;
@@ -170,7 +170,7 @@ const RegionChip = styled.button`
   background: #ffffff;
   font: inherit;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[700]};
   cursor: pointer;
   transition: all 150ms ease;

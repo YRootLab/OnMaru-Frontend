@@ -24,7 +24,7 @@ const Section = styled.section``;
 const MapLoadingState = styled.div`
   min-height: clamp(360px, 60vh, 580px);
   background: #ffffff;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   display: grid;
   place-items: center;
   color: ${meok[500]};
@@ -43,7 +43,7 @@ const MapLoadingState = styled.div`
 const MapWrapper = styled.div`
   position: relative;
   height: clamp(360px, 60vh, 580px);
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   overflow: hidden;
 `;
 

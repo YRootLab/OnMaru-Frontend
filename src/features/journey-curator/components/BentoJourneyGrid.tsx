@@ -7,7 +7,7 @@ import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Compass01Icon, Clock01Icon, LandmarkIcon, HeadphonesIcon, PlayIcon, PauseIcon, FlameIcon, ArrowRight01Icon, SparklesIcon } from '@hugeicons/core-free-icons'
-import { lightPalette, surface, fontSize } from '@/design-system/tokens';
+import { lightPalette, palette, surface, fontSize } from '@/design-system/tokens';
 import { transientProps } from '@/design-system/styled';
 import { useJourneyStore } from '../store/useJourneyStore';
 
@@ -68,29 +68,29 @@ const DayTabBtn = styled.button<{ $active: boolean }>`
   font-size: ${fontSize.xs};
   font-weight: 500;
   cursor: pointer;
-  border: 1px solid ${({ $active }) => ($active ? '#3b82f6' : 'rgba(0, 0, 0, 0.08)')};
-  background: ${({ $active }) => ($active ? '#3b82f6' : 'transparent')};
-  color: ${({ $active }) => ($active ? '#ffffff' : '#6b7280')};
+  border: 1px solid ${({ $active }) => ($active ? palette.kobalt[500] : 'rgba(0, 0, 0, 0.08)')};
+  background: ${({ $active }) => ($active ? palette.kobalt[500] : 'transparent')};
+  color: ${({ $active }) => ($active ? '#ffffff' : 'var(--color-text-muted)')};
   transition: all 0.18s ease;
   white-space: nowrap;
 
   [data-theme='dark'] & {
-    border-color: ${({ $active }) => ($active ? '#3b82f6' : 'rgba(255, 255, 255, 0.1)')};
+    border-color: ${({ $active }) => ($active ? palette.kobalt[500] : 'rgba(255, 255, 255, 0.1)')};
     color: ${({ $active }) => ($active ? '#ffffff' : '#9ca3af')};
   }
 
   &:hover {
-    background: ${({ $active }) => ($active ? '#3b82f6' : 'rgba(0, 0, 0, 0.04)')};
+    background: ${({ $active }) => ($active ? palette.kobalt[500] : 'rgba(0, 0, 0, 0.04)')};
 
     [data-theme='dark'] & {
-      background: ${({ $active }) => ($active ? '#3b82f6' : 'rgba(255, 255, 255, 0.06)')};
+      background: ${({ $active }) => ($active ? palette.kobalt[500] : 'rgba(255, 255, 255, 0.06)')};
     }
   }
 `;
 
 const DayTitleBadge = styled.div`
   font-size: ${fontSize.xs};
-  color: #3b82f6;
+  color: ${palette.kobalt[500]};
   font-weight: 500;
   margin-bottom: 8px;
 `;
@@ -128,7 +128,7 @@ const SectionTitle = styled.h2`
 
 const SectionTagline = styled.p`
   font-size: ${fontSize.sm};
-  color: #6b7280;
+  color: var(--color-text-muted);
   margin: 0;
 
   [data-theme='dark'] & {
@@ -153,9 +153,9 @@ const BentoGrid = styled.div`
 
 const BaseCard = styled(motion.div)`
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   border: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-lg);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -166,11 +166,11 @@ const BaseCard = styled(motion.div)`
   [data-theme='dark'] & {
     background: ${surface.dark.app};
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
   }
 
   &:hover {
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-lg);
     border-color: rgba(0, 0, 0, 0.12);
 
     [data-theme='dark'] & {
@@ -180,7 +180,7 @@ const BaseCard = styled(motion.div)`
 
   @media (max-width: 640px) {
     padding: 16px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 `;
 
@@ -274,9 +274,9 @@ const TimelineStop = styled.div`
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #3b82f6;
+    background: ${palette.kobalt[500]};
     border: 2px solid #ffffff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
 
     [data-theme='dark'] & {
       border-color: ${surface.dark.app};
@@ -293,7 +293,7 @@ const StopHeader = styled.div`
 const StopTime = styled.span`
   font-size: ${fontSize.xs};
   font-weight: 500;
-  color: #3b82f6;
+  color: ${palette.kobalt[500]};
 `;
 
 const StopName = styled.span`
@@ -308,7 +308,7 @@ const StopName = styled.span`
 
 const StopDesc = styled.span`
   font-size: ${fontSize.xs};
-  color: #6b7280;
+  color: var(--color-text-muted);
 
   [data-theme='dark'] & {
     color: #9ca3af;
@@ -433,7 +433,7 @@ const AudioTitle = styled.span`
 
 const AudioNarrator = styled.span`
   font-size: ${fontSize.xs};
-  color: #6b7280;
+  color: var(--color-text-muted);
 
   [data-theme='dark'] & {
     color: #9ca3af;
@@ -497,7 +497,7 @@ const GaugeMeta = styled.div`
   justify-content: space-between;
   font-size: ${fontSize.xs};
   font-weight: 400;
-  color: #6b7280;
+  color: var(--color-text-muted);
 
   [data-theme='dark'] & {
     color: #9ca3af;
@@ -564,7 +564,7 @@ export default function BentoJourneyGrid() {
       <BentoGrid>
         {}
         <RouteCard>
-          <CardBadge $color="#3b82f6">
+          <CardBadge $color={palette.kobalt[500]}>
             <HugeiconsIcon icon={Compass01Icon} size={14} strokeWidth={2} />
             <span>추천 코스 동선</span>
           </CardBadge>
@@ -619,7 +619,7 @@ export default function BentoJourneyGrid() {
             ))}
           </Timeline>
 
-          <ActionLink href={currentMapLink} $color="#3b82f6">
+          <ActionLink href={currentMapLink} $color={palette.kobalt[500]}>
             <span>
               {hasMultipleDays
                 ? `${activeDay?.dayNumber}일차 동선 지도로 보기`

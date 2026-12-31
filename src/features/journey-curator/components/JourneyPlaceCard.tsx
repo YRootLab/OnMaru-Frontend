@@ -69,7 +69,7 @@ const OrderNumeral = styled.span`
 
 const StateTag = styled.span<{ $color: string }>`
   font-size: ${fontSize.micro};
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   color: ${({ $color }) => $color};
 `;

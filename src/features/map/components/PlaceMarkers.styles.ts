@@ -39,7 +39,7 @@ export const styles = css`
     border-radius: 14px;
     background: #ffffff;
     border: 1.5px solid rgba(25, 31, 40, 0.12);
-    box-shadow: 0 4px 16px -2px rgba(25, 31, 40, 0.22), 0 1px 4px rgba(25, 31, 40, 0.1);
+    box-shadow: var(--shadow-md);
     font-size: 12px;
     font-weight: 700;
     line-height: 1;
@@ -53,7 +53,7 @@ export const styles = css`
 
   .om-pin:hover,
   .om-pin[data-hovered='true'] {
-    box-shadow: 0 6px 18px -2px rgba(25, 31, 40, 0.28), 0 0 0 2px rgba(25, 31, 40, 0.07);
+    box-shadow: var(--shadow-lg);
     z-index: 100 !important;
   }
 
@@ -90,7 +90,7 @@ export const styles = css`
     height: 25px;
     border-radius: 50%;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-sm);
   }
 
   .om-pin-name {
@@ -119,7 +119,7 @@ export const styles = css`
   .om-pin-eq span {
     width: 2px;
     background: ${lightPalette.jangmi[500]};
-    border-radius: 1px;
+    border-radius: var(--radius-xs);
     animation: om-eq-wave 0.8s ease-in-out infinite alternate;
   }
   .om-pin-eq span:nth-of-type(2) { animation-delay: 0.25s; }
@@ -137,7 +137,7 @@ export const styles = css`
     padding: 10px 12px;
     background: #ffffff;
     border-radius: 14px;
-    box-shadow: 0 12px 32px -4px rgba(25, 31, 40, 0.22), 0 1px 4px rgba(25, 31, 40, 0.08);
+    box-shadow: var(--shadow-lg);
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.16s ease, transform 0.16s ease;
@@ -151,7 +151,7 @@ export const styles = css`
   [data-theme='dark'] .om-pin-hover-card {
     background: #24211c;
     border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
   }
 
   .om-pin:hover .om-pin-hover-card,
@@ -165,7 +165,7 @@ export const styles = css`
   .om-pin-hover-thumb {
     width: 100%;
     height: 90px;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     object-fit: cover;
     background: #f0eae0;
   }
@@ -238,7 +238,7 @@ export const styles = css`
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 1px 4px rgba(185, 28, 28, 0.4);
+    box-shadow: var(--shadow-sm);
     pointer-events: none;
     z-index: 5;
   }
@@ -249,7 +249,7 @@ export const styles = css`
     color: ${selectedMarkerLight.foreground} !important;
     background: ${selectedMarkerLight.background} !important;
     border-color: ${selectedMarkerLight.border} !important;
-    box-shadow: 0 5px 18px -2px rgba(25, 31, 40, 0.28);
+    box-shadow: var(--shadow-lg);
     transform: ${selectedMarkerLight.transform};
     animation: ${selectedMarkerLight.animation} !important;
     z-index: 40 !important;
@@ -278,8 +278,7 @@ export const styles = css`
 
   .om-pin--traditional {
     border: 2px solid #EAB308 !important;
-    box-shadow:
-      0 0 0 2.5px #FDE047,
+    box-shadow: var(--shadow-sm)
       0 4px 16px rgba(234, 179, 8, 0.45),
       0 2px 6px rgba(0, 0, 0, 0.08) !important;
   }
@@ -298,7 +297,7 @@ export const styles = css`
     padding: 1.5px 5.5px;
     border-radius: 4px;
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.2;
     background: #FEF08A;
@@ -327,8 +326,7 @@ export const styles = css`
     background: #191F28 !important;
     color: #ffffff !important;
     border: 2px solid #FACC15 !important;
-    box-shadow:
-      0 0 0 2.5px #FDE047,
+    box-shadow: var(--shadow-sm)
       0 0 18px rgba(250, 204, 21, 0.85),
       0 6px 18px rgba(0, 0, 0, 0.6) !important;
   }
@@ -342,7 +340,7 @@ export const styles = css`
   [data-theme='dark'] .om-pin--traditional .om-pin-trad-chip {
     background: #FEF08A !important;
     color: #854D0E !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
   }
 
   [data-theme='dark'] .om-pin--traditional::before {
@@ -422,8 +420,7 @@ export const styles = css`
   .om-pin--traditional:hover,
   .om-pin--traditional[data-hovered='true'] {
     transform: translateY(-10px) scale(1.12);
-    box-shadow:
-      0 0 0 3px #FDE047,
+    box-shadow: var(--shadow-sm)
       0 0 24px rgba(250, 204, 21, 0.95),
       0 14px 28px -6px rgba(25, 31, 40, 0.28) !important;
   }
@@ -470,10 +467,10 @@ export const styles = css`
     justify-content: center;
     width: 32px;
     height: 32px;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     background: #ffffff;
     border: 1.5px solid rgba(25, 31, 40, 0.1);
-    box-shadow: 0 2px 8px rgba(25, 31, 40, 0.16);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
     user-select: none;
@@ -502,7 +499,7 @@ export const styles = css`
   .om-badge-pin:hover,
   .om-badge-pin[data-hovered='true'] {
     transform: translateY(-4px) scale(1.18);
-    box-shadow: 0 6px 18px rgba(25, 31, 40, 0.24);
+    box-shadow: var(--shadow-lg);
     z-index: 100 !important;
   }
 
@@ -513,7 +510,7 @@ export const styles = css`
 
   .om-badge-pin--traditional {
     border: 2px solid #EAB308 !important;
-    box-shadow: 0 2px 10px rgba(234, 179, 8, 0.35) !important;
+    box-shadow: var(--shadow-md);
   }
 
   [data-theme='dark'] .om-badge-pin--traditional::before {
@@ -523,7 +520,7 @@ export const styles = css`
   [data-theme='dark'] .om-badge-pin--traditional {
     background: #191F28 !important;
     border: 2px solid #FACC15 !important;
-    box-shadow: 0 2px 12px rgba(250, 204, 21, 0.5) !important;
+    box-shadow: var(--shadow-md);
   }
 
   .om-badge-pin[data-selected='true'],
@@ -531,7 +528,7 @@ export const styles = css`
     transform: none;
     background: ${selectedMarkerLight.background} !important;
     border-color: ${selectedMarkerLight.border} !important;
-    box-shadow: 0 3px 10px rgba(25, 31, 40, 0.24);
+    box-shadow: var(--shadow-md);
     z-index: 40 !important;
     opacity: 1 !important;
     animation: none !important;
@@ -564,7 +561,7 @@ export const styles = css`
     border-radius: 50%;
     background: ${palette.juhong[500]};
     border: 1.5px solid #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-sm);
     z-index: 10;
     pointer-events: none;
     box-sizing: border-box;

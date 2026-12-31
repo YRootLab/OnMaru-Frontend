@@ -86,7 +86,7 @@ const Suggestions = styled.section`
   margin: 26px 16px 32px;
   color: #262421;
   --accent: #9a421a;
-  [data-theme='dark'] & { color: #f6f4ee; --accent:#ffab7b; }
+  [data-theme='dark'] & { color: var(--color-text-primary); --accent:#ffab7b; }
   h3 { margin: 0 0 5px; font-size: 19px; letter-spacing: -.045em; font-weight: 700; }
   p { margin: 0 0 12px; font-size: 14px; opacity: .78; }
   button {
@@ -142,9 +142,9 @@ export function StaySuggestions() {
 const Edge = styled.button`
   position:fixed; z-index:24; transform:translate(-50%,-50%);
   display:flex; align-items:center; justify-content:center; gap:5px;
-  padding:0 12px; height:44px; font:inherit; font-size:14px; font-weight:650;
+  padding:0 12px; height:44px; font:inherit; font-size:14px; font-weight:700;
   border-radius:24px; white-space:nowrap; background:#fffefa; color:#27231e;
-  border:1px solid #44331b24; box-shadow:0 2px 9px #231b1229; cursor:pointer;
+  border:1px solid #44331b24; box-shadow: var(--shadow-md); cursor:pointer;
   [data-theme='dark'] & { background:#292826; color:#faf8f2; border-color:#fff3; }
   svg { color:#ba4a17; width:18px; }
   [data-theme='dark'] & svg { color:#ffa474; }

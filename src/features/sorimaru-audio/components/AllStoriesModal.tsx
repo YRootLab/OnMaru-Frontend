@@ -48,9 +48,9 @@ const ModalContainer = styled.div`
   width: 100%;
   max-width: 56rem;
   max-height: 85vh;
-  border-radius: 1.5rem;
+  border-radius: var(--radius-2xl);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -78,7 +78,7 @@ const HeaderBadge = styled.span`
 const HeaderTitle = styled.h2`
   font-family: inherit;
   font-size: ${typographyRole.sectionTitle.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: #ffffff;
 `;
 
@@ -149,7 +149,7 @@ const SearchInput = styled.input`
   padding: 0.625rem 1rem 0.625rem 2.5rem;
   background-color: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   font-family: inherit;
   font-size: ${typographyRole.bodySm.fontSize};
   color: #ffffff;
@@ -187,7 +187,7 @@ const StoryCard = styled.div<{ isCurrent: boolean }>`
   align-items: center;
   justify-content: space-between;
   padding: 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   cursor: pointer;
   transition: all 0.2s ease;
   border: 1px solid ${(props) => (props.isCurrent ? palette.juhong[500] : 'rgba(255, 255, 255, 0.08)')};
@@ -209,7 +209,7 @@ const CardLeft = styled.div`
 const CardThumb = styled.img`
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   object-fit: cover;
   flex-shrink: 0;
 `;
@@ -231,7 +231,7 @@ const CategoryTag = styled.span`
   font-weight: 700;
   background-color: ${palette.juhong[700]};
   color: #ffffff;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-xs);
 `;
 
 const DurationText = styled.span`

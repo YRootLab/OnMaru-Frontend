@@ -22,7 +22,7 @@ const Bar = styled.div`
   background: white;
   color: #232323;
   border: 1px solid #8884;
-  box-shadow: 0 6px 24px #0002;
+  box-shadow: var(--shadow-lg);
   border-radius: 18px;
   [data-theme='dark'] & {
     background: #242424;
@@ -52,7 +52,7 @@ const Bar = styled.div`
     font-size: 13px;
     background: #ae4000;
     color: white;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     padding: 0 9px;
     font-weight: 700;
   }
@@ -81,7 +81,7 @@ function buildNumberEl(n: number): HTMLDivElement {
     'font-size:12px;font-weight:700;font-family:inherit;',
     'display:flex;align-items:center;justify-content:center;',
     'border:2.5px solid #fff;',
-    'box-shadow:0 3px 10px rgba(47,104,255,0.45);',
+    'box-shadow: var(--shadow-md);',
     'transform:translate(-50%,-50%);pointer-events:none;',
   ].join('');
   el.textContent = String(n);
@@ -138,7 +138,7 @@ export default function JourneyOverlay() {
       };
       if (place.story) {
         const story = place.story;
-        pin.style.cssText += 'pointer-events:auto;cursor:pointer;width:46px;border-radius:16px;gap:4px;';
+        pin.style.cssText += 'pointer-events:auto;cursor:pointer;width:46px;border-radius: var(--radius-lg);gap:4px;';
         pin.innerHTML +=
           ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h5v7H5a2 2 0 0 1-2-2zM21 14h-5v7h3a2 2 0 0 0 2-2z"/></svg>';
         pin.setAttribute('aria-label', place.name + ' 해설 듣기');

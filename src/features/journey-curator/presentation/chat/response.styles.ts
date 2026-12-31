@@ -14,13 +14,13 @@ export const FreeTextAnswer = styled.div`
     flex: 1;
     min-width: 0;
     border: 1px solid #d9d9d7;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     padding: 9px 10px;
     font: inherit;
   }
   button {
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     padding: 0 12px;
     background: #202124;
     color: white;
@@ -96,16 +96,16 @@ export const ActionIconButton = styled.button<{ $active?: boolean }>`
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid ${({ $active }) => ($active ? "#ff8a3d" : "transparent")};
-  background: ${({ $active }) => ($active ? "#FFF1E8" : "transparent")};
+  background: ${({ $active }) => ($active ? 'var(--color-action-primary-bg)' : "transparent")};
   color: ${({ $active }) => ($active ? "#ff8a3d" : "#737373")};
   cursor: pointer;
   transition: all 0.15s ease;
   position: relative;
 
   &:hover {
-    background: ${({ $active }) => ($active ? "#FFF1E8" : "#f0f0ee")};
+    background: ${({ $active }) => ($active ? 'var(--color-action-primary-bg)' : "#f0f0ee")};
     color: #1a1a1a;
   }
 

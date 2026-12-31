@@ -70,7 +70,7 @@ const JourneyCard = styled(Link)`
   gap: 7px 14px;
   padding: 17px 20px;
   border: 1px solid #e9e6e2;
-  border-radius: 15px;
+  border-radius: var(--radius-lg);
   background: #fff;
   text-decoration: none;
   color: inherit;
@@ -99,7 +99,7 @@ const PlaceCard = styled(Link)`
   flex: 0 0 168px;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: #ffffff;
   box-shadow: ${ringShadow.light.card};
@@ -132,7 +132,7 @@ const PlaceBody = styled.div`
 
 const PlaceName = styled.span`
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;

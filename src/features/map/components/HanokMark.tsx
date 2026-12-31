@@ -18,7 +18,7 @@ export const HanokMarkCircle = styled.span<{ $size: number }>`
   border-radius: 50%;
   background: ${palette.juhong[500]};
   border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
   flex-shrink: 0;
   pointer-events: none;

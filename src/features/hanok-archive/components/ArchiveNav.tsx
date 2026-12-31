@@ -82,7 +82,7 @@ const HamburgerBtn = styled.button`
     display: block;
     height: 1.5px;
     background: ${meok[900]};
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     transition: all 0.2s ease;
   }
 `;

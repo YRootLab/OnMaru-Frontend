@@ -40,7 +40,7 @@ const FilterChip = styled.button<{ $active: boolean }>`
   background: ${({ $active }) => ($active ? lightPalette.juhong[700] : 'transparent')};
   color: ${({ $active }) => ($active ? '#ffffff' : meok[700])};
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   font-family: inherit;
@@ -93,7 +93,7 @@ const KCultureSection = styled.section`
 
 const HeroSlot = styled.div`
   position: relative;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   aspect-ratio: 4 / 5;
 
   @media (min-width: 640px) {
@@ -108,7 +108,7 @@ const HeroSlot = styled.div`
 const HeroCard = styled(motion.div)`
   position: absolute;
   inset: 0;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   overflow: hidden;
   background: ${meok[200]};
   cursor: default;
@@ -156,7 +156,7 @@ const MediaBadge = styled.div`
   backdrop-filter: blur(8px);
   color: #ffffff;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
 `;
 
@@ -357,7 +357,7 @@ const shimmerAnim = keyframes`
 
 const SkeletonHero = styled.div`
   position: relative;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   overflow: hidden;
   background: #f0f0ee;
   aspect-ratio: 3 / 4;
@@ -484,7 +484,7 @@ const NavBtn = styled.button<{ $disabled: boolean }>`
 
 const NavCounter = styled.span`
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[500]};
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -497,7 +497,7 @@ const NavCounter = styled.span`
 
 const ViewAllLink = styled.button`
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${lightPalette.juhong[500]};
   background: none;
   border: none;

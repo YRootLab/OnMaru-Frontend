@@ -85,7 +85,7 @@ const CardButton = styled.button<{ $isCurrent: boolean; $isHovered: boolean; $ac
   grid-template-columns: 125px minmax(0, 1fr);
   gap: 1rem;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   padding: 0.75rem;
   text-align: left;
   transition: background-color 0.2s ease;
@@ -99,14 +99,14 @@ const CardButton = styled.button<{ $isCurrent: boolean; $isHovered: boolean; $ac
 
   background-color: ${({ $isCurrent, $isHovered, $accentColor }) =>
     $isCurrent
-      ? '#FFF4EB'
+      ? 'var(--color-action-primary-bg)'
       : $isHovered
       ? `color-mix(in srgb, ${$accentColor} 12%, white)`
       : '#f8f8f7'};
 
   &:hover {
     background-color: ${({ $isCurrent, $accentColor }) =>
-      $isCurrent ? '#FFF4EB' : `color-mix(in srgb, ${$accentColor} 12%, white)`};
+      $isCurrent ? 'var(--color-action-primary-bg)' : `color-mix(in srgb, ${$accentColor} 12%, white)`};
   }
 
   [data-theme='dark'] & {
@@ -260,7 +260,7 @@ const MiniCategoryTag = styled.span`
   background-color: ${palette.juhong[50]};
   padding: 1px 0.375rem;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1rem;
   color: ${palette.juhong[600]};
 
@@ -397,7 +397,7 @@ const NearbyStoryCard: React.FC<NearbyStoryCardProps> = ({ story, isCurrent, isP
         </div>
 
         <CardBottomMeta>
-          <span style={{ fontFamily: 'var(--font-hanok)', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: meok[700] }}>
+          <span style={{ fontFamily: 'var(--font-hanok)', fontVariantNumeric: 'tabular-nums', fontWeight: 500, color: meok[700] }}>
             {formatDuration(story, t('audio'))}
           </span>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500, color: meok[500] }}>
@@ -417,7 +417,7 @@ const SkeletonStoryCard = styled.div`
   grid-template-columns: 125px minmax(0, 1fr);
   gap: 1rem;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background-color: #f8f8f7;
   [data-theme='dark'] & { background-color: ${surface.dark.surface}; }
   padding: 0.75rem;
@@ -554,12 +554,12 @@ const FloatingNavBtn = styled.button<{ $side: 'left' | 'right'; $visible?: boole
   transition: all 0.2s ease;
   border: none;
   cursor: pointer;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-md);
 
   [data-theme='dark'] & {
     background-color: rgba(38, 35, 30, 0.96);
     color: #f0ede8;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-md);
     border: 1px solid rgba(255, 255, 255, 0.1);
 
     &:hover {
@@ -582,7 +582,7 @@ const FloatingNavBtn = styled.button<{ $side: 'left' | 'right'; $visible?: boole
   &:hover {
     background-color: #ffffff;
     transform: translateY(-58%) scale(1.1);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-md);
   }
 
   @media (min-width: 640px) {

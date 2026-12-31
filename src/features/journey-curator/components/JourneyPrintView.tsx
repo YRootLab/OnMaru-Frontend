@@ -22,7 +22,7 @@ const PrintWrap = styled.div`
     display: block;
     padding: 0;
     color: #000;
-    font-family: 'Spoqa Han Sans Neo', sans-serif;
+    font-family: var(--font-sans);
   }
 `;
 

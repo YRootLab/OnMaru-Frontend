@@ -160,7 +160,7 @@ const Container = styled.div`
   background: #f5f5f4;
   border: none;
   box-shadow: none;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 22px 24px;
   margin-top: 16px;
   margin-bottom: 24px;
@@ -232,7 +232,7 @@ const StoryTitleBox = styled.div`
 
 const StoryTitle = styled.h4`
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
   margin: 0;
   line-height: 1.4;
@@ -247,7 +247,7 @@ const SelectorSelect = styled.select`
   background: #ffffff;
   border: none;
   box-shadow: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 6px 10px;
   color: ${meok[700]};
   cursor: pointer;
@@ -390,7 +390,7 @@ const ScriptToggleBtn = styled.button`
   box-shadow: none;
   padding: 4px 0;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[700]};
   cursor: pointer;
 
@@ -416,7 +416,7 @@ const ScriptContent = styled.div`
   margin-top: 10px;
   padding: 16px;
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: none;
   box-shadow: none;
   max-height: 180px;

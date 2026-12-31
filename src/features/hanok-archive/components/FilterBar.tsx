@@ -63,7 +63,7 @@ const FilterControl = styled.div`
   align-items: center;
   height: 42px;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #ffffff;
 
   [data-theme='dark'] & {
@@ -275,7 +275,7 @@ const BadgeHeader = styled.div`
   align-items: center;
   gap: 6px;
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   color: ${meok[700]};
   margin-right: 4px;

@@ -87,17 +87,17 @@ function buildAggregateEl(item: ViewportItem, onZoom: () => void, category?: str
   el.style.cssText = `
     --aggregate-badge-size:${size}px;
     display:grid;place-items:center;min-width:44px;height:44px;
-    cursor:pointer;background:transparent;border:none;padding:0;border-radius:12px;
+    cursor:pointer;background:transparent;border:none;padding:0;border-radius: var(--radius-md);
   `;
   const face = document.createElement('span');
   face.style.cssText = `
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
     min-width:var(--aggregate-badge-size);height:var(--aggregate-badge-size);
-    padding:0 9px 0 ${icons.length ? 3 : 9}px;box-sizing:border-box;border-radius:999px;
+    padding:0 9px 0 ${icons.length ? 3 : 9}px;box-sizing:border-box;border-radius: var(--radius-full);
     background:#fff;color:#202630;border:1px solid #20263026;
-    line-height:1;font-family:inherit;font-weight:750;font-size:14px;
+    line-height:1;font-family:inherit;font-weight:700;font-size:14px;
     font-variant-numeric:tabular-nums;white-space:nowrap;
-    box-shadow:0 1px 3px #17202a22,0 3px 9px #17202a20;
+    box-shadow: var(--shadow-md);
   `;
   if (icons.length) {
     const stack = document.createElement('span');
@@ -108,7 +108,7 @@ function buildAggregateEl(item: ViewportItem, onZoom: () => void, category?: str
       const color = getClusterColor(key);
       disc.dataset.themeIcon = key;
       disc.style.cssText = `display:grid;place-items:center;width:23px;height:23px;
-        border-radius:50%;box-shadow:0 0 0 1.5px white;z-index:${3-index};
+        border-radius:50%;box-shadow: var(--shadow-sm);z-index:${3-index};
         margin-left:${index ? -6 : 0}px;background:color-mix(in srgb, ${color} 13%, white);
         color:color-mix(in srgb, ${color} 76%, #141820);`;
       disc.innerHTML = mapIconSvg(icon, 14);
@@ -118,7 +118,7 @@ function buildAggregateEl(item: ViewportItem, onZoom: () => void, category?: str
   }
   if (named) {
     const name = document.createElement('span');
-    name.style.cssText = 'max-width:96px;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:13px;';
+    name.style.cssText = 'max-width:96px;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:13px;';
     name.textContent = item.name;
     face.appendChild(name);
   }
@@ -365,7 +365,7 @@ export default function ViewportOverlays() {
           background: '#e5e5e3',
           color: '#333d4b',
           font: 'inherit',
-          fontWeight: 600,
+          fontWeight: 500,
           cursor: 'pointer',
         }}
       >

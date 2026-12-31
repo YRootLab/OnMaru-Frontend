@@ -45,7 +45,7 @@ const Title = styled.h2`
   margin: 0;
   color: inherit;
   font-size: 1.0625rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.4;
 `;
@@ -75,7 +75,7 @@ const PathButton = styled.button`
   color: inherit;
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -.025em;
   cursor: pointer;
   svg { flex: none; opacity: .8; }
@@ -106,12 +106,12 @@ const PlaceRow = styled.button`
   min-height: 48px;
   padding: 10px 40px 10px 12px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #f8f8f7;
   color: #303030;
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.015em;
   text-align: left;
   transition: background-color 150ms ease, transform 150ms ease;
@@ -157,7 +157,7 @@ const PlaceCategoryTag = styled.span<{ $category: PlaceCategory }>`
   padding: 2px 7px;
   border-radius: 6px;
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.01em;
   color: ${({ $category }) => CATEGORY_STYLES[$category]?.main || '#475569'};

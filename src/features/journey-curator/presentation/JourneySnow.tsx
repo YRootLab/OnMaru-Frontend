@@ -59,14 +59,14 @@ const Snow = styled.span`
     color: #b6dafa;
     i {
       background: radial-gradient(circle at 40% 40%, white 12%, #cce6fa 54%, #83b5de);
-      box-shadow: 0 0 0 .5px #8bb7db99, 0 1px 3px #568bb866;
+      box-shadow: var(--shadow-sm);
       transition: box-shadow 480ms ease;
     }
     svg { filter: drop-shadow(0 -1px .8px #79a9ce99); }
     [data-theme="dark"] & i { background: #ecf7ff; }
   }
   form:focus-within &[data-rim="true"][data-season="winter"] i {
-    box-shadow: 0 0 0 .75px #8bb7dbb3, 0 0 5px #82bcf391;
+    box-shadow: var(--shadow-xl);
   }
   svg {
     position: absolute;
@@ -83,13 +83,13 @@ const Snow = styled.span`
     height: var(--size);
     background: currentColor;
     border-radius: 50%;
-    box-shadow: 0 0 2px #669ac688;
+    box-shadow: var(--shadow-sm);
     opacity: 0;
     animation: journey-flurry linear infinite;
   }
   &[data-season="winter"] i:nth-child(4n) {
     background: #dcefff;
-    box-shadow: 0 0 0 1px #fff9, 0 1px 4px #77acd190;
+    box-shadow: var(--shadow-sm);
   }
   &[data-season="spring"] i, &[data-season="autumn"] i {
     height: calc(var(--size) * .58);
@@ -100,7 +100,7 @@ const Snow = styled.span`
   &[data-season="autumn"] i { background: linear-gradient(30deg,#da612c,#ffc365); }
   &[data-season="summer"] i {
     background: #fffbc4;
-    box-shadow: 0 0 5px #8acfa6, 0 0 10px #b5e7a5;
+    box-shadow: var(--shadow-md);
     animation-direction: reverse;
   }
   @keyframes journey-settle {

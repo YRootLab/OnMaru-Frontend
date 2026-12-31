@@ -169,7 +169,7 @@ const CategoryTag = styled.span<{ $category: PlaceCategory }>`
   padding: 2px 7px;
   border-radius: 6px;
   font-size: ${typographyRole.caption.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   color: ${({ $category }) => CATEGORY_STYLES[$category]?.main || meok[700]};
   background: ${({ $category }) => CATEGORY_STYLES[$category]?.lightBg || 'rgba(78, 89, 104, 0.08)'};

@@ -34,7 +34,7 @@ function buildPinEl(pin: CollabPin): HTMLElement {
   const el = document.createElement('div');
   el.style.cssText = 'position: relative; display: flex; flex-direction: column; align-items: center; cursor: default; user-select: none; pointer-events: auto;';
   el.innerHTML = `
-    <div style="display:flex;align-items:center;gap:4px;background:${color};color:white;font-size:11px;font-weight:700;padding:4px 8px 4px 6px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.25);max-width:130px;overflow:hidden;text-overflow:ellipsis;">
+    <div style="display:flex;align-items:center;gap:4px;background:${color};color:white;font-size:11px;font-weight:700;padding:4px 8px 4px 6px;border-radius:10px;white-space:nowrap;box-shadow: var(--shadow-sm);max-width:130px;overflow:hidden;text-overflow:ellipsis;">
       ${pinIcon}<span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(pin.placeName)}</span>
     </div>
     <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${color};"></div>
@@ -45,7 +45,7 @@ function buildPinEl(pin: CollabPin): HTMLElement {
 
 const PinBtn = styled.button`
   display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px;
-  border: none; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600;
+  border: none; border-radius: var(--radius-xl); cursor: pointer; font-size: 13px; font-weight: 500;
   background: rgba(59, 130, 246, 0.9); color: white;
   backdrop-filter: blur(12px); box-shadow: ${ringShadow.light.card};
   pointer-events: auto; white-space: nowrap; transition: transform 0.15s ease;
@@ -55,7 +55,7 @@ const PinBtn = styled.button`
 
 const RemoveBtn = styled.button`
   display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px;
-  border: none; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600;
+  border: none; border-radius: var(--radius-xl); cursor: pointer; font-size: 13px; font-weight: 500;
   background: rgba(239, 68, 68, 0.9); color: white;
   backdrop-filter: blur(12px); box-shadow: ${ringShadow.light.card};
   pointer-events: auto; white-space: nowrap; transition: transform 0.15s ease;
@@ -127,7 +127,7 @@ export function CollabPinsOverlay() {
     if (pins.length >= 2) {
       try {
         const path = pins.map((p) => new window.kakao.maps.LatLng(p.lat, p.lng));
-        const polyline = new window.kakao.maps.Polyline({ path, strokeWeight: 2, strokeColor: '#4B8BFF', strokeOpacity: 0.6, strokeStyle: 'dash' });
+        const polyline = new window.kakao.maps.Polyline({ path, strokeWeight: 2, strokeColor: palette.kobalt[400], strokeOpacity: 0.6, strokeStyle: 'dash' });
         polyline.setMap(map);
         polylineRef.current = polyline;
       } catch { /* kakao not ready */ }

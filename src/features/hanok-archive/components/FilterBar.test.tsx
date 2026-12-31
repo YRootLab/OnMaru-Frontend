@@ -38,7 +38,7 @@ describe('FilterBar region select', () => {
     const search = screen.getByRole('searchbox').parentElement!;
     for (const field of [search, control]) {
       expect(getComputedStyle(field).height).toBe('42px');
-      expect(getComputedStyle(field).borderRadius).toBe('12px');
+      expect(getComputedStyle(field).borderRadius).toBe('var(--radius-md)');
     }
     expect(getComputedStyle(search).paddingLeft).toBe('12px');
     expect(getComputedStyle(control).flexGrow).toBe('0');
