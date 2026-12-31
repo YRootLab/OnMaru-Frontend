@@ -11,8 +11,8 @@
   color: var(--ink);
   background: var(--color-bg-app);
   font: 400 var(--type-body)/1.5 var(--font-ui);
-  /* Clears the shared floating header. */
-  padding-top: 68px;
+  /* The map and panel run behind the shared floating menu; their contents start below it. */
+  --menu-gap: 68px;
   letter-spacing: 0;
 }
 :global([data-theme='dark']) .root {
@@ -24,9 +24,15 @@
 }
 @media (max-width: 767px) {
   .root {
-    padding-top: 0;
+    --menu-gap: 0px;
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
+}
+.root dialog {
+  --menu-gap: 0px;
+}
+.root > .accounts {
+  margin-top: var(--menu-gap);
 }
 .root * {
   box-sizing: border-box;
@@ -309,17 +315,45 @@
 }
 /* Wider screens drop the bar: menu links sit atop the panel, actions float over the map. */
 @media screen and (min-width: 761px) {
-  .header {
+  .header,
+  .accountHeader {
     position: relative;
     z-index: 2;
+    top: var(--menu-gap);
     height: 0;
+    min-height: 0;
     /* Keeps the actions left of the map tools button. */
     padding: 0 76px 0 20px;
     gap: 8px;
     align-items: flex-start;
     border: 0;
   }
-  .header > button {
+  .accountHeader {
+    padding-right: 24px;
+    background: none;
+  }
+  .accountHeader .live {
+    height: 36px;
+    margin-top: 8px;
+  }
+  .accountHeader .news {
+    top: 76px;
+  }
+  .accountHeader ~ p {
+    padding: calc(var(--menu-gap) + 56px) 20px;
+  }
+  .root > .accountHeader ~ .accounts {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--menu-gap) + 80px);
+    right: 24px;
+    margin: 0;
+    border-radius: 14px;
+    background: var(--color-bg-card);
+    box-shadow: var(--lift);
+  }
+  .header > button,
+  .accountHeader > button {
     flex: none;
     height: 36px;
     margin-top: 8px;
@@ -328,7 +362,9 @@
   }
   .header > .people,
   .header .primary,
-  .header[data-collapsed='true'] > button {
+  .accountHeader > button:last-child,
+  .accountHeader[data-collapsed='true'] > .live,
+  :is(.header, .accountHeader)[data-collapsed='true'] > button {
     align-items: center;
     width: auto;
     height: 44px;
@@ -339,19 +375,22 @@
     box-shadow: var(--lift);
   }
   .header > .people,
-  .header[data-collapsed='true'] > button:not(.primary) {
+  .accountHeader > button:last-child,
+  .accountHeader[data-collapsed='true'] > .live,
+  :is(.header, .accountHeader)[data-collapsed='true'] > button:not(.primary) {
     background: var(--color-bg-card);
   }
-  .header[data-collapsed='true'] {
+  :is(.header, .accountHeader)[data-collapsed='true'] {
     justify-content: flex-end;
   }
-  .header[data-collapsed='true'] > .people {
-    margin-left: 0;
+  .header[data-collapsed='true'] > .people,
+  .accountHeader[data-collapsed='true'] > .live {
+    margin-inline: 0;
   }
-  .header + .workspace .panel {
-    padding-top: 44px;
+  .workspace .panel {
+    padding-top: calc(var(--menu-gap) + 44px);
   }
-  .header + .workspace .title {
+  .panel .title {
     padding-top: 4px;
   }
 }
@@ -685,7 +724,7 @@
 .map .tools {
   position: absolute;
   right: 24px;
-  top: 24px;
+  top: calc(24px + var(--menu-gap));
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -1365,7 +1404,7 @@
 .map .toolbox,
 .map .near {
   position: absolute;
-  top: 74px;
+  top: calc(74px + var(--menu-gap));
   right: 24px;
   width: 190px;
   background: var(--color-bg-card);
