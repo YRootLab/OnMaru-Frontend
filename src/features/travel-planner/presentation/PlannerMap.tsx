@@ -17,6 +17,8 @@ type Props = {
   onSelect?: (stop: Stop) => void;
   cursors?: CursorChannel;
   hot?: string;
+  /** Whether the panel is folded. Changing it refits the route to the visible part of the map. */
+  collapsed?: boolean;
   onHover?: (stopId?: string) => void;
 };
 
@@ -32,7 +34,7 @@ export function PlannerMap(props: Props) {
   );
 }
 
-function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Props) {
+function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collapsed }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<KakaoMap>(null);
   useEffect(() => {
@@ -89,7 +91,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
       active = false;
       clear?.();
     };
-  }, [day, map, plan, retry, showNext]);
+  }, [day, map, plan, retry, showNext, collapsed]);
 
   const error = sdk.mapLoadError ? '지도를 불러오지 못했어요.' : message;
   return (
