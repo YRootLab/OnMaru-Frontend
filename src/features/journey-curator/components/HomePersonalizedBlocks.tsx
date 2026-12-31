@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import SharedSectionHeading from '@/shared/components/SectionHeading';
 import { palette, ringShadow, surface } from '@/design-system/tokens';
 import { useDragScroll } from '@/shared/hooks/useDragScroll';
-import { localizeKoreanAddress } from '@/shared/utils/romanizeKorean';
+import { localizeKoreanAddress, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 import { useRecentPlacesStore } from '@/features/map/public/stores';
 import { useRecentExplorations } from '../presentation/hooks/useRecentExplorations';
 import { useSavedPlaces } from '../presentation/hooks/useSavedPlaces';
@@ -214,7 +214,7 @@ export default function HomePersonalizedBlocks() {
               <PlaceCard key={place.id} href={`/discover/places/${encodeURIComponent(place.id)}`} role="listitem" draggable={false}>
                 <PlaceThumb $image={place.image} />
                 <PlaceBody>
-                  <PlaceName>{place.name}</PlaceName>
+                  <PlaceName>{localizeKoreanPlaceName(place.name, locale)}</PlaceName>
                   {place.addr && <PlaceAddr>{localizeKoreanAddress(place.addr, locale)}</PlaceAddr>}
                 </PlaceBody>
               </PlaceCard>
@@ -231,7 +231,7 @@ export default function HomePersonalizedBlocks() {
               <PlaceCard key={place.id} href={`/discover/places/${encodeURIComponent(place.id)}`} role="listitem" draggable={false}>
                 <PlaceThumb $image={place.image} />
                 <PlaceBody>
-                  <PlaceName>{place.name}</PlaceName>
+                  <PlaceName>{localizeKoreanPlaceName(place.name, locale)}</PlaceName>
                   {place.addr && <PlaceAddr>{localizeKoreanAddress(place.addr, locale)}</PlaceAddr>}
                 </PlaceBody>
               </PlaceCard>

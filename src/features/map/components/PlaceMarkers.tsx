@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Global } from '@emotion/react';
 import { gsap } from 'gsap';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   advanceMarkerEntranceState,
   type MarkerEntranceState,
@@ -46,6 +47,17 @@ function burstIn(wrappers: HTMLDivElement[]): void {
 }
 
 export default function PlaceMarkers() {
+  const locale = useLocale();
+  const tGeo = useTranslations('map.geo');
+  const travelLabels = useMemo(
+    () => ({
+      walkMin: (min: number) => tGeo('walkMin', { min }),
+      driveMin: (min: number) => tGeo('driveMin', { min }),
+      fromYou: tGeo('fromYou'),
+      fromMapCenter: tGeo('fromMapCenter'),
+    }),
+    [tGeo],
+  );
   const map = useMapStore((s) => s.map);
   const mode = useMapStore((s) => s.mode);
   const viewportItems = useMapStore((s) => s.viewportItems);
@@ -157,6 +169,7 @@ export default function PlaceMarkers() {
         Math.abs(other.x - point.x) < 200 && Math.abs(other.y - point.y) < 48);
       const wrapper = reconcileMarker(overlayMapRef.current, {
         item, map, compact, selectedId, detailId, hoveredId, userLocation, searchCenter,
+        locale, travelLabels,
         hasAudio: stories.some(story => story.linkedPlaceId === item.id),
         isVisited: Boolean(visited[item.id]),
       });
@@ -193,6 +206,8 @@ export default function PlaceMarkers() {
     selectedId,
     hoveredId,
     detailId,
+    locale,
+    travelLabels,
   ]);
 
   useEffect(() => () => {
