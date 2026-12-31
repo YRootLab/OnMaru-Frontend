@@ -171,17 +171,23 @@ button.bubble:is(:hover, :focus-visible) {
   }
 }
 @media (max-width: 760px) {
+  /* The planner floats its menu on the first row. The toggle joins it where there is room. */
   .bar {
-    top: 10px;
+    top: 64px;
     left: 12px;
+    flex-direction: column;
+    align-items: flex-start;
     max-width: calc(100% - 80px);
   }
+  :global([data-map-actions]) .bar {
+    top: 10px;
+  }
   .card {
-    top: 6px;
+    top: 64px;
     left: 8px;
     /* Leaves room for the map tools and Oni on the right. */
     width: calc(100% - 72px);
-    max-height: calc(100% - 32px);
+    max-height: calc(100% - 72px - var(--map-bottom, 0px));
   }
 }
 /* The planner floats its actions on this row, so the note and card move below them. */
