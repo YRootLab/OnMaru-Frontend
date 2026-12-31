@@ -1,10 +1,10 @@
 import {createTranslator} from 'next-intl';
 import {expect, test} from 'vitest';
-import ko from '../../messages/ko.json';
-import en from '../../messages/en.json';
-import ja from '../../messages/ja.json';
-import zh from '../../messages/zh.json';
-import { STAMP_CODES } from '../features/stamp/presentation/stampArtwork';
+import ko from '../../../../messages/ko.json';
+import en from '../../../../messages/en.json';
+import ja from '../../../../messages/ja.json';
+import zh from '../../../../messages/zh.json';
+import { STAMP_CODES } from './stampArtwork';
 
 for (const [locale,messages] of Object.entries({ko,en,ja,zh})) {
   test('visit labels, variable counts and stamp order in '+locale, () => {
