@@ -52,6 +52,28 @@ describe('FestivalExhibitionCarousel', () => {
     expect(useMapStore.getState().detailId).toBeNull();
   });
 
+  it('scrolls when dragged with the mouse and does not open the card under it', () => {
+    const onSelect = vi.fn();
+    const festival = { ...useMapStore.getState().items[0], category: 'festival' as const, name: '전주 야행' };
+    render(<FestivalExhibitionCarousel festivals={[festival]} loading={false} onSelect={onSelect} />);
+    const list = screen.getByRole('region', { name: '진행 중인 축제 및 기획전 목록' });
+    const card = screen.getByRole('button', { name: /전주 야행/ });
+
+    // Without this the browser drags the card picture instead of scrolling.
+    expect(fireEvent.dragStart(card)).toBe(false);
+    fireEvent.mouseDown(card, { button: 0, clientX: 200 });
+    fireEvent.mouseMove(card, { clientX: 80 });
+    fireEvent.mouseUp(card);
+    fireEvent.click(card);
+    expect(list.scrollLeft).toBe(120);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(card, { button: 0, clientX: 80 });
+    fireEvent.mouseUp(card);
+    fireEvent.click(card);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
   it('does not invent events when the list is empty', () => {
     const { container } = render(<FestivalExhibitionCarousel festivals={[]} loading={false} />);
     expect(container.childElementCount).toBe(0);
