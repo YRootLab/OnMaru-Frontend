@@ -26,6 +26,7 @@ vi.mock('./feed/LiveNoticeBanner', () => ({ default: () => <div>실시간 한옥
 vi.mock('./feed/FestivalExhibitionCarousel', () => ({ default: () => <div>축제·기획전</div> }));
 vi.mock('@/features/journey-curator/hooks/useHomeData', () => ({ useFestivals }));
 vi.mock('./feed/SorimaruSpotlightBanner', () => ({ default: () => <div>이번 주 소리마루</div> }));
+vi.mock('./feed/TodayHanokHero', () => ({ default: () => <div>오늘의 한옥</div> }));
 vi.mock('./feed/SmartAroundFeed', () => ({ default: () => <div>추천 한옥 명소</div> }));
 
 let observerCallback: IntersectionObserverCallback | null = null;
@@ -78,6 +79,17 @@ describe('InfoPlaceList', () => {
     render(<InfoPlaceList />);
     fireEvent.click(screen.getByRole('button', { name: '축제·기획전 다시 시도' }));
     expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the daily hanok and audio tour only on the discovery home', () => {
+    const view = render(<InfoPlaceList />);
+    expect(screen.getByText('오늘의 한옥')).toBeTruthy();
+    expect(screen.getByText('이번 주 소리마루')).toBeTruthy();
+    view.unmount();
+    useMapStore.setState({ infoCategory: 'market' });
+    render(<InfoPlaceList />);
+    expect(screen.queryByText('오늘의 한옥')).toBeNull();
+    expect(screen.queryByText('이번 주 소리마루')).toBeNull();
   });
 
   it('keeps sparse stay results until the visitor expands the map', () => {
