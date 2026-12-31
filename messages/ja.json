@@ -1414,6 +1414,10 @@
     "planRegion": "Recommend a trip exploring hanoks and nearby sights in {region}"
   },
   "exploreCopy": {
+    "audioPicks": "おすすめの音声",
+    "audioThemes": "テーマ",
+    "noThemeStories": "このテーマの物語はありません",
+    "chooseTheme": "別のテーマを選んでください。",
     "selectedPosition": "選択した場所",
     "goHomeMap": "OnMaruホームに移動",
     "homeMap": "OnMaruホーム",

@@ -1399,6 +1399,10 @@
     }
   },
   "exploreCopy": {
+    "audioPicks": "소리마루 추천",
+    "audioThemes": "장면 카테고리",
+    "noThemeStories": "이 주제의 이야기를 찾지 못했어요",
+    "chooseTheme": "다른 카테고리의 소리를 선택해 보세요.",
     "selectedPosition": "선택한 위치",
     "goHomeMap": "온마루 메인 홈으로 이동",
     "homeMap": "온마루 홈",

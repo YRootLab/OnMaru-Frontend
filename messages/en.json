@@ -1420,6 +1420,10 @@
     }
   },
   "exploreCopy": {
+    "audioPicks": "Audio picks",
+    "audioThemes": "Themes",
+    "noThemeStories": "No stories for this theme",
+    "chooseTheme": "Choose another theme.",
     "selectedPosition": "Selected location",
     "goHomeMap": "Go to OnMaru home",
     "homeMap": "OnMaru Home",

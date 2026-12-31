@@ -1414,6 +1414,10 @@
     "planRegion": "Recommend a trip exploring hanoks and nearby sights in {region}"
   },
   "exploreCopy": {
+    "audioPicks": "精选音频",
+    "audioThemes": "主题",
+    "noThemeStories": "此主题暂无故事",
+    "chooseTheme": "请选择其他主题。",
     "selectedPosition": "所选位置",
     "goHomeMap": "返回OnMaru首页",
     "homeMap": "OnMaru首页",

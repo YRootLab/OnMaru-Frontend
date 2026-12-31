@@ -1,7 +1,6 @@
 'use client';
 
 import { useExploreCopy } from '@/i18n/useExploreCopy';
-import { useLocale } from 'next-intl';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -676,7 +675,6 @@ const IndicatorDot = styled.button<{ $active: boolean }>`
 
 export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
   function SorimaruEditorialRail({ stories, storySets, loadTheme, isActive = true, isLoading = false, error = null, onRetry, onSelectStory }) {
-    const locale = useLocale();
     const copy = useExploreCopy();
     const [selectedKeyword, setSelectedKeyword] = useState(SORIMARU_THEME_CATEGORIES[0].keyword);
     const [cachedImageUrls, setCachedImageUrls] = useState<Record<string, string>>(() => {
@@ -906,7 +904,7 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
     };
 
     const tabs = (
-              <nav style={{ overflowX: 'auto', scrollbarWidth: 'none' }} aria-label="장면 카테고리">
+              <nav style={{ overflowX: 'auto', scrollbarWidth: 'none' }} aria-label={copy('audioThemes')}>
                 <div style={{ display: 'flex', minWidth: 'max-content', alignItems: 'center', gap: '1rem' }}>
                   {SORIMARU_THEME_CATEGORIES.map((category) => {
                     const isSelected = selectedKeyword === category.keyword;
@@ -925,10 +923,10 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
                 </div>
               </nav>
     );
-    if (error && !showSkeleton && onRetry) {
+    if (!showSkeleton && (!activeStory || (error && onRetry))) {
       return (
         <section
-          aria-label="소리마루 추천"
+          aria-label={copy('audioPicks')}
           style={{
             position: 'relative',
             marginLeft: 'auto',
@@ -943,42 +941,21 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
             padding: '1.5rem 0',
           }}
         >
-          <SorimaruRequestErrorState onRetry={onRetry} />
-        </section>
-      );
-    }
-
-    if (!activeStory && !showSkeleton) {
-      return (
-        <section
-          aria-label="소리마루 추천"
-          style={{
-            position: 'relative',
-            marginLeft: 'auto',
-            marginRight: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 355,
-            width: '100%',
-            maxWidth: '72rem',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem 0',
-          }}
-        >
+          {error && onRetry ? <SorimaruRequestErrorState onRetry={onRetry} /> : <>
           {tabs}
           <OniSearchEmpty
             size="md"
-            title={locale === 'en' ? 'No stories for this theme' : '이 주제의 이야기를 찾지 못했어요'}
-            description={locale === 'en' ? 'Choose another theme.' : '다른 카테고리의 소리를 선택해 보세요.'}
+            title={copy('noThemeStories')}
+            description={copy('chooseTheme')}
           />
+          </> }
         </section>
       );
     }
 
     return (
       <section
-        aria-label="소리마루 추천"
+        aria-label={copy('audioPicks')}
         aria-busy={showSkeleton}
         style={{
           position: 'relative',
