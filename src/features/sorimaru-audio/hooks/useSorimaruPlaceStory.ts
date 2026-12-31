@@ -2,68 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SorimaruStorySummary } from '@/features/sorimaru-audio/domain/sorimaruStory';
 import type { TourWaypoint } from '@/features/sorimaru-audio/types/sorimaru.types';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorimaruAudioStore';
+import { matchSorimaruStory } from '@/features/sorimaru-audio/domain/matchStory';
 import { sorimaruRepository } from '@/features/sorimaru-audio/infrastructure/sorimaruHttpRepository';
-
-
-
-
-
-export function matchSorimaruStory(
-  place: { name?: string; addr?: string; lat?: number; lng?: number },
-  stories: SorimaruStorySummary[],
-): SorimaruStorySummary | null {
-  if (!place.name || !stories || stories.length === 0) return null;
-
-
-  const cleanPlace = place.name
-    .replace(/\(.*?\)/g, '')
-    .replace(/\[.*?\]/g, '')
-    .replace(/숙박|게스트하우스|체험장|체험관|주차장|식당|카페|호텔|모텔|빌라/g, '')
-    .replace(/[\s\-_]/g, '')
-    .toLowerCase();
-
-  if (cleanPlace.length < 2) return null;
-
-
-  for (const story of stories) {
-    const cleanStoryTitle = story.title.replace(/[\s\-_]/g, '').toLowerCase();
-    const cleanAudioTitle = (story.audioTitle || '').replace(/[\s\-_]/g, '').toLowerCase();
-
-
-    if (
-      cleanStoryTitle.includes(cleanPlace) ||
-      cleanPlace.includes(cleanStoryTitle) ||
-      (cleanAudioTitle.length >= 2 && (cleanAudioTitle.includes(cleanPlace) || cleanPlace.includes(cleanAudioTitle)))
-    ) {
-      return story;
-    }
-  }
-
-
-  if (place.lat !== undefined && place.lng !== undefined) {
-    for (const story of stories) {
-      const sLat = story.coordinates?.lat;
-      const sLng = story.coordinates?.lng;
-      if (sLat === undefined || sLng === undefined) continue;
-
-      const dLat = Math.abs(sLat - place.lat);
-      const dLng = Math.abs(sLng - place.lng);
-      if (dLat <= 0.0025 && dLng <= 0.0025) {
-        const cleanStoryTitle = story.title.replace(/[\s\-_]/g, '').toLowerCase();
-        const token = cleanPlace.slice(0, 2);
-        if (cleanStoryTitle.includes(token)) {
-          return story;
-        }
-      }
-    }
-  }
-
-  return null;
-}
-
-
-
-
 
 export function generateDynamicWaypoints(story: SorimaruStorySummary): TourWaypoint[] {
   const baseLat = story.coordinates?.lat ?? 37.5665;
@@ -124,7 +64,6 @@ export function useSorimaruPlaceStory(placeName?: string, lat?: number, lng?: nu
     const cleanKeyword = placeName
       .replace(/\(.*?\)/g, '')
       .replace(/\[.*?\]/g, '')
-      .replace(/숙박|게스트하우스|체험장|체험관|주차장|식당|카페|호텔|모텔|빌라/g, '')
       .trim();
 
     if (cleanKeyword.length < 2) return;
