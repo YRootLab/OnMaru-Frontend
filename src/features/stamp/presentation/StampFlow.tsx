@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslations as usePageText } from 'next-intl';
+import { useLocale } from 'next-intl';
+import { STAMP_CODES } from './stampArtwork';
 import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React, { type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -32,29 +35,36 @@ function Detail({ stamp, guest, collection, close, go, gifts }: {
   go: Props['setPanel']; gifts: () => void;
 }) {
   const national = stamp.id === 'stamp_national_master';
+  const txt = usePageText('visit');
   const night = stamp.id === 'stamp_night_hanok';
-  const title = compactStampName(stamp.id, stamp.name);
+  const locale = useLocale();
+  const idx = STAMP_CODES.findIndex(code => code === stamp.id);
+  const title = locale === 'ko' ? compactStampName(stamp.id, stamp.name) : txt('cities').split('~')[idx] ?? stamp.name;
+  const areaName = locale === 'ko' ? stamp.regionName + ' 권역' : txt('areas').split('~')[idx] ?? title;
   const earned = stamp.collected;
   const { visitedRegionCount, requiredRegionCount } = collection.summary;
   return <Sheet variant="detail" close={close}>
-    <button className={css.back} onClick={close}>‹　내 수결첩</button>
+    <button className={css.back} onClick={close}>‹　{txt('back')}</button>
     <div className={css.picture} data-special={national || night}><StampArtwork stamp={stamp} size={160} /></div>
     <h2 id="stamp-heading">{title}</h2>
-    <b>{national || night ? '특별 수결' : stamp.regionName + ' 권역'}　·　{guest ? '로그인 후 확인' : earned ? '획득 완료' : national ? `${visitedRegionCount} / ${requiredRegionCount}권역` : '아직 미획득'}</b>
-    <h3>{earned ? (earned.placeName || title) + '　·　방문 기록' : national ? '서로 다른 5개 권역 모으기' : night ? '달빛 야행인 획득 조건' : title + '에서 수결 찍기'}</h3>
-    <p>{earned?.collectedAt && <>{new Date(earned.collectedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}<br /></>}
-      {earned ? stamp.description : stamp.condition}{!earned && !national && !night && <><br />체크인 가능 한옥에서 위치를 확인해야 받을 수 있어요.</>}</p>
-    {earned?.placeId && <Link className={css.visit} href={'/map?stampPlace=' + encodeURIComponent(earned.placeId)}>첫 방문 장소 보기　›</Link>}
+    <b>{national || night ? txt('special') : areaName} · {guest ? txt('log') : earned ? txt('earned') : national ? visitedRegionCount+' / '+txt('regions',{n:requiredRegionCount}) : txt('locked')}</b>
+    <h3>{earned ? (earned.placeName || title) + ' · '+txt('record') : national ? txt('collect',{n:requiredRegionCount}) : night ? txt('moon') : txt('at',{name:title})}</h3>
+    <p>{earned?.collectedAt && <>{new Date(earned.collectedAt).toLocaleString(locale, { timeZone: 'Asia/Seoul' })}<br /></>}
+      {locale === 'ko' ? (earned ? stamp.description : stamp.condition) : national ? txt('collect',{n:requiredRegionCount}) : night ? txt('hours') : txt('sites').split('~')[idx]}
+      {!earned && !national && !night && <><br />{txt('check')}</>}</p>
+    {earned?.placeId && <Link className={css.visit} href={'/map?stampPlace=' + encodeURIComponent(earned.placeId)}>{txt('first')} ›</Link>}
     {!earned && <button className={css.more} onClick={() => go(national ? 'areas' : night ? 'night' : { area: stamp.id })}>
-      {national ? '남은 권역 둘러보기' : night ? '획득 조건 보기' : '지역별 한옥 찾기'}　›
+      {national ? txt('remaining') : night ? txt('how') : txt('find')} ›
     </button>}
-    <button className={css.primary} onClick={close}>다른 인장 둘러보기</button>
-    <button onClick={gifts}>오늘의 활동과 보상 보기</button>
+    <button className={css.primary} onClick={close}>{txt('others')}</button>
+    <button onClick={gifts}>{txt('activity')}</button>
   </Sheet>;
 }
 
 export function StampFlow({ panel, setPanel, collection, activeStamp, guest, applied, celebrate, closeStamp, onLogin, onGifts, ranking }: Props) {
   const copy = useExploreCopy();
+  const txt = usePageText('visit');
+  const stampLabel = (id: string, name: string) => txt('cities').split('~')[STAMP_CODES.findIndex(code => code === id)] ?? name;
   const go = (next: StampPanel) => { if (activeStamp && !celebrate) closeStamp(); setPanel(next); };
   const close = () => go(null);
   const gifts = () => { close(); onGifts(); };
@@ -63,42 +73,42 @@ export function StampFlow({ panel, setPanel, collection, activeStamp, guest, app
   const featured = celebrate ? activeStamp : panel === 'night' ? night : null;
   const areas = collection.stamps.filter(stamp => !stamp.collected && Object.hasOwn(stampAreas, stamp.id));
   return <>
-    <nav className={css.nav} aria-label="수결첩 메뉴">
+    <nav className={css.nav} aria-label={txt('back')}>
       <button onClick={gifts}>{(copy('MilestoneGifts'))}</button>
       <button onClick={() => go('menu')}>{(copy('TripsAndActivity'))}</button>
-      <button aria-label="내 활동" onClick={() => go('menu')}><Oni name={applied ? 'smile-oni' : 'lantern-oni'} size={42} /></button>
+      <button aria-label={txt('activity')} onClick={() => go('menu')}><Oni name={applied ? 'smile-oni' : 'lantern-oni'} size={42} /></button>
     </nav>
     {featured ? <Sheet variant="night" close={celebrate ? closeStamp : close}>
       <div className={css.badge}><Oni name={celebrate ? 'smile-oni' : 'lantern-oni'} size={138} /><StampArtwork stamp={featured} size={52} /></div>
-      <b>{celebrate ? `수결  ${String(collection.summary.collectedCount).padStart(2, '0')} / ${collection.summary.totalCount}` : '특별 수결　/　01'}</b>
-      <h2 id="stamp-heading">{celebrate ? compactStampName(featured.id, featured.name) + ' 수결을 모았어요' : '달빛 야행인'}</h2>
-      <p>{celebrate ? <>{current?.collected?.placeName ?? featured.name}<br />새 수결을 내 수결첩에 담았어요.</> : <>저녁 6시부터 다음 날 아침 6시 전까지<br />대상 한옥에서 한 번 체크인하세요.</>}</p>
-      <button className={css.primary} onClick={celebrate ? closeStamp : () => go({ area: 'stamp_jeonju' })}>{celebrate ? '내 기록 보기' : '전주한옥마을 위치 보기'}</button>
+      <b>{celebrate ? `${txt('back')}  ${String(collection.summary.collectedCount).padStart(2, '0')} / ${collection.summary.totalCount}` : txt('special')+' / 01'}</b>
+      <h2 id="stamp-heading">{celebrate ? stampLabel(featured.id,featured.name)+' · '+txt('earned') : txt('night')}</h2>
+      <p>{celebrate ? <>{current?.collected?.placeName ?? stampLabel(featured.id,featured.name)}<br />{txt('saved')}</> : <>{txt('hours')}</>}</p>
+      <button className={css.primary} onClick={celebrate ? closeStamp : () => go({ area: 'stamp_jeonju' })}>{celebrate ? txt('visitLog') : txt('jeonju')}</button>
       <button className={css.plain} onClick={celebrate ? closeStamp : close}>{(copy('Close'))}</button>
     </Sheet> : current ? <Detail stamp={current} guest={guest} collection={collection} close={close} go={go} gifts={gifts} />
     : panel === 'menu' ? <Sheet variant="menu" close={close}>
       <header><h2 id="stamp-heading">{(copy('TripsAndActivity'))}</h2><button onClick={close}>{(copy('Close'))}</button></header>
-      <b>온이와 함께 시작해요</b>
+      <b>{txt('journey')}</b>
       <section className={css.links}>
-        <Link href="/hanok"><Oni name="tea" size={90} />차 한 잔의 쉼　›</Link>
-        <Link href="/sorimaru"><Oni name="music" size={90} />소리 따라 걷기　›</Link>
-        <Link href="/planner">여행 플래너　›</Link><Link href="/map?mode=info&category=hanok">지도마루　›</Link>
-        <Link href="/sorimaru">소리마루　›</Link><Link href="/discover">K-마루　›</Link>
-        <button onClick={gifts}>함께한 날의 선물　›</button><button onClick={close}>내 인장 모음　›</button>
+        <Link href="/hanok"><Oni name="tea" size={90} />{txt('tea')}　›</Link>
+        <Link href="/sorimaru"><Oni name="music" size={90} />{txt('sound')}　›</Link>
+        <Link href="/planner">{txt('planner')}　›</Link><Link href="/map?mode=info&category=hanok">{txt('mapMenu')}　›</Link>
+        <Link href="/sorimaru">{txt('soundMenu')}　›</Link><Link href="/discover">{txt('culture')}　›</Link>
+        <button onClick={gifts}>{txt('gifts')}　›</button><button onClick={close}>{txt('mine')}　›</button>
       </section>
-      <h3>상태 미리보기</h3>
-      <button onClick={() => go('first')}>로그인 전 · 첫 방문　›</button>
-      <button onClick={() => go('gifts')}>90일 · 120일 선물 체험　›</button>
-      {ranking && <button onClick={() => go('ranking')}>탐방 랭킹　›</button>}
+      <h3>{txt('show')}</h3>
+      <button onClick={() => go('first')}>{txt('guest')}　›</button>
+      <button onClick={() => go('gifts')}>{txt('trial')}　›</button>
+      {ranking && <button onClick={() => go('ranking')}>{txt('rank')}　›</button>}
     </Sheet> : panel === 'ranking' ? <Sheet variant="ranking" close={close}>
       <header><h2 id="stamp-heading">{(copy('TripsAndActivity'))}</h2><button onClick={close}>{(copy('Close'))}</button></header>{ranking}
     </Sheet> : panel === 'first' ? <Notice kind="first" close={close} proceed={() => go({ area: 'stamp_jeonju' })} />
     : panel === 'gifts' ? <StampGiftGallery close={close} menu={() => go('menu')} />
     : panel === 'areas' ? <Sheet variant="areas" close={close}>
-      <header><h2 id="stamp-heading">다음 한옥 찾기</h2><button onClick={close}>{(copy('Close'))}</button></header>
-      <p>{guest ? '지역별 한옥 찾기' : areas.length ? '미획득 지역' : '모든 지역의 인장을 모았어요.'}</p>
-      {areas.map(stamp => <button key={stamp.id} onClick={() => go({ area: stamp.id })}><strong>{stampAreas[stamp.id][0]}</strong>{stamp.name} <b>›</b></button>)}
-      <small>서버가 인증을 허용한 한옥만 표시해요.</small>
+      <header><h2 id="stamp-heading">{txt('more')}</h2><button onClick={close}>{(copy('Close'))}</button></header>
+      <p>{guest ? txt('find') : areas.length ? txt('missing') : txt('all')}</p>
+      {areas.map(stamp => <button key={stamp.id} onClick={() => go({ area: stamp.id })}><strong>{stampLabel(stamp.id,stamp.name)}</strong> {txt('sites').split('~')[STAMP_CODES.findIndex(code=>code===stamp.id)]} <b>›</b></button>)}
+      <small>{txt('eligible')}</small>
     </Sheet> : panel && typeof panel === 'object' && Object.hasOwn(stampAreas, panel.area) ?
       <StampPlaceCheckIn code={panel.area} guest={guest} close={close} login={onLogin} /> : null}
   </>;

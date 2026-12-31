@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../../messages/ko.json';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { StampRewardProgress } from '../domain/models';
@@ -19,10 +21,10 @@ afterEach(() => {
 
 function show(progress: StampRewardProgress) {
   const claim = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-  render(<StampRewardDialog onClose={vi.fn()} rewards={{
+  render(<NextIntlClientProvider locale="ko" messages={messages}><StampRewardDialog onClose={vi.fn()} rewards={{
     enabled: true, progress, pendingGift: null, loading: false, error: false, writing: false,
     setEquipment: vi.fn(), claim, dismissGift: vi.fn(), refresh: vi.fn(),
-  }} />);
+  }} /></NextIntlClientProvider>);
   return claim;
 }
 

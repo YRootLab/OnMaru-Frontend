@@ -1,9 +1,10 @@
 'use client';
 
+import { useTranslations as usePageText } from 'next-intl';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import styled from '@emotion/styled';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { meok, palette, surface, typographyRole } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -134,12 +135,15 @@ const CtaButton = styled(Link, {
 
 export default function HanokManifestoCta() {
   const t = useTranslations('hanok.manifesto');
+  const txt = usePageText('visit');
   const shouldReduceMotion = useReducedMotion();
 
   // 하이드레이션 불일치 없이 페이지 진입 시마다 4개 테마 중 1개를 랜덤 선택
-  const [manifestoLines, setManifestoLines] = useState<readonly [string, string, string, string]>(
+  const [originalLines, setManifestoLines] = useState<readonly [string, string, string, string]>(
     MANIFESTO_VARIANTS[0]
   );
+  const manifestoLines = React.useMemo(() => txt('pause') === 'ko'
+    ? originalLines : txt('pause').split('~'), [originalLines, txt]);
 
   useEffect(() => {
     const randomIndex = Math.floor(Math.random() * MANIFESTO_VARIANTS.length);
@@ -261,7 +265,7 @@ export default function HanokManifestoCta() {
           <CtaButton href="/map" $primary>
             {t('viewMap')} <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
           </CtaButton>
-          <CtaButton href="#hanok-stays">
+          <CtaButton as="a" href="#hanok-stays">
             {t('browseStays')} <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
           </CtaButton>
         </ButtonRow>
