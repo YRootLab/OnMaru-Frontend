@@ -1,3 +1,4 @@
+import Loading from './loading';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import JourneyChatPage from '@/features/journey-curator/public/chat';
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function JourneyRoute() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Loading />}>
       <JourneyChatPage />
     </Suspense>
   );

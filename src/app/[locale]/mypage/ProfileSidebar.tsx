@@ -1,3 +1,4 @@
+import { VisitSummary } from './VisitSummary';
 import { StampPreview } from './StampPreview';
 import { useState } from 'react';
 import { useIsAppleDevice } from '@/shared/hooks/useIsAppleDevice';
@@ -127,6 +128,7 @@ export function ProfileSidebar({
       {editor.editingProfile && (
         <ProfileForm theme={theme} user={user} editor={editor} assets={assets} />
       )}
+      <VisitSummary accountId={user.id} />
       <StampPreview key={user.id} />
       <div className="profile-companion"><Companion theme={theme} {...sidebar.companion} /></div>
       <DeleteAccount theme={theme} deleteAccount={deleteAccount} {...sidebar.deletion} />

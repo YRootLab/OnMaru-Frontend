@@ -6,6 +6,7 @@ import { KOREA_REGION_PATHS, KOREA_MAP_VIEWBOX } from '@/shared/data/koreaMapPat
 import { compactStampName } from '@/features/stamp/public/artwork';
 import { useProfileStamps } from './StampPreview';
 import s from './TravelNotes.module.css';
+import { footprintRegions, footprintTone, footprintTones } from './footprintModel';
 
 const samplePages = [
   {
@@ -52,7 +53,7 @@ function DiarySample() {
 }
 
 export function DiaryStrip({
-  failures = [], loading = false,
+  failures = [],
 }: {
   failures?: { label: string; retry: () => void }[];
   loading?: boolean;
@@ -63,16 +64,23 @@ export function DiaryStrip({
     <>
       {data ? <SavedDiary key={data.jobId} data={data} /> : error || data === null ? (
         <DiarySample />
-      ) : !loading && <div className={s.note} role="status">여행 일기를 펼치고 있어요.</div>}
+      ) : <DiarySkeleton />}
       {missing.length > 0 ? (
         <RecordNotice
           compact
           labels={missing.map(item => item.label)}
           retry={() => missing.forEach(item => { void item.retry(); })}
         />
-      ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
+      ) : null}
     </>
   );
+}
+
+function DiarySkeleton() {
+  return <section className={`${s.diary} ${s.diarySkeleton}`} role="status" aria-label="여행 일기 불러오는 중" aria-busy="true">
+    <div className={s.art} aria-hidden="true" />
+    <div className={s.writing} aria-hidden="true"><i /><i /><i /><i /></div>
+  </section>;
 }
 
 function SavedDiary({ data }: { data: NonNullable<ReturnType<typeof useLatestDiary>['data']> }) {
@@ -111,18 +119,6 @@ function SavedDiary({ data }: { data: NonNullable<ReturnType<typeof useLatestDia
   );
 }
 
-const region: Record<string, string> = {
-  stamp_bukchon: 'seoul',
-  stamp_eunpyeong: 'seoul',
-  stamp_hwaseong: 'seoul',
-  stamp_gangneung: 'gangwon',
-  stamp_oeam: 'chungnam',
-  stamp_jeonju: 'jeonbuk',
-  stamp_unjoru: 'jeonnam',
-  stamp_andong: 'gyeongbuk',
-  stamp_yangdong: 'gyeongbuk',
-  stamp_jeju_seongup: 'jeju',
-};
 const topics = [
   ['한옥 산책', /한옥|고택|한옥마을/],
   ['궁궐과 유산', /궁궐|경복궁|창덕궁|향교|서원|문화재|사찰/],
@@ -138,13 +134,10 @@ export function interests(places: string[], sounds: string[]) {
 }
 export function TravelNotes({ places, sounds, ready }: { places: string[]; sounds: string[]; ready: boolean }) {
   const { book } = useProfileStamps();
-  const stamps =
-    book?.stamps
-      .filter((t) => t.collected && t.triggerPlaceId && region[t.code])
-      .sort((a, b) => Date.parse(b.collectedAt || '') - Date.parse(a.collectedAt || '')) ?? [];
-  const visited = new Set(stamps.map((t) => region[t.code]));
+  const { stamps, counts, regionOf } = book ? footprintRegions(book) : { stamps: [], counts: new Map<string, number>(), regionOf: () => '' };
+  const visited = new Set(counts.keys());
   const [selected, set] = useState('');
-  const active = visited.has(selected) ? selected : region[stamps[0]?.code];
+  const active = visited.has(selected) ? selected : regionOf(stamps[0]?.code);
   const tags = interests(places, sounds);
   return (
     <div className={s.notes}>
@@ -152,7 +145,7 @@ export function TravelNotes({ places, sounds, ready }: { places: string[]; sound
         <section>
           <h2>나의 한옥 발자취</h2>
           <div className={s.atlas}>
-            <svg viewBox={KOREA_MAP_VIEWBOX} aria-label="방문 도장 지도" role="img">
+            <svg viewBox={KOREA_MAP_VIEWBOX} aria-label="지역별 획득 인장 지도" role="img">
               {KOREA_REGION_PATHS.map((r) => (
                 <g
                   key={r.id}
@@ -161,22 +154,22 @@ export function TravelNotes({ places, sounds, ready }: { places: string[]; sound
                 >
                   <path
                     d={r.d}
-                    fill={active === r.id ? '#ff893c' : visited.has(r.id) ? '#ffc89e' : '#dce5de'}
+                    fill={footprintTone(counts.get(r.id) ?? 0)}
                     stroke="white"
                     strokeWidth="5"
                   />
-                  {visited.has(r.id) && (
-                    <circle cx={r.centroid.x} cy={r.centroid.y} r="16" stroke="white" strokeWidth="7" fill="#543a28" />
+                  {active === r.id && (
+                    <circle cx={r.centroid.x} cy={r.centroid.y} r="13" stroke="white" strokeWidth="7" fill="#303936" />
                   )}
-                  <title>{r.label}</title>
+                  <title>{r.label} · 획득 인장 {counts.get(r.id) ?? 0}개</title>
                 </g>
               ))}
             </svg>
-            <div>
+            <div className={s.regionChoices} role="group" aria-label="방문 지역 선택">
               {visited.size ? (
                 Array.from(visited).map((id) => (
                   <button key={id} aria-pressed={id === active} onClick={() => set(id)}>
-                    {KOREA_REGION_PATHS.find((r) => r.id === id)?.shortLabel}
+                    {KOREA_REGION_PATHS.find((r) => r.id === id)?.shortLabel}<span>{counts.get(id)}</span>
                   </button>
                 ))
               ) : (
@@ -184,9 +177,12 @@ export function TravelNotes({ places, sounds, ready }: { places: string[]; sound
               )}
             </div>
           </div>
+          <div className={s.legend} aria-label="획득 인장 수에 따른 색 농도">
+            <span>획득 인장</span>{footprintTones.map((tone, i) => <span key={tone}><i style={{ background: tone }} />{i === 3 ? '3+' : i}</span>)}
+          </div>
           <div aria-live="polite">
             {stamps
-              .filter((t) => region[t.code] === active)
+              .filter((t) => regionOf(t.code) === active)
               .map((t) => (
                 <Link
                   className={s.visit}
