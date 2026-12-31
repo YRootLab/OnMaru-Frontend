@@ -100,13 +100,15 @@ it('matches the exact name and does not draw a route through an unknown location
   expect(position).toEqual({ lat: 35, lng: 126 });
   const element = document.createElement('div');
   document.body.append(element);
+  const view = document.createElement('div');
   const map = {
-    relayout: vi.fn(), setCopyrightPosition: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panTo: vi.fn(), panBy: vi.fn(),
+    relayout: vi.fn(), setCopyrightPosition: vi.fn(), setLevel: vi.fn(), setCenter: vi.fn(), panBy: vi.fn(),
     getProjection: () => ({ containerPointFromCoords: () => ({ x: 200, y: 0 }) }),
   };
   const clear = drawRoute(
     map,
     element,
+    view,
     example,
     0,
     [
@@ -127,10 +129,9 @@ it('matches the exact name and does not draw a route through an unknown location
   pins[1].click();
   expect(select).toHaveBeenCalledWith(c);
   // A floating panel covers the left 500px, so the pin moves to the middle of what is still visible.
-  element.style.setProperty('--map-left', '500px');
+  Object.defineProperty(view, 'offsetLeft', { value: 500 });
   pins[1].click();
-  expect(map.panTo).toHaveBeenCalledTimes(1);
-  expect(map.panBy).toHaveBeenCalledWith(-50, 0);
+  expect(map.panBy).toHaveBeenLastCalledWith(-300, 0);
   clear();
   expect(removed).toHaveBeenCalledTimes(2);
   element.remove();
