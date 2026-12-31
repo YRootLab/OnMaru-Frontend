@@ -23,7 +23,7 @@ export const RetryButton = styled.button`
 export const PrimaryActionButton = styled.button`
   border: 0;
   border-radius: 13px;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
   font: inherit;
   font-size: 17px;
@@ -31,7 +31,7 @@ export const PrimaryActionButton = styled.button`
   cursor: pointer;
 
   &:hover {
-    background: var(--color-action-primary-hover);
+    background: var(--color-action-primary-fill-hover);
   }
 
   &:focus-visible {

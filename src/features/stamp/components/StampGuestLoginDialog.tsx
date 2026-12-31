@@ -18,7 +18,7 @@ const Title = styled.h2`margin: 0 0 16px; font-weight:700; font-size: 21px;`;
 const Copy = styled.p`margin: 0 0 24px; color: var(--color-text-secondary); line-height: 1.6;`;
 const Actions = styled.div`display: grid; gap: 10px;`;
 const Login = styled.button`
-  min-height: 52px; border: 0; border-radius: 12px; background: var(--color-action-primary); color: #ffffff;
+  min-height: 52px; border: 0; border-radius: 12px; background: var(--color-action-primary-fill); color: #ffffff;
   font: inherit; font-weight: 700; cursor: pointer;
 `;
 const Dismiss = styled.button`

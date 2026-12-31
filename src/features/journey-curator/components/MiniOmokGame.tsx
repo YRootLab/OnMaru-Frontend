@@ -350,7 +350,7 @@ const CompleteText = styled.div`
 `;
 
 const ViewJourneyBtn = styled.button`
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   color: #ffffff;
   border: none;
   box-shadow: 0 3px 10px rgba(255, 85, 0, 0.32);
@@ -366,7 +366,7 @@ const ViewJourneyBtn = styled.button`
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    background: ${palette.juhong[600]};
+    background: ${palette.juhong[800]};
     transform: scale(1.03);
     box-shadow: 0 4px 14px rgba(255, 85, 0, 0.42);
   }
@@ -935,4 +935,4 @@ export default function MiniOmokGame({
       </AnimatePresence>
     </Container>
   );
-}
+}

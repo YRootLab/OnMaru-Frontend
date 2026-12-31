@@ -93,7 +93,7 @@ const ApplyButton = styled.button`
   font-size: ${fontSize.sm};
   font-weight: 500;
   color: #fff;
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   border: none;
   border-radius: 8px;
   cursor: pointer;

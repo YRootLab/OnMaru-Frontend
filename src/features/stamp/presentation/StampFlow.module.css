@@ -13,7 +13,7 @@
 .sheet img { display:block; margin-inline: auto; object-fit: contain; }
 .sheet button, .links a, .map a { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 13px; background: var(--color-bg-surface); color: var(--color-text-primary); display:flex; align-items:center; justify-content:center; text-decoration:none; width:100%; min-height:52px; margin-top:12px; cursor:pointer; }
 .sheet button:disabled { opacity:.6; cursor:default; }
-.sheet button.primary { background:var(--color-action-primary); color:#ffffff; }
+.sheet button.primary { background:var(--color-action-primary-fill); color:#ffffff; }
 .sheet button.plain { background:var(--color-bg-card); }
 .sheet button.back, .sheet button.more, .sheet header button { color:var(--color-action-primary-text); min-height:44px; font-size:15px; margin:0; }
 .sheet button.back { background: var(--color-bg-card); justify-content:start; }

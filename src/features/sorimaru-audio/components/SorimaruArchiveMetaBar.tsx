@@ -162,14 +162,14 @@ const SubmitBtn = styled.button`
   transition: background-color 0.2s ease;
 
   &:hover {
-    background-color: ${palette.juhong[500]};
+    background-color: ${palette.juhong[700]};
   }
 
   [data-theme='dark'] & {
-    background-color: ${palette.juhong[500]};
+    background-color: ${palette.juhong[700]};
 
     &:hover {
-      background-color: ${palette.juhong[600]};
+      background-color: ${palette.juhong[800]};
     }
   }
 `;

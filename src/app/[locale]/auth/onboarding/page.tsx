@@ -160,18 +160,18 @@ const StartButton = styled.button<{ disabled: boolean }>`
   height: 52px;
   border-radius: 12px;
   border: none;
-  background: ${({ disabled, theme }) => (disabled ? '#ccc' : ((theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'))};
+  background: ${({ disabled, theme }) => (disabled ? '#ccc' : ((theme as OnmaruTheme).colors?.action?.primaryFill ?? '#CC4300'))};
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
   transition: background 0.18s, transform 0.12s;
   &:hover:not(:disabled) {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryHover ?? '#FF6A10'};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryFillHover ?? '#A33600'};
     transform: translateY(-1px);
   }
   &:active:not(:disabled) {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryPressed ?? '#CC4300'};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryFillHover ?? '#A33600'};
     transform: scale(0.98);
   }
 `;

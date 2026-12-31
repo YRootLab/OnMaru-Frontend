@@ -115,7 +115,7 @@ const CurationChip = styled.button<{ $active: boolean }>`
   cursor: pointer;
   transition: all 0.18s ease;
   border: 1px solid ${({ $active }) => ($active ? palette.juhong[500] : meok[200])};
-  background: ${({ $active }) => ($active ? palette.juhong[500] : 'transparent')};
+  background: ${({ $active }) => ($active ? palette.juhong[700] : 'transparent')};
   color: ${({ $active }) => ($active ? '#ffffff' : meok[700])};
 
   &:hover {
@@ -125,7 +125,7 @@ const CurationChip = styled.button<{ $active: boolean }>`
 
   [data-theme='dark'] & {
     border-color: ${({ $active }) => ($active ? palette.juhong[500] : 'rgba(255,255,255,0.14)')};
-    background: ${({ $active }) => ($active ? palette.juhong[500] : 'transparent')};
+    background: ${({ $active }) => ($active ? palette.juhong[700] : 'transparent')};
     color: ${({ $active }) => ($active ? '#ffffff' : meok[300])};
   }
 `;

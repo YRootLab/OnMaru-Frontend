@@ -166,7 +166,7 @@ const SubmitButton = styled.button`
   place-items: center;
   border: none;
   border-radius: 9999px;
-  background-color: ${palette.juhong[500]};
+  background-color: ${palette.juhong[700]};
   color: #ffffff;
   cursor: pointer;
   transition: opacity 0.2s ease;

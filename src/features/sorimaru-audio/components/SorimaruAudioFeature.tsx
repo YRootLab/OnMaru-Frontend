@@ -125,7 +125,7 @@ const RetryButton = styled.button`
   align-items: center;
   gap: 0.375rem;
   border-radius: 9999px;
-  background-color: ${palette.juhong[500]};
+  background-color: ${palette.juhong[700]};
   padding: 0.375rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -135,7 +135,7 @@ const RetryButton = styled.button`
   transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: ${palette.juhong[600]};
+    background-color: ${palette.juhong[800]};
   }
 `;
 

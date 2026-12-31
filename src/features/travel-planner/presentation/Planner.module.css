@@ -253,7 +253,7 @@
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   border-radius: 12px;
   color: #ffffff;
   font-weight: 600;
@@ -889,7 +889,7 @@
   border-radius: 20px;
 }
 .calendar button[aria-pressed='true'] {
-  background: var(--accent);
+  background: var(--color-action-primary-fill);
   color: white;
   font-weight: 600;
 }
@@ -1357,7 +1357,7 @@
   line-height: 0;
 }
 .map .tools[aria-expanded='true'] {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
 }
 .tools[aria-expanded='true'] img {
   filter: brightness(0) invert(1);
@@ -1424,7 +1424,7 @@
   pointer-events: auto;
   margin: 24px;
   padding: 12px;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
   font-size: var(--type-body-sm);
   border-radius: 14px;
@@ -1523,7 +1523,7 @@
   border-radius: 50%;
   width: 34px;
   height: 34px;
-  background: var(--accent);
+  background: var(--color-action-primary-fill);
   display: grid;
   place-items: center;
   color: white;
@@ -1647,7 +1647,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   display: grid;
   place-items: center;
 }
@@ -1686,7 +1686,7 @@
   background: #65707c;
 }
 .suggestion[aria-pressed='true'] b {
-  background: var(--accent);
+  background: var(--color-action-primary-fill);
 }
 .body .again {
   background: var(--gray);
@@ -1726,7 +1726,7 @@
   font-size: 11px;
 }
 .month button[aria-pressed='true'] {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: white;
   border-radius: 50%;
   font-weight: 600;
