@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [develop, master]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -19,18 +23,34 @@ jobs:
       NEXT_PUBLIC_PRESENCE_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0
+      - name: 변경 범위 분류
+        id: changes
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/classify-changes.mjs
+      - name: 문서 전용 PR 건너뛰기 안내
+        if: steps.changes.outputs.run_full != 'true'
+        run: echo "문서 전용 PR이므로 Lighthouse 성능 감사를 건너뛰고 필수 체크 상태를 유지합니다. (reason=${{ steps.changes.outputs.reason }})"
+      - if: steps.changes.outputs.run_full == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22.20.0
           cache: npm
-      - run: npm ci
-      - run: npm run build -- --webpack
+      - if: steps.changes.outputs.run_full == 'true'
+        run: npm ci
+      - if: steps.changes.outputs.run_full == 'true'
+        run: npm run build -- --webpack
       - name: Lighthouse 설치
+        if: steps.changes.outputs.run_full == 'true'
         run: npm install --prefix "$RUNNER_TEMP/audit" --no-audit --no-fund lighthouse@13.9.1
       - name: 로컬 빌드 실행 및 화면별 성능 측정
+        if: steps.changes.outputs.run_full == 'true'
         run: LIGHTHOUSE_CLI="$RUNNER_TEMP/audit/node_modules/lighthouse/cli/index.js" node scripts/architecture/lighthouse.mjs
       - name: 측정 결과 보관
-        if: always()
+        if: always() && steps.changes.outputs.run_full == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-report
