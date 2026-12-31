@@ -1,3 +1,4 @@
+import { useTranslations as usePageText } from 'next-intl';
 import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useLocale } from 'next-intl';
 import React from 'react';
@@ -218,6 +219,7 @@ interface SidebarProps {
 export function StampBookSidebar({ model, loading, personalStateLocked, onRequestLogin, gifts, onCondition }: SidebarProps) {
   const english = useLocale() !== 'ko';
   const copy = useExploreCopy();
+  const txt = usePageText('visit');
   const { summary, goal, giftRatio, giftLead, condition, showApplied, nightStamp } = model;
   const { totalCount, collectedCount: unlockedCount, completionRate: progressPercent, visitedRegionCount } = summary;
   const { requiredRegionCount } = goal;
@@ -233,13 +235,13 @@ export function StampBookSidebar({ model, loading, personalStateLocked, onReques
           ) : (
             <>
               <Count>{String(unlockedCount).padStart(2, '0')}</Count>
-              <CountTotal>/ {totalCount}<span>개</span></CountTotal>
+              <CountTotal>/ {txt('stamps',{n:totalCount})}</CountTotal>
               <ProgressPercent>{progressPercent}%</ProgressPercent>
             </>
           )}
         </CountRow>
         <ProgressSegments data-stamp-segments aria-hidden={loading || personalStateLocked || undefined}
-          aria-label={loading || personalStateLocked ? undefined : `인장 ${totalCount}개 중 ${unlockedCount}개 획득`}>
+          aria-label={loading || personalStateLocked ? undefined : `${unlockedCount} / ${txt('stamps',{n:totalCount})}`}>
           {Array.from({ length: totalCount }, (_, index) => (
             <ProgressSegment key={index} $active={!loading && !personalStateLocked && index < unlockedCount} />
           ))}
@@ -250,12 +252,13 @@ export function StampBookSidebar({ model, loading, personalStateLocked, onReques
         <SidebarSectionTitle>{(copy('NextGoal'))}</SidebarSectionTitle>
         <GoalRow>
           <GoalName>{(copy('EightProvincesSeal'))}</GoalName>
-          {!personalStateLocked && !loading && <GoalProgress>{visitedRegionCount} / {requiredRegionCount} 권역</GoalProgress>}
+          {!personalStateLocked && !loading && <GoalProgress>{visitedRegionCount} / {txt('regions',{n:requiredRegionCount})}</GoalProgress>}
         </GoalRow>
         <GoalDescription>
           {loading ? <StampSkeleton $width={200} $height={46} /> : personalStateLocked
             ? (copy('LogInToSeeTheRegionsYouVisited'))
-            : goal.description}
+            : english ? (visitedRegionCount < requiredRegionCount
+              ? txt('goal',{n:requiredRegionCount-visitedRegionCount}) : txt('complete')) : goal.description}
         </GoalDescription>
       </div>
 
@@ -269,7 +272,7 @@ export function StampBookSidebar({ model, loading, personalStateLocked, onReques
       </GiftCard>
 
       <ConditionButton data-stamp-condition data-applied={showApplied} type="button" onClick={onCondition} disabled={!nightStamp}>
-        {english && personalStateLocked ? 'How to earn Moonlight Walker' : condition.label}
+        {!english ? condition.label : condition.target === 'areas' ? txt('more') : condition.target === 'gifts' ? txt('gifts') : txt('moon')}
       </ConditionButton>
     </Sidebar>
   );

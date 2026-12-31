@@ -1,7 +1,10 @@
 .root {
   --ink: var(--color-text-primary);
   --muted: var(--color-text-secondary);
-  --accent: var(--color-action-primary-text);
+  /* Text, icons and selected states stay charcoal and grey. Orange (primary-fill) is left for the main action. */
+  --accent: var(--ink);
+  --strong: #333d4b;
+  --color-action-primary-bg: color-mix(in srgb, var(--color-text-primary) 9%, var(--color-bg-card));
   --line: var(--color-border-subtle);
   --gray: var(--color-bg-surface);
   display: flex;
@@ -14,6 +17,7 @@
   letter-spacing: 0;
 }
 :global([data-theme='dark']) .root {
+  --strong: #6b7684;
   color-scheme: dark;
 }
 /* Line icons are image files, so lighten them instead of recolouring. */
@@ -447,6 +451,47 @@
 .workspace[data-collapsed='true'] .handle {
   right: -44px;
 }
+/* Beside the left rail the map fills the page and the panel floats on it, like the map page. */
+@media screen and (min-width: 1024px) {
+  .root:has(> .workspace) {
+    position: relative;
+    padding-left: 0;
+  }
+  .root > :is(.header, .accountHeader) {
+    padding-left: 116px;
+  }
+  .header > button,
+  .accountHeader > button,
+  .accountHeader .live {
+    margin-top: 22px;
+  }
+  .workspace .panel {
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 96px;
+    border-radius: 24px;
+    box-shadow: var(--panel);
+  }
+  .workspace .panel .handle,
+  .workspace[data-collapsed='true'] .panel .handle {
+    top: calc(50% - 24px);
+    right: -24px;
+    width: 24px;
+    height: 48px;
+    box-shadow: 6px 0 10px -4px rgb(0 0 0 / 18%);
+  }
+  .workspace .handle::after {
+    height: 20px;
+  }
+  /* The part of the map under the rail and panel. Map controls and route fitting read it. */
+  .workspace .map {
+    --map-left: 496px;
+  }
+  .workspace[data-collapsed='true'] .map {
+    --map-left: 96px;
+  }
+}
 .title {
   display: flex;
   align-items: center;
@@ -505,6 +550,7 @@
   border-bottom: 1px solid var(--line);
 }
 .dates strong {
+  color: var(--muted);
   font-size: var(--type-caption);
 }
 .dates small {
@@ -541,7 +587,7 @@
   transform: translateX(-50%);
   width: 22px;
   height: 2px;
-  background: var(--color-action-primary);
+  background: var(--accent);
 }
 .list {
   overflow: auto;
@@ -647,7 +693,7 @@
   margin: 0 0 0 10px;
 }
 .list .add {
-  border: 1px solid var(--color-action-primary);
+  border: 1px solid var(--color-border-default);
   background: var(--color-bg-card);
   color: var(--accent);
   min-height: 46px;
@@ -924,7 +970,7 @@
   border-radius: var(--radius-xl);
 }
 .calendar button[aria-pressed='true'] {
-  background: var(--color-action-primary-fill);
+  background: var(--strong);
   color: white;
   font-weight: 700;
 }
@@ -1309,7 +1355,6 @@
     --color-border-default: #b0b8c1;
     --color-action-primary: #ff5500;
     --color-action-primary-text: #cc4300;
-    --color-action-primary-bg: #fff1e8;
     color-scheme: light;
     padding: 0;
     height: auto;
@@ -1342,7 +1387,7 @@
 .title h1 button:hover,
 .title input {
   color: var(--ink);
-  border-bottom: 1px solid var(--color-action-primary);
+  border-bottom: 1px solid var(--accent);
 }
 .title input {
   caret-color: var(--accent);
@@ -1392,7 +1437,7 @@
   line-height: 0;
 }
 .map .tools[aria-expanded='true'] {
-  background: var(--color-action-primary-fill);
+  background: var(--strong);
 }
 .tools[aria-expanded='true'] img {
   filter: brightness(0) invert(1);
@@ -1495,7 +1540,7 @@
 }
 .preview[data-other='true'] .soft {
   flex: 1 0 100%;
-  border: 1px dashed var(--color-action-primary);
+  border: 1px dashed var(--color-border-default);
 }
 .preview[data-other='true'] button:last-child {
   color: color-mix(in srgb, #bc4121 65%, var(--color-text-primary));
@@ -1690,7 +1735,7 @@
   align-self: flex-end;
   padding: 13px 40px;
   border-radius: var(--radius-md);
-  color: var(--color-action-primary-text);
+  color: var(--ink);
   background: var(--color-action-primary-bg);
   font-size: var(--type-body);
 }
@@ -1721,7 +1766,7 @@
   background: #65707c;
 }
 .suggestion[aria-pressed='true'] b {
-  background: var(--color-action-primary-fill);
+  background: var(--strong);
 }
 .body .again {
   background: var(--gray);
@@ -1761,7 +1806,7 @@
   font-size: 11px;
 }
 .month button[aria-pressed='true'] {
-  background: var(--color-action-primary-fill);
+  background: var(--strong);
   color: white;
   border-radius: 50%;
   font-weight: 700;
@@ -1798,7 +1843,7 @@
 }
 .records a.soft {
   margin-top: 66px;
-  background: color-mix(in srgb, #c74414 14%, var(--color-bg-card));
+  background: var(--color-action-primary-bg);
 }
 .body .thread {
   margin: 16px 0 8px;
@@ -1980,7 +2025,7 @@
   line-height: 30px;
   font-size: var(--type-body);
   color: var(--accent);
-  background: color-mix(in srgb, #c74414 14%, var(--color-bg-card));
+  background: var(--color-action-primary-bg);
   border-radius: 10px;
 }
 .map .pointer {

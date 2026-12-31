@@ -1,9 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useTranslations as usePageText } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 import { type CSSProperties, type MouseEvent, useEffect, useMemo } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { getSeasonParticles } from '@/features/hanok-year/presentation/seasonParticles';
@@ -20,6 +21,7 @@ export interface SeasonGatewayData {
 }
 
 export default function SeasonGateway({ season }: { season: SeasonGatewayData }) {
+  const txt = usePageText('visit');
   const router = useRouter();
 
   useEffect(() => {
@@ -67,22 +69,22 @@ export default function SeasonGateway({ season }: { season: SeasonGatewayData })
                   priority
                 />
                 <span className={styles.seasonOniLabel}>
-                  {seasonKey === 'spring' ? '봄' : seasonKey === 'summer' ? '여름' : seasonKey === 'autumn' ? '가을' : '겨울'}
+                  {txt(seasonKey)}
                 </span>
               </div>
             );
           })}
         </div>
-        <h2 id="hanok-seasons-title" className={styles.heroTitle}>한옥의 사계.</h2>
-        <p className={styles.lead}>집은 같은 자리에, 계절은 다시 찾아옵니다.</p>
-        <p className={styles.description}>봄에서 겨울까지 네 계절의 한옥을 걸어보세요.</p>
+        <h2 id="hanok-seasons-title" className={styles.heroTitle}>{txt('seasons')}</h2>
+        <p className={styles.lead}>{txt('lead')}</p>
+        <p className={styles.description}>{txt('walk')}</p>
         <Link
           href="/seasons"
           prefetch={true}
           onClick={handleNavigate}
           className={styles.enterButton}
         >
-          사계절 한옥 만나기 <HugeiconsIcon icon={ArrowRight01Icon} size={19} strokeWidth={2} aria-hidden="true" />
+          {txt('visit')} <HugeiconsIcon icon={ArrowRight01Icon} size={19} strokeWidth={2} aria-hidden="true" />
         </Link>
       </div>
 
@@ -91,14 +93,14 @@ export default function SeasonGateway({ season }: { season: SeasonGatewayData })
         prefetch={true}
         onClick={handleNavigate}
         className={styles.visualLink}
-        aria-label={`${season.name}의 한옥 전체 화면으로 보기`}
+        aria-label={txt('seasonAlt',{season:txt(season.id)})}
         tabIndex={-1}
       >
         <div className={styles.visual}>
           <div className={styles.photo}>
             <Image
               src={season.image}
-              alt={`${season.name}의 한옥`}
+              alt={txt('seasonAlt',{season:txt(season.id)})}
               fill
               unoptimized
               priority
@@ -107,7 +109,7 @@ export default function SeasonGateway({ season }: { season: SeasonGatewayData })
             />
           </div>
           <div className={styles.shadeOverlay} />
-          <span className={styles.mark} aria-hidden="true">{season.name}</span>
+          <span className={styles.mark} aria-hidden="true">{txt(season.id)}</span>
         </div>
       </Link>
     </section>

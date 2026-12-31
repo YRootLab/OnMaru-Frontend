@@ -1,8 +1,8 @@
 .bar {
   position: absolute;
   top: 24px;
-  left: 24px;
-  max-width: calc(100% - 104px);
+  left: calc(24px + var(--map-left, 0px));
+  max-width: calc(100% - 104px - var(--map-left, 0px));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -111,10 +111,10 @@ button.bubble:is(:hover, :focus-visible) {
   position: absolute;
   z-index: 1;
   top: 80px;
-  left: 24px;
+  left: calc(24px + var(--map-left, 0px));
   display: flex;
   flex-direction: column;
-  width: min(320px, 100% - 48px);
+  width: min(320px, 100% - 48px - var(--map-left, 0px));
   max-height: min(380px, 100% - 104px);
   border-radius: var(--radius-lg);
   color: var(--ink);
