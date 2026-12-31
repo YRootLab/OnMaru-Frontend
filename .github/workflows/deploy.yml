@@ -5,11 +5,14 @@ on:
     branches:
       - master
       - develop
-      - 'release/**'
   pull_request:
     branches:
       - develop
       - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NEXT_PUBLIC_STAMP_REWARDS_ENABLED: ${{ vars.NEXT_PUBLIC_STAMP_REWARDS_ENABLED || 'false' }}
@@ -25,16 +28,30 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: 변경 범위 분류
+        id: changes
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/classify-changes.mjs
+
+      - name: 문서 전용 PR 건너뛰기 안내
+        if: steps.changes.outputs.run_full != 'true'
+        run: echo "문서 전용 PR이므로 전체 빌드를 건너뛰고 필수 체크 상태를 유지합니다. (reason=${{ steps.changes.outputs.reason }})"
+
       - name: Node.js 설정
+        if: steps.changes.outputs.run_full == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
       - name: 의존성 패키지 설치
+        if: steps.changes.outputs.run_full == 'true'
         run: npm ci
 
       - name: 빌드 실행
+        if: steps.changes.outputs.run_full == 'true'
         run: npm run build
 
   Deploy-Production:

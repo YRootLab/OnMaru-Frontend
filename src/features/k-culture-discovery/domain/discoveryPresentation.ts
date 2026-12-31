@@ -17,7 +17,9 @@ export type RegionKey =
   | 'jeonnam'
   | 'gyeongbuk'
   | 'gyeongnam'
-  | 'jeju';
+  | 'jeju'
+  | 'other'
+  | 'all';
 
 const REGION_CODE_TO_KEY: Record<string, RegionKey> = {
   '1': 'seoul',
@@ -80,6 +82,9 @@ const REGION_NAME_TO_KEY: Record<string, RegionKey> = {
   경남: 'gyeongnam',
   경상남: 'gyeongnam',
   제주: 'jeju',
+  '전국/기타': 'other',
+  기타: 'other',
+  전국: 'all',
 };
 
 export function stripKoreanRegionSuffix(rawName: string): string {

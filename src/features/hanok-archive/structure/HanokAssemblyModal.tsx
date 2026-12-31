@@ -235,6 +235,8 @@ export default function HanokAssemblyModal({ onClose, initialStage }: HanokAssem
   }, [initialStage]);
 
   const t = useTranslations('hanok.structure');
+  const tVisit = useTranslations('visit');
+  const partNames = tVisit('parts').split('~');
   const activeIndex = Math.max(0, activeStageOf(local));
 
   return (
@@ -261,7 +263,7 @@ export default function HanokAssemblyModal({ onClose, initialStage }: HanokAssem
                   aria-current={i === activeIndex ? 'step' : undefined}
                 >
                   <small>{String(stage.step).padStart(2, '0')}</small>
-                  {stage.nameKo}
+                  {partNames[i] ?? stage.nameKo}
                 </StepButton>
               ))}
             </Controls>
