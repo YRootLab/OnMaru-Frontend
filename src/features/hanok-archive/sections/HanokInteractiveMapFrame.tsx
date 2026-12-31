@@ -906,7 +906,7 @@ export default function HanokInteractiveMapFrame({
                   <MiniInfo>
                     <MiniTitle>{v.name}</MiniTitle>
                     <MiniMeta>
-                      {v.region} · {tFilterLabels.has(v.type as any) ? tFilterLabels(v.type as any) : filterLabel(v.type)}
+                      {getRegionDisplay(v.region)} · {tFilterLabels.has(v.type as any) ? tFilterLabels(v.type as any) : filterLabel(v.type)}
                     </MiniMeta>
                   </MiniInfo>
                 </MiniCard>

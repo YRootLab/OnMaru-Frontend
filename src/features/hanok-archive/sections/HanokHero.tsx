@@ -8,6 +8,7 @@ import { transientProps } from '@/design-system/styled';
 import { meok, lightPalette, typographyRole } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { SparklesIcon, ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import { useRegionName } from '@/features/hanok-archive/hooks/useRegionName';
 import type { Village } from '@/features/hanok-archive/types';
 import { filterLabel } from '@/features/hanok-archive/filterLabels';
 
@@ -149,6 +150,7 @@ interface HanokHeroProps {
 
 export default function HanokHero({ villages, onSelectVillage }: HanokHeroProps) {
   const t = useTranslations('hanok.hero');
+  const regionLabel = useRegionName();
   const featured = React.useMemo(() => {
     return [...villages]
       .filter((v) => v.hasImage && v.image)
@@ -184,7 +186,7 @@ export default function HanokHero({ villages, onSelectVillage }: HanokHeroProps)
           <span className="stamp" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} /> {t('specialCuration')}
           </span>
-          <span>{current.region} · {filterLabel(current.type)}</span>
+          <span>{regionLabel(current.region)} · {filterLabel(current.type)}</span>
         </EyebrowBadge>
 
         <Title>{current.name}</Title>

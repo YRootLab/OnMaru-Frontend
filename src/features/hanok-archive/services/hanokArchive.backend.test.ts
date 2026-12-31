@@ -26,7 +26,7 @@ describe('HanokArchiveService', () => {
     const { HanokArchiveService } = await import('./hanokArchive.service');
     const result = await HanokArchiveService.fetchHanoks();
 
-    expect(apiGetMock).toHaveBeenCalledWith('/hanoks', { limit: 50 });
+    expect(apiGetMock).toHaveBeenCalledWith('/hanoks', { limit: 500 });
     expect(result).toHaveLength(1);
   });
 

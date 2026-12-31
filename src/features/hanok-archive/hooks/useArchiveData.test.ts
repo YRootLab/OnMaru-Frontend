@@ -32,6 +32,16 @@ describe('reconcileArchiveCollection', () => {
     expect(result.meta.byType['고택']).toBe(HANOK_ARCHIVE_FALLBACK.meta.byType['고택']);
   });
 
+  it('does not list a snapshot place again under its backend id', () => {
+    const saved = HANOK_ARCHIVE_FALLBACK.villages.find((village) => village.type === '고택')!;
+    const result = reconcileArchiveCollection(HANOK_ARCHIVE_FALLBACK, {
+      villages: [{ ...saved, id: `p-tourapi-${saved.id}`, type: 'HANOK' }],
+      meta: HANOK_ARCHIVE_FALLBACK.meta,
+    });
+
+    expect(result.villages.filter((village) => village.name === saved.name)).toHaveLength(1);
+  });
+
   it('accepts a complete incoming collection unchanged', () => {
     const result = reconcileArchiveCollection(HANOK_ARCHIVE_FALLBACK, HANOK_ARCHIVE_FALLBACK);
 

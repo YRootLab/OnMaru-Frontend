@@ -9,6 +9,7 @@ import { transientProps } from '@/design-system/styled';
 
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Home01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import { useRegionName } from '@/features/hanok-archive/hooks/useRegionName';
 import type { Village } from '@/features/hanok-archive/types';
 import { filterLabel } from '@/features/hanok-archive/filterLabels';
 import { lightPalette, meok, surface, ringShadow, fontSize, typographyRole } from '@/design-system/tokens';
@@ -232,11 +233,12 @@ export default function PolaroidCard({
 }: PolaroidCardProps) {
   const tCard = useTranslations('hanok.card');
   const tCommon = useTranslations('hanok.common');
+  const regionLabel = useRegionName();
   const rotate = ROTATIONS[index % ROTATIONS.length];
   const showTape = enableTape && index % 2 === 0;
   const tapeLeft = index % 4 < 2;
 
-  const regionName = village.region || tCard('fallbackRegion');
+  const regionName = village.region ? regionLabel(village.region) : tCard('fallbackRegion');
   const handText = customHandText || tCard('handwritingDefault', { region: regionName });
 
   return (
@@ -293,7 +295,7 @@ export default function PolaroidCard({
 
       {showOutsideMeta && (
         <OutsideMeta>
-          <OutsideTitle>{village.name} · {village.region}</OutsideTitle>
+          <OutsideTitle>{village.name} · {regionLabel(village.region)}</OutsideTitle>
 
           <OutsideBadges>
             <span>#{filterLabel(village.type)}</span>
