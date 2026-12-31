@@ -22,6 +22,8 @@ import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty';
 import { MAP_INFO_CATEGORY_LABELS as CATEGORY_LABELS, type Item } from '@/features/map/types';
 import InfoMapEditorialFeed from './InfoMapEditorialFeed';
 import FestivalExhibitionCarousel from './feed/FestivalExhibitionCarousel';
+import SorimaruSpotlightBanner from './feed/SorimaruSpotlightBanner';
+import TodayHanokHero from './feed/TodayHanokHero';
 import { useFestivals } from '@/features/journey-curator/public/festivals';
 import { focusMapOnPlace } from '@/features/map/presentation/mapPlaceFocus';
 import { useInfoMapHomeNavigation } from '@/features/map/presentation/useInfoMapHomeNavigation';
@@ -421,6 +423,9 @@ function BrowsePlaces() {
         loading={isListLoading}
         onPlaceSelect={handleSelect}
       />} />}
+
+      {isDiscovery && <TodayHanokHero onSelect={handleSelect} />}
+      {isDiscovery && <SorimaruSpotlightBanner />}
 
       {isDiscovery && (festivalsLoading || festivalItems.length > 0) && (
         <FestivalSection>

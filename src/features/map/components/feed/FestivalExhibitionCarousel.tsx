@@ -63,6 +63,7 @@ const SkeletonBar = styled.div<{ $w: string; $h: string }>`
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
+import { festivalPeriod } from '@/features/map/domain/festivalPeriod';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import type { Item } from '@/features/map/types';
 
@@ -275,6 +276,19 @@ const CardTitle = styled.h4`
   }
 `;
 
+const CardPeriod = styled.div`
+  font-size: ${typographyRole.caption.fontSize};
+  font-weight: 600;
+  color: ${meok[700]};
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  [data-theme='dark'] & {
+    color: ${meok[200]};
+  }
+`;
+
 const CardAddr = styled.div`
   margin-top: 3px;
   font-size: ${typographyRole.caption.fontSize};
@@ -285,6 +299,8 @@ const CardAddr = styled.div`
   text-overflow: ellipsis;
 `;
 
+
+const MAX_CARDS = 30;
 
 export default function FestivalExhibitionCarousel({
   festivals,
@@ -405,7 +421,8 @@ export default function FestivalExhibitionCarousel({
         </FloatingNavBtn>
 
         <Scroller ref={scrollerRef} onWheel={handleWheel} role="region" aria-label="진행 중인 축제 및 기획전 목록">
-          {festivals.map((item) => {
+          {festivals.slice(0, MAX_CARDS).map((item) => {
+            const period = festivalPeriod(item.eventStart, item.eventEnd);
             return (
               <FestivalCard key={item.id} type="button" onClick={() => handleClick(item)}>
                 <ThumbBox $src={item.image ?? null}>
@@ -425,6 +442,7 @@ export default function FestivalExhibitionCarousel({
 
                 <CardBody>
                   <CardTitle title={item.name}>{item.name}</CardTitle>
+                  {period && <CardPeriod>{period.label}</CardPeriod>}
                   <CardAddr>{item.addr}</CardAddr>
                 </CardBody>
               </FestivalCard>

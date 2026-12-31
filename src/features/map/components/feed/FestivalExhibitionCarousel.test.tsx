@@ -34,7 +34,7 @@ describe('FestivalExhibitionCarousel', () => {
 
     render(
       <FestivalExhibitionCarousel
-        festivals={[{ ...useMapStore.getState().items[0], category: 'festival', name: '전주 야행' }]}
+        festivals={[{ ...useMapStore.getState().items[0], category: 'festival', name: '전주 야행', eventStart: '20200101', eventEnd: '20991231' }]}
         loading={false}
         onShowAll={onShowAll}
         onSelect={onSelect}
@@ -42,6 +42,7 @@ describe('FestivalExhibitionCarousel', () => {
     );
 
     expect(screen.queryByLabelText('진행 중인 축제 및 기획전 불러오는 중')).toBeNull();
+    expect(screen.getByText('진행 중 · 2099.12.31까지')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '전체보기' }));
     expect(onShowAll).toHaveBeenCalledTimes(1);
     expect(useMapStore.getState().category).toBeNull();

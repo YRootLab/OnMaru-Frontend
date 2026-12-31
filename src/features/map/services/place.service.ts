@@ -3,6 +3,7 @@ import { apiGet } from '@/shared/api';
 import { getCuratedPlace, toPlaceDetailData } from '@/features/map/data/curatedPlaces';
 import type { Item, PlaceCategory, PlaceDetailData } from '@/features/map/types';
 import { sanitizeHtml, toHttps } from '@/features/map/utils/formatters';
+import { festivalPeriod, koreaYmd } from '@/features/map/domain/festivalPeriod';
 import { distanceInMeters, isTraditionalPlace } from '@/features/map/utils/geo';
 
 
@@ -199,77 +200,56 @@ export class PlaceService {
 
 
     if (opts.category === 'festival') {
-      const yearStart = `${new Date().getFullYear() - 1}0101`;
+      const today = koreaYmd();
+      // eventStartDate에 오늘을 주면 진행 중이거나 예정된 행사만 온다.
+      const res = await TourApiClient.get(
+        'searchFestival2',
+        { eventStartDate: today, arrange: 'A', numOfRows: 500 },
+        signal(),
+      );
 
-      const festivalQueries = await Promise.allSettled([
-        TourApiClient.get(
-          'searchFestival2',
-          {
-            eventStartDate: yearStart,
-            arrange: 'E',
-            numOfRows: 50,
-          },
-          signal(),
-        ),
-        TourApiClient.get(
-          'areaBasedList2',
-          {
-            contentTypeId: '15',
-            arrange: 'Q',
-            numOfRows: 50,
-          },
-          signal(),
-        ),
-        TourApiClient.get(
-          'searchKeyword2',
-          {
-            keyword: '야행',
-            contentTypeId: '15',
-            arrange: 'E',
-            numOfRows: 30,
-          },
-          signal(),
-        ),
-      ]);
+      // TourApiClient는 실패를 null로 돌려준다. 빈 결과로 캐시하지 않고 알린다.
+      if (!res) throw new Error('관광공사 API 응답을 받지 못했습니다');
 
-      // TourApiClient는 실패를 null로 돌려준다. 전부 실패면 빈 결과로 캐시하지 않고 알린다.
-      if (festivalQueries.every((res) => res.status === 'rejected' || !res.value)) {
-        throw new Error('관광공사 API 응답을 받지 못했습니다');
+      const raw = res?.response?.body?.items?.item;
+      const rows = (Array.isArray(raw) ? raw : raw ? [raw] : []) as Record<string, unknown>[];
+      const daysLeft = new Map<string, number>();
+
+      for (const row of rows) {
+        const id = String(row.contentid);
+        if (seen.has(id)) continue;
+        seen.add(id);
+
+        const title = String(row.title ?? '').trim();
+        const y = Number(row.mapy);
+        const x = Number(row.mapx);
+        if (!title || !Number.isFinite(y) || !Number.isFinite(x)) continue;
+
+        const eventStart = String(row.eventstartdate ?? '');
+        const eventEnd = String(row.eventenddate ?? '');
+        const period = festivalPeriod(eventStart, eventEnd, today);
+        if (!period) continue;
+
+        const dist = Math.round(distanceInMeters({ lat: opts.lat, lng: opts.lng }, { lat: y, lng: x }));
+        if (!isNationwide && dist > radius) continue;
+
+        daysLeft.set(id, period.daysLeft);
+        out.push({
+          id,
+          name: title,
+          category: 'festival',
+          lat: y,
+          lng: x,
+          addr: String(row.addr1 ?? '').trim(),
+          image: toHttps(String(row.firstimage || row.firstimage2 || '')),
+          tel: row.tel ? String(row.tel).trim() : null,
+          dist,
+          eventStart,
+          eventEnd,
+        });
       }
-
-      festivalQueries.forEach((res) => {
-        if (res.status !== 'fulfilled' || !res.value) return;
-        const raw = res.value?.response?.body?.items?.item;
-        const rows = (Array.isArray(raw) ? raw : raw ? [raw] : []) as Record<string, unknown>[];
-
-        for (const row of rows) {
-          const id = String(row.contentid);
-          if (seen.has(id)) continue;
-          seen.add(id);
-
-          const title = String(row.title ?? '').trim();
-          const y = Number(row.mapy);
-          const x = Number(row.mapx);
-          if (!title || !Number.isFinite(y) || !Number.isFinite(x)) continue;
-
-          const dist = Math.round(distanceInMeters({ lat: opts.lat, lng: opts.lng }, { lat: y, lng: x }));
-
-
-          if (!isNationwide && dist > radius) continue;
-
-          out.push({
-            id,
-            name: title,
-            category: 'festival',
-            lat: y,
-            lng: x,
-            addr: String(row.addr1 ?? '').trim(),
-            image: toHttps(String(row.firstimage || row.firstimage2 || '')),
-            tel: row.tel ? String(row.tel).trim() : null,
-            dist,
-          });
-        }
-      });
+      // 곧 끝나거나 곧 시작하는 행사를 먼저, 상시에 가까운 행사는 뒤로 보낸다.
+      out.sort((a, b) => daysLeft.get(a.id)! - daysLeft.get(b.id)!);
     } else {
 
       const fetchTasks: (() => Promise<{ cType: string; rows: Record<string, unknown>[] }>)[] = [];
