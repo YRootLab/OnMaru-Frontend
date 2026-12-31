@@ -176,7 +176,7 @@ const PlayBubble = styled.span<{ $isPlaying: boolean }>`
   ${({ $isPlaying }) =>
     $isPlaying
       ? `
-        background-color: ${palette.juhong[500]};
+        background-color: ${palette.juhong[700]};
         color: #ffffff;
       `
       : `
@@ -188,7 +188,7 @@ const PlayBubble = styled.span<{ $isPlaying: boolean }>`
     ${({ $isPlaying }) =>
       $isPlaying
         ? `
-          background-color: ${palette.juhong[500]};
+          background-color: ${palette.juhong[700]};
           color: #ffffff;
         `
         : `

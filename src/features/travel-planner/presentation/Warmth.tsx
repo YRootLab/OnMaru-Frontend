@@ -57,7 +57,7 @@ export function Warmth({ map }: { map: KakaoMap }) {
 
   return (
     <>
-      <div className={s.bar}>
+      <div className={s.bar} data-over-map>
         <button
           className={s.toggle}
           aria-pressed={on}

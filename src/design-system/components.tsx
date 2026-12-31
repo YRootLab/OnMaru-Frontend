@@ -41,17 +41,17 @@ export const CTAButton = styled.button<{ size?: 'sm' | 'md' | 'lg' }>`
 
   font-weight:     ${({ theme }) => (theme as OnmaruTheme).typography.fontWeight.bold};
   border-radius:   ${({ theme }) => (theme as OnmaruTheme).borderRadius.lg};
-  background:      ${({ theme }) => (theme as OnmaruTheme).colors.action.primary};
+  background:      ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryFill};
   color:           #ffffff;
   cursor:          pointer;
   transition:      ${({ theme }) => (theme as OnmaruTheme).transition.spring};
   &:hover {
-    background:  ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryHover};
+    background:  ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryFillHover};
     transform:   translateY(-1px);
   }
 
   &:active {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryPressed};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors.action.primaryFillHover};
     transform:  translateY(0);
   }
 

@@ -89,7 +89,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               height: '32px',
               borderRadius: '8px',
               border: isActive ? 'none' : '1px solid rgba(78, 89, 104, 0.12)',
-              backgroundColor: isActive ? palette.juhong[500] : '#FFFFFF',
+              backgroundColor: isActive ? palette.juhong[700] : '#FFFFFF',
               color: isActive ? '#FFFFFF' : meok[700],
               fontSize: '13px',
               fontWeight: isActive ? 600 : 500,

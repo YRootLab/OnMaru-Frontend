@@ -23,7 +23,7 @@
 }
 .bar .toggle[aria-pressed='true'] {
   color: #ffffff;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
 }
 .toggle[aria-pressed='true'] img {
   filter: brightness(0) invert(1);

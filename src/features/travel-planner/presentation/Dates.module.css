@@ -96,7 +96,7 @@ dialog.compact {
   background: var(--color-action-primary-bg);
 }
 .days button[aria-pressed='true'] b {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: white;
   font-weight: 600;
 }
@@ -110,7 +110,7 @@ dialog.compact {
   flex-shrink: 0;
   border-radius: 12px;
   font-weight: 600;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
 }
 .content small[role='alert'] {
@@ -163,7 +163,7 @@ dialog.compact {
   color: var(--accent);
 }
 .months button[aria-pressed='true'] {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
 }
 dialog.jump {
   height: 506px;
@@ -272,7 +272,7 @@ dialog.newTrip {
   background: var(--color-bg-card);
 }
 .newTrip .days button[data-to='true'] b {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
 }
 .newTrip .explain {
   margin: 16px 0 10px;

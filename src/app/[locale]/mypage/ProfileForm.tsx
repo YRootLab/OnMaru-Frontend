@@ -180,8 +180,8 @@ export function ProfileForm({
               height: '42px',
               borderRadius: '12px',
               border: 'none',
-              backgroundColor: c.action.primary,
-              color: c.text.inverse,
+              backgroundColor: c.action.primaryFill,
+              color: '#ffffff',
               fontSize: '14px',
               fontWeight: 700,
               cursor:

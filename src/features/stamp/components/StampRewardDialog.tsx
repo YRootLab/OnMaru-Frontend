@@ -66,7 +66,7 @@ const Action = styled.button<{ $primary?: boolean }>`
   width:100%; margin-top:8px;
   border: 0;
   border-radius: 10px;
-  background: ${({ $primary }) => $primary ? 'var(--color-action-primary)' : 'var(--color-bg-card)'};
+  background: ${({ $primary }) => $primary ? 'var(--color-action-primary-fill)' : 'var(--color-bg-card)'};
   color: ${({ $primary }) => $primary ? '#ffffff' : 'var(--color-text-primary)'};
   font: inherit;
   font-weight: 700;

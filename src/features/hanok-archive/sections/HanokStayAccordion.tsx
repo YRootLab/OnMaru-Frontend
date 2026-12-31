@@ -470,7 +470,7 @@ const ActionGroup = styled.div`
 `;
 
 const DirectBookingBtn = styled.a`
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   color: #ffffff;
   font-size: ${typographyRole.label.fontSize};
   font-weight: 500;
@@ -485,16 +485,16 @@ const DirectBookingBtn = styled.a`
   transition: transform 0.18s ease, background 0.18s ease;
 
   &:hover {
-    background: ${palette.juhong[600]};
+    background: ${palette.juhong[800]};
     color: #ffffff;
     opacity: 1;
     transform: translateY(-1px);
   }
 
   [data-theme='dark'] & {
-    background: ${palette.juhong[500]};
+    background: ${palette.juhong[700]};
     &:hover {
-      background: ${palette.juhong[400]};
+      background: ${palette.juhong[800]};
     }
   }
 

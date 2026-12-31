@@ -536,7 +536,7 @@ export const BookingModalBtn = styled.a`
   justify-content: center;
   gap: 6px;
   height: 48px;
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   color: #ffffff;
   border-radius: 14px;
   font-size: ${typographyRole.bodySm.fontSize};
@@ -547,7 +547,7 @@ export const BookingModalBtn = styled.a`
   transition: background 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: ${palette.juhong[600]};
+    background: ${palette.juhong[800]};
   }
 
   &:active {
@@ -555,9 +555,9 @@ export const BookingModalBtn = styled.a`
   }
 
   [data-theme='dark'] & {
-    background: ${palette.juhong[500]};
+    background: ${palette.juhong[700]};
     &:hover {
-      background: ${palette.juhong[400]};
+      background: ${palette.juhong[800]};
     }
   }
 `;

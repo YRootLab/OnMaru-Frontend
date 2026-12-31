@@ -95,7 +95,7 @@
   min-height: 44px;
   padding: 0 20px;
   border-radius: 12px;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
   font-size: var(--type-body);
   font-weight: 600;
@@ -129,7 +129,7 @@
 .success button:last-child,
 .schedule button.primary,
 .pdf button:last-child {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
 }
 .library .card > div + div button {

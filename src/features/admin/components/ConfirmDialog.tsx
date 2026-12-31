@@ -139,7 +139,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               padding: '0 18px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: isDestructive ? palette.danpung[500] : palette.juhong[500],
+              backgroundColor: isDestructive ? palette.danpung[500] : palette.juhong[700],
               color: '#FFFFFF',
               fontSize: '14px',
               fontWeight: 600,
