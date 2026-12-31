@@ -21,14 +21,14 @@
   background: var(--color-bg-card);
   padding: 8px 12px;
   font-size: var(--type-caption);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--card);
   overflow-wrap: anywhere;
 }
 .frame .status button {
   margin-left: 10px;
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 .frame button.pin {
   display: grid;
@@ -124,11 +124,11 @@
   padding: 4px 9px;
   border-radius: 0 12px 12px;
   background: #00668a;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
+  box-shadow: var(--shadow-sm);
   animation: peer-in 0.2s ease-out;
   color: white;
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
 }

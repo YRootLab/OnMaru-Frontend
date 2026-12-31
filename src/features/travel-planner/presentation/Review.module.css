@@ -53,7 +53,7 @@
   justify-content: start;
   gap: 8px;
   background: var(--color-bg-card);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   box-shadow: var(--card);
   font-size: var(--type-body-sm);
 }
@@ -66,7 +66,7 @@
 }
 .library .shelfHeader > button {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 .shelfHeader > a:first-child {
   display: flex;
@@ -94,11 +94,11 @@
   flex: none;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-action-primary-fill);
   color: #ffffff;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
 }
 .library button.soft,
 .detail button.soft,
@@ -111,8 +111,8 @@
 .pdf button {
   background: var(--color-action-primary-bg);
   color: var(--accent);
-  font-weight: 600;
-  border-radius: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
   min-height: 44px;
   padding: 0 20px;
 }
@@ -146,14 +146,14 @@
   gap: 8px 16px;
   padding: 16px 20px;
   background: var(--color-bg-card);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--card);
   color: var(--muted);
   font-size: var(--type-body);
 }
 .shelf > p a {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 .month h3 {
   font-size: var(--type-card-title);
@@ -165,7 +165,7 @@
   padding: 20px;
   background: var(--color-bg-card);
   box-shadow: var(--card);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   margin-bottom: 16px;
 }
 .card > div {
@@ -220,13 +220,13 @@
   flex: 0 0 calc((100% - 24px) / 7);
   height: 62px;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
 }
 .tabs button[aria-pressed='true'] {
   color: var(--accent);
   background: var(--color-action-primary-bg);
-  border-radius: 12px;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-weight: 700;
 }
 .visit {
   gap: 14px;
@@ -390,10 +390,10 @@ dialog.pdf {
 .weeks button {
   flex: 0 0 min(188px, 49%);
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
 }
 .weeks button[aria-pressed='true'] {
   background: var(--color-action-primary-bg);
@@ -417,7 +417,7 @@ dialog.pdf {
   height: 10px;
   overflow: hidden;
   gap: 2px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .bar i {
   background: var(--stay);
@@ -481,13 +481,13 @@ dialog.pdf {
 .schedule .rows .row:hover {
   background: var(--color-bg-surface);
   border-color: transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   filter: none;
 }
 .row > span:first-child {
   width: 72px;
   flex-shrink: 0;
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--type-body);
 }
 .duration {
@@ -513,7 +513,7 @@ dialog.pdf {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: var(--type-caption);
   text-align: center;
   line-height: 36px;
@@ -525,7 +525,7 @@ dialog.pdf {
 }
 .names {
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -537,7 +537,7 @@ dialog.pdf {
   width: 66px;
   text-align: center;
   font-size: var(--type-body);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   line-height: 44px;
 }
 .arrow {
@@ -596,7 +596,7 @@ dialog.analysis {
 }
 .columns section > div:first-child {
   background: var(--color-action-primary-bg);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   justify-content: space-between;
   padding: 18px;
   min-height: 112px;
@@ -643,7 +643,7 @@ dialog.pdf {
 .pdf > div {
   background: var(--color-bg-surface);
   padding: 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   flex: 1;
 }
 .pdf div > small {
@@ -769,7 +769,7 @@ dialog.pdf {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--type-body);
-    font-weight: 600;
+    font-weight: 700;
   }
   .row small {
     font-size: var(--type-label);

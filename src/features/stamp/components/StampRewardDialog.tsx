@@ -16,7 +16,7 @@ const Dialog = styled.dialog`
   padding: 22px 16px;
   max-width: 100vw; min-height: 504px;
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   color: var(--color-text-primary);
   background: var(--color-bg-card);
 
@@ -39,7 +39,7 @@ const Gift = styled.li<{ $available: boolean }>`
   align-items: center;
   gap: 8px 14px;
   padding: 10px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: ${({ $available }) => $available ? 'var(--color-action-primary-bg)' : 'var(--color-bg-surface)'};
 
   small { display: block; margin-bottom: 3px; color: var(--color-text-secondary); }
@@ -52,7 +52,7 @@ const Gift = styled.li<{ $available: boolean }>`
 const Thumbnail = styled.span`
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   width: 56px;
   height: 56px;
   overflow: hidden;
@@ -66,7 +66,7 @@ const Action = styled.button<{ $primary?: boolean }>`
   min-height: 52px;
   width:100%; margin-top:8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: ${({ $primary }) => $primary ? 'var(--color-action-primary-fill)' : 'var(--color-bg-card)'};
   color: ${({ $primary }) => $primary ? '#ffffff' : 'var(--color-text-primary)'};
   font: inherit;
