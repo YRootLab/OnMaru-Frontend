@@ -1419,6 +1419,15 @@
       "seeStage": "Watch {name} assemble"
     }
   },
+  "routeLoading": {
+    "page": "Loading page…",
+    "discover": "K-Culture",
+    "sorimaru": "Audio",
+    "stamps": "My stamps",
+    "hanok": "Hanok",
+    "journey": "Plan a trip",
+    "map": "Map"
+  },
   "exploreCopy": {
     "audioPicks": "Audio picks",
     "audioThemes": "Themes",

@@ -1398,6 +1398,15 @@
       "seeStage": "{name} 세우는 것 보기"
     }
   },
+  "routeLoading": {
+    "page": "페이지 로딩 중",
+    "discover": "K-마루",
+    "sorimaru": "소리마루",
+    "stamps": "나의 수결첩",
+    "hanok": "한옥마루",
+    "journey": "여행을 같이 짜볼까요?",
+    "map": "지도마루"
+  },
   "exploreCopy": {
     "audioPicks": "소리마루 추천",
     "audioThemes": "장면 카테고리",

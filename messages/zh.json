@@ -1413,6 +1413,15 @@
     "minutesSeconds": "{minutes} min {seconds} sec",
     "planRegion": "Recommend a trip exploring hanoks and nearby sights in {region}"
   },
+  "routeLoading": {
+    "page": "正在加载…",
+    "discover": "韩国文化",
+    "sorimaru": "语音导览",
+    "stamps": "我的印章册",
+    "hanok": "韩屋",
+    "journey": "规划行程",
+    "map": "地图"
+  },
   "exploreCopy": {
     "audioPicks": "精选音频",
     "audioThemes": "主题",

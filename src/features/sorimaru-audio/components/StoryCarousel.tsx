@@ -381,7 +381,7 @@ const NearbyStoryCard: React.FC<NearbyStoryCardProps> = ({ story, isCurrent, isP
           </CardMainTitle>
 
           <CardSubTitle>
-            {story.audioTitle}
+            {story.audioTitle && story.audioTitle !== story.title ? story.title : null}
           </CardSubTitle>
 
           <CategoryLocationRow>

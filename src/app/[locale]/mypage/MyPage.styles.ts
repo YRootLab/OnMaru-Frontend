@@ -245,6 +245,8 @@ export const SkeletonBox = styled.div`
   animation: mp-shimmer-anim 1.6s ease-in-out infinite;
   border-radius: 12px;
 
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+
   @keyframes mp-shimmer-anim {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
