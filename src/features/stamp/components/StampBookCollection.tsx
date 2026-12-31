@@ -11,7 +11,7 @@ import { TEXT, DIVIDER, PrimaryActionButton } from './StampBook.styles';
 
 const MainContent = styled.section`
   min-width: 0;
-  padding: 38px 38px 40px;
+  padding: 38px 0 40px 38px;
 
   @media (max-width: 720px) {
     padding: 24px 16px 40px;
@@ -119,10 +119,6 @@ const StampsGrid = styled.div`
   justify-items: center;
   gap: 17px 6px;
   padding-top: 24px;
-
-  @media (min-width: 1121px) and (max-width: 1319px) {
-    grid-template-columns: repeat(4, minmax(112px, 1fr));
-  }
 
   @media (max-width: 820px) {
     grid-template-columns: repeat(4, minmax(112px, 1fr));
