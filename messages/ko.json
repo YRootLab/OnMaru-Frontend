@@ -1421,6 +1421,9 @@
     "map": "지도마루"
   },
   "exploreCopy": {
+    "NoSavedPlaces": "아직 저장한 장소가 없어요",
+    "NoSavedPlacesHint": "마음에 드는 장소의 저장 버튼을 누르면 여기에 모여요.",
+    "LogInToSeeSaved": "로그인하면 저장한 장소를 볼 수 있어요",
     "todayHanok": "오늘의 한옥",
     "audioPicks": "소리마루 추천",
     "audioThemes": "장면 카테고리",

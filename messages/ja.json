@@ -1458,6 +1458,9 @@
     "map": "地図"
   },
   "exploreCopy": {
+    "NoSavedPlaces": "保存した場所はまだありません",
+    "NoSavedPlacesHint": "気に入った場所を保存すると、ここに表示されます。",
+    "LogInToSeeSaved": "ログインすると保存した場所を確認できます",
     "todayHanok": "今日の韓屋",
     "audioPicks": "おすすめの音声",
     "audioThemes": "テーマ",

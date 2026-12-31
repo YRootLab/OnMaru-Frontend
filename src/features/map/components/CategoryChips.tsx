@@ -277,7 +277,7 @@ export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
 
   const isItemActive = useCallback(
     (item: CategoryItem) => {
-      if (mode === 'info') return infoCategory === item.id;
+      if (mode === 'info') return category !== 'bookmark' && infoCategory === item.id;
       if (mode === 'warmth') {
         if (item.id === 'all') return warmthCongestionFilter === 'all';
         return warmthCongestionFilter === item.id;
@@ -291,6 +291,7 @@ export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
   const handleChipClick = (item: CategoryItem) => {
     if (mode === 'info') {
       const nextCategory = item.id as MapInfoCategory;
+      if (category === 'bookmark') setCategory(null);
       if (nextCategory === infoCategory) return;
       if (nextCategory === 'hanok' && !isInfoHome) {
         returnToInfoHome();
