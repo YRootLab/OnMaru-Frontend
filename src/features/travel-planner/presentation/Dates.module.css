@@ -28,7 +28,7 @@ dialog.compact {
   text-align: left;
   padding: 11px 14px;
   height: 82px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--type-body-sm);
 }
 .fields button[aria-pressed='true'] {
@@ -60,7 +60,7 @@ dialog.compact {
   min-width: 44px;
   height: 44px;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
 }
 .days,
 .week {
@@ -94,15 +94,15 @@ dialog.compact {
 .days button[aria-pressed='true'] b {
   background: var(--strong);
   color: white;
-  font-weight: 600;
+  font-weight: 700;
 }
 .content .apply,
 .chooser .return {
   margin-top: auto;
   height: 52px;
   flex-shrink: 0;
-  border-radius: 12px;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-weight: 700;
   background: var(--color-action-primary-fill);
   color: #ffffff;
 }
@@ -124,13 +124,13 @@ dialog.compact {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 .years,
 .chooser .return {
   background: var(--gray);
   color: var(--accent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .years {
   padding: 4px;
@@ -146,7 +146,7 @@ dialog.compact {
 .years button,
 .months button {
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .months button {
   height: 48px;
@@ -194,7 +194,7 @@ dialog.jump {
 .week button {
   height: 72px;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   flex-direction: column;

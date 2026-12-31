@@ -8,7 +8,7 @@ import { useGSAP } from '@gsap/react';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, CheckIcon, Award01Icon } from '@hugeicons/core-free-icons'
 import type { StampDef } from '../types';
-import { lightTheme, meok, surface } from '@/design-system/tokens';
+import { meok, surface } from '@/design-system/tokens';
 import { stampAudio } from '../utils/sound';
 import { compactStampName, getStampArtwork, safeStampColor } from '../presentation/stampArtwork';
 import { originatedInsideOpenNativeDialog, trapDialogTab } from '../presentation/trapDialogTab';
@@ -36,11 +36,11 @@ const SealCard = styled.div`
   position: relative;
   width: 100%;
   max-width: 420px;
-  border-radius: 24px;
+  border-radius: var(--radius-2xl);
   background: #ffffff;
   padding: 36px 26px 30px;
   text-align: center;
-  box-shadow: ${lightTheme.shadow.xl};
+  box-shadow: var(--shadow-xl);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
 
@@ -116,7 +116,7 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collec
   align-items: center;
   justify-content: center;
   color: ${({ $color }) => $color};
-  box-shadow: ${lightTheme.shadow.md};
+  box-shadow: var(--shadow-md);
   background: ${({ $hasArtwork }) => ($hasArtwork ? 'transparent' : 'rgba(255, 255, 255, 0.95)')};
   opacity: 0;
 
@@ -135,7 +135,7 @@ const SealStampRing = styled.div<{ $color: string; $hasArtwork: boolean; $collec
     position: absolute;
     inset: 4px;
     border: 1.5px dashed ${({ $color }) => $color};
-    border-radius: 19px;
+    border-radius: var(--radius-xl);
     opacity: 0.7;
     display: ${({ $hasArtwork }) => ($hasArtwork ? 'none' : 'block')};
   }
@@ -168,7 +168,7 @@ const RarityTag = styled.div<{ $rarity: string }>`
   font-size: 11.5px;
   font-weight: 700;
   padding: 4px 12px;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   margin-bottom: 10px;
 
 
@@ -226,7 +226,7 @@ const ConfirmBtn = styled.button<{ $color: string }>`
   width: 100%;
   height: 48px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: ${({ $color }) => $color};
   color: #ffffff;
   font-size: 14.5px;
@@ -236,7 +236,7 @@ const ConfirmBtn = styled.button<{ $color: string }>`
   justify-content: center;
   gap: 7px;
   cursor: pointer;
-  box-shadow: ${lightTheme.shadow.sm};
+  box-shadow: var(--shadow-sm);
   transition: opacity 0.2s ease, transform 0.1s ease;
 
   &:hover {

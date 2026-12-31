@@ -75,7 +75,7 @@ const ProgressSegments = styled.div`
 
 const ProgressSegment = styled.span<{ $active: boolean }>`
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: ${({ $active }) => ($active ? PROGRESS : DIVIDER)};
 `;
 
@@ -142,7 +142,7 @@ const GiftCard = styled.button`
   margin-top: 27px;
   padding: 18px 16px; display: flex; flex-direction: column;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-action-primary-bg);
   color: ${TEXT};
   text-decoration: none;
@@ -163,7 +163,7 @@ const GiftProgressTrack = styled.span<{ $ratio: number }>`
   height: 6px;
   margin-top: 17px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: var(--color-border-default);
 
   &::after {
