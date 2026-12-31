@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations as usePageText } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
@@ -92,18 +93,18 @@ function RewardThumbnail({ code }: { code: StampRewardCode }) {
   );
 }
 
-function renderRewardStatus(reward: StampReward, visitDays: number): string {
-  if (reward.state === 'LOCKED') return `${Math.max(0, reward.requiredDays - visitDays)}일 남음`;
-  if (reward.state === 'AVAILABLE') return '받을 수 있어요';
-  return reward.equipped ? '적용 중' : '보유 중';
-}
-
 export function StampRewardDialog({ rewards, onClose, onClaimStart }: {
   onClaimStart?: () => void;
   rewards: ReturnType<typeof useStampRewards>;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const txt = usePageText('visit');
+  const rewardName = (r: StampReward) => txt(r.slot === 'PROFILE' ? 'profile' : r.slot === 'POSTCARD' ? 'postcard' : 'cover');
+  function renderRewardStatus(reward: StampReward, visitDays: number) {
+    if (reward.state === 'LOCKED') return txt('left',{n:Math.max(0,reward.requiredDays-visitDays)});
+    return txt(reward.state === 'AVAILABLE' ? 'available' : reward.equipped ? 'equipped' : 'owned');
+  }
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();
@@ -138,50 +139,50 @@ export function StampRewardDialog({ rewards, onClose, onClaimStart }: {
           focused.code === 'hanok_cover' ? '/images/stamps/cover.png' : '/images/stamps/postcard.png'}
           alt="" width={focused.code === 'smile_profile' ? 168 : 300} height={168}
           style={{ margin: '0 auto 12px', height: 168, objectFit: 'cover', borderRadius: 16 }} />
-        <h2 id="stamp-reward-title">{received ? focused.code === 'smile_profile' ? '눈웃음온이를 적용했어요' :
-          focused.slot === 'POSTCARD' ? '여행 엽서를 보관했어요' : '한옥마을 표지를 적용했어요' : STAMP_REWARD_NAMES[focused.code]}</h2>
-        <p>{received ? focused.code === 'smile_profile' ? '다음 선물은 90일 한옥마을 표지예요.' : '내 선물함에서 다시 볼 수 있어요.'
-          : `${focused.requiredDays}일　·　${renderRewardStatus(focused, progress?.visitDays ?? 0)}`}</p>
+        <h2 id="stamp-reward-title">{received ? focused.code === 'smile_profile' ? txt('smile') :
+          focused.slot === 'POSTCARD' ? txt('stored') : txt('setCover') : rewardName(focused)}</h2>
+        <p>{received ? focused.code === 'smile_profile' ? txt('next') : txt('see')
+          : `${txt('days',{n:focused.requiredDays})}　·　${renderRewardStatus(focused, progress?.visitDays ?? 0)}`}</p>
         {!received && focused.state === 'AVAILABLE' && <Action $primary disabled={writing} onClick={() => void claim(focused)}>
-          {focused.slot === 'POSTCARD' ? '받고 여행 기록에 보관' : focused.slot === 'PROFILE' ? '받고 프로필에 적용' : '받고 표지로 사용'}
+          {focused.slot === 'POSTCARD' ? txt('save') : focused.slot === 'PROFILE' ? txt('useProfile') : txt('useCover')}
         </Action>}
         {!received && focused.state === 'CLAIMED' && focused.slot !== 'POSTCARD' && <Action $primary disabled={writing}
           onClick={() => { if (focused.slot !== 'POSTCARD') void selectEquipment(focused.slot, focused); }}>
-          {focused.equipped ? '기본값 복원' : '적용하기'}
+          {focused.equipped ? txt('reset') : txt('apply')}
         </Action>}
-        {received ? <Action $primary onClick={dismiss}>수결첩으로 돌아가기</Action> : <Action onClick={() => setPreview(null)}>함께한 날의 선물로</Action>}
+        {received ? <Action $primary onClick={dismiss}>{txt('returnBook')}</Action> : <Action onClick={() => setPreview(null)}>{txt('toGifts')}</Action>}
       </div> : <>
-        <h2 id="stamp-reward-title">{unlocked ? `${unlocked.requiredDays}일 선물이 열렸어요` :
-          progress && daysUntilNextReward(progress) === 1 ? '하루 더 함께하면 받아요' : '함께한 날의 선물'}</h2>
+        <h2 id="stamp-reward-title">{unlocked ? txt('unlocked',{n:unlocked.requiredDays}) :
+          progress && daysUntilNextReward(progress) === 1 ? txt('tomorrow') : txt('gifts')}</h2>
         {progress && <>
-          <p>로그인하고 찾아오면 하루 한 번 쌓여요. 쉬어도 사라지지 않아요.</p>
+          <p>{txt('giftIntro')}</p>
           <Gifts>
             {progress.rewards.map(reward => (
               <Gift key={reward.code} $available={reward.state === 'AVAILABLE' || reward === progress.rewards[0]}>
                 <RewardThumbnail code={reward.code} />
                 <Action onClick={() => setPreview(reward.code)}>
-                  <small>{reward.requiredDays}일　·　{renderRewardStatus(reward, progress.visitDays)}{reward.state === 'LOCKED' && '　·　미리보기'}</small>
-                  <strong>{STAMP_REWARD_NAMES[reward.code]}　›</strong>
+                  <small>{txt('days',{n:reward.requiredDays})}　·　{renderRewardStatus(reward, progress.visitDays)}{reward.state === 'LOCKED' && ' · '+txt('preview')}</small>
+                  <strong>{rewardName(reward)}　›</strong>
                 </Action>
               </Gift>
             ))}
           </Gifts>
           {unlocked ? <>
             <Action $primary disabled={writing} onClick={() => unlocked.slot === 'PROFILE' ? void claim(unlocked) : setPreview(unlocked.code)}>
-              {unlocked.slot === 'PROFILE' ? '받고 프로필에 적용' : '선물 받기'}
+              {unlocked.slot === 'PROFILE' ? txt('useProfile') : txt('claim')}
             </Action>
-            <Action onClick={dismiss}>나중에 받기</Action>
-          </> : <Action $primary onClick={dismiss}>수결첩으로 돌아가기</Action>}
+            <Action onClick={dismiss}>{txt('later')}</Action>
+          </> : <Action $primary onClick={dismiss}>{txt('returnBook')}</Action>}
         </>}
       </>}
-      {loading && <p role="status">선물을 불러오는 중이에요.</p>}
+      {loading && <p role="status">{txt('loading')}</p>}
       {error && (
         <>
-          <p role="alert">선물 상태를 확인할 수 없어요.</p>
-          <Action type="button" onClick={() => void rewards.refresh()}>다시 시도하기</Action>
+          <p role="alert">{txt('failed')}</p>
+          <Action type="button" onClick={() => void rewards.refresh()}>{txt('retry')}</Action>
         </>
       )}
-      {!progress && <Action type="button" onClick={dismiss}>닫기</Action>}
+      {!progress && <Action type="button" onClick={dismiss}>{txt('close')}</Action>}
     </Dialog>
   );
 }

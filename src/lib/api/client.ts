@@ -249,6 +249,9 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     return request<T>(method, path, options.params, options.body);
   }
 
+  if (method === 'GET' && /^\/api\/v1\/discovery\/(places|topics)$/.test(path)) {
+    options = { retry: false, timeoutMs: 8000, ...options };
+  }
   const allowRetry = options.retry !== false;
   let attempt = 0;
   let csrfRecoveryAttempted = false;
