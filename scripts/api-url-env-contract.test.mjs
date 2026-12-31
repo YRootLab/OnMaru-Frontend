@@ -5,7 +5,6 @@ const publicRuntimeFiles = [
   '.env.example',
   '.github/workflows/accessibility.yml',
   '.github/workflows/bundle-size.yml',
-  '.github/workflows/changelog.yml',
   '.github/workflows/deploy.yml',
   '.github/workflows/lighthouse.yml',
   '.github/workflows/performance-regression.yml',
