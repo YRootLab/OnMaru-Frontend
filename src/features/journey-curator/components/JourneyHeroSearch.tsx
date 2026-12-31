@@ -955,8 +955,8 @@ export default function JourneyHeroSearch({
             >
               <OniBubble $visible={Boolean(currentQuery)}>
                 {currentQuery
-                  ? "온이가 길을 비추고 있어요"
-                  : "온이가 길을 밝히고 있어요"}
+                  ? t("oniLightingTyping")
+                  : t("oniLightingIdle")}
               </OniBubble>
               <OniVideoBox
                 $isTyping={Boolean(currentQuery)}
@@ -980,7 +980,7 @@ export default function JourneyHeroSearch({
                     muted
                     playsInline
                     preload="auto"
-                    aria-label="온이가 길을 밝히고 있어요"
+                    aria-label={t("oniLightingIdle")}
                     onError={() => setOniVideoError(true)}
                     onCanPlay={(e) => {
                       e.currentTarget.muted = true;

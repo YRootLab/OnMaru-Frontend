@@ -1,4 +1,5 @@
 import { apiGet } from '@/shared/api';
+import { localizeKoreanAddress, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 import type { Village, VillageMeta } from '@/features/hanok-archive/types';
 import { STAY_TYPE } from '@/features/hanok-archive/domain/village';
 import { resolveRegion } from '@/features/hanok-archive/domain/region';
@@ -58,13 +59,14 @@ export async function fetchBackendHanoks(locale?: string): Promise<BackendHanokI
   return all;
 }
 
-export function toVillage(item: BackendHanokItem): Village {
+export function toVillage(item: BackendHanokItem, locale?: string): Village {
+  const rawAddr = item.address ?? item.addr ?? '';
   return {
     id: item.placeId,
-    name: item.name,
+    name: localizeKoreanPlaceName(item.name, locale),
     rawTitle: item.name,
     region: resolveRegion(item.regionName),
-    addr: item.address ?? item.addr ?? '',
+    addr: localizeKoreanAddress(rawAddr, locale),
     lat: item.lat ?? null,
     lng: item.lng ?? null,
     type: item.category === 'HANOK_STAY' ? STAY_TYPE : item.category,
@@ -97,6 +99,6 @@ export function buildMeta(villages: Village[]): VillageMeta {
 
 export async function fetchBackendHanoksAsArchive(locale?: string): Promise<{ villages: Village[]; meta: VillageMeta }> {
   const items = await fetchBackendHanoks(locale);
-  const villages = items.map(toVillage);
+  const villages = items.map((item) => toVillage(item, locale));
   return { villages, meta: buildMeta(villages) };
 }

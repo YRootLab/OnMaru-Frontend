@@ -1,7 +1,7 @@
 'use client';
 
 import { useExploreCopy } from '@/i18n/useExploreCopy';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { usePlanMap } from '../hooks/usePlanMap';
 import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -20,7 +20,8 @@ import {
   selectInfoMarkerItems,
 } from '@/features/map/services/infoMarker.service';
 import { useStampStore, useStampCheckIn, useStampEligibility } from '@/features/stamp/public/activity';
-import { calculateTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
+import { calculateTravelEstimate, formatTravelEstimate, isTraditionalPlace } from '@/features/map/utils/geo';
+import { containsHangul, localizeKoreanAddress, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';
 import PlaceWarmthSection from '@/private/core-ui/map-warmth/PlaceWarmthSection';
@@ -83,7 +84,10 @@ import { EmphasisBadge } from './EmphasisBadge';
 const log = logger('map');
 
 export default function PlaceDetail() {
-  const english = useLocale() !== 'ko';
+  const locale = useLocale();
+  const english = locale !== 'ko';
+  const t = useTranslations('map.detail');
+  const tGeo = useTranslations('map.geo');
   const copy = useExploreCopy();
   const detailId = useMapStore((s) => s.detailId);
   const mode = useMapStore((s) => s.mode);
@@ -186,8 +190,11 @@ export default function PlaceDetail() {
 
   const rawTitle = data?.title;
   const isGenericTitle = !rawTitle || rawTitle === '한옥 명소 상세' || rawTitle === '상세 정보';
-  const title = isGenericTitle ? selectedItem?.name || rawTitle || '장소 상세' : rawTitle;
-  const addr = data?.addr1 || selectedItem?.addr || '';
+  const title = localizeKoreanPlaceName(isGenericTitle ? selectedItem?.name || rawTitle || t('placeDetailFallback') : rawTitle, locale);
+  const rawAddr = data?.addr1 || selectedItem?.addr || '';
+  const addr = locale !== 'ko' && rawAddr && containsHangul(rawAddr)
+    ? localizeKoreanAddress(rawAddr, locale)
+    : rawAddr;
   const tel = data?.tel || selectedItem?.tel;
 
   const placeIsHanok = useMemo(() => {
@@ -225,32 +232,37 @@ export default function PlaceDetail() {
     return calculateTravelEstimate(selectedItem, userLocation, center);
   }, [selectedItem, userLocation, center]);
 
+  const formattedTravel = useMemo(
+    () =>
+      formatTravelEstimate(travelEstimate, {
+        walkMin: (min) => tGeo('walkMin', { min }),
+        driveMin: (min) => tGeo('driveMin', { min }),
+        fromYou: tGeo('fromYou'),
+        fromMapCenter: tGeo('fromMapCenter'),
+      }),
+    [travelEstimate, tGeo],
+  );
+
   const badges = useMemo(() => {
     const list: string[] = [];
     if (!placeIsHanok) {
-      list.push('주변 연계 시설');
+      list.push(t('nearbyFacility'));
     }
 
-    if (selectedItem?.category === 'stay') list.push(placeIsHanok ? '한옥숙소' : '주변 숙박');
-    else if (selectedItem?.category === 'experience') list.push('전통체험');
-    else if (selectedItem?.category === 'culture') list.push('문화유산');
-    else if (selectedItem?.category === 'festival') list.push('축제');
-    else if (selectedItem?.category === 'food') list.push(placeIsHanok ? '전통맛집' : '일반음식');
-    else if (selectedItem?.category === 'cafe') list.push(placeIsHanok ? '한옥카페' : '일반카페');
-    else if (selectedItem?.category === 'market') list.push('전통시장');
-    else list.push(placeIsHanok ? '고택명소' : '관광명소');
+    if (selectedItem?.category === 'stay') list.push(placeIsHanok ? t('hanokStay') : t('nearbyStay'));
+    else if (selectedItem?.category === 'experience') list.push(t('traditionalExp'));
+    else if (selectedItem?.category === 'culture') list.push(t('culturalHeritage'));
+    else if (selectedItem?.category === 'festival') list.push(t('festival'));
+    else if (selectedItem?.category === 'food') list.push(placeIsHanok ? t('traditionalFood') : t('generalFood'));
+    else if (selectedItem?.category === 'cafe') list.push(placeIsHanok ? t('hanokCafe') : t('generalCafe'));
+    else if (selectedItem?.category === 'market') list.push(t('traditionalMarket'));
+    else list.push(placeIsHanok ? t('historicHouse') : t('touristSpot'));
 
-    if (travelEstimate.fullLabel) {
-      list.push(travelEstimate.fullLabel);
+    if (formattedTravel.fullLabel) {
+      list.push(formattedTravel.fullLabel);
     }
-    if (!english) return list;
-    const labels: Record<string,string> = {
-      '주변 연계 시설':'Nearby', '한옥숙소':'Hanok stay', '주변 숙박':'Stay', '전통체험':'Traditional activity',
-      '문화유산':'Heritage', '축제':'Festival', '전통맛집':'Traditional dining', '일반음식':'Restaurant',
-      '한옥카페':'Hanok café', '일반카페':'Café', '전통시장':'Market', '고택명소':'Historic home', '관광명소':'Attraction'
-    };
-    return list.map(value => labels[value] ?? value.replace('내 위치에서','From you').replace('차량','Drive').replace('도보','Walk').replace('분',' min'));
-  }, [selectedItem, placeIsHanok, travelEstimate, english]);
+    return list;
+  }, [selectedItem, placeIsHanok, formattedTravel.fullLabel, t]);
 
   let lat = Number(data?.mapy) || selectedItem?.lat || 0;
   let lng = Number(data?.mapx) || selectedItem?.lng || 0;
@@ -282,23 +294,23 @@ export default function PlaceDetail() {
   const smartFeatures = useMemo(() => {
     const list: { label: string; type: 'free' | 'parking' | 'audio' | 'general' }[] = [];
     if (matchedSorimaruStory) {
-      list.push({ label: '오디오 해설', type: 'audio' });
+      list.push({ label: t('audioGuide'), type: 'audio' });
     }
     const fee = data?.intro?.['이용요금'] || '';
     if (fee.includes('무료') || (!fee && selectedItem?.category === 'spot')) {
-      list.push({ label: '무료 관람', type: 'free' });
+      list.push({ label: t('freeAdmission'), type: 'free' });
     } else if (fee) {
-      list.push({ label: '관람요금 안내', type: 'general' });
+      list.push({ label: t('admissionInfo'), type: 'general' });
     }
     const parking = data?.intro?.['주차시설'] || '';
     if (parking.includes('가능') || parking.includes('있음') || parking.includes('주차장')) {
-      list.push({ label: '주차 가능', type: 'parking' });
+      list.push({ label: t('parkingAvailable'), type: 'parking' });
     }
     if (tel) {
-      list.push({ label: '유선 문의 가능', type: 'general' });
+      list.push({ label: t('phoneInquiry'), type: 'general' });
     }
     return list;
-  }, [matchedSorimaruStory, data?.intro, selectedItem?.category, tel]);
+  }, [matchedSorimaruStory, data?.intro, selectedItem?.category, tel, t]);
 
   const selectAndLoadStory = useSorimaruAudioStore((s) => s.selectAndLoadStory);
 
@@ -607,16 +619,16 @@ export default function PlaceDetail() {
                   {retryAt ? (
                     <span>{new Date(retryAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} 이후 가능</span>
                   ) : checkingIn ? (
-                    <span>위치 확인 중...</span>
+                    <span>{t('checkingLocation')}</span>
                   ) : isPlaceVisited ? (
                     <>
                       <HugeiconsIcon icon={CheckmarkCircle01Icon} size={13} strokeWidth={2.5} />
-                      <span>방문 완료</span>
+                      <span>{t('visitComplete')}</span>
                     </>
                   ) : (
                     <>
                       <HugeiconsIcon icon={Award01Icon} size={13} strokeWidth={2} />
-                      <span>도장 찍기</span>
+                      <span>{t('stampIt')}</span>
                     </>
                   )}
                 </StampActionBtn>
@@ -627,30 +639,28 @@ export default function PlaceDetail() {
               <CoreRow>
                 <CoreLabel>{copy('PlaceType')}</CoreLabel>
                 <CoreValue>
-                  {english ? (isRealTraditional ? copy('architectureCulture') : copy('nearAmenities')) : isRealTraditional
-                    ? '정통 한옥 및 전통 문화 공간'
-                    : '주변 연계 편의 공간'}
+                  {isRealTraditional ? t('traditionalSpace') : t('nearbySpace')}
                 </CoreValue>
               </CoreRow>
 
               <CoreRow>
                 <CoreLabel>{copy('Category')}</CoreLabel>
                 <CoreValue>
-                  {english ? badges[placeIsHanok ? 0 : 1] : selectedItem?.category === 'stay'
-                    ? isRealTraditional ? '한옥 숙소' : '주변 숙소'
+                  {selectedItem?.category === 'stay'
+                    ? isRealTraditional ? t('catHanokStay') : t('catNearbyStay')
                     : selectedItem?.category === 'experience'
-                      ? '전통 체험'
+                      ? t('catTraditionalExp')
                       : selectedItem?.category === 'culture'
-                        ? '문화유산'
+                        ? t('catCulturalHeritage')
                         : selectedItem?.category === 'festival'
-                          ? '축제'
+                          ? t('catFestival')
                           : selectedItem?.category === 'food'
-                            ? isRealTraditional ? '전통 맛집' : '일반 음식점'
+                            ? isRealTraditional ? t('catTraditionalFood') : t('catGeneralFood')
                             : selectedItem?.category === 'cafe'
-                              ? isRealTraditional ? '한옥 카페' : '일반 카페'
+                              ? isRealTraditional ? t('catHanokCafe') : t('catGeneralCafe')
                               : selectedItem?.category === 'market'
-                                ? '전통 시장'
-                                : isRealTraditional ? '고택' : '명소'}
+                                ? t('catTraditionalMarket')
+                                : isRealTraditional ? t('catHistoricHouse') : t('catTouristSpot')}
                 </CoreValue>
               </CoreRow>
 
@@ -711,16 +721,27 @@ export default function PlaceDetail() {
               )}
             </CoreInfoBox>
 
-            {data?.overview && (
+            {data?.overview && (() => {
+              const displayOverview =
+                locale !== 'ko' && containsHangul(data.overview)
+                  ? (isRealTraditional ? t('traditionalSpace') : t('nearbySpace'))
+                  : data.overview;
+              return (
               <OverviewSection>
                 <SectionTitle>{copy('About')}</SectionTitle>
-                <OverviewText $expanded={isOverviewExpanded}>{data.overview}</OverviewText>
-                {data.overview.length > 120 && (
+                <OverviewText $expanded={isOverviewExpanded}>{displayOverview}</OverviewText>
+                {displayOverview !== data.overview && (
+                  <details>
+                    <summary>{t('originalKorean')}</summary>
+                    <p lang="ko">{data.overview}</p>
+                  </details>
+                )}
+                {displayOverview.length > 120 && (
                   <ToggleMoreBtn
                     type="button"
                     onClick={() => setIsOverviewExpanded((prev) => !prev)}
                   >
-                    <span>{isOverviewExpanded ? '접기' : '더보기'}</span>
+                    <span>{isOverviewExpanded ? t('collapse') : t('showMore')}</span>
                     {isOverviewExpanded ? (
                       <HugeiconsIcon icon={ChevronUpIcon} size={12} strokeWidth={2} />
                     ) : (
@@ -729,7 +750,8 @@ export default function PlaceDetail() {
                   </ToggleMoreBtn>
                 )}
               </OverviewSection>
-            )}
+              );
+            })()}
 
             {nearbyItems.length > 0 && (
               <RelatedSection>
