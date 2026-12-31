@@ -2,8 +2,9 @@
 
 import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { containsHangul, localizeKoreanAddress, localizeRegionLabel } from '@/shared/utils/romanizeKorean';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { HeartIcon, RotateCcwIcon, VolumeHighIcon } from '@hugeicons/core-free-icons';
@@ -763,6 +764,7 @@ export default function JourneyDiscoveryFeed() {
 
 function CourseSection() {
   const t = useTranslations('home');
+  const locale = useLocale();
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
   const { data: courseCategories } = useCourseCategories();
@@ -789,7 +791,13 @@ function CourseSection() {
       </CourseImageWrap>
       <CourseBody>
         <h3>{course.name}</h3>
-        <p>{course.summary || course.regionName}</p>
+        <p>
+          {locale !== 'ko'
+            ? (course.summary && !containsHangul(course.summary)
+                ? course.summary
+                : localizeRegionLabel(course.regionName, locale))
+            : (course.summary || course.regionName)}
+        </p>
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
       </CourseBody>
     </CourseCard>
@@ -967,6 +975,7 @@ function SoundSection() {
 
 function FestivalSection() {
   const t = useTranslations('home');
+  const locale = useLocale();
   const { data: festivals, loading: festivalsLoading, failed: festivalsFailed, unavailable: festivalsUnavailable, retry: retryFestivals } = useFestivals();
   if (!festivalsLoading && !festivalsFailed && !festivals.length) return null;
   return (
@@ -1010,7 +1019,16 @@ function FestivalSection() {
                           <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
                         </svg>
                       </FestivalTitle>
-                      {item.addr && <FestivalAddr title={item.addr}>{item.addr.trim().split(/\s+/).slice(0, 2).join(' ')}</FestivalAddr>}
+                      {item.addr && (() => {
+                        const shortAddr = item.addr.trim().split(/\s+/).slice(0, 2).join(' ');
+                        const localizedShort = locale !== 'ko' && containsHangul(shortAddr)
+                          ? localizeKoreanAddress(shortAddr, locale)
+                          : shortAddr;
+                        const localizedFull = locale !== 'ko' && containsHangul(item.addr)
+                          ? localizeKoreanAddress(item.addr, locale)
+                          : item.addr;
+                        return <FestivalAddr title={localizedFull}>{localizedShort}</FestivalAddr>;
+                      })()}
                     </FestivalBody>
                   </FestivalCard>
                 ))}
@@ -1052,6 +1070,7 @@ function ReviewSection() {
 
 function PopularRegionSection() {
   const t = useTranslations('home');
+  const locale = useLocale();
   const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
   const { data: popularRegions, loading: regionsLoading, failed: regionsFailed, unavailable: regionsUnavailable, retry: retryRegions } = usePopularRegions();
   if (!popularRegions.some((r) => r.reviewCount > 0)) return null;
@@ -1073,13 +1092,18 @@ function PopularRegionSection() {
           : regionsFailed ? (
             <HomeFeedFailure compact unavailable={regionsUnavailable} onRetry={retryRegions} />
           )
-          : popularRegions.map((region) => (
+          : popularRegions.map((region) => {
+        const displayRegion = locale !== 'ko'
+          ? localizeRegionLabel(region.region.name, locale)
+          : region.region.name;
+        return (
         <RegionCard key={region.region.regionCode} type="button" disabled={isAuthLoading || isNavigating}
-          onClick={() => openJourney(t('planRegion',{region:region.region.name}))}>
-          <RegionName>{region.region.name}</RegionName>
+          onClick={() => openJourney(t('planRegion',{region: displayRegion}))}>
+          <RegionName>{displayRegion}</RegionName>
           <RegionSub>{t('reviewCount', {count: region.reviewCount})}</RegionSub>
         </RegionCard>
-      ))}
+        );
+      })}
     </RegionGrid>
   </section>
   );

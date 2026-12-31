@@ -390,6 +390,7 @@
       "warmthQuiet": "体感 {temp}℃ · 宁静温暖的休憩",
       "warmthCount": "已留下 {count} 份温暖",
       "spaceType": "空间分类",
+      "originalKorean": "查看韩语原文",
       "traditionalSpace": "正统韩屋及传统文化空间",
       "nearbySpace": "周边便利设施",
       "categoryLabel": "类别",
@@ -713,6 +714,12 @@
       "viewportBadRequest": "请检查地图请求条件。",
       "viewportServerError": "地图服务连接不稳定，请重试。",
       "viewportLoadFailed": "无法加载地图数据。"
+    },
+    "geo": {
+      "walkMin": "步行 {min}分钟",
+      "driveMin": "驾车 {min}分钟",
+      "fromYou": "距当前位置",
+      "fromMapCenter": "距地图中心"
     },
     "placeDetail": {
       "detailLoadFailed": "无法加载地点详细信息。",
@@ -1460,6 +1467,8 @@
     "searchInput": "输入地点或地区",
     "findTrip": "查找行程",
     "oniPreparing": "温妮正在准备行程",
+    "oniLightingIdle": "温妮正在照亮前路",
+    "oniLightingTyping": "温妮正在为你引路",
     "mood": {
       "quiet": {
         "label": "安静散步",

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 
 import React from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import ko from '../../../../messages/ko.json';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MapLoadError } from '../application/mapLoadError';
@@ -28,10 +30,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function LocaleProvider({ children }: { children: React.ReactNode }) {
+  return <NextIntlClientProvider locale="ko" messages={ko}>{children}</NextIntlClientProvider>;
+}
+
 describe('PlaceList request states', () => {
   it('replaces the skeleton with a classified timeout state and restarts loading on retry', () => {
     useMapStore.setState({ loading: false, placeLoadError: new MapLoadError('timeout', 408) });
-    render(<PlaceList />);
+    render(<PlaceList />, { wrapper: LocaleProvider });
 
     expect(screen.queryByLabelText('장소 목록을 불러오는 중이에요')).toBeNull();
     expect(screen.getByText('지도 정보를 불러오는 데 시간이 걸리고 있어요')).toBeTruthy();
@@ -41,7 +47,7 @@ describe('PlaceList request states', () => {
   });
 
   it('keeps successful zero results as an empty state', () => {
-    render(<PlaceList />);
+    render(<PlaceList />, { wrapper: LocaleProvider });
     expect(screen.getByText('주변에 등록된 한옥이 없어요')).toBeTruthy();
     expect(screen.queryByText('지도 정보를 불러오지 못했어요')).toBeNull();
   });
@@ -54,7 +60,7 @@ describe('PlaceList request states', () => {
       }],
       placeLoadError: new MapLoadError('unavailable', 503),
     });
-    render(<PlaceList />);
+    render(<PlaceList />, { wrapper: LocaleProvider });
 
     expect(screen.getByText('이전에 불러온 한옥')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain('지도 서버와 연결이 원활하지 않아요');

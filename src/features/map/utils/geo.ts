@@ -31,6 +31,35 @@ export interface TravelEstimate {
   travelTimeStr: string;
   fullLabel: string;
   isFromUserLocation: boolean;
+  travelMode: 'walk' | 'drive' | null;
+  travelMinutes: number | null;
+}
+
+export interface TravelEstimateLabels {
+  walkMin: (min: number) => string;
+  driveMin: (min: number) => string;
+  fromYou: string;
+  fromMapCenter: string;
+}
+
+export function formatTravelEstimate(
+  estimate: TravelEstimate,
+  labels: TravelEstimateLabels,
+): { travelTimeStr: string; fullLabel: string } {
+  if (!estimate.distanceStr) {
+    return { travelTimeStr: '', fullLabel: '' };
+  }
+  const travelTimeStr =
+    estimate.travelMode === 'walk' && estimate.travelMinutes !== null
+      ? labels.walkMin(estimate.travelMinutes)
+      : estimate.travelMode === 'drive' && estimate.travelMinutes !== null
+        ? labels.driveMin(estimate.travelMinutes)
+        : '';
+  const prefix = estimate.isFromUserLocation ? labels.fromYou : labels.fromMapCenter;
+  const fullLabel = travelTimeStr
+    ? `${prefix} ${estimate.distanceStr} · ${travelTimeStr}`
+    : `${prefix} ${estimate.distanceStr}`;
+  return { travelTimeStr, fullLabel };
 }
 
 
@@ -56,6 +85,8 @@ export function calculateTravelEstimate(
       travelTimeStr: '',
       fullLabel: '',
       isFromUserLocation: false,
+      travelMode: null,
+      travelMinutes: null,
     };
   }
 
@@ -70,6 +101,8 @@ export function calculateTravelEstimate(
       travelTimeStr: '',
       fullLabel: '',
       isFromUserLocation: false,
+      travelMode: null,
+      travelMinutes: null,
     };
   }
 
@@ -79,12 +112,18 @@ export function calculateTravelEstimate(
 
 
   let travelTimeStr = '';
+  let travelMode: 'walk' | 'drive' | null = null;
+  let travelMinutes: number | null = null;
   if (meters <= 1500) {
     const walkMinutes = Math.max(1, Math.round(meters / 67));
     travelTimeStr = `도보 ${walkMinutes}분`;
+    travelMode = 'walk';
+    travelMinutes = walkMinutes;
   } else if (meters <= 35000) {
     const driveMinutes = Math.max(2, Math.round(meters / 460));
     travelTimeStr = `차량 ${driveMinutes}분`;
+    travelMode = 'drive';
+    travelMinutes = driveMinutes;
   }
 
 
@@ -102,6 +141,8 @@ export function calculateTravelEstimate(
     travelTimeStr,
     fullLabel,
     isFromUserLocation: isFromUser,
+    travelMode,
+    travelMinutes,
   };
 }
 

@@ -23,7 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 
-export default function JournalRoute() {
+export default async function JournalRoute({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   const snapshot = getHanokYearSnapshot();
   const month = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(new Date()));
 
@@ -32,6 +37,7 @@ export default function JournalRoute() {
   const scenes = buildSeasonsGuide({
     villages: snapshot.villages,
     snapshotAt: snapshot.meta.generatedAt,
+    locale,
   });
 
   return <SeasonsLanding scenes={scenes} currentId={seasonForMonth(month)} />;

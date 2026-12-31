@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { NextIntlClientProvider } from 'next-intl';
+import ko from '../../../../messages/ko.json';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +10,10 @@ const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock('@/shared/api', () => ({ apiRequest }));
 
 import { usePlaceDetail } from './usePlaceDetail';
+
+function LocaleProvider({ children }: { children: React.ReactNode }) {
+  return <NextIntlClientProvider locale="ko" messages={ko}>{children}</NextIntlClientProvider>;
+}
 
 describe('usePlaceDetail information-mode boundary', () => {
   afterEach(() => {
@@ -28,7 +34,7 @@ describe('usePlaceDetail information-mode boundary', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
-    renderHook(() => usePlaceDetail('p-canonical-1', undefined, 'canonical'));
+    renderHook(() => usePlaceDetail('p-canonical-1', undefined, 'canonical'), { wrapper: LocaleProvider });
     await act(async () => Promise.resolve());
 
     expect(apiRequest).toHaveBeenCalledWith('/places/p-canonical-1', expect.objectContaining({
@@ -42,8 +48,8 @@ describe('usePlaceDetail information-mode boundary', () => {
     let finish!: (value: unknown) => void;
     apiRequest.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
       .mockResolvedValueOnce({ placeId: 'new', name: '새 장소', images: [] });
-    const first = renderHook(id => usePlaceDetail(id, undefined, 'canonical'), { initialProps: 'old' });
-    const second = renderHook(() => usePlaceDetail('old', undefined, 'canonical'));
+    const first = renderHook(id => usePlaceDetail(id, undefined, 'canonical'), { initialProps: 'old', wrapper: LocaleProvider });
+    const second = renderHook(() => usePlaceDetail('old', undefined, 'canonical'), { wrapper: LocaleProvider });
     expect(apiRequest).toHaveBeenCalledTimes(1);
     first.rerender('new');
     await act(async () => { finish({ placeId: 'old', name: '이전 장소', images: [] }); });

@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useMemo, useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { placeRowPadding, placeRowGap, placeThumbnail } from './placeRowStyles';
 import Image from 'next/image';
 import styled from '@emotion/styled';
@@ -11,8 +12,9 @@ import { lightPalette, meok, typographyRole } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import { matchSorimaruStory } from '@/features/sorimaru-audio/public/explore';
-import { calculateTravelEstimate } from '@/features/map/utils/geo';
+import { calculateTravelEstimate, formatTravelEstimate } from '@/features/map/utils/geo';
 import { isHanok } from '@/features/map/utils/isHanok';
+import { containsHangul, localizeKoreanAddress, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 import { CATEGORY_STYLES } from './PlaceMarkers';
 import type { Item, PlaceCategory } from '@/features/map/types';
 import SavePlaceButton from './MapSaveButton';
@@ -306,6 +308,9 @@ function PlaceListItemComponent({
   onSelect,
   onHover,
 }: PlaceListItemProps) {
+  const locale = useLocale();
+  const t = useTranslations('map.listItem');
+  const tGeo = useTranslations('map.geo');
   const userLocation = useMapStore((s) => s.userLocation);
   const center = useMapStore((s) => s.center);
   const availableStories = useSorimaruAudioStore((s) => s.availableStories);
@@ -313,6 +318,17 @@ function PlaceListItemComponent({
   const travelEstimate = useMemo(() => {
     return calculateTravelEstimate(item, userLocation, center);
   }, [item, userLocation, center]);
+
+  const formattedTravel = useMemo(
+    () =>
+      formatTravelEstimate(travelEstimate, {
+        walkMin: (min) => tGeo('walkMin', { min }),
+        driveMin: (min) => tGeo('driveMin', { min }),
+        fromYou: tGeo('fromYou'),
+        fromMapCenter: tGeo('fromMapCenter'),
+      }),
+    [travelEstimate, tGeo],
+  );
 
   const hasSorimaru = useMemo(() => {
     return Boolean(matchSorimaruStory(item, availableStories));
@@ -335,18 +351,22 @@ function PlaceListItemComponent({
   const placeIsHanok = useMemo(() => item.isTraditional || isHanok(item), [item]);
 
   const cleanCatLabel = useMemo(() => {
-    if (item.category === 'stay') return placeIsHanok ? '한옥 숙소' : '주변 숙소';
-    if (item.category === 'cafe') return placeIsHanok ? '한옥 카페' : '카페';
-    if (item.category === 'food') return placeIsHanok ? '전통 맛집' : '일반 음식점';
-    if (item.category === 'spot') return '고택';
-    if (item.category === 'market') return '전통 시장';
-    if (item.category === 'culture') return '문화유산';
-    if (item.category === 'experience') return '전통 체험';
-    if (item.category === 'festival') return '축제';
-    return CATEGORY_LABELS[item.category] || '명소';
-  }, [item.category, placeIsHanok]);
+    if (item.category === 'stay') return placeIsHanok ? t('catHanokStay') : t('catNearbyStay');
+    if (item.category === 'cafe') return placeIsHanok ? t('catHanokCafe') : t('catGeneralCafe');
+    if (item.category === 'food') return placeIsHanok ? t('catTraditionalFood') : t('catGeneralFood');
+    if (item.category === 'spot') return t('catSpot');
+    if (item.category === 'market') return t('catMarket');
+    if (item.category === 'culture') return t('catCulture');
+    if (item.category === 'experience') return t('catExperience');
+    if (item.category === 'festival') return t('catFestival');
+    return t('catDefault');
+  }, [item.category, placeIsHanok, t]);
 
-  const district = getDistrictFromAddr(item.addr);
+  const rawDistrict = getDistrictFromAddr(item.addr);
+  const district =
+    locale !== 'ko' && rawDistrict && containsHangul(rawDistrict)
+      ? localizeKoreanAddress(rawDistrict, locale)
+      : rawDistrict;
 
   return (
     <ItemContainer
@@ -369,7 +389,7 @@ function PlaceListItemComponent({
             <Image
               src={image}
               onError={() => setFailedUrls(urls => [...urls, image])}
-              alt={item.name}
+              alt={localizeKoreanPlaceName(item.name, locale)}
               fill
               sizes="88px"
               style={{ objectFit: 'cover' }}
@@ -384,15 +404,15 @@ function PlaceListItemComponent({
 
         <Content>
           <Row1>
-            <Title $isSelected={isSelected} title={item.name}>{item.name}</Title>
+            <Title $isSelected={isSelected} title={item.name}>{localizeKoreanPlaceName(item.name, locale)}</Title>
           </Row1>
 
           <BadgeRow>
             <CategoryTag $category={item.category}>{item.cuisineLabel ?? cleanCatLabel}</CategoryTag>
             {hasSorimaru && (
-              <SorimaruBadge title="소리마루 오디오 해설 지원 장소">
+              <SorimaruBadge title={t('sorimaruBadgeTitle')}>
                 <HugeiconsIcon icon={HeadphonesIcon} size={10.5} />
-                <span>오디오 해설</span>
+                <span>{t('audioGuide')}</span>
               </SorimaruBadge>
             )}
           </BadgeRow>
@@ -401,8 +421,8 @@ function PlaceListItemComponent({
             {travelEstimate.distanceStr && (
               <DistanceHighlight>{travelEstimate.distanceStr}</DistanceHighlight>
             )}
-            {travelEstimate.travelTimeStr && (
-              <TravelTimeText>({travelEstimate.travelTimeStr})</TravelTimeText>
+            {formattedTravel.travelTimeStr && (
+              <TravelTimeText>({formattedTravel.travelTimeStr})</TravelTimeText>
             )}
             {district && (
               <>
