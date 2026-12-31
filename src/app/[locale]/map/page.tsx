@@ -1,3 +1,4 @@
+import Loading from './loading';
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
@@ -87,7 +88,7 @@ export default function Page() {
   preconnect('https://t1.kakaocdn.net');
   preconnect('https://dapi.kakao.com');
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Loading />}>
       <MapPageWrapper />
     </Suspense>
   );

@@ -642,3 +642,5 @@ Lightweight human-readable summary of meaningful repository changes. This does n
 
 - 2026-12-30: Preserve selected account planner in the URL on open/create; remove stale creation parameters and clear selection on exit. Verified production tab-offline recovery to WebSocket 101.
 - 2026-12-31: 장소 추가 창에 최근 검색어 재사용·개별/전체 삭제를 추가했다. 기록은 회원별 현재 탭에 저장하고 로그아웃 시 제거한다. 긴 숙소명과 방문 시각의 겹침도 수정했다. 실제 두 계정으로 서울 1박 2일 8개 방문 저장과 오프라인 중 상대 수정 후 자동 복구를 검증했다.
+
+- #729 · 마이페이지에 함께한 날·다음 선물의 남은 일수와 진행도를 연결하고, 발자취 지도는 지역별 획득 인장 수에 따른 농도와 작은 지역 선택을 사용한다. 주요 탭과 마이페이지 내부 기록 로딩을 목적지 스켈레톤으로 전환한다.

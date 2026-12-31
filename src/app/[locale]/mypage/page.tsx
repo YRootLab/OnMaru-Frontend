@@ -31,7 +31,7 @@ import { CollectionGrid } from './CollectionGrid';
 import { CollectionStart } from './EmptyState';
 import { SavedSounds, SavedPlaces } from './SavedPlacesAndSounds';
 import { CommunityActivity } from './CommunityActivity';
-import { MyPageSkeleton } from './MyPageSkeleton';
+import { MyPageSkeleton, CollectionRowsSkeleton } from './MyPageSkeleton';
 import {
   PageContainer, PageHeader, HeaderTitle, HeaderDescription, MainGrid,
   ContentWrapper, TabContainer, TabButton,
@@ -212,7 +212,7 @@ const ActivityContent = memo(function ActivityContent({
           labels={failed.map(item => item[2])}
           retry={() => failed.forEach(item => { void item[3](); })}
         />
-      ) : loading && <div role="status">온이가 기록을 찾고 있어요.</div>}
+      ) : loading && <CollectionRowsSkeleton label={activeTab === 'SOUND' ? '담은 소리' : '북마크'} />}
       {activeTab === 'ALL' && noCollections && sounds === 'ready' && places === 'ready' && <CollectionStart theme={theme} />}
 
       {/* 전체 탭의 분류별 미리보기 */}
