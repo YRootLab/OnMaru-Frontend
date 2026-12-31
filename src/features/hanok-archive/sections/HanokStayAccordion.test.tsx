@@ -78,7 +78,7 @@ describe('HanokStayAccordion pagination', () => {
     expect(controls.contains(next)).toBe(true);
     expect(getComputedStyle(controls).display).toBe('flex');
     expect(getComputedStyle(previous).position).toBe('static');
-    expect(getComputedStyle(next).boxShadow).toBe('0 3px 10px rgba(15, 23, 42, 0.08)');
+    expect(getComputedStyle(next).boxShadow).toBe('var(--shadow-md)');
     expect(screen.getByRole('heading', { name: '지역별 한옥 스테이' }).parentElement?.textContent)
       .not.toContain('15곳');
   });
