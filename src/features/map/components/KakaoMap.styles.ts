@@ -430,7 +430,7 @@ export const ModalAllowBtn = styled.button`
 export const LocatingOverlay = styled.div`
   position: absolute;
   right: 72px;
-  bottom: 16px;
+  bottom: 48px;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -439,9 +439,9 @@ export const LocatingOverlay = styled.div`
   animation: sogo-card-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @media (max-width: 1023px) {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: 160px;
+    left: 0;
+    right: 0;
+    bottom: 190px;
   }
 `;
 
@@ -450,7 +450,7 @@ export const SogoBubble = styled.div`
   align-items: center;
   gap: 6px;
   padding: 7px 16px;
-  margin-bottom: -6px;
+  margin-bottom: -10px;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 700;
@@ -488,15 +488,15 @@ export const SogoBubble = styled.div`
 `;
 
 export const SogoOniWrap = styled.div`
+  /* 그림 비율(16:9)에 맞춰 위아래 빈칸을 없앤다. */
   width: 160px;
-  height: 160px;
+  aspect-ratio: 16 / 9;
   display: flex;
   align-items: flex-end;
   justify-content: center;
 
   @media (max-width: 1023px) {
     width: 140px;
-    height: 140px;
   }
 `;
 
