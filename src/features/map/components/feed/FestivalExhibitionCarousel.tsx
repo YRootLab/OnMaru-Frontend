@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import Image from 'next/image';
@@ -61,27 +61,22 @@ const SkeletonBar = styled.div<{ $w: string; $h: string }>`
   }
 `;
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
+import { ChevronRightIcon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
 import { festivalPeriod } from '@/features/map/domain/festivalPeriod';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
+import { openFestival } from '@/features/map/presentation/openFestival';
 import type { Item } from '@/features/map/types';
+import { CardScroller } from './CardScroller';
 
 interface FestivalExhibitionCarouselProps {
   festivals: Item[];
   loading?: boolean;
-  onShowAll?: () => void;
-  onSelect?: (item: Item) => void;
 }
 
 const SectionWrapper = styled.div`
   position: relative;
   padding: 0 14px;
-
-  &:hover .om-carousel-floating-btn {
-    opacity: 1;
-    pointer-events: auto;
-  }
 `;
 
 const SectionHeader = styled.div`
@@ -132,77 +127,6 @@ const MoreBtn = styled.button`
     &:hover {
       color: ${meok[300]};
     }
-  }
-`;
-
-const CarouselContainer = styled.div`
-  position: relative;
-  width: 100%;
-`;
-
-const FloatingNavBtn = styled.button<{ $direction: 'left' | 'right' }>`
-  position: absolute;
-  top: calc(50% - 14px);
-  ${({ $direction }) => ($direction === 'left' ? 'left: 4px;' : 'right: 4px;')}
-  transform: translateY(-50%);
-  z-index: 10;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--shadow-md);
-  color: ${meok[700]};
-  cursor: pointer;
-
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover {
-    background: #ffffff;
-    color: ${meok[900]};
-    transform: translateY(-50%) scale(1.1);
-    box-shadow: var(--shadow-lg);
-  }
-
-  [data-theme='dark'] & {
-    background: rgba(30, 32, 38, 0.92);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: ${meok[200]};
-
-    &:hover {
-      background: rgba(45, 48, 56, 0.95);
-      color: #ffffff;
-    }
-  }
-
-  &:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-
-  @media (max-width: 768px) {
-    display: none;
-  }
-`;
-
-const Scroller = styled.div`
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding: 6px 2px 14px;
-
-  &::-webkit-scrollbar {
-    display: none;
   }
 `;
 
@@ -305,31 +229,12 @@ const MAX_CARDS = 30;
 export default function FestivalExhibitionCarousel({
   festivals,
   loading: loadingOverride,
-  onShowAll,
-  onSelect,
 }: FestivalExhibitionCarouselProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const map = useMapStore((s) => s.map);
-  const setCategory = useMapStore((s) => s.setCategory);
   const legacyLoading = useMapStore((s) => s.loading);
   const items = useMapStore((s) => s.items);
   const showSkeleton = loadingOverride ?? (legacyLoading && items.length === 0);
 
   if (!showSkeleton && !festivals.length) return null;
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollerRef.current) {
-      const scrollAmount = direction === 'left' ? -230 : 230;
-      scrollerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (scrollerRef.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      scrollerRef.current.scrollLeft += e.deltaY;
-    }
-  };
-
 
   if (showSkeleton) {
     return (
@@ -344,8 +249,7 @@ export default function FestivalExhibitionCarousel({
           </MoreBtn>
         </SectionHeader>
 
-        <CarouselContainer>
-          <Scroller role="region" aria-label="축제 및 기획전 로딩 중">
+        <CardScroller label="축제 및 기획전 로딩 중">
             {[1, 2, 3].map((key) => (
               <SkeletonFestivalCard key={key}>
                 <SkeletonFestivalThumb />
@@ -362,29 +266,15 @@ export default function FestivalExhibitionCarousel({
                 </SkeletonFestivalBody>
               </SkeletonFestivalCard>
             ))}
-          </Scroller>
-        </CarouselContainer>
+          </CardScroller>
       </SectionWrapper>
     );
   }
 
-  const handleClick = (item: Item) => {
-    if (onSelect) {
-      onSelect(item);
-      return;
-    }
-    const store = useMapStore.getState();
-    if (!store.items.some((i) => i.id === item.id)) {
-      store.setItems([item, ...store.items]);
-    }
-    store.setSelectedId(item.id);
-    store.setDetailId(item.id);
-    store.setSheetSnap('full');
-
-    if (map && window.kakao?.maps) {
-      map.panTo(new window.kakao.maps.LatLng(item.lat, item.lng));
-      map.setLevel(4, { animate: true });
-    }
+  const showAll = () => {
+    const { setFestivalPanelOpen, setSheetSnap } = useMapStore.getState();
+    setFestivalPanelOpen(true);
+    setSheetSnap('full');
   };
 
   return (
@@ -393,38 +283,17 @@ export default function FestivalExhibitionCarousel({
         <TitleGroup>
           <SectionTitle>축제·기획전</SectionTitle>
         </TitleGroup>
-        <MoreBtn type="button" onClick={onShowAll ?? (() => setCategory('festival'))}>
+        <MoreBtn type="button" onClick={showAll}>
           <span>전체보기</span>
           <HugeiconsIcon icon={ChevronRightIcon} size={13} strokeWidth={2} />
         </MoreBtn>
       </SectionHeader>
 
-      <CarouselContainer>
-        <FloatingNavBtn
-          className="om-carousel-floating-btn"
-          $direction="left"
-          type="button"
-          onClick={() => scroll('left')}
-          aria-label="이전 축제 보기"
-        >
-          <HugeiconsIcon icon={ChevronLeftIcon} size={18} strokeWidth={2} />
-        </FloatingNavBtn>
-
-        <FloatingNavBtn
-          className="om-carousel-floating-btn"
-          $direction="right"
-          type="button"
-          onClick={() => scroll('right')}
-          aria-label="다음 축제 보기"
-        >
-          <HugeiconsIcon icon={ChevronRightIcon} size={18} strokeWidth={2} />
-        </FloatingNavBtn>
-
-        <Scroller ref={scrollerRef} onWheel={handleWheel} role="region" aria-label="진행 중인 축제 및 기획전 목록">
+      <CardScroller label="진행 중인 축제 및 기획전 목록" nav={{ previous: '이전 축제 보기', next: '다음 축제 보기', step: 230 }}>
           {festivals.slice(0, MAX_CARDS).map((item) => {
             const period = festivalPeriod(item.eventStart, item.eventEnd);
             return (
-              <FestivalCard key={item.id} type="button" onClick={() => handleClick(item)}>
+              <FestivalCard key={item.id} type="button" onClick={() => openFestival(item)}>
                 <ThumbBox $src={item.image ?? null}>
                   {item.image ? (
                     <Image
@@ -448,8 +317,7 @@ export default function FestivalExhibitionCarousel({
               </FestivalCard>
             );
           })}
-        </Scroller>
-      </CarouselContainer>
+        </CardScroller>
     </SectionWrapper>
   );
 }

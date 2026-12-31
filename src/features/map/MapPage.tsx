@@ -300,10 +300,11 @@ export default function MapPage() {
   const panelOpen = useMapStore((s) => s.panelOpen);
   const detailId = useMapStore((s) => s.detailId);
   const popularPanelOpen = useMapStore((s) => s.popularPanelOpen);
+  const festivalPanelOpen = useMapStore((s) => s.festivalPanelOpen);
   const isLocating = useMapStore((s) => s.isLocating);
   const requestMyLocation = useMapStore((s) => s.requestMyLocation);
 
-  const isDetailOpen = Boolean(detailId) || popularPanelOpen;
+  const isDetailOpen = Boolean(detailId) || popularPanelOpen || festivalPanelOpen;
   const request = useCatalog(s => s.request);
   useEffect(() => () => {
     if (useCatalog.getState().request) closeSearch();

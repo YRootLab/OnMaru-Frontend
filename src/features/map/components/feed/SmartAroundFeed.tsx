@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import Image from 'next/image';
@@ -61,13 +61,12 @@ const SkeletonBar = styled.div<{ $w: string; $h: string; $radius?: string }>`
     background-size: 200% 100%;
   }
 `;
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
 import { meok, typographyRole } from '@/design-system/tokens';
 import { useMapStore } from '@/features/map/hooks/useMapStore';
 import { CATEGORY_STYLES } from '../PlaceMarkers';
 import { isHanok } from '@/features/map/utils/isHanok';
 import { EmphasisBadge } from '../EmphasisBadge';
+import { CardScroller } from './CardScroller';
 import type { Item, PlaceCategory } from '@/features/map/types';
 
 
@@ -78,11 +77,6 @@ interface SmartAroundFeedProps {
 const Wrapper = styled.div`
   position: relative;
   padding: 0 16px;
-
-  &:hover .om-feed-floating-btn {
-    opacity: 1;
-    pointer-events: auto;
-  }
 `;
 
 const Header = styled.div`
@@ -114,77 +108,6 @@ const SubText = styled.span`
   font-size: ${typographyRole.caption.fontSize};
   font-weight: 500;
   color: ${meok[500]};
-`;
-
-const FeedContainer = styled.div`
-  position: relative;
-  width: 100%;
-`;
-
-const FloatingNavBtn = styled.button<{ $direction: 'left' | 'right' }>`
-  position: absolute;
-  top: calc(50% - 14px);
-  ${({ $direction }) => ($direction === 'left' ? 'left: 4px;' : 'right: 4px;')}
-  transform: translateY(-50%);
-  z-index: 10;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(25, 31, 40, 0.08);
-  box-shadow: var(--shadow-md);
-  color: ${meok[700]};
-  cursor: pointer;
-
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover {
-    background: #ffffff;
-    color: ${meok[900]};
-    transform: translateY(-50%) scale(1.1);
-    box-shadow: var(--shadow-lg);
-  }
-
-  [data-theme='dark'] & {
-    background: rgba(30, 32, 38, 0.92);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: ${meok[200]};
-
-    &:hover {
-      background: rgba(45, 48, 56, 0.95);
-      color: #ffffff;
-    }
-  }
-
-  &:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-
-  @media (max-width: 768px) {
-    display: none;
-  }
-`;
-
-const Scroller = styled.div`
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding: 6px 2px 14px;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
 `;
 
 const CuratedCard = styled.button`
@@ -361,7 +284,6 @@ function getMoodReview(name: string, category: string): string {
 }
 
 export default function SmartAroundFeed({ items }: SmartAroundFeedProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const map = useMapStore((s) => s.map);
   const loading = useMapStore((s) => s.loading);
 
@@ -386,8 +308,7 @@ export default function SmartAroundFeed({ items }: SmartAroundFeedProps) {
           </TitleBox>
         </Header>
 
-        <FeedContainer>
-          <Scroller role="region" aria-label="근처 한옥·체험 공간 로딩 중">
+        <CardScroller label="근처 한옥·체험 공간 로딩 중">
             {[1, 2, 3].map((key) => (
               <SkeletonCuratedCard key={key}>
                 <SkeletonPhoto />
@@ -405,26 +326,12 @@ export default function SmartAroundFeed({ items }: SmartAroundFeedProps) {
                 </SkeletonCardBody>
               </SkeletonCuratedCard>
             ))}
-          </Scroller>
-        </FeedContainer>
+          </CardScroller>
       </Wrapper>
     );
   }
 
   if (curatedSpots.length === 0) return null;
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollerRef.current) {
-      const scrollAmount = direction === 'left' ? -200 : 200;
-      scrollerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (scrollerRef.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      scrollerRef.current.scrollLeft += e.deltaY;
-    }
-  };
 
   const handleClick = (item: Item) => {
     const store = useMapStore.getState();
@@ -449,28 +356,7 @@ export default function SmartAroundFeed({ items }: SmartAroundFeedProps) {
         </TitleBox>
       </Header>
 
-      <FeedContainer>
-        <FloatingNavBtn
-          className="om-feed-floating-btn"
-          $direction="left"
-          type="button"
-          onClick={() => scroll('left')}
-          aria-label="이전 추천 명소 보기"
-        >
-          <HugeiconsIcon icon={ChevronLeftIcon} size={18} strokeWidth={2} />
-        </FloatingNavBtn>
-
-        <FloatingNavBtn
-          className="om-feed-floating-btn"
-          $direction="right"
-          type="button"
-          onClick={() => scroll('right')}
-          aria-label="다음 추천 명소 보기"
-        >
-          <HugeiconsIcon icon={ChevronRightIcon} size={18} strokeWidth={2} />
-        </FloatingNavBtn>
-
-        <Scroller ref={scrollerRef} onWheel={handleWheel} role="region" aria-label="근처 한옥·체험 공간 목록">
+      <CardScroller label="근처 한옥·체험 공간 목록" nav={{ previous: '이전 추천 명소 보기', next: '다음 추천 명소 보기', step: 200 }}>
         {curatedSpots.map((item) => {
           const placeIsHanok = isHanok(item);
           return (
@@ -514,8 +400,7 @@ export default function SmartAroundFeed({ items }: SmartAroundFeedProps) {
             </CuratedCard>
           );
         })}
-      </Scroller>
-      </FeedContainer>
+      </CardScroller>
     </Wrapper>
   );
 }
