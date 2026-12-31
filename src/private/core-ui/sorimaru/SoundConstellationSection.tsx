@@ -627,7 +627,6 @@ export const SoundConstellationSection: React.FC<SoundConstellationSectionProps>
 
   const en = useLocale() !== 'ko';
   const copy = useExploreCopy();
-  const names: Record<string,string> = {seoul:'Capital area',gangwon:'Gangwon',chungbuk:'Chungbuk',chungnam:'Chungnam',jeonbuk:'Jeonbuk',jeonnam:'Jeonnam',gyeongbuk:'Gyeongbuk',gyeongnam:'Gyeongnam',jeju:'Jeju'};
   const regionGroups = groupsState.data;
   const hasMore = regionStoriesState.hasMore;
 

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-vi.mock('next-intl', () => ({useLocale: () => 'ko'}));
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMapStore } from '../hooks/useMapStore';
 import CategoryChips from './CategoryChips';
 
+vi.mock('next-intl', () => ({useLocale: () => 'ko'}));
 class ResizeObserverStub {
   observe() {}
   disconnect() {}
