@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import { localizeKoreanPlaceName, normalizePlaceLocale } from '@/shared/utils/romanizeKorean';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -208,6 +209,13 @@ const UnavailableSub = styled.p`
   }
 `;
 
+// Display aliases for untranslated catalog titles. Keep IDs and cached API objects unchanged.
+const workAliases = new Map([
+  ['신데렐라와 네 명의 기사', { en: 'Cinderella and Four Knights', ja: 'シンデレラと4人の騎士', zh: '灰姑娘与四骑士' }],
+  ['달의 연인 - 보보경심 려', { en: 'Moon Lovers: Scarlet Heart Ryeo', ja: '麗〈レイ〉〜花萌ゆる8人の皇子たち〜', zh: '月之恋人：步步惊心·丽' }],
+  ['1박2일 시즌4', { en: '2 Days & 1 Night Season 4', ja: '1泊2日 シーズン4', zh: '两天一夜 第四季' }],
+]);
+
 export interface KCultureDiscoveryProps {
   initialTopic?: TopicCode | 'all';
   workId?: string;
@@ -220,11 +228,24 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
   const [searchQuery, setSearchQuery] = useState('');
 
   const { topics, isLoading: topicsLoading } = useDiscoveryTopics();
-  const { items, isLoading, isError, hasMore, loadMore } = useDiscoveryPlaces({
+  const { items: rawItems, isLoading, isError, hasMore, loadMore } = useDiscoveryPlaces({
     topic: activeTopic === 'all' ? undefined : activeTopic,
     workId,
   });
 
+
+  const locale = normalizePlaceLocale(useLocale());
+  const items = useMemo(() => locale === 'ko' ? rawItems : rawItems.map((place) => {
+    const relation = place.featuredRelation;
+    return {
+      ...place,
+      name: localizeKoreanPlaceName(place.name, locale),
+      featuredRelation: relation ? {
+        ...relation,
+        workTitle: workAliases.get(relation.workTitle)?.[locale] ?? localizeKoreanPlaceName(relation.workTitle, locale),
+      } : relation,
+    };
+  }), [rawItems, locale]);
 
   const handleTopicChange = (code: TopicCode | 'all') => {
     setActiveTopic(code);
