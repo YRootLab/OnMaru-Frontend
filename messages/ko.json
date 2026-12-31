@@ -105,7 +105,10 @@
     "imageUnavailable": "{name} 이미지 없음",
     "minutes": "{minutes}분",
     "minutesSeconds": "{minutes}분 {seconds}초",
-    "planRegion": "{region}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘"
+    "planRegion": "{region}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘",
+    "searchInput": "여행하고 싶은 한옥이나 지역 입력",
+    "findTrip": "맞춤 코스 찾기",
+    "oniPreparing": "온이가 여정을 준비하고 있어요"
   },
   "footer": {
     "brand": "온마루",
