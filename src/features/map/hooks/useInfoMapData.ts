@@ -74,7 +74,7 @@ function isInsideServedBbox(map: KakaoMap, servedBbox: ViewportItemBounds): bool
 export function useInfoMapData(hydrated = true) {
   const searching = useCatalog(s => !!s.request);
   const enabled = hydrated && !searching;
-  const map = useMapStore((s) => s.map);
+  const map = useMapStore((s) => s.globalBounds ?? s.map);
   const mode = useMapStore((s) => s.mode);
   const infoCategory = useMapStore((s) => s.infoCategory);
   const infoRegionCode = useMapStore((s) => s.infoRegionCode);

@@ -21,6 +21,13 @@ export default function LanguagePicker() {
         onChange={event => {
           const next = routing.locales.find(value => value === event.target.value);
           if (next && next !== locale) {
+            // The Maps SDK fixes its language for the lifetime of the document.
+            if (document.querySelector('script[src^="https://maps.googleapis.com/maps/api/js"]')) {
+              const url = new URL(window.location.href);
+              url.pathname = '/' + next + pathname;
+              window.location.assign(url.href);
+              return;
+            }
             router.replace(pathname + window.location.search + window.location.hash, {locale:next, scroll:false});
           }
         }}>
