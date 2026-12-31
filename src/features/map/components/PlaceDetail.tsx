@@ -6,7 +6,7 @@ import { usePlanMap } from '../hooks/usePlanMap';
 import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
+import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, RotateCcwIcon, Share01Icon } from '@hugeicons/core-free-icons'
 import { logger } from '@/lib/log';
 import { lightPalette, palette, meok } from '@/design-system/tokens';
 import { useSorimaruPlaceStory } from '@/features/sorimaru-audio/public/explore';
@@ -24,7 +24,6 @@ import { calculateTravelEstimate, isTraditionalPlace } from '@/features/map/util
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';
 import PlaceWarmthSection from '@/private/core-ui/map-warmth/PlaceWarmthSection';
-import ContentTagChips from '@/shared/components/ContentTagChips/ContentTagChips';
 import RoadviewModal from './detail/RoadviewModal';
 import { focusMapOnPlace } from '@/features/map/presentation/mapPlaceFocus';
 import {
@@ -40,8 +39,6 @@ import {
   PlaceAddress,
   BadgeRow,
   Badge,
-  SmartFeatureRow,
-  SmartFeatureChip,
   LiveWarmthMeter,
   LiveWarmthStatus,
   LiveWarmthMascot,
@@ -79,6 +76,7 @@ import {
 } from './detail/PlaceDetail.styles';
 import { isHanok } from '@/features/map/utils/isHanok';
 import { EmphasisBadge } from './EmphasisBadge';
+import { detailTags } from '../domain/detailTags';
 
 const log = logger('map');
 
@@ -225,32 +223,18 @@ export default function PlaceDetail() {
     return calculateTravelEstimate(selectedItem, userLocation, center);
   }, [selectedItem, userLocation, center]);
 
-  const badges = useMemo(() => {
-    const list: string[] = [];
-    if (!placeIsHanok) {
-      list.push('주변 연계 시설');
-    }
-
-    if (selectedItem?.category === 'stay') list.push(placeIsHanok ? '한옥숙소' : '주변 숙박');
-    else if (selectedItem?.category === 'experience') list.push('전통체험');
-    else if (selectedItem?.category === 'culture') list.push('문화유산');
-    else if (selectedItem?.category === 'festival') list.push('축제');
-    else if (selectedItem?.category === 'food') list.push(placeIsHanok ? '전통맛집' : '일반음식');
-    else if (selectedItem?.category === 'cafe') list.push(placeIsHanok ? '한옥카페' : '일반카페');
-    else if (selectedItem?.category === 'market') list.push('전통시장');
-    else list.push(placeIsHanok ? '고택명소' : '관광명소');
-
-    if (travelEstimate.fullLabel) {
-      list.push(travelEstimate.fullLabel);
-    }
-    if (!english) return list;
-    const labels: Record<string,string> = {
-      '주변 연계 시설':'Nearby', '한옥숙소':'Hanok stay', '주변 숙박':'Stay', '전통체험':'Traditional activity',
-      '문화유산':'Heritage', '축제':'Festival', '전통맛집':'Traditional dining', '일반음식':'Restaurant',
-      '한옥카페':'Hanok café', '일반카페':'Café', '전통시장':'Market', '고택명소':'Historic home', '관광명소':'Attraction'
-    };
-    return list.map(value => labels[value] ?? value.replace('내 위치에서','From you').replace('차량','Drive').replace('도보','Walk').replace('분',' min'));
-  }, [selectedItem, placeIsHanok, travelEstimate, english]);
+  const tags = detailTags({
+    category: selectedItem?.category,
+    hanok: placeIsHanok,
+    english,
+    contentTags: data?.contentTags,
+  });
+  // 위치를 모르면 지도 중심에서 잰 값이라 상세를 여는 순간 늘 0m에 가깝다.
+  const distance = !travelEstimate.isFromUserLocation
+    ? ''
+    : english
+      ? travelEstimate.fullLabel.replace('내 위치에서','From you').replace('차량','Drive').replace('도보','Walk').replace('분',' min')
+      : travelEstimate.fullLabel;
 
   let lat = Number(data?.mapy) || selectedItem?.lat || 0;
   let lng = Number(data?.mapx) || selectedItem?.lng || 0;
@@ -279,27 +263,6 @@ export default function PlaceDetail() {
 
   const matchedSorimaruStory = linkedStory ?? suggestedStory;
   const planId = usePlanMap(s => s.id);
-  const smartFeatures = useMemo(() => {
-    const list: { label: string; type: 'free' | 'parking' | 'audio' | 'general' }[] = [];
-    if (matchedSorimaruStory) {
-      list.push({ label: '오디오 해설', type: 'audio' });
-    }
-    const fee = data?.intro?.['이용요금'] || '';
-    if (fee.includes('무료') || (!fee && selectedItem?.category === 'spot')) {
-      list.push({ label: '무료 관람', type: 'free' });
-    } else if (fee) {
-      list.push({ label: '관람요금 안내', type: 'general' });
-    }
-    const parking = data?.intro?.['주차시설'] || '';
-    if (parking.includes('가능') || parking.includes('있음') || parking.includes('주차장')) {
-      list.push({ label: '주차 가능', type: 'parking' });
-    }
-    if (tel) {
-      list.push({ label: '유선 문의 가능', type: 'general' });
-    }
-    return list;
-  }, [matchedSorimaruStory, data?.intro, selectedItem?.category, tel]);
-
   const selectAndLoadStory = useSorimaruAudioStore((s) => s.selectAndLoadStory);
 
   const handlePlayAudio = async () => {
@@ -471,33 +434,23 @@ export default function PlaceDetail() {
               <PlaceTitle ref={titleRef} tabIndex={-1}>
                 {title}
               </PlaceTitle>
-              {addr && <PlaceAddress>{addr}</PlaceAddress>}
+              {(addr || distance) && (
+                <PlaceAddress>
+                  {addr}
+                  {addr && distance && <br />}
+                  {distance}
+                </PlaceAddress>
+              )}
 
-              {badges.length > 0 && (
+              {(placeIsHanok || tags.length > 0) && (
                 <BadgeRow>
                   {placeIsHanok && (
                     <EmphasisBadge size="sm" showIcon>{copy('Hanok')}</EmphasisBadge>
                   )}
-                  {badges.map((badge, idx) => (
-                    <Badge key={idx}>{badge}</Badge>
+                  {tags.map((tag) => (
+                    <Badge key={tag}>{tag}</Badge>
                   ))}
                 </BadgeRow>
-              )}
-              <ContentTagChips
-                tags={data?.contentTags}
-                max={5}
-              />
-              {smartFeatures.length > 0 && (
-                <SmartFeatureRow>
-                  {smartFeatures.map((feat, idx) => (
-                    <SmartFeatureChip key={idx} $type={feat.type}>
-                      {feat.type === 'audio' && <HugeiconsIcon icon={HeadphonesIcon} size={12} strokeWidth={2} />}
-                      {feat.type === 'free' && <HugeiconsIcon icon={Ticket01Icon} size={12} strokeWidth={2} />}
-                      {feat.type === 'parking' && <HugeiconsIcon icon={Car01Icon} size={12} strokeWidth={2} />}
-                      <span>{feat.label}</span>
-                    </SmartFeatureChip>
-                  ))}
-                </SmartFeatureRow>
               )}
             </TitleSection>
 
@@ -636,7 +589,7 @@ export default function PlaceDetail() {
               <CoreRow>
                 <CoreLabel>{copy('Category')}</CoreLabel>
                 <CoreValue>
-                  {english ? badges[placeIsHanok ? 0 : 1] : selectedItem?.category === 'stay'
+                  {english ? tags.find((tag) => !tag.startsWith('#')) ?? copy('Hanok') : selectedItem?.category === 'stay'
                     ? isRealTraditional ? '한옥 숙소' : '주변 숙소'
                     : selectedItem?.category === 'experience'
                       ? '전통 체험'
