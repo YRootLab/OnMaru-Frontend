@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
@@ -15,6 +16,12 @@ import { SEASON_ONI } from './seasonOni';
 import styles from './SeasonScrollGuide.module.css';
 
 const PARTICLE_MONTH: Record<SeasonId, number> = { spring: 4, summer: 7, autumn: 10, winter: 1 };
+const ONI_ALT_KEY: Record<SeasonId, 'oniSpring' | 'oniSummer' | 'oniAutumn' | 'oniWinter'> = {
+  spring: 'oniSpring',
+  summer: 'oniSummer',
+  autumn: 'oniAutumn',
+  winter: 'oniWinter',
+};
 // 바탕색은 스크롤 위치에 따라 다음 계절 색으로 이어진다. 순서는 봄, 여름, 가을, 겨울.
 // 계절 사이마다 중간색을 둔다. 마주 보는 색을 바로 섞으면 회색이 된다.
 const SEASON_STOPS = [0, 0.5, 1, 1.5, 2, 2.5, 3];
@@ -51,16 +58,23 @@ function mapHref(place: SeasonPlace): string {
 }
 
 function PlaceCard({ place, focus, onPreview }: { place: SeasonPlace; focus?: string; onPreview?: (place: SeasonPlace | null) => void }) {
+  const t = useTranslations('seasons');
+  const placeSource = place.source === 'live'
+    ? t('sourceOnmaruApi')
+    : t('sourceTourSnapshot', { date: place.snapshotAt.slice(0, 10) });
+  const photoSource = place.imageSource === 'live' ? t('sourcePhotoLive') : t('sourcePhotoTour');
+
   return <div className={`${styles.placeCard} ${focus ? styles.featuredCard : styles.companionCard}`}
     onClick={() => onPreview?.(focus ? null : place)}>
     <div className={styles.cardTop}><h3>{place.name}</h3></div>
     {focus && <p className={styles.focus}>{focus}</p>}
     <p className={styles.cardMeta}>{place.region} · {place.address}</p>
-    <div className={styles.cardFoot}><Link href={mapHref(place)}>지도에서 보기 <HugeiconsIcon icon={ArrowUpRight01Icon} size={15} strokeWidth={2} aria-hidden="true" /></Link><details className={styles.sourceDetails}><summary>자료 출처</summary><div>장소 데이터: {place.source === 'live' ? '온마루 장소 API' : `TourAPI 스냅샷 ${place.snapshotAt.slice(0, 10)}`}</div><a href={place.image} target="_blank" rel="noopener noreferrer">{place.imageSource === 'live' ? '장소 API' : 'TourAPI'} 사진 원본 ↗</a><p>사진의 촬영 계절과 현재 풍경은 다를 수 있습니다.</p></details></div>
+    <div className={styles.cardFoot}><Link href={mapHref(place)}>{t('viewOnMap')} <HugeiconsIcon icon={ArrowUpRight01Icon} size={15} strokeWidth={2} aria-hidden="true" /></Link><details className={styles.sourceDetails}><summary>{t('sourceDetails')}</summary><div>{t('sourcePlaceData', { source: placeSource })}</div><a href={place.image} target="_blank" rel="noopener noreferrer">{t('sourcePhotoOriginal', { source: photoSource })}</a><p>{t('sourcePhotoNote')}</p></details></div>
   </div>;
 }
 
 function NearbyPlaces({ scene, showHint, onDismissHint, onPreview }: { scene: SeasonScene; showHint: boolean; onDismissHint: () => void; onPreview: (place: SeasonPlace | null) => void }) {
+  const t = useTranslations('seasons');
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [highlighted, setHighlighted] = useState<SeasonPlace | null>(null);
@@ -72,22 +86,22 @@ function NearbyPlaces({ scene, showHint, onDismissHint, onPreview }: { scene: Se
 
   return <div className={styles.nearbyPlaces} data-open={open}>
     <button type="button" className={styles.nearbyToggle} aria-expanded={open} aria-controls={panelId} onClick={() => { setOpen((current) => !current); setPage(0); showPreview(null); }}>
-      주변 한옥 {scene.nearbyPlaces.length}곳 더 <span aria-hidden="true">↗</span>
+      {t('nearbyHanok', { count: scene.nearbyPlaces.length })} <span aria-hidden="true">↗</span>
     </button>
     <div className={styles.nearbyBody} id={panelId} aria-hidden={!open} inert={!open}>
       <div className={styles.nearbyBodyInner}>
-        <div className={styles.nearbyPanelHead}><div className={styles.nearbyPanelTitle}><h3>주변 한옥 {scene.nearbyPlaces.length}곳</h3></div><div className={styles.nearbyActions}><span aria-live="polite">{String(page + 1).padStart(2, '0')} / {String(pages.length).padStart(2, '0')}</span><button type="button" onClick={() => changePage(page - 1)} disabled={page === 0} aria-label="이전 한옥 4곳"><HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2} aria-hidden="true" /></button><button type="button" onClick={() => changePage(page + 1)} disabled={page === pages.length - 1} aria-label="다음 한옥 4곳"><HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden="true" /></button><button type="button" onClick={close} aria-label="주변 한옥 목록 닫기">닫기 <span aria-hidden="true">×</span></button></div></div>
-        {showHint && <div className={styles.nearbyHint}><p>카드를 눌러 사진 보기</p><button type="button" onClick={onDismissHint} aria-label="안내 문구 닫기">닫기</button></div>}
+        <div className={styles.nearbyPanelHead}><div className={styles.nearbyPanelTitle}><h3>{t('nearbyTitle', { count: scene.nearbyPlaces.length })}</h3></div><div className={styles.nearbyActions}><span aria-live="polite">{String(page + 1).padStart(2, '0')} / {String(pages.length).padStart(2, '0')}</span><button type="button" onClick={() => changePage(page - 1)} disabled={page === 0} aria-label={t('nearbyPrevLabel')}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2} aria-hidden="true" /></button><button type="button" onClick={() => changePage(page + 1)} disabled={page === pages.length - 1} aria-label={t('nearbyNextLabel')}><HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} aria-hidden="true" /></button><button type="button" onClick={close} aria-label={t('nearbyCloseLabel')}>{t('nearbyClose')} <span aria-hidden="true">×</span></button></div></div>
+        {showHint && <div className={styles.nearbyHint}><p>{t('nearbyHint')}</p><button type="button" onClick={onDismissHint} aria-label={t('nearbyHintCloseLabel')}>{t('nearbyClose')}</button></div>}
         <div className={styles.nearbyViewport}><div className={styles.nearbyTrack} style={{ transform: `translateX(-${page * 100}%)` }}>{pages.map((places, pageIndex) => <ol key={pageIndex} aria-hidden={page !== pageIndex} inert={page !== pageIndex}>{places.map((place, index) => <li key={place.id} data-active={highlighted?.id === place.id} style={{ '--nearby-index': index } as CSSProperties}
           onClick={(e) => {
             // 지도에서 보기 링크 클릭이 아니면 배경 사진 미리보기 선택
             if ((e.target as HTMLElement).closest('a')) return;
             showPreview(place);
           }}>
-          <button type="button" className={styles.nearbyPreviewButton} aria-label={`${place.name} 소개 미리보기`}><strong>{place.name}</strong></button>
+          <button type="button" className={styles.nearbyPreviewButton} aria-label={t('nearbyPreviewLabel', { name: place.name })}><strong>{place.name}</strong></button>
           <small className={styles.nearbyArea}>{shortLocation(place)}</small>
           <p className={styles.nearbyDescription}>{place.description}</p>
-          <Link href={mapHref(place)}>지도에서 보기 <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} aria-hidden="true" /></Link>
+          <Link href={mapHref(place)}>{t('viewOnMap')} <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={2} aria-hidden="true" /></Link>
         </li>)}</ol>)}</div></div>
       </div>
     </div>
@@ -95,6 +109,7 @@ function NearbyPlaces({ scene, showHint, onDismissHint, onPreview }: { scene: Se
 }
 
 export default function SeasonScrollGuide({ scenes, currentId }: { scenes: SeasonScene[]; currentId: SeasonId }) {
+  const t = useTranslations('seasons');
   const [activeId, setActiveId] = useState<SeasonId>(scenes[0].id);
   const [preview, setPreview] = useState<{ sceneId: SeasonId; place: SeasonPlace } | null>(null);
   const [previousPreview, setPreviousPreview] = useState<{ sceneId: SeasonId; place: SeasonPlace } | null>(null);
@@ -239,7 +254,7 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
         {scene.places[0]?.image && (index === 0
           ? <span className={`${styles.scenePhoto} ${styles.heroPhoto}`}><Image src={scene.places[0].image} alt="" fill unoptimized priority sizes="(max-width: 900px) 100vw, 63vw" className={styles.heroImage} /></span>
           : <Image src={scene.places[0].image} alt="" fill unoptimized loading="lazy" sizes="(max-width: 900px) 100vw, 63vw" />)}
-        <span className={styles.seasonMark}>{scene.name}</span>
+        <span className={styles.seasonMark}>{t(scene.id)}</span>
       </div>)}
       {previousPreview?.place.image && previewVisible && previousPreview.sceneId === activeId && <span key={`previous-${previousPreview.place.id}-${preview?.place.id}`} className={`${styles.hoverPhoto} ${styles.hoverPhotoOutgoing}`} aria-hidden="true"><Image src={previousPreview.place.image} alt="" fill unoptimized sizes="(max-width: 1100px) 100vw, 63vw" /></span>}
       {preview?.place.image && <span key={preview.place.id} className={styles.hoverPhoto} data-visible={previewVisible && preview.sceneId === activeId} data-preview-id={preview.place.id}><Image src={preview.place.image} alt="" fill unoptimized sizes="(max-width: 1100px) 100vw, 63vw" onError={() => setPreviewVisible(false)} /></span>}
@@ -248,7 +263,7 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
     </div>
 
     <div className={styles.intro}>
-      <h1 id="season-title" className={styles.heroTitle}>한옥의 사계.</h1>
+      <h1 id="season-title" className={styles.heroTitle}>{t('pageTitle')}</h1>
       <div className={styles.fourSeasonsOniRow} aria-hidden="true">
         {(['spring', 'summer', 'autumn', 'winter'] as const).map((seasonKey) => {
           const oni = SEASON_ONI[seasonKey];
@@ -256,22 +271,22 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
             <div key={seasonKey} className={styles.seasonOniItem}>
               <Image
                 src={oni.src}
-                alt={oni.alt}
+                alt={t(ONI_ALT_KEY[seasonKey])}
                 width={80}
                 height={80}
                 className={styles.fourSeasonsOniImage}
                 priority
               />
               <span className={styles.seasonOniLabel}>
-                {seasonKey === 'spring' ? '봄' : seasonKey === 'summer' ? '여름' : seasonKey === 'autumn' ? '가을' : '겨울'}
+                {t(seasonKey)}
               </span>
             </div>
           );
         })}
       </div>
-      <p className={styles.introLead}>집은 같은 자리에, 계절은 다시 찾아옵니다.</p>
-      <p className={styles.seasonNotice}>지금은 {scenes.find((scene) => scene.id === currentId)?.name}, 다음은 {nextSeason.name}이에요. 계절이 바뀌면 다시 걸어 보세요.</p>
-      <p>봄에서 겨울까지 네 계절의 한옥을 걸어보세요. 장소는 실제 관광정보를 확인하고, 이미지와 계절의 관계는 구분해 전합니다.</p>
+      <p className={styles.introLead}>{t('introLead')}</p>
+      <p className={styles.seasonNotice}>{t('seasonNotice', { current: t(currentId), next: t(nextSeason.id) })}</p>
+      <p>{t('introBody', { current: t(currentId) })}</p>
       <a
         href={`#season-${scenes[0].id}`}
         onClick={(e) => {
@@ -282,11 +297,11 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
           }
         }}
       >
-        봄부터 걸어보기 <HugeiconsIcon icon={ArrowDown01Icon} size={18} strokeWidth={2} aria-hidden="true" />
+        {t('startSeason')} <HugeiconsIcon icon={ArrowDown01Icon} size={18} strokeWidth={2} aria-hidden="true" />
       </a>
     </div>
 
-    <nav className={styles.seasonNav} data-active-season={activeId} aria-label="사계절 장면 바로가기">
+    <nav className={styles.seasonNav} data-active-season={activeId} aria-label={t('seasonNavLabel')}>
       {scenes.map((scene) => {
         const isSelected = activeId === scene.id;
         return (
@@ -310,12 +325,12 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
                 data-season={scene.id}
               />
             )}
-            <span className={styles.seasonNavLabel}>{scene.name}</span>
+            <span className={styles.seasonNavLabel}>{t(scene.id)}</span>
           </a>
         );
       })}
     </nav>
-    {showScrollHint && <p className={styles.scrollHint} role="status">스크롤하여 다음 한옥을 만나보세요 <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} aria-hidden="true" /></p>}
+    {showScrollHint && <p className={styles.scrollHint} role="status">{t('scrollHint')} <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} aria-hidden="true" /></p>}
 
     <div className={styles.steps}>{scenes.map((scene) => {
       const oni = SEASON_ONI[scene.id] ?? SEASON_ONI.autumn;
@@ -326,28 +341,28 @@ export default function SeasonScrollGuide({ scenes, currentId }: { scenes: Seaso
               <div className={styles.stepOniFigure} aria-hidden="true">
                 <Image
                   src={oni.src}
-                  alt={oni.alt}
+                  alt={t(ONI_ALT_KEY[scene.id])}
                   width={88}
                   height={88}
                   className={styles.stepOniImage}
                 />
               </div>
-              <h2>{scene.title}</h2>
+              <h2>{t(`scenes.${scene.id}.title`)}</h2>
             </div>
-            <span className={styles.kicker}>{scene.name}의 한옥</span>
-            <p className={styles.thought}>{scene.thought}</p>
-            <p className={styles.detail}>{scene.detail}</p>
+            <span className={styles.kicker}>{t('seasonKicker', { season: t(scene.id) })}</span>
+            <p className={styles.thought}>{t(`scenes.${scene.id}.thought`)}</p>
+            <p className={styles.detail}>{t(`scenes.${scene.id}.detail`)}</p>
           </div>
-          <div className={styles.placeList}>{scene.places.map((place, placeIndex) => <PlaceCard key={place.id} place={place} focus={placeIndex === 0 ? scene.focus : undefined} onPreview={(selected) => showScenePreview(scene.id, selected)} />)}</div>
+          <div className={styles.placeList}>{scene.places.map((place, placeIndex) => <PlaceCard key={place.id} place={place} focus={placeIndex === 0 ? t(`scenes.${scene.id}.focus`) : undefined} onPreview={(selected) => showScenePreview(scene.id, selected)} />)}</div>
           {scene.nearbyPlaces.length > 0 && <NearbyPlaces scene={scene} showHint={showNearbyHint} onDismissHint={dismissNearbyHint} onPreview={(place) => showScenePreview(scene.id, place)} />}
-          <p className={styles.photoNote}>대표 사진은 첫 장소의 자료입니다. 촬영 계절과 방문 가능 여부는 현장 공식 안내를 확인해 주세요.</p>
+          <p className={styles.photoNote}>{t('photoNote')}</p>
         </article>
       );
     })}</div>
     <div className={styles.end}>
-      <h2>다음 계절에도,<br />같은 집을 다시.</h2>
-      <p>마음에 머문 한옥을 저장하고 나만의 여정을 떠나보세요. 시간과 계절이 빚어낸 고즈넉한 온기가 언제나 당신의 걸음을 기다립니다.</p>
-      <Link href="/hanok">한옥마루에서 더 알아보기 <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} strokeWidth={2} aria-hidden="true" /></Link>
+      <h2>{t('endTitle').split('\n').map((line, i) => (i === 0 ? line : <span key={i}><br />{line}</span>))}</h2>
+      <p>{t('endBody')}</p>
+      <Link href="/hanok">{t('endLink')} <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} strokeWidth={2} aria-hidden="true" /></Link>
     </div>
   </motion.section>;
 }

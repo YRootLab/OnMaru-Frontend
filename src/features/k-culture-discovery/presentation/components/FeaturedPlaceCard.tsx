@@ -249,7 +249,7 @@ export default function FeaturedPlaceCard({
         <PlaceName>{place.name}</PlaceName>
         {relation && !hasCarouselControls && <WorkTitle>{relation.workTitle}</WorkTitle>}
         <MetaRow>
-          {regionName && regionName !== '전국/기타' && (
+          {regionName && place.region?.nameKo !== '전국/기타' && (
             <RegionChip>
               <HugeiconsIcon icon={MapPinIcon} size={11} strokeWidth={2} aria-hidden="true" />
               {regionName}
