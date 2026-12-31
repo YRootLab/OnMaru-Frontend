@@ -16,11 +16,11 @@ export const Small: Story = { args: { children: '국가민속문화유산', size
 export const WithIcon: Story = { args: { children: '한옥', showIcon: true } };
 export const SmallWithIcon: Story = { args: { children: '한옥', size: 'sm', showIcon: true } };
 
-/** CSS 로딩 검증 — juhong[500] = #FF5500 = rgb(255, 85, 0) */
+/** CSS 로딩 검증 — juhong[700] = #CC4300 = rgb(204, 67, 0) */
 export const CssCheck: Story = {
   args: { children: '한옥', showIcon: false, size: 'md' },
   play: async ({ canvas }) => {
     const badge = canvas.getByText('한옥');
-    await expect(getComputedStyle(badge).backgroundColor).toBe('rgb(255, 85, 0)');
+    await expect(getComputedStyle(badge).backgroundColor).toBe('rgb(204, 67, 0)');
   },
 };
