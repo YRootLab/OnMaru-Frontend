@@ -829,17 +829,12 @@ export default function JourneyHeroSearch({
   const [currentQuery, setQuery] = useState("");
   const [activeMood, setActiveMood] = useState<string | null>(null);
   const { openJourney, isNavigating, isAuthLoading } = useHomeJourney();
-  const english = useLocale() === "en";
+  const locale = useLocale();
   const { moods: rawMoods } = useMoodOptions();
-  const translations: Record<string, [string, string]> = {
-    quiet: ["Quiet walks", "Recommend quiet hanoks for a peaceful walk"],
-    market: ["Traditional markets", "Recommend hanoks near traditional markets"],
-    story: ["Stories and heritage", "Recommend historic hanoks"],
-    rain: ["Rainy days", "Recommend hanoks for a relaxing visit"],
-    nature: ["Hanoks in nature", "Recommend hanoks for a peaceful walk"],
-  };
-  const moods = rawMoods.map(mood => english && translations[mood.id]
-    ? { ...mood, label: translations[mood.id][0], query: translations[mood.id][1] } : mood);
+  const moods = rawMoods.map(mood => {
+    if (locale === 'ko' || !['quiet', 'market', 'story', 'rain', 'nature'].includes(mood.id)) return mood;
+    return { ...mood, label: t(`mood.${mood.id}.label`), query: t(`mood.${mood.id}.query`) };
+  });
   const isApple = useIsAppleDevice();
   const [oniVideoError, setOniVideoError] = useState(false);
   const oniVideoRef = useRef<HTMLVideoElement>(null);
@@ -1018,13 +1013,13 @@ export default function JourneyHeroSearch({
             value={currentQuery}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("heroPlaceholder") || HOME_HERO_PLACEHOLDER}
-            aria-label={english ? "Enter a place or region" : "여행하고 싶은 한옥이나 지역 입력"}
+            aria-label={t("searchInput")}
           />
             <SubmitButton
               type="submit"
               $compact={false}
               disabled={isNavigating || isAuthLoading}
-              aria-label={english ? "Find a trip" : "맞춤 코스 찾기"}
+              aria-label={t("findTrip")}
             >
               <HugeiconsIcon
                 icon={isNavigating ? LoaderCircleIcon : Search01Icon}
@@ -1039,7 +1034,7 @@ export default function JourneyHeroSearch({
         </SearchForm>
         {isNavigating && (
           <SearchTransitionStatus role="status" aria-live="polite">
-            <span>{english ? "Oni is preparing your trip" : "온이가 여정을 준비하고 있어요"}</span>
+            <span>{t("oniPreparing")}</span>
           </SearchTransitionStatus>
         )}
       </SearchFormWrapper>
