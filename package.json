@@ -88,8 +88,9 @@
     "undici": "^7.30.1",
     "zod": "^4.6.6",
     "@graphql-tools/utils": "^13.2.3",
-    "glob": "^11.0.0",
-    "minimatch": "^10.0.0"
+    "glob": "^15.0.20",
+    "minimatch": "^11.0.31",
+    "js-yaml": "^4.3.3"
   },
   "optionalDependencies": {
     "@rolldown/binding-darwin-arm64": "^1.2.7",
