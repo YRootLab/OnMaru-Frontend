@@ -8,7 +8,7 @@
 .frame .status {
   position: absolute;
   left: calc(14px + var(--map-left, 0px));
-  bottom: 28px;
+  bottom: calc(28px + var(--map-bottom, 0px));
   max-width: calc(100% - 104px - var(--map-left, 0px));
   max-height: 65%;
   overflow: auto;
@@ -94,6 +94,10 @@
   border-radius: 10px;
   padding: 3px 9px;
   font-size: var(--type-caption);
+}
+/* The Kakao logo and scale, above the bottom menu when the map runs behind it. */
+.canvas > div:has(> div a[href*='kakao']) {
+  margin-bottom: var(--map-bottom, 0px) !important;
 }
 @media (max-width: 760px) {
   /* The sheet overlaps the map by 14px. Lift the Kakao logo and scale above it, and the note above the logo. */
