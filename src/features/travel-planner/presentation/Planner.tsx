@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useState, useRef, type CSSProperties } from 'react';
+import { useCallback, useState, useRef, type CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
 import { lightTheme, ringShadow } from '@/design-system/tokens';
 import {
@@ -28,6 +28,7 @@ import { AccountTrips, AccountEditor, LinkedTrip } from './AccountEditor';
 import { Course } from './Course';
 import { Oni } from './Oni';
 import { StartTrip } from './StartTrip';
+import { bindSheetDrag } from './sheetDrag';
 import s from './Planner.module.css';
 
 type Screen =
@@ -80,6 +81,7 @@ export default function Planner({
   const [day, select] = useState(0);
   const [screen, show] = useState<Screen>(resume ? 'login' : newTrip ? 'new' : null);
   const [collapsed, collapse] = useState(false);
+  const sheet = useCallback((panel: HTMLElement | null) => (panel ? bindSheetDrag(panel, collapse) : undefined), []);
   const [title, rename] = useState<string>();
   const [stop, focus] = useState<Stop>();
   const [insert, position] = useState<number>();
@@ -215,21 +217,20 @@ export default function Planner({
             </button>
           </header>
           <div className={s.workspace} data-collapsed={collapsed}>
-            <section className={s.panel}>
+            <section className={s.panel} ref={sheet}>
               <button
                 className={s.handle}
                 aria-label={collapsed ? '일정 펼치기' : '지도 넓게 보기'}
                 onClick={() => collapse(!collapsed)}
               />
-              {collapsed && (
-                <button className={s.mini} onClick={() => collapse(false)}>
-                  {shownTitle}
-                  <small>
-                    {label(plan.start, 0, true).split(' ')[0]} –{' '}
-                    {label(plan.start, plan.days - 1, true).split(' ')[0]}
-                  </small>
-                </button>
-              )}
+              {/* Hidden by CSS, not unmounted: a drag that starts here would lose its touch events. */}
+              <button className={s.mini} onClick={() => collapse(false)}>
+                {shownTitle}
+                <small>
+                  {label(plan.start, 0, true).split(' ')[0]} –{' '}
+                  {label(plan.start, plan.days - 1, true).split(' ')[0]}
+                </small>
+              </button>
               <div className={s.title}>
                 {title === undefined ? (
                   <h1>
@@ -473,7 +474,7 @@ export default function Planner({
               </div>
             </section>
             <section className={s.map} aria-label="여행 경로 지도" data-map-actions>
-              <PlannerMap collapsed={collapsed} plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
+              <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
               <button
                 className={s.tools}
                 data-over-map

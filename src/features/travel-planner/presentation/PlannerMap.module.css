@@ -5,6 +5,12 @@
   isolation: isolate;
   background: var(--color-bg-surface);
 }
+.view {
+  position: absolute;
+  inset: var(--map-top, 0px) 0 var(--map-bottom, 0px) var(--map-left, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
 .frame .status {
   position: absolute;
   left: calc(14px + var(--map-left, 0px));
@@ -100,12 +106,9 @@
   margin-bottom: var(--map-bottom, 0px) !important;
 }
 @media (max-width: 760px) {
-  /* The sheet overlaps the map by 14px. Lift the Kakao logo and scale above it, and the note above the logo. */
-  .canvas > div:has(> div a[href*='kakao']) {
-    margin-bottom: 14px !important;
-  }
   .frame .status {
-    bottom: 39px;
+    /* Above the Kakao logo and scale. */
+    bottom: calc(25px + var(--map-bottom, 0px));
     left: 6px;
     font-size: 11px;
     padding: 4px 8px;

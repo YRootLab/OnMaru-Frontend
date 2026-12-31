@@ -23,7 +23,7 @@ export const locate: Locate = (name) =>
     });
   });
 
-export function initialize(container: HTMLElement, ready: (map: KakaoMap) => void, failed: () => void) {
+export function initialize(container: HTMLElement, ready: (map: KakaoMap) => void, failed: () => void, view = container) {
   const maps = window.kakao?.maps;
   if (!maps?.load) return failed();
   maps.load(() => {
@@ -33,8 +33,7 @@ export function initialize(container: HTMLElement, ready: (map: KakaoMap) => voi
         center: new maps.LatLng(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng),
         level: 12,
       });
-      const left = coveredLeft(container);
-      if (left) map.panBy(-left / 2, 0);
+      center(map, container, view);
       ready(map);
     } catch {
       failed();
@@ -42,13 +41,21 @@ export function initialize(container: HTMLElement, ready: (map: KakaoMap) => voi
   });
 }
 
-/** Width of the map hidden under the floating panel, set by the planner layout. */
-const coveredLeft = (element: HTMLElement) =>
-  parseFloat(getComputedStyle(element).getPropertyValue('--map-left')) || 0;
+/** Middle of the part of the map that the floating panel and menus leave visible. */
+const middle = (view: HTMLElement) => ({
+  x: view.offsetLeft + view.clientWidth / 2,
+  y: view.offsetTop + view.clientHeight / 2,
+});
+/** Moves whatever is at the centre of the whole map to the middle of its visible part. */
+function center(map: KakaoMap, element: HTMLElement, view: HTMLElement) {
+  const { x, y } = middle(view);
+  map.panBy(element.clientWidth / 2 - x, element.clientHeight / 2 - y);
+}
 
 export function drawRoute(
   map: KakaoMap,
   element: HTMLElement,
+  view: HTMLElement,
   plan: Plan,
   day: number,
   points: Located,
@@ -148,11 +155,9 @@ export function drawRoute(
       label.textContent = stop.name;
       pin.append(label);
       pin.onclick = () => {
-        const left = coveredLeft(element);
-        if (left) {
-          const at = map.getProjection().containerPointFromCoords(here);
-          map.panBy(at.x - (element.clientWidth + left) / 2, at.y - element.clientHeight / 2);
-        } else map.panTo(here);
+        const at = map.getProjection().containerPointFromCoords(here);
+        const { x, y } = middle(view);
+        map.panBy(at.x - x, at.y - y);
         select(stop);
       };
       pin.onmouseenter = () => hover?.(stop.id);
@@ -169,22 +174,35 @@ export function drawRoute(
     }
     const fit = () => {
       map.relayout();
-      const left = coveredLeft(element);
+      const { offsetLeft: left, offsetTop: top, clientWidth: width, clientHeight: height } = view;
       // The floating panel covers the bottom left, where the Kakao logo sits by default.
       map.setCopyrightPosition(maps.CopyrightPosition[left ? 'BOTTOMRIGHT' : 'BOTTOMLEFT'], !!left);
       if (unique.size > 1) {
-        const pad = Math.min(80, element.clientHeight / 4);
-        map.setBounds(bounds, pad, 64, pad, 64 + left);
+        const pad = Math.min(80, height / 4);
+        map.setBounds(
+          bounds,
+          top + pad,
+          element.clientWidth - left - width + 64,
+          element.clientHeight - top - height + pad,
+          left + 64,
+        );
       } else if (first) {
         map.setLevel(4);
         map.setCenter(first);
-        if (left) map.panBy(-left / 2, 0);
+        center(map, element, view);
       }
     };
     fit();
-    const observer = new ResizeObserver(fit);
+    // Wait for the panel to stop moving, so the map does not jump while it is dragged.
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(settle);
+      settle = setTimeout(fit, 150);
+    });
     observer.observe(element);
+    observer.observe(view);
     return () => {
+      clearTimeout(settle);
       observer.disconnect();
       cleanup();
     };

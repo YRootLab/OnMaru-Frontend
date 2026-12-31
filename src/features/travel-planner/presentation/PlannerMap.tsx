@@ -17,8 +17,6 @@ type Props = {
   onSelect?: (stop: Stop) => void;
   cursors?: CursorChannel;
   hot?: string;
-  /** Whether the panel is folded. Changing it refits the route to the visible part of the map. */
-  collapsed?: boolean;
   onHover?: (stopId?: string) => void;
 };
 
@@ -34,8 +32,9 @@ export function PlannerMap(props: Props) {
   );
 }
 
-function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collapsed }: Props) {
+function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Props) {
   const container = useRef<HTMLDivElement>(null);
+  const view = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<KakaoMap>(null);
   useEffect(() => {
     if (map && container.current && cursors) return bindMapCursors(map, container.current, cursors, s.peer);
@@ -45,7 +44,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collap
   const [retry, setRetry] = useState(0);
   const resetMapInitialization = useCallback(() => setMap(null), []);
   const initMap = useCallback(() => {
-    if (container.current) initialize(container.current, setMap, () => setMessage('지도를 열지 못했어요.'));
+    if (container.current) initialize(container.current, setMap, () => setMessage('지도를 열지 못했어요.'), view.current ?? undefined);
   }, []);
   const sdk = useKakaoSdkLoad({ map, initMap, resetMapInitialization });
   const select = useEffectEvent((stop: Stop) => {
@@ -67,7 +66,8 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collap
   }, [hot]);
   useEffect(() => {
     const element = container.current;
-    if (!map || !element) return;
+    const visible = view.current;
+    if (!map || !element || !visible) return;
     let active = true;
     let clear: (() => void) | undefined;
     const stops = visits(plan, day);
@@ -77,7 +77,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collap
         if (!active) return;
         if (drawn.current.day !== day) drawn.current = { day, seen: new Set() };
         clear = drawRoute(
-          map, element, plan, day, points, s.pin,
+          map, element, visible, plan, day, points, s.pin,
           (stop) => select(stop), (id) => hover(id), drawn.current.seen,
         );
         setFocus(undefined);
@@ -91,7 +91,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collap
       active = false;
       clear?.();
     };
-  }, [day, map, plan, retry, showNext, collapsed]);
+  }, [day, map, plan, retry, showNext]);
 
   const error = sdk.mapLoadError ? '지도를 불러오지 못했어요.' : message;
   return (
@@ -103,6 +103,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover, collap
         onError={sdk.handleSdkError}
       />
       <div key={'canvas-' + sdk.sdkAttempt} className={s.canvas} ref={container} />
+      <div className={s.view} ref={view} />
       {map && <Warmth map={map} />}
       {error ? (
         <div role="alert" className={s.status}>
