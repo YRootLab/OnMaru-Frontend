@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from '@/i18n/navigation';
 import { OniAvatar } from '@/features/profile/OniAvatar';
 import type { VisitReview } from '@/features/visit-review';
 import { loadWarmth, onViewChange, placeWarmth, warmthView, type KakaoMap } from '../map';
@@ -14,6 +15,7 @@ export function Warmth({ map }: { map: KakaoMap }) {
   const [view, setView] = useState<View>();
   // The reviews stay on screen while the next ones load, so the bubbles do not blink on every move.
   const [reviews, setReviews] = useState<VisitReview[]>();
+  const [none, setNone] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, retry] = useState(0);
   const [picked, pick] = useState<WarmthSpot>();
@@ -32,7 +34,8 @@ export function Warmth({ map }: { map: KakaoMap }) {
     loadWarmth(view).then(
       (next) => {
         if (!active) return;
-        setReviews(next);
+        setReviews(next.reviews);
+        setNone(next.none);
         setStatus('ready');
       },
       () => active && setStatus('failed'),
@@ -79,9 +82,12 @@ export function Warmth({ map }: { map: KakaoMap }) {
                     : `이 지도에 후기 있는 장소 ${spots.length}곳`
                   : status === 'loading'
                     ? '후기를 찾고 있어요.'
-                    : view?.wide
-                      ? '지도를 확대하면 주변 후기를 볼 수 있어요.'
-                      : '이 근처에는 후기가 없어요. 지도를 옮겨 보세요.'}
+                    : none
+                      ? '아직 남겨진 후기가 없어요. 첫 후기를 남겨 보세요.'
+                      : view?.wide
+                        ? '지도를 확대하면 주변 후기를 볼 수 있어요.'
+                        : '이 근처에는 후기가 없어요. 지도를 옮겨 보세요.'}{' '}
+              {status === 'ready' && none && <Link href="/map?mode=warmth">지도마루에서 쓰기</Link>}
               {status === 'failed' && <button onClick={() => retry(attempt + 1)}>다시 시도</button>}
             </small>
           )}
