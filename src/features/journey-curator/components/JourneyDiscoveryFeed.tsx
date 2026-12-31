@@ -4,7 +4,7 @@ import RailNavigation from '@/shared/components/RailNavigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { containsHangul, localizeKoreanAddress, localizeRegionLabel } from '@/shared/utils/romanizeKorean';
+import { containsHangul, localizeKoreanAddress, localizeKoreanPlaceName, localizeRegionLabel } from '@/shared/utils/romanizeKorean';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { HeartIcon, RotateCcwIcon, VolumeHighIcon } from '@hugeicons/core-free-icons';
@@ -1000,13 +1000,15 @@ function FestivalSection() {
                     </FestivalBody>
                   </FestivalSkeletonCard>
                 ))
-              : [...festivals].sort((a, b) => Number(!!b.image) - Number(!!a.image)).slice(0, 12).map((item) => (
+              : [...festivals].sort((a, b) => Number(!!b.image) - Number(!!a.image)).slice(0, 12).map((item) => {
+                  const displayName = localizeKoreanPlaceName(item.name, locale);
+                  return (
                   <FestivalCard prefetch={false} key={item.id} href={`/map?lat=${item.lat}&lng=${item.lng}&level=5&cat=festival`}>
                     <FestivalThumb>
                       {item.image && (
                         <FestivalImg
                           src={item.image}
-                          alt={item.name}
+                          alt={displayName}
                           loading="lazy"
                           onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         />
@@ -1014,7 +1016,7 @@ function FestivalSection() {
                     </FestivalThumb>
                     <FestivalBody>
                       <FestivalTitle>
-                        {item.name}
+                        {displayName}
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                           <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
                         </svg>
@@ -1031,7 +1033,8 @@ function FestivalSection() {
                       })()}
                     </FestivalBody>
                   </FestivalCard>
-                ))}
+                  );
+                })}
           </FestivalScroller>
         </RailNavigation>
       )}

@@ -3,12 +3,14 @@
 import Image from 'next/image';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { meok, typographyRole } from '@/design-system/tokens';
 import { todayHanokId } from '@/features/map/domain/todayHanok';
 import { usePlaceDetail } from '@/features/map/hooks/usePlaceDetail';
 import type { Item } from '@/features/map/types';
 import { toHttps } from '@/features/map/utils/formatters';
+import { containsHangul, localizeKoreanPlaceName } from '@/shared/utils/romanizeKorean';
 
 const shimmer = keyframes`
   0% { background-position: -200% 0; }
@@ -92,40 +94,69 @@ const Overview = styled.span`
   line-height: 1.5;
 `;
 
+const OriginalDetails = styled.details`
+  margin-top: 8px;
+  font-size: ${typographyRole.caption.fontSize};
+  color: ${meok[500]};
+  [data-theme='dark'] & { color: ${meok[400]}; }
+  summary {
+    cursor: pointer;
+    user-select: none;
+  }
+  p {
+    margin: 6px 0 0;
+    line-height: 1.5;
+    color: ${meok[700]};
+    [data-theme='dark'] & { color: ${meok[300]}; }
+  }
+`;
+
 export default function TodayHanokHero({ onSelect }: { onSelect: (item: Item) => void }) {
   const copy = useExploreCopy();
+  const locale = useLocale();
+  const tDetail = useTranslations('map.detail');
   const id = todayHanokId();
   const { data, error } = usePlaceDetail(id, undefined, 'canonical');
   const image = toHttps(data?.images[0] ?? '');
 
   if (error || (data && !image)) return null;
 
+  const hasUntranslatedOverview = Boolean(data?.overview && locale !== 'ko' && containsHangul(data.overview));
+
   return (
     <Section aria-busy={!data}>
       <Heading>{copy('todayHanok')}</Heading>
       {data && image ? (
-        <Card
-          type="button"
-          aria-label={data.title}
-          onClick={() => onSelect({
-            id,
-            name: data.title,
-            category: 'spot',
-            lat: data.mapy,
-            lng: data.mapx,
-            addr: data.addr1,
-            image,
-            tel: data.tel,
-            dist: null,
-            isTraditional: true,
-          })}
-        >
-          <Image src={image} alt="" fill sizes="400px" style={{ objectFit: 'cover' }} unoptimized />
-          <Caption>
-            <Name>{data.title}</Name>
-            <Overview>{data.overview}</Overview>
-          </Caption>
-        </Card>
+        <>
+          <Card
+            type="button"
+            aria-label={localizeKoreanPlaceName(data.title, locale)}
+            onClick={() => onSelect({
+              id,
+              name: data.title,
+              category: 'spot',
+              lat: data.mapy,
+              lng: data.mapx,
+              addr: data.addr1,
+              image,
+              tel: data.tel,
+              dist: null,
+              isTraditional: true,
+            })}
+          >
+            <Image src={image} alt="" fill sizes="400px" style={{ objectFit: 'cover' }} unoptimized />
+            <Caption>
+              <Name>{localizeKoreanPlaceName(data.title, locale)}</Name>
+              {!hasUntranslatedOverview && data.overview && <Overview>{data.overview}</Overview>}
+            </Caption>
+          </Card>
+          {hasUntranslatedOverview && data.overview && (
+            <OriginalDetails>
+              <summary>{tDetail('originalKorean')}</summary>
+              <p lang="ko">{data.overview}</p>
+            </OriginalDetails>
+          )}
+        </>
       ) : <Skeleton />}
     </Section>
   );
