@@ -343,6 +343,7 @@
   },
   "map": {
     "detail": {
+      "tag": { "stay": "住宿", "experience": "体验", "culture": "文化遗产", "festival": "庆典", "food": "美食", "cafe": "咖啡厅", "market": "传统市场", "spot": "旅游景点" },
       "regionLabel": "地点详情",
       "backToRanking": "返回实时热门排行",
       "backToRankingTitle": "返回实时热门排行列表",

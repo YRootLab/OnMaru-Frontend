@@ -437,6 +437,7 @@
   },
   "map": {
     "detail": {
+      "tag": { "stay": "숙소", "experience": "체험", "culture": "문화유산", "festival": "축제", "food": "맛집", "cafe": "카페", "market": "전통시장", "spot": "명소" },
       "regionLabel": "장소 상세 정보",
       "backToRanking": "실시간 인기 순위 목록으로 돌아가기",
       "backToRankingTitle": "실시간 인기 순위 목록으로 뒤로가기",

@@ -343,6 +343,7 @@
   },
   "map": {
     "detail": {
+      "tag": { "stay": "宿泊", "experience": "体験", "culture": "文化遺産", "festival": "祭り", "food": "グルメ", "cafe": "カフェ", "market": "伝統市場", "spot": "観光スポット" },
       "regionLabel": "スポット詳細",
       "backToRanking": "リアルタイム人気ランキングに戻る",
       "backToRankingTitle": "リアルタイム人気ランキングに戻る",

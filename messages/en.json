@@ -437,6 +437,7 @@
   },
   "map": {
     "detail": {
+      "tag": { "stay": "Stay", "experience": "Activity", "culture": "Heritage", "festival": "Festival", "food": "Dining", "cafe": "Café", "market": "Market", "spot": "Attraction" },
       "regionLabel": "Place details",
       "backToRanking": "Back to popular ranking list",
       "backToRankingTitle": "Go back to popular ranking list",

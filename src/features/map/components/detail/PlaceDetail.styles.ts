@@ -184,35 +184,6 @@ export const Badge = styled.span`
   }
 `;
 
-export const SmartFeatureRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-`;
-
-export const SmartFeatureChip = styled.span<{ $type?: 'free' | 'parking' | 'audio' | 'general' }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--radius-md);
-  font-size: ${typographyRole.caption.fontSize};
-  font-weight: 500;
-  color: ${({ $type }) =>
-    $type === 'audio' ? lightPalette.jangmi[700] : meok[700]};
-  background: ${({ $type }) =>
-    $type === 'audio' ? 'rgba(212, 32, 88, 0.08)' : 'rgba(78, 89, 104, 0.06)'};
-  border: none;
-
-  [data-theme='dark'] & {
-    background: ${({ $type }) =>
-      $type === 'audio' ? 'rgba(248, 78, 118, 0.2)' : 'rgba(255, 255, 255, 0.1)'};
-    color: ${({ $type }) =>
-      $type === 'audio' ? '#f472b6' : '#e2e8f0'};
-  }
-`;
-
 export const HeroActionGrid = styled.div`
   display: flex;
   align-items: stretch;

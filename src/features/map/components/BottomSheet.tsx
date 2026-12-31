@@ -17,6 +17,7 @@ import InfoPlaceList from './InfoPlaceList';
 import { useInfoListScrollRestoration } from '@/features/map/presentation/useInfoListScrollRestoration';
 
 const PlaceDetail = dynamic(() => import('./PlaceDetail'));
+const FestivalPanel = dynamic(() => import('./FestivalPanel'));
 const PopularPlacesPanel = dynamic(() => import('@/private/core-ui/map-warmth/PopularPlacesPanel'));
 
 const SNAPS: SheetSnap[] = ['peek', 'half', 'full'];
@@ -195,6 +196,7 @@ export default function BottomSheet() {
   const mode = useMapStore((s) => s.mode);
   const detailId = useMapStore((s) => s.detailId);
   const popularPanelOpen = useMapStore((s) => s.popularPanelOpen);
+  const festivalPanelOpen = useMapStore((s) => s.festivalPanelOpen);
   const isLocating = useMapStore((s) => s.isLocating);
   const requestMyLocation = useMapStore((s) => s.requestMyLocation);
 
@@ -359,6 +361,16 @@ export default function BottomSheet() {
                 transition={{ duration: 0.25, ease: 'easeOut' }}
               >
                 <PlaceDetail />
+              </MotionView>
+            ) : festivalPanelOpen ? (
+              <MotionView
+                key="festivals"
+                initial={{ x: 20, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 20, opacity: 0 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+              >
+                <FestivalPanel />
               </MotionView>
             ) : (
               <MotionView

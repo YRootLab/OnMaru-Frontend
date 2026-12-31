@@ -48,7 +48,7 @@ export async function search(input: string | Search) {
   controller = new AbortController();
   const { signal } = controller;
   useMapStore.setState({ searchQuery: query, selectedId: null, detailId: null,
-    popularPanelOpen: false, panelOpen: true, sheetSnap: 'half' });
+    popularPanelOpen: false, festivalPanelOpen: false, panelOpen: true, sheetSnap: 'half' });
   useCatalog.setState({ ...empty, request, loading: true });
   if (!nearby && (query.normalize('NFKC').match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 2) {
     useCatalog.setState({ loading: false, error: '지역이나 장소 이름을 두 글자 이상 입력해 주세요.' });

@@ -45,9 +45,12 @@ export function useDragScroll<T extends HTMLElement = HTMLDivElement>() {
     }
   }, []);
 
+  // 카드 사진이나 링크를 잡으면 브라우저가 그 이미지를 끌어 버려 스크롤이 멈춘다.
+  const onDragStart = useCallback((e: React.DragEvent) => e.preventDefault(), []);
+
   return {
     ref,
     dragging,
-    handlers: { onMouseDown, onMouseMove, onMouseUp: end, onMouseLeave: end, onClickCapture },
+    handlers: { onMouseDown, onMouseMove, onMouseUp: end, onMouseLeave: end, onDragStart, onClickCapture },
   };
 }

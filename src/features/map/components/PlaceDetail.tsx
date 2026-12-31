@@ -6,7 +6,7 @@ import { usePlanMap } from '../hooks/usePlanMap';
 import WalkPanel from './WalkPanel';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
-import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, Car01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, RotateCcwIcon, Share01Icon, Ticket01Icon } from '@hugeicons/core-free-icons'
+import { AlertCircleIcon, Award01Icon, Bookmark01Icon, Camera01Icon, Cancel01Icon, CheckIcon, CheckmarkCircle01Icon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon, Compass01Icon, FlameIcon, HeadphonesIcon, Navigation01Icon, RotateCcwIcon, Share01Icon } from '@hugeicons/core-free-icons'
 import { logger } from '@/lib/log';
 import { lightPalette, palette, meok } from '@/design-system/tokens';
 import { useSorimaruPlaceStory } from '@/features/sorimaru-audio/public/explore';
@@ -25,7 +25,6 @@ import { containsHangul, localizeKoreanAddress, localizeKoreanPlaceName } from '
 import { createKakaoNavigationLinks } from '@/features/map/utils/navigation';
 import PlaceDetailCarousel from './detail/PlaceDetailCarousel';
 import PlaceWarmthSection from '@/private/core-ui/map-warmth/PlaceWarmthSection';
-import ContentTagChips from '@/shared/components/ContentTagChips/ContentTagChips';
 import RoadviewModal from './detail/RoadviewModal';
 import { focusMapOnPlace } from '@/features/map/presentation/mapPlaceFocus';
 import {
@@ -41,8 +40,6 @@ import {
   PlaceAddress,
   BadgeRow,
   Badge,
-  SmartFeatureRow,
-  SmartFeatureChip,
   LiveWarmthMeter,
   LiveWarmthStatus,
   LiveWarmthMascot,
@@ -80,6 +77,7 @@ import {
 } from './detail/PlaceDetail.styles';
 import { isHanok } from '@/features/map/utils/isHanok';
 import { EmphasisBadge } from './EmphasisBadge';
+import { detailTags } from '../domain/detailTags';
 
 const log = logger('map');
 
@@ -87,6 +85,7 @@ export default function PlaceDetail() {
   const locale = useLocale();
   const english = locale !== 'ko';
   const t = useTranslations('map.detail');
+  const tDetail = useTranslations('map.detail.tag');
   const tGeo = useTranslations('map.geo');
   const copy = useExploreCopy();
   const detailId = useMapStore((s) => s.detailId);
@@ -122,6 +121,8 @@ export default function PlaceDetail() {
   }, [currentItem, detailId]);
   const selectedItem = currentItem ?? (lastItem?.id === detailId ? lastItem : undefined);
 
+  // 축제는 온마루 장소가 아니라 관광공사 번호로 온다. 장소 API에는 없어 404가 난다.
+  const isTourApiId = /^\d+$/.test(detailId ?? '');
   const { data, loading, error, reload } = usePlaceDetail(
     detailId,
     selectedItem?.category === 'stay'
@@ -137,7 +138,7 @@ export default function PlaceDetail() {
               : selectedItem?.category === 'market'
                 ? '38'
                 : '12',
-    mode === 'info' ? 'canonical' : 'legacy',
+    mode === 'info' && !isTourApiId ? 'canonical' : 'legacy',
   );
 
   const [isOverviewExpanded, setIsOverviewExpanded] = useState(false);
@@ -243,26 +244,14 @@ export default function PlaceDetail() {
     [travelEstimate, tGeo],
   );
 
-  const badges = useMemo(() => {
-    const list: string[] = [];
-    if (!placeIsHanok) {
-      list.push(t('nearbyFacility'));
-    }
-
-    if (selectedItem?.category === 'stay') list.push(placeIsHanok ? t('hanokStay') : t('nearbyStay'));
-    else if (selectedItem?.category === 'experience') list.push(t('traditionalExp'));
-    else if (selectedItem?.category === 'culture') list.push(t('culturalHeritage'));
-    else if (selectedItem?.category === 'festival') list.push(t('festival'));
-    else if (selectedItem?.category === 'food') list.push(placeIsHanok ? t('traditionalFood') : t('generalFood'));
-    else if (selectedItem?.category === 'cafe') list.push(placeIsHanok ? t('hanokCafe') : t('generalCafe'));
-    else if (selectedItem?.category === 'market') list.push(t('traditionalMarket'));
-    else list.push(placeIsHanok ? t('historicHouse') : t('touristSpot'));
-
-    if (formattedTravel.fullLabel) {
-      list.push(formattedTravel.fullLabel);
-    }
-    return list;
-  }, [selectedItem, placeIsHanok, formattedTravel.fullLabel, t]);
+  const tags = detailTags({
+    category: selectedItem?.category,
+    hanok: placeIsHanok,
+    label: (kind) => tDetail(kind),
+    contentTags: data?.contentTags,
+  });
+  // 위치를 모르면 지도 중심에서 잰 값이라 상세를 여는 순간 늘 0m에 가깝다.
+  const distance = travelEstimate.isFromUserLocation ? formattedTravel.fullLabel : '';
 
   let lat = Number(data?.mapy) || selectedItem?.lat || 0;
   let lng = Number(data?.mapx) || selectedItem?.lng || 0;
@@ -291,27 +280,6 @@ export default function PlaceDetail() {
 
   const matchedSorimaruStory = linkedStory ?? suggestedStory;
   const planId = usePlanMap(s => s.id);
-  const smartFeatures = useMemo(() => {
-    const list: { label: string; type: 'free' | 'parking' | 'audio' | 'general' }[] = [];
-    if (matchedSorimaruStory) {
-      list.push({ label: t('audioGuide'), type: 'audio' });
-    }
-    const fee = data?.intro?.['이용요금'] || '';
-    if (fee.includes('무료') || (!fee && selectedItem?.category === 'spot')) {
-      list.push({ label: t('freeAdmission'), type: 'free' });
-    } else if (fee) {
-      list.push({ label: t('admissionInfo'), type: 'general' });
-    }
-    const parking = data?.intro?.['주차시설'] || '';
-    if (parking.includes('가능') || parking.includes('있음') || parking.includes('주차장')) {
-      list.push({ label: t('parkingAvailable'), type: 'parking' });
-    }
-    if (tel) {
-      list.push({ label: t('phoneInquiry'), type: 'general' });
-    }
-    return list;
-  }, [matchedSorimaruStory, data?.intro, selectedItem?.category, tel, t]);
-
   const selectAndLoadStory = useSorimaruAudioStore((s) => s.selectAndLoadStory);
 
   const handlePlayAudio = async () => {
@@ -383,7 +351,7 @@ export default function PlaceDetail() {
 
   const isPlaceVisited = useStampStore((s) => s.isPlaceVisited(detailId || ''));
   const { checkIn, checkingIn, retryAt, isUnavailable } = useStampCheckIn();
-  const stampPlaceId = mode === 'info' ? detailId : null;
+  const stampPlaceId = mode === 'info' && !isTourApiId ? detailId : null;
   const stampEligibility = useStampEligibility(stampPlaceId);
   const stampUnavailable = stampPlaceId !== null && isUnavailable(stampPlaceId);
 
@@ -483,33 +451,23 @@ export default function PlaceDetail() {
               <PlaceTitle ref={titleRef} tabIndex={-1}>
                 {title}
               </PlaceTitle>
-              {addr && <PlaceAddress>{addr}</PlaceAddress>}
+              {(addr || distance) && (
+                <PlaceAddress>
+                  {addr}
+                  {addr && distance && <br />}
+                  {distance}
+                </PlaceAddress>
+              )}
 
-              {badges.length > 0 && (
+              {(placeIsHanok || tags.length > 0) && (
                 <BadgeRow>
                   {placeIsHanok && (
                     <EmphasisBadge size="sm" showIcon>{copy('Hanok')}</EmphasisBadge>
                   )}
-                  {badges.map((badge, idx) => (
-                    <Badge key={idx}>{badge}</Badge>
+                  {tags.map((tag) => (
+                    <Badge key={tag}>{tag}</Badge>
                   ))}
                 </BadgeRow>
-              )}
-              <ContentTagChips
-                tags={data?.contentTags}
-                max={5}
-              />
-              {smartFeatures.length > 0 && (
-                <SmartFeatureRow>
-                  {smartFeatures.map((feat, idx) => (
-                    <SmartFeatureChip key={idx} $type={feat.type}>
-                      {feat.type === 'audio' && <HugeiconsIcon icon={HeadphonesIcon} size={12} strokeWidth={2} />}
-                      {feat.type === 'free' && <HugeiconsIcon icon={Ticket01Icon} size={12} strokeWidth={2} />}
-                      {feat.type === 'parking' && <HugeiconsIcon icon={Car01Icon} size={12} strokeWidth={2} />}
-                      <span>{feat.label}</span>
-                    </SmartFeatureChip>
-                  ))}
-                </SmartFeatureRow>
               )}
             </TitleSection>
 
