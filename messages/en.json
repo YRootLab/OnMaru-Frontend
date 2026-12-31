@@ -105,7 +105,32 @@
     "imageUnavailable": "No photo of {name}",
     "minutes": "{minutes} min",
     "minutesSeconds": "{minutes} min {seconds} sec",
-    "planRegion": "Recommend a trip exploring hanoks and nearby sights in {region}"
+    "planRegion": "Recommend a trip exploring hanoks and nearby sights in {region}",
+    "searchInput": "Enter a place or region",
+    "findTrip": "Find a trip",
+    "oniPreparing": "Oni is preparing your trip",
+    "mood": {
+      "quiet": {
+        "label": "Quiet walks",
+        "query": "Recommend quiet hanoks for a peaceful walk"
+      },
+      "market": {
+        "label": "Traditional markets",
+        "query": "Recommend hanoks near traditional markets"
+      },
+      "story": {
+        "label": "Stories and heritage",
+        "query": "Recommend historic hanoks"
+      },
+      "rain": {
+        "label": "Rainy days",
+        "query": "Recommend hanoks to visit on a rainy day"
+      },
+      "nature": {
+        "label": "Hanoks in nature",
+        "query": "Recommend hanoks surrounded by nature"
+      }
+    }
   },
   "footer": {
     "brand": "OnMaru",

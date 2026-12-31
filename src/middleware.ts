@@ -69,6 +69,7 @@ export function middleware(request: NextRequest) {
   const reqHeaders = new Headers(request.headers);
   reqHeaders.set('x-nonce', nonce);
   reqHeaders.set('x-locale', requestLocale);
+  reqHeaders.set('X-NEXT-INTL-LOCALE', requestLocale);
   reqHeaders.set('Content-Security-Policy', csp);
 
   let response: NextResponse;
