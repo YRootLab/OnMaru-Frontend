@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
 import { motion } from 'framer-motion';
@@ -256,17 +257,23 @@ const SubText = styled.p`
 `;
 
 export const SorimaruFooterCTA: React.FC = () => {
+  const t = useTranslations('sorimaru.footer');
+  const tVisit = useTranslations('visit');
   const term = useMemo(() => getNextSolarTerm(), []);
 
   const termText = (() => {
-    if (!term) return '절기 알림';
-    if (term.daysLeft === 0) return `${term.name} 오늘`;
-    if (term.daysLeft === 1) return `${term.name} 내일`;
-    return `${term.name}까지 D-${term.daysLeft}`;
+    if (!term) return t('solarFallback');
+    const koTerms = ['입춘', '춘분', '입하', '하지', '입추', '추분', '입동', '동지'];
+    const localizedTerms = tVisit('terms').split('~');
+    const termIdx = koTerms.indexOf(term.name);
+    const localizedName = termIdx >= 0 && localizedTerms[termIdx] ? localizedTerms[termIdx] : term.name;
+    if (term.daysLeft === 0) return t('solarToday', { name: localizedName });
+    if (term.daysLeft === 1) return t('solarTomorrow', { name: localizedName });
+    return t('solarDaysLeft', { name: localizedName, days: term.daysLeft });
   })();
 
   return (
-    <SectionContainer aria-label="다음에 또 방문하기">
+    <SectionContainer aria-label={t('ariaLabel')}>
       <ContentWrapper>
         <GlassCard
           initial={{ opacity: 0, y: 20 }}
@@ -287,26 +294,25 @@ export const SorimaruFooterCTA: React.FC = () => {
             </SolarBadge>
 
             <MainHeading>
-              다음 계절에도, 새로운 이야기를 만나요
+              {t('heading')}
             </MainHeading>
 
             <Description>
-              계절과 날짜가 바뀌면 오늘의 대표 이야기도 새롭게 열려요.
-              다음에 돌아왔을 때 다른 장소의 온기를 이어서 들어보세요.
+              {t('description')}
             </Description>
 
             {}
             <ButtonRow>
               <PrimaryCtaLink href="/map">
-                <span>전국 한옥 지도에서 둘러보기</span>
+                <span>{t('primaryCta')}</span>
                 <span className="arrow">→</span>
               </PrimaryCtaLink>
               <SecondaryCtaLink href="/">
-                온마루 3D 한옥 이야기 보러 가기
+                {t('secondaryCta')}
               </SecondaryCtaLink>
             </ButtonRow>
 
-            <SubText>오늘의 소리는 내일 또 다른 장면으로 이어져요.</SubText>
+            <SubText>{t('subText')}</SubText>
           </InnerBody>
         </GlassCard>
       </ContentWrapper>

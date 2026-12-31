@@ -150,6 +150,7 @@ interface HanokHeroProps {
 
 export default function HanokHero({ villages, onSelectVillage }: HanokHeroProps) {
   const t = useTranslations('hanok.hero');
+  const tFilterLabels = useTranslations('hanok.filterLabels');
   const regionLabel = useRegionName();
   const featured = React.useMemo(() => {
     return [...villages]
@@ -186,7 +187,7 @@ export default function HanokHero({ villages, onSelectVillage }: HanokHeroProps)
           <span className="stamp" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} /> {t('specialCuration')}
           </span>
-          <span>{regionLabel(current.region)} · {filterLabel(current.type)}</span>
+          <span>{regionLabel(current.region)} · {tFilterLabels.has(current.type as never) ? tFilterLabels(current.type as never) : filterLabel(current.type)}</span>
         </EyebrowBadge>
 
         <Title>{current.name}</Title>
