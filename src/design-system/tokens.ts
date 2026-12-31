@@ -251,6 +251,9 @@ export const semanticTokens = {
       primary:        palette.juhong[500],
       primaryHover:   palette.juhong[400],
       primaryPressed: palette.juhong[700],
+      /** 흰 글자를 올리는 주황 배경. 대비 4.5:1 이상. */
+      primaryFill:      palette.juhong[700],
+      primaryFillHover: palette.juhong[800],
       primaryBg:      palette.juhong[50],
       primarySubtle:  palette.juhong[100],
       secondary:        palette.cheongrok[600],
@@ -359,6 +362,8 @@ export const semanticTokens = {
       primary:        palette.juhong[400],
       primaryHover:   palette.juhong[300],
       primaryPressed: palette.juhong[500],
+      primaryFill:      palette.juhong[700],
+      primaryFillHover: palette.juhong[800],
       primaryBg:      'rgba(255, 106, 16, 0.15)',
       primarySubtle:  'rgba(255, 106, 16, 0.10)',
       secondary:        palette.cheongrok[300],

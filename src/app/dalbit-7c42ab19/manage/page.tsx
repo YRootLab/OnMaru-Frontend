@@ -304,7 +304,7 @@ export default function AdminDashboardPage() {
                 padding: '0 18px',
                 borderRadius: '8px',
                 border: 'none',
-                backgroundColor: palette.juhong[500],
+                backgroundColor: palette.juhong[700],
                 color: '#FFFFFF',
                 fontSize: '14px',
                 fontWeight: 600,

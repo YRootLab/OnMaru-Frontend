@@ -30,7 +30,7 @@ export const KAKAO_CLUSTER_STYLES = [
   {
     width: '54px',
     height: '54px',
-    background: 'linear-gradient(135deg, #FF5500 0%, #D94000 100%)',
+    background: 'linear-gradient(135deg, #CC4300 0%, #A33600 100%)',
     border: '2px solid #ffffff',
     borderRadius: '50%',
     color: '#ffffff',

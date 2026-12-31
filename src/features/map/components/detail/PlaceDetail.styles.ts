@@ -360,7 +360,7 @@ export const StampActionBtn = styled.button<{ $isVisited: boolean }>`
     opacity: 0.6;
   }
   white-space: nowrap;
-  background: ${({ $isVisited }) => ($isVisited ? 'rgba(0, 196, 113, 0.15)' : palette.juhong[600])};
+  background: ${({ $isVisited }) => ($isVisited ? 'rgba(0, 196, 113, 0.15)' : palette.juhong[800])};
   color: ${({ $isVisited }) => ($isVisited ? palette.cheongrok[700] : '#ffffff')};
   transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
 
@@ -374,11 +374,11 @@ export const StampActionBtn = styled.button<{ $isVisited: boolean }>`
   }
 
   [data-theme='dark'] & {
-    background: ${({ $isVisited }) => ($isVisited ? 'rgba(0, 196, 113, 0.25)' : palette.juhong[500])};
+    background: ${({ $isVisited }) => ($isVisited ? 'rgba(0, 196, 113, 0.25)' : palette.juhong[700])};
     color: ${({ $isVisited }) => ($isVisited ? palette.cheongrok[300] : '#ffffff')};
 
     &:hover {
-      background: ${({ $isVisited }) => ($isVisited ? 'rgba(0, 196, 113, 0.32)' : palette.juhong[400])};
+      background: ${({ $isVisited }) => ($isVisited ? 'rgba(0, 196, 113, 0.32)' : palette.juhong[800])};
     }
   }
 `;

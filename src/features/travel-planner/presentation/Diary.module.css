@@ -68,7 +68,7 @@ dialog.limit {
 .confirm footer button:last-child,
 .limit footer button {
   flex: 1.9;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
 }
 /* The journal is drawn as paper, so it keeps light colours in both themes. */
@@ -272,7 +272,7 @@ dialog.journal {
   color: var(--color-action-primary-text);
 }
 .paper footer button:last-child {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: white;
 }
 dialog.contents {

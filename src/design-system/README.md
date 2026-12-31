@@ -19,14 +19,14 @@ import styled from '@emotion/styled';
 // theme.colors.action.primary (단청 주홍 로직)
 // theme.colors.bg.card (오프화이트 or 먹빛 카드 바탕)
 const MyButton = styled.button`
-  background-color: ${({ theme }) => theme.colors.action.primary};
+  background-color: ${({ theme }) => theme.colors.action.primaryFill};
   color: ${({ theme }) => theme.colors.text.inverse};
   padding: ${({ theme }) => theme.spacing[4]} ${({ theme }) => theme.spacing[6]};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   transition: ${({ theme }) => theme.transition.fast};
 
   &:hover {
-    background-color: ${({ theme }) => theme.colors.action.primaryHover};
+    background-color: ${({ theme }) => theme.colors.action.primaryFillHover};
   }
 `;
 

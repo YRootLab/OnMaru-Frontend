@@ -484,7 +484,7 @@ const NaverDirectionsBtn = styled.a`
   flex: 1.5;
   height: 48px;
   border-radius: 9999px;
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   color: #ffffff;
   font-size: ${typographyRole.bodySm.fontSize};
   font-weight: 600;
@@ -501,10 +501,10 @@ const NaverDirectionsBtn = styled.a`
   }
 
   [data-theme='dark'] & {
-    background: ${palette.juhong[500]};
+    background: ${palette.juhong[700]};
     color: #ffffff;
     &:hover {
-      background: ${palette.juhong[400]};
+      background: ${palette.juhong[800]};
     }
   }
 `;

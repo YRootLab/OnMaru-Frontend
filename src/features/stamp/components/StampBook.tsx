@@ -31,7 +31,10 @@ const Root = styled.main`
   font-family: var(--font-ui);
   /* Clears the shared floating header. */
   padding-top: 68px;
-  @media (max-width: 767px) { padding: 0 0 calc(82px + env(safe-area-inset-bottom)); }
+  /* Same side margins as the shared header. */
+  --stamp-width: min(100% - 40px, 1140px);
+  @media (max-width: 1024px) { --stamp-width: calc(100% - 28px); }
+  @media (max-width: 767px) { --stamp-width: calc(100% - 32px); padding: 0 0 calc(82px + env(safe-area-inset-bottom)); }
 
 
   .stamp-card-skeleton {
@@ -53,7 +56,7 @@ const Root = styled.main`
       min-height: 0;
       grid-template-columns: minmax(0, 1fr);
       row-gap: 0;
-      padding: 19px 16px 40px;
+      padding: 19px 0 40px;
     }
     [data-stamp-sidebar], [data-stamp-main] { display: contents; }
     [data-stamp-intro] {
@@ -93,11 +96,11 @@ const Root = styled.main`
 `;
 
 const Layout = styled.div`
-  width: min(100%, 1320px);
+  width: var(--stamp-width);
   min-height: 876px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(340px, 444px) minmax(0, 876px);
+  grid-template-columns: 340px minmax(0, 1fr);
 
   @media (max-width: 1120px) {
     grid-template-columns: 1fr;

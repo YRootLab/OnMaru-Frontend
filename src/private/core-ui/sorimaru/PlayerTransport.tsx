@@ -201,14 +201,14 @@ const BigPlayBtn = styled(motion.button)`
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  background: linear-gradient(135deg, ${palette.juhong[500]} 0%, ${palette.juhong[600]} 100%);
+  background: linear-gradient(135deg, ${palette.juhong[700]} 0%, ${palette.juhong[800]} 100%);
   color: #ffffff;
   border: none;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(255, 85, 0, 0.35);
 
   [data-theme='dark'] & {
-    background: linear-gradient(135deg, ${palette.juhong[500]} 0%, ${palette.juhong[600]} 100%);
+    background: linear-gradient(135deg, ${palette.juhong[700]} 0%, ${palette.juhong[800]} 100%);
     color: #ffffff;
     border: none;
     box-shadow: 0 6px 22px rgba(255, 85, 0, 0.45);

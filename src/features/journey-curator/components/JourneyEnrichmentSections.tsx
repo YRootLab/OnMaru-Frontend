@@ -323,7 +323,7 @@ const PlayButton = styled(motion.button)`
   flex-shrink: 0;
   border-radius: 50%;
   border: none;
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -333,7 +333,7 @@ const PlayButton = styled(motion.button)`
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   &:hover {
-    background: ${palette.juhong[600]};
+    background: ${palette.juhong[800]};
     transform: scale(1.06);
     box-shadow: 0 5px 14px rgba(255, 85, 0, 0.38);
   }
@@ -343,11 +343,11 @@ const PlayButton = styled(motion.button)`
   }
 
   [data-theme='dark'] & {
-    background: ${palette.juhong[500]};
+    background: ${palette.juhong[700]};
     box-shadow: 0 3px 12px rgba(255, 110, 30, 0.32);
 
     &:hover {
-      background: ${palette.juhong[400]};
+      background: ${palette.juhong[800]};
     }
   }
 
@@ -734,4 +734,4 @@ export default function JourneyEnrichmentSections() {
       )}
     </Wrap>
   );
-}
+}

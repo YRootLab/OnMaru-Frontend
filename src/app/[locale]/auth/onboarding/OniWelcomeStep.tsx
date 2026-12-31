@@ -131,7 +131,7 @@ const PrimaryButton = styled.button`
   height: 52px;
   border-radius: 12px;
   border: none;
-  background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primary ?? '#FF5500'};
+  background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryFill ?? '#CC4300'};
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -139,11 +139,11 @@ const PrimaryButton = styled.button`
   transition: background 0.16s ease, transform 0.12s ease;
 
   &:hover {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryHover ?? '#FF6A10'};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryFillHover ?? '#A33600'};
     transform: translateY(-1px);
   }
   &:active {
-    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryPressed ?? '#CC4300'};
+    background: ${({ theme }) => (theme as OnmaruTheme).colors?.action?.primaryFillHover ?? '#A33600'};
     transform: scale(0.99);
   }
   &:focus-visible {

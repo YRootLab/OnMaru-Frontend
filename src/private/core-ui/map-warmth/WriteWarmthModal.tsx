@@ -425,7 +425,7 @@ const SubmitBtn = styled.button`
   flex-shrink: 0;
 
   border-radius: 14px;
-  background: ${palette.juhong[500]};
+  background: ${palette.juhong[700]};
   color: #ffffff;
   font-family: inherit;
   font-size: ${fontSize.sm};
@@ -434,7 +434,7 @@ const SubmitBtn = styled.button`
   transition: all 0.18s ease;
 
   &:hover:not(:disabled) {
-    background: ${palette.juhong[600]};
+    background: ${palette.juhong[800]};
   }
 
   &:disabled {
@@ -444,10 +444,10 @@ const SubmitBtn = styled.button`
   }
 
   [data-theme='dark'] & {
-    background: ${palette.juhong[500]};
+    background: ${palette.juhong[700]};
 
     &:hover:not(:disabled) {
-      background: ${palette.juhong[600]};
+      background: ${palette.juhong[800]};
     }
 
     &:disabled {

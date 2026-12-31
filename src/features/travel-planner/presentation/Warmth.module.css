@@ -1,6 +1,6 @@
 .bar {
   position: absolute;
-  top: 24px;
+  top: calc(24px + var(--menu-gap));
   left: 24px;
   max-width: calc(100% - 104px);
   display: flex;
@@ -23,7 +23,7 @@
 }
 .bar .toggle[aria-pressed='true'] {
   color: #ffffff;
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
 }
 .toggle[aria-pressed='true'] img {
   filter: brightness(0) invert(1);
@@ -110,12 +110,12 @@ button.bubble:is(:hover, :focus-visible) {
 .card {
   position: absolute;
   z-index: 1;
-  top: 80px;
+  top: calc(80px + var(--menu-gap));
   left: 24px;
   display: flex;
   flex-direction: column;
   width: min(320px, 100% - 48px);
-  max-height: min(380px, 100% - 104px);
+  max-height: min(380px, 100% - 104px - var(--menu-gap));
   border-radius: 16px;
   color: var(--ink);
   background: var(--color-bg-card);
@@ -191,7 +191,7 @@ button.bubble:is(:hover, :focus-visible) {
     align-items: flex-start;
   }
   :global([data-map-actions]) .card {
-    top: 120px;
-    max-height: min(380px, 100% - 144px);
+    top: calc(120px + var(--menu-gap));
+    max-height: min(380px, 100% - 144px - var(--menu-gap));
   }
 }

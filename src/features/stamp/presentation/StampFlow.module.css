@@ -1,4 +1,4 @@
-.nav { display:flex; align-items:center; justify-content:flex-end; gap:8px; max-width:1320px; margin:auto; padding:8px 38px 0; }
+.nav { display:flex; align-items:center; justify-content:flex-end; gap:8px; width:var(--stamp-width); margin:auto; padding:8px 0 0; }
 .nav button { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 16px; border:0; border-radius:12px; background:transparent; color:var(--color-text-primary); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
 .nav button:nth-child(2) { background:var(--color-action-primary-bg); color:var(--color-action-primary-text); }
 .nav button:last-child { padding:0; }
@@ -13,7 +13,7 @@
 .sheet img { display:block; margin-inline: auto; object-fit: contain; }
 .sheet button, .links a, .map a { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 13px; background: var(--color-bg-surface); color: var(--color-text-primary); display:flex; align-items:center; justify-content:center; text-decoration:none; width:100%; min-height:52px; margin-top:12px; cursor:pointer; }
 .sheet button:disabled { opacity:.6; cursor:default; }
-.sheet button.primary { background:var(--color-action-primary); color:#ffffff; }
+.sheet button.primary { background:var(--color-action-primary-fill); color:#ffffff; }
 .sheet button.plain { background:var(--color-bg-card); }
 .sheet button.back, .sheet button.more, .sheet header button { color:var(--color-action-primary-text); min-height:44px; font-size:15px; margin:0; }
 .sheet button.back { background: var(--color-bg-card); justify-content:start; }
@@ -104,7 +104,6 @@
   .gift strong { font-size:clamp(18px,1.8vw,24px); margin-bottom:56px; }
 }
 @media(max-width: 900px) {
-  .nav { padding:8px 16px 0; }
   .nav button:first-child, .nav button:last-child { display:none; }
 }
 /* Sits beside the logo row that the shared header renders on phones. */

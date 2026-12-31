@@ -89,7 +89,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             padding: '0 16px',
             borderRadius: '8px',
             border: 'none',
-            backgroundColor: palette.juhong[500],
+            backgroundColor: palette.juhong[700],
             color: '#FFFFFF',
             fontSize: '13px',
             fontWeight: 600,

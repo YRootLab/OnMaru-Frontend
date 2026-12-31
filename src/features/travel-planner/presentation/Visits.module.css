@@ -99,7 +99,7 @@ dialog.panel {
   gap: 8px;
 }
 .inner .primary {
-  background: var(--color-action-primary);
+  background: var(--color-action-primary-fill);
   color: #ffffff;
 }
 .inner .soft {
@@ -606,7 +606,7 @@ dialog.panel {
   position: absolute;
   z-index: 2;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--color-action-primary-fill);
   width: 44px;
   height: 44px;
   display: grid;

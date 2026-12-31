@@ -245,7 +245,7 @@ const PlayIconWrap = styled.div`
   }
 
   ${SoundCard}:hover & {
-    background: ${palette.juhong[500]};
+    background: ${palette.juhong[700]};
     color: #ffffff;
     transform: scale(1.08);
   }
