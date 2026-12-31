@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { routing, type Locale } from '@/i18n/routing';
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -8,6 +9,7 @@ const names: Record<Locale, string> = { ko: '한국어', en: 'English', ja: '日
 
 export default function LanguagePicker() {
   const locale = useLocale();
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations('exploreCopy');
