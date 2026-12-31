@@ -19,7 +19,7 @@
   background: var(--color-bg-card);
   box-shadow: var(--lift);
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
 }
 .bar .toggle[aria-pressed='true'] {
   color: #ffffff;
@@ -31,7 +31,7 @@
 .note {
   display: block;
   padding: 6px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--card);
@@ -40,7 +40,7 @@
 .note button {
   margin-left: 8px;
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 /* The tail ends on the place, so the overlay is anchored at its bottom. */
 button.bubble {
@@ -51,7 +51,7 @@ button.bubble {
   width: 208px;
   margin-bottom: 9px;
   padding: 8px 12px 8px 8px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--lift);
@@ -93,7 +93,7 @@ button.bubble::after {
 }
 .bubble b {
   font-size: var(--type-label);
-  font-weight: 600;
+  font-weight: 700;
 }
 .bubble i {
   flex: none;
@@ -116,7 +116,7 @@ button.bubble:is(:hover, :focus-visible) {
   flex-direction: column;
   width: min(320px, 100% - 48px);
   max-height: min(380px, 100% - 104px - var(--menu-gap));
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   color: var(--ink);
   background: var(--color-bg-card);
   box-shadow: var(--lift);

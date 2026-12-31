@@ -62,7 +62,7 @@ dialog.limit {
   height: 52px;
   flex: 1;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: 15px;
 }
 .confirm footer button:last-child,
@@ -81,7 +81,7 @@ dialog.journal {
   --color-border-default: #b0b8c1;
   --color-action-primary: #ff5500;
   --color-action-primary-text: #cc4300;
-  --color-action-primary-bg: #fff1e8;
+  --color-action-primary-bg: color-mix(in srgb, var(--color-action-primary) 10%, #ffffff);
   --ink: #191f28;
   --muted: #4e5968;
   --accent: #cc4300;
@@ -123,7 +123,7 @@ dialog.journal {
 .paper button,
 .journal > header button,
 .contents button {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 0 20px;
   min-height: 44px;
   font-weight: 700;
@@ -157,8 +157,8 @@ dialog.journal {
 .reader article h3,
 .contents h2,
 .reader article p {
-  font-family: var(--font-serif, 'Batang'), serif;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: 700;
 }
 .reader section h2 {
   font-size: 33px;
@@ -178,7 +178,7 @@ dialog.journal {
   aspect-ratio: 1.7;
   object-fit: cover;
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--gray) center/206.61% 423.73% url('/planner/journal.png');
 }
 .art[aria-busy] {
@@ -207,7 +207,7 @@ dialog.journal {
   width: 76px;
   height: 54px;
   flex: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 .reader nav small {
   font-size: 12px;

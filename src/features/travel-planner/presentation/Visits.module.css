@@ -14,7 +14,7 @@ dialog.panel {
   max-height: 100dvh;
   color: var(--ink);
   background: var(--color-bg-card);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   box-shadow: var(--lift);
   overscroll-behavior: contain;
 }
@@ -65,7 +65,7 @@ dialog.panel {
   place-items: center;
   color: var(--muted);
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
 }
 .panel[data-wide='true'] .inner {
   padding: 0 30px 26px;
@@ -93,8 +93,8 @@ dialog.panel {
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  font-weight: 600;
-  border-radius: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
   width: 100%;
   gap: 8px;
 }
@@ -169,7 +169,7 @@ dialog.panel {
 .inner .row select {
   margin-left: auto;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--type-body);
   text-align: right;
   max-width: 67%;
@@ -186,7 +186,7 @@ dialog.panel {
   display: block;
   color: var(--muted);
   font-size: var(--type-body-sm);
-  font-weight: 600;
+  font-weight: 700;
   margin-top: 32px;
 }
 .inner .field input,
@@ -195,12 +195,12 @@ dialog.panel {
   align-items: center;
   background: var(--gray);
   padding: 0 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   height: 56px;
   width: 100%;
   color: var(--ink);
   font-size: var(--type-card-title);
-  font-weight: 600;
+  font-weight: 700;
   margin-top: 14px;
 }
 .inner .money {
@@ -240,10 +240,10 @@ dialog.panel {
   background: var(--color-action-primary-bg);
   outline-color: var(--color-action-primary);
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 .inner .times button {
-  font-weight: 600;
+  font-weight: 700;
   background: var(--gray);
   outline: none;
   min-height: 48px;
@@ -267,9 +267,9 @@ dialog.panel {
   margin: 12px 0 20px;
   padding: 0 16px;
   background: var(--gray);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: var(--type-card-title);
-  font-weight: 600;
+  font-weight: 700;
 }
 .inner .primary:disabled {
   background: var(--gray);
@@ -372,9 +372,9 @@ dialog.panel {
   padding: 10px 14px;
   background: var(--color-bg-surface);
   min-height: 74px;
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   margin-bottom: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .inner .option small,
 .inner .hit small,
@@ -418,7 +418,7 @@ dialog.panel {
   background: var(--color-bg-surface);
   color: var(--muted);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: var(--type-body-sm);
   margin-top: 18px;
 }
@@ -458,8 +458,8 @@ dialog.panel {
 .inner .mode {
   min-height: 50px;
   padding: 0 16px;
-  font-weight: 600;
-  border-radius: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
 }
 .inner .mode[aria-pressed='true'] {
   background: var(--color-action-primary-bg);
@@ -471,7 +471,7 @@ dialog.panel {
   min-height: 52px;
   padding: 0 14px;
   background: var(--color-bg-surface);
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   color: var(--muted);
   font-size: var(--type-body);
   margin-top: 20px;
@@ -505,7 +505,7 @@ dialog.panel {
   position: relative;
 }
 .inner .tabs button[aria-pressed='true'] {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
 }
 .tabs button[aria-pressed='true']::after {
@@ -527,7 +527,7 @@ dialog.panel {
 .inner .hit {
   min-height: 79px;
   gap: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .inner .hit > b {
   font-size: var(--type-body);
@@ -562,7 +562,7 @@ dialog.panel {
 .inner .manual {
   min-height: 54px;
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   gap: 10px;
   padding-left: 5px;
@@ -625,7 +625,7 @@ dialog.panel {
   align-items: center;
   padding: 0 15px;
   gap: 6px;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 10px;
   min-height: 44px;
 }

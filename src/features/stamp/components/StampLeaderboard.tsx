@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { MapPinIcon, Medal01Icon, RefreshCwIcon, ShieldCheckIcon, TrophyIcon, UserCheck01Icon, UserXIcon } from '@hugeicons/core-free-icons'
 import type { StampRankingEntry, StampRankingStatusResponse } from '../domain/models';
-import { meok } from '@/design-system/tokens';
+import { meok, palette } from '@/design-system/tokens';
 import OniSearchEmpty from '@/shared/components/OniSearchEmpty/OniSearchEmpty';
 
 interface StampLeaderboardProps {
@@ -30,9 +30,9 @@ const Participation = styled.section`
   display: grid;
   gap: 10px;
   padding: 18px;
-  border-radius: 16px;
-  background: #f8f8f7;
-  border: 1px solid #e5e5e3;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
 
   [data-theme='dark'] & {
     background: rgba(255, 255, 255, 0.04);
@@ -75,9 +75,9 @@ const Action = styled.button<{ $danger?: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid ${({ $danger }) => ($danger ? '#cdcdca' : '#b91c1c')};
-  border-radius: 10px;
-  background: ${({ $danger }) => ($danger ? '#ffffff' : '#b91c1c')};
+  border: 1px solid ${({ $danger }) => ($danger ? 'var(--color-border-default)' : palette.danpung[700])};
+  border-radius: var(--radius-md);
+  background: ${({ $danger }) => ($danger ? 'var(--color-bg-card)' : palette.danpung[700])};
   color: ${({ $danger }) => ($danger ? meok[700] : '#ffffff')};
   font-weight: 700;
   cursor: pointer;
@@ -96,7 +96,7 @@ const Row = styled.div`
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: rgba(25, 31, 40, 0.025);
   [data-theme='dark'] & { background: rgba(255, 255, 255, 0.04); }
 `;
@@ -107,12 +107,12 @@ const Rank = styled.div<{ $rank: number }>`
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: ${({ $rank }) => ($rank <= 3 ? '#ffffff' : meok[600])};
   background: ${({ $rank }) => (
-    $rank === 1 ? '#b91c1c' : $rank <= 3 ? '#6b7280' : '#e5e5e3'
+    $rank === 1 ? palette.danpung[700] : $rank <= 3 ? meok[600] : 'var(--color-border-subtle)'
   )};
 `;
 
@@ -147,15 +147,15 @@ const Empty = styled.div`
   place-items: center;
   text-align: center;
   color: ${meok[500]};
-  background: #f8f8f7;
-  border-radius: 16px;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
 `;
 
 const SkeletonLine = styled.div`
   width: 65%;
   height: 14px;
-  border-radius: 7px;
-  background: #e5e5e3;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-subtle);
 `;
 
 export default function StampLeaderboard({

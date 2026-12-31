@@ -24,7 +24,7 @@ const Hero = styled.section`
   aspect-ratio: 800 / 305;
   min-height: 260px;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   isolation: isolate;
 `;
 

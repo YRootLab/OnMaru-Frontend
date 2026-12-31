@@ -20,11 +20,11 @@
   gap: 10px;
   width: 100%;
   padding: 10px 14px;
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   min-height: 74px;
   background: var(--color-bg-surface);
   text-align: left;
-  font-weight: 600;
+  font-weight: 700;
 }
 .row span {
   flex: 1;
@@ -38,17 +38,17 @@
   background: var(--color-action-primary-bg);
 }
 .row[data-tone='purple'] {
-  color: color-mix(in srgb, #6743c3 65%, var(--color-text-primary));
-  background: color-mix(in srgb, #6743c3 14%, var(--color-bg-card));
+  color: color-mix(in srgb, var(--color-docent-primary) 65%, var(--color-text-primary));
+  background: color-mix(in srgb, var(--color-docent-primary) 14%, var(--color-bg-card));
 }
 .row[data-tone='purple'] i {
-  background: color-mix(in srgb, #6743c3 14%, var(--color-bg-card));
+  background: color-mix(in srgb, var(--color-docent-primary) 14%, var(--color-bg-card));
 }
 .row[data-tone='blue'] {
-  color: color-mix(in srgb, #096c91 65%, var(--color-text-primary));
+  color: color-mix(in srgb, var(--color-info-primary) 65%, var(--color-text-primary));
 }
 .row[data-tone='blue'] i {
-  background: color-mix(in srgb, #096c91 14%, var(--color-bg-card));
+  background: color-mix(in srgb, var(--color-info-primary) 14%, var(--color-bg-card));
 }
 .row[data-tone='green'] {
   color: var(--accent);
@@ -63,7 +63,7 @@
   padding: 16px;
   gap: 8px;
   background: var(--color-bg-surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .memo textarea {
   display: block;
@@ -73,7 +73,7 @@
   padding: 10px;
   font: inherit;
   resize: vertical;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-top: 10px;
 }
 @media (max-width: 767px) {
@@ -87,7 +87,7 @@
 }
 .memo div button {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
   min-height: 40px;
 }
 .backdrop {
@@ -106,7 +106,7 @@
   width: min(464px, 100vw);
   min-height: 420px;
   background: var(--color-bg-card);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 24px 22px 34px;
   font: 400 var(--type-body)/1.5 var(--font-ui);
   letter-spacing: -0.02em;
@@ -120,11 +120,11 @@
 .join h1 {
   font-size: var(--type-body);
   color: var(--color-action-primary-text);
-  font-weight: 600;
+  font-weight: 700;
 }
 .join h2 {
   font-size: var(--type-card-title);
-  font-weight: 600;
+  font-weight: 700;
   margin: 51px 0 32px;
 }
 .join p,
@@ -144,10 +144,10 @@
   justify-content: center;
   min-height: 52px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-action-primary-text);
   background: var(--color-bg-card);
 }
@@ -161,7 +161,7 @@
   background: #241e19;
   width: 19px;
   height: 15px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .bubble img {
   position: absolute;

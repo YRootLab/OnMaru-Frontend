@@ -2,7 +2,6 @@
 
 import React, { useLayoutEffect, useRef, type ReactNode } from 'react';
 import Image from 'next/image';
-import { lightTheme } from '@/design-system/tokens';
 import css from './StampFlow.module.css';
 
 export function Oni({ name, size }: { name: string; size: number }) {
@@ -17,7 +16,7 @@ export function Sheet({ children, variant, close }: { children: ReactNode; varia
     return () => dialog?.close();
   }, []);
   return <dialog className={css.sheet} data-variant={variant} aria-labelledby="stamp-heading"
-    ref={ref} style={{ boxShadow: lightTheme.shadow.xl }} onCancel={event => { event.preventDefault(); close(); }}
+    ref={ref} style={{ boxShadow: 'var(--shadow-xl)' }} onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <div>{children}</div>
   </dialog>;
