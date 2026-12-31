@@ -434,7 +434,6 @@ function BrowsePlaces() {
           <FestivalExhibitionCarousel
             festivals={festivalItems}
             loading={festivalsLoading}
-            onSelect={handleSelect}
           />
         </FestivalSection>
       )}
