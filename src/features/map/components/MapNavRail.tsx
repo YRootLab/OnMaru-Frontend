@@ -36,7 +36,7 @@ const RailContainer = styled(motion.aside, transientProps)`
   align-items: center;
   padding: 10px 0;
   gap: 2px;
-  border-radius: 22px;
+  border-radius: var(--radius-2xl);
   user-select: none;
 
   background: rgba(255, 255, 255, 0.82);
@@ -76,7 +76,7 @@ const LogoArea = styled.div`
   &:focus-visible {
     outline: 2px solid var(--color-action-secondary);
     outline-offset: 2px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
 `;
 
@@ -114,7 +114,7 @@ const NavItemBtn = styled.button<{ $active: boolean }>`
   padding: 6px 2px 5px;
   border: none;
   outline: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   gap: 3px;
   background: ${({ $active }) => ($active ? 'rgba(0, 0, 0, 0.07)' : 'transparent')};

@@ -28,7 +28,7 @@ const TabButton = styled.button<{ $active?: boolean }>`
   border: none;
   background: none;
   color: ${({ $active }) => ($active ? lightPalette.hwanggeum[700] : 'rgba(33, 30, 25, 0.68)')};
-  font-family: 'Spoqa Han Sans Neo', sans-serif;
+  font-family: var(--font-sans);
   font-size: ${typographyRole.caption.fontSize};
   font-weight: ${({ $active }) => ($active ? 600 : 400)};
   letter-spacing: -0.02em;
@@ -59,7 +59,7 @@ const TabLink = styled(Link)`
   min-width: 0;
   padding: 0;
   color: rgba(33, 30, 25, 0.68);
-  font-family: 'Spoqa Han Sans Neo', sans-serif;
+  font-family: var(--font-sans);
   font-size: ${typographyRole.caption.fontSize};
   font-weight: 400;
   letter-spacing: -0.02em;

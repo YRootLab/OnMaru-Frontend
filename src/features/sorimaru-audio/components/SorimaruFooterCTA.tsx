@@ -42,7 +42,7 @@ const ContentWrapper = styled.div`
 const GlassCard = styled(motion.div)`
   position: relative;
   overflow: hidden;
-  border-radius: 1.5rem;
+  border-radius: var(--radius-2xl);
   background: linear-gradient(to bottom right, #ffffff, ${palette.juhong[50]});
   padding: 2rem;
   color: ${meok[900]};
@@ -133,7 +133,7 @@ const MainHeading = styled.h2`
   margin-top: 1.25rem;
   font-family: inherit;
   font-size: ${typographyRole.display.fontSize};
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   color: ${meok[900]};
 
@@ -220,7 +220,7 @@ const SecondaryCtaLink = styled(Link)`
   font-weight: 700;
   color: ${palette.juhong[500]};
   text-decoration: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
   transition: all 0.3s ease;
 
   &:hover {

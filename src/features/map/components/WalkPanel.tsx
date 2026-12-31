@@ -92,10 +92,10 @@ const Panel = styled.section`
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-    font-weight: 600;
+    font-weight: 500;
   }
   li button {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 13px;
     display: flex;
     align-items: center;
@@ -105,7 +105,7 @@ const Panel = styled.section`
     display: block;
     width: 100%;
     padding: 10px 6px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     min-height: 44px;
     font: inherit;
     font-size: 14px;
@@ -125,7 +125,7 @@ const Panel = styled.section`
   }
   footer button {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     flex: 1;
     background: #8882;
     border-radius: 10px;

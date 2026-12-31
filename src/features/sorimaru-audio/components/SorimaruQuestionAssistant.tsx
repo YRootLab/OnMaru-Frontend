@@ -234,7 +234,7 @@ const SourcesRow = styled.div`
 const SourceButton = styled.button`
   max-width: 100%;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: ${meok[200]};
   padding: 0.5rem 0.75rem;
   text-align: left;
@@ -260,7 +260,7 @@ const SourceButton = styled.button`
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: ${typographyRole.label.fontSize};
-    font-weight: 600;
+    font-weight: 500;
     color: ${meok[900]};
 
     [data-theme='dark'] & {

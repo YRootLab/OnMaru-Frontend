@@ -101,7 +101,7 @@ const FallbackGraphicBox = styled.div`
   gap: 8px;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #f5efe6 0%, #ebe2d3 100%);
+  background: var(--color-bg-surface);
   color: ${meok[500]};
   user-select: none;
 `;

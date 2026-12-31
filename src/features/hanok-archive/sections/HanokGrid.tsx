@@ -57,7 +57,7 @@ const itemVariants = {
 const EmptyState = styled.div`
   min-height: 240px;
   background: rgba(78, 89, 104, 0.04);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   align-items: center;

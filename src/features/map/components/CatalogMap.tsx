@@ -21,7 +21,7 @@ export default function CatalogMap() {
       pin.setAttribute('aria-label', item.name + ' 선택');
       const active = selected === item.placeId;
       pin.setAttribute('aria-pressed', String(active));
-      pin.style.cssText = `width:34px;height:34px;border-radius:50% 50% 50% 8px;border:2px solid white;background:${active ? '#bf4305' : '#242322'};color:white;font:bold 14px sans-serif;cursor:pointer;box-shadow:0 2px 6px #0004;`;
+      pin.style.cssText = `width:34px;height:34px;border-radius: 50% 50% 50% var(--radius-md);border:2px solid white;background:${active ? '#bf4305' : '#242322'};color:white;font:bold 14px sans-serif;cursor:pointer;box-shadow: var(--shadow-sm);`;
       pin.onclick = () => {
         useMapStore.setState({ panelOpen: true, sheetSnap: 'half' });
         useCatalog.setState({ selected: active ? null : item.placeId });

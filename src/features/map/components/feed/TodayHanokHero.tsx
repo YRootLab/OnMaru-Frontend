@@ -36,7 +36,7 @@ const Card = styled.button`
   height: 220px;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: ${meok[700]};
   color: #ffffff;
@@ -55,7 +55,7 @@ const Card = styled.button`
 
 const Skeleton = styled.div`
   height: 220px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: linear-gradient(90deg, #f0f0ee 25%, #e6e6e3 50%, #f0f0ee 75%);
   background-size: 200% 100%;
   [data-theme='dark'] & {

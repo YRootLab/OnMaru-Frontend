@@ -245,7 +245,7 @@ const PhotoBadge = styled.span`
   border: 1px solid rgba(0, 0, 0, 0.06);
   color: ${meok[800]};
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: 9999px;
   letter-spacing: -0.01em;

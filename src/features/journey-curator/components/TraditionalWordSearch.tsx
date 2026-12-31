@@ -217,7 +217,7 @@ const ThemeTag = styled.div`
   box-shadow: ${ringShadow.light.button};
   color: #b8941f;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
 
   [data-theme='dark'] & {
     box-shadow: ${ringShadow.dark.button};
@@ -237,7 +237,7 @@ const TimerDisplay = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #6b7280;
+  color: var(--color-text-muted);
   font-size: 11px;
 
   [data-theme='dark'] & {
@@ -260,7 +260,7 @@ const WordTag = styled.div<{ $isFound: boolean }>`
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 500;
   border: none;
@@ -302,7 +302,7 @@ const GridBoard = styled.div`
   aspect-ratio: 1;
   background: #ebe5d8;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 6px;
   box-shadow: ${ringShadow.light.card};
 
@@ -387,7 +387,7 @@ const ActionButton = styled.button`
   align-items: center;
   gap: 5px;
   padding: 5px 12px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.045);
   border: none;
   box-shadow: ${ringShadow.light.button};
@@ -417,7 +417,7 @@ const FoundAllMessage = styled(motion.div)`
   margin-top: 8px;
   color: #008a60;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 5px;

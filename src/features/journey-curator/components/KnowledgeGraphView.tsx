@@ -8,7 +8,7 @@ import { Cancel01Icon, FlameIcon, HeadphonesIcon, LandmarkIcon, MapPinIcon, Netw
 
 import type { GraphNode, NodeCategory } from '../types/journey.types';
 import { useJourneyStore } from '../store/useJourneyStore';
-import { surface, fontSize } from '@/design-system/tokens';
+import { palette, surface, fontSize } from '@/design-system/tokens';
 
 const Container = styled.div`
   width: min(calc(100% - 32px), 1140px);
@@ -30,16 +30,16 @@ const GraphCard = styled.div`
   width: 100%;
   height: 400px;
   background: #ffffff;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   border: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-xl);
   overflow: hidden;
   user-select: none;
 
   [data-theme='dark'] & {
     background: ${surface.dark.app};
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-xl);
   }
 
   @media (max-width: 768px) {
@@ -90,7 +90,7 @@ const LegendItem = styled.span<{ $color: string }>`
   gap: 5px;
   font-size: ${fontSize.xs};
   font-weight: 500;
-  color: #6b7280;
+  color: var(--color-text-muted);
 
   &::before {
     content: '';
@@ -124,9 +124,9 @@ const ResetBtn = styled.button`
   border-radius: 9999px;
   padding: 5px 12px;
   font-size: ${fontSize.xs};
-  color: #6b7280;
+  color: var(--color-text-muted);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
   transition: all 0.2s ease;
 
   [data-theme='dark'] & {
@@ -227,7 +227,7 @@ const NodeBadge = styled.span`
   padding: 1px 6px;
   border-radius: 9999px;
   background: rgba(0, 0, 0, 0.05);
-  color: #6b7280;
+  color: var(--color-text-muted);
 
   [data-theme='dark'] & {
     background: rgba(255, 255, 255, 0.08);
@@ -242,10 +242,10 @@ const InspectorCard = styled(motion.div)`
   right: 20px;
   max-width: 480px;
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 16px 20px;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-xl);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -255,7 +255,7 @@ const InspectorCard = styled(motion.div)`
   [data-theme='dark'] & {
     background: ${surface.dark.surface};
     border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-xl);
   }
 `;
 
@@ -270,7 +270,7 @@ const InspectorTitle = styled.div`
   align-items: center;
   gap: 8px;
   font-size: ${fontSize.sm};
-  font-weight: 600;
+  font-weight: 500;
   color: #191f28;
 
   [data-theme='dark'] & {
@@ -312,7 +312,7 @@ const InspectorDesc = styled.p`
 `;
 
 const CATEGORY_COLORS: Record<NodeCategory, string> = {
-  region: '#3b82f6',
+  region: palette.kobalt[500],
   hanok: '#00b882',
   market: '#f59e0b',
   sorimaru: '#8b5cf6',

@@ -15,10 +15,10 @@ const Wrapper = styled.div`
 
 const Box = styled.div`
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 20px 24px;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -26,7 +26,7 @@ const Box = styled.div`
   [data-theme='dark'] & {
     background: ${surface.dark.app};
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-lg);
   }
 `;
 
@@ -60,7 +60,7 @@ const InputRow = styled.form`
   &:focus-within {
     background: #ffffff;
     border-color: var(--color-action-secondary);
-    box-shadow: 0 4px 16px var(--color-action-secondary-bg);
+    box-shadow: var(--shadow-md);
 
     [data-theme='dark'] & {
       background: ${surface.dark.surface};
@@ -122,7 +122,7 @@ const SuggestionPills = styled.div`
 
 const Pill = styled.button`
   font-size: ${fontSize.xs};
-  color: #6b7280;
+  color: var(--color-text-muted);
   background: transparent;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 9999px;

@@ -7,10 +7,10 @@ export const placeThumbnail = css`
   height: 88px;
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
-  border-radius: 11.2px;
+  border-radius: var(--radius-md);
   @media (max-width: 1023px) {
     width: 80px;
     height: 80px;
-    border-radius: 10.2px;
+    border-radius: var(--radius-md);
   }
 `;

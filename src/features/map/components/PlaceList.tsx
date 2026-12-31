@@ -65,7 +65,7 @@ const DegradedNotice = styled.div`
   gap: 10px;
   margin: 8px 12px 4px;
   border: 1px solid ${meok[300]};
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #f8f8f7;
   padding: 10px 12px;
   color: ${meok[700]};
@@ -127,7 +127,7 @@ const SortSelect = styled.select`
   background: transparent;
   border: none !important;
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-sm);
 
   font-family: inherit;
   font-size: ${typographyRole.label.fontSize};

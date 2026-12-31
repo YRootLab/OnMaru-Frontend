@@ -32,12 +32,12 @@ export const Layout = styled.div`
   border: 1px solid #e5e5e3;
   border-radius: 24px;
   background: #fff;
-  box-shadow: 0 18px 56px rgba(25, 25, 25, 0.08);
+  box-shadow: var(--shadow-xl);
 
   [data-theme="dark"] & {
     background: ${surface.dark.card};
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 18px 56px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-xl);
   }
 
   @media (max-width: 720px) {
@@ -124,7 +124,7 @@ export const LoadOlderButton = styled.button`
   margin: 0 auto 22px;
   padding: 8px 12px;
   border: 1px solid #dededc;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: #fff;
   color: #4a4a4a;
   font: inherit;
@@ -153,7 +153,7 @@ export const MessageGroup = styled.article<{ $user?: boolean }>`
 
 export const Bubble = styled.div<{ $user?: boolean }>`
   max-width: min(700px, 88%);
-  box-shadow: 0 1px 3px #22213608, inset 0 0 0 1px #33304616;
+  box-shadow: var(--shadow-sm);
   padding: 10px 15px;
   border-radius: ${({ $user }) => ($user ? "18px 18px 4px 18px" : "18px 18px 18px 4px")};
   background: ${({ $user }) => ($user ? "rgba(255,255,255,.88)" : "#f1f1ef")};
@@ -198,7 +198,7 @@ export const SearchingCard = styled.div`
     .scene {
       border: none;
       border-radius: 50% 50% 18px 18px / 70% 70% 18px 18px;
-      box-shadow: 0 12px 24px -16px #62462c50;
+      box-shadow: var(--shadow-lg);
     }
     @media (max-width: 560px) {
       display: flex;
@@ -212,7 +212,7 @@ export const SearchingCard = styled.div`
   .scene {
     min-width: 0;
     border: 1px solid #0000000a;
-    border-radius: 15px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
   }
   &[data-finished="true"] {
@@ -317,7 +317,7 @@ export const Empty = styled.div`
 export const EmptyIcon = styled.div`
   width: clamp(160px, 20vw, 184px);
   margin-bottom: 18px;
-  border-radius: 60px 60px 14px 14px;
+  border-radius: var(--radius-full) var(--radius-full) 14px 14px;
   overflow: hidden;
   && .oni { width: 40%; height: auto; aspect-ratio: 3 / 4; left: 30%; }
   @media (max-height: 700px) { width: 124px; margin-bottom: 10px; }
@@ -335,7 +335,7 @@ export const Suggestion = styled.button`
   padding: 10px 15px;
   min-height: 42px;
   border: 1px solid #ece6df;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: #fffcf8;
   color: #463328;
   font: inherit;
@@ -345,7 +345,7 @@ export const Suggestion = styled.button`
   transition: background 150ms, transform 150ms;
 
   &:hover {
-    background: #fff1e8;
+    background: var(--color-action-primary-bg);
     border-color: #ffb380;
     transform: translateY(-1px);
   }

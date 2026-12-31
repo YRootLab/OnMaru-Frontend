@@ -32,7 +32,7 @@ const Track = styled.div<{ $fullWidth?: boolean; $compact?: boolean }>`
   width: ${({ $fullWidth }) => ($fullWidth ? '100%' : 'auto')};
   height: ${({ $compact }) => ($compact ? '36px' : '40px')};
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgba(25, 31, 40, 0.06);
   user-select: none;
 
@@ -47,7 +47,7 @@ const SlidingPill = styled.div<{ $activeMode: MapMode; $compact?: boolean }>`
   bottom: 3px;
   left: 3px;
   width: calc(50% - 3px);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: #ffffff;
   transform: ${({ $activeMode }) =>
     $activeMode === 'info' ? 'translateX(100%)' : 'translateX(0%)'};
@@ -75,7 +75,7 @@ const Tab = styled.button<{ $active: boolean; $compact?: boolean }>`
   min-width: ${({ $compact }) => ($compact ? '48px' : '56px')};
   padding: ${({ $compact }) => ($compact ? '0 12px' : '0 16px')};
   border: none;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: ${({ $active }) => ($active ? meok[900] : meok[500])};
   font-family: inherit;

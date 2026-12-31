@@ -157,7 +157,7 @@ const StepRow = styled.li`
   }
   &[data-state='active'] {
     color: #1f1d1a;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   &[data-state='stopped'] {

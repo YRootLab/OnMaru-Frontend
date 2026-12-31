@@ -14,7 +14,7 @@ import { filterLabel } from '@/features/hanok-archive/filterLabels';
 const HeroContainer = styled.section`
   position: relative;
   width: 100%;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   overflow: hidden;
 
   background: #191f28;

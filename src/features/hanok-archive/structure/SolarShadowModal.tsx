@@ -116,7 +116,7 @@ const Particle = styled.span`
   border-radius: 50%;
   color: var(--particle);
   background: currentColor;
-  box-shadow: 0 0 7px 2px currentColor;
+  box-shadow: var(--shadow-sm);
   transition: color 1100ms ease;
   animation: ${particleDrift} 9s linear infinite;
 

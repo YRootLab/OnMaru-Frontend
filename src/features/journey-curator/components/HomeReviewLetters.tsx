@@ -9,13 +9,14 @@ import { useLinkStatus } from 'next/link';
 import { Link } from '@/i18n/navigation';
 import type { HomeReview } from '../api/homeApi';
 import { useReviewScenery } from '../hooks/useReviewScenery';
+import { palette } from '@/design-system/tokens';
 import styles from './HomeReviewLetters.module.css';
 
 function Mountains({ dusk }: { dusk: boolean }) {
   const paints = dusk ? ['#f4caa0','#dd9b83','#925b61','#46384a'] : ['#c4ddd4','#87b2a7','#407e7e','#203f4a'];
   return <svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path fill={paints[0]} d="M0 0h360v190H0z"/>
-    <circle cx={dusk ? 244 : 114} cy="69" r="32" fill={dusk ? '#fff1ce' : '#ee734d'}/>
+    <circle cx={dusk ? 244 : 114} cy="69" r="32" fill={dusk ? palette.hwanggeum[100] : palette.juhong[400]}/>
     <path fill={paints[1]} d="M0 113Q43 96 69 108T150 90 Q197 54 236 91T360 81V190H0Z"/>
     <path fill={paints[2]} d="M0 83C76 82 98 166 178 133S255 142 360 79V190H0Z"/>
     <path fill={paints[3]} d="M0 146Q50 117 123 157T278 148Q318 119 360 131V190H0Z"/>

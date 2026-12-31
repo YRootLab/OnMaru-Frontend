@@ -157,7 +157,7 @@ const PageNavigationButton = styled.button`
   -webkit-backdrop-filter: blur(10px);
   color: ${meok[900]};
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-md);
   transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
 
   &:hover:not(:disabled) {
@@ -290,7 +290,7 @@ const CollapsedIconButton = styled(motion.div, transientProps)`
   place-items: center;
   color: ${meok[900]};
   z-index: 5;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
 
   @media (max-width: 768px) {
     display: none;
@@ -314,7 +314,7 @@ const MobileCollapsedRow = styled.div`
 
 const MobileRegionBadge = styled.span`
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 9999px;
@@ -438,7 +438,7 @@ const ActiveIconButton = styled.div`
   place-items: center;
   color: ${meok[900]};
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-md);
   cursor: pointer;
   transition: transform 0.18s ease;
 
@@ -449,7 +449,7 @@ const ActiveIconButton = styled.div`
   [data-theme='dark'] & {
     background: ${surface.dark.card};
     color: ${meok[100]};
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-md);
   }
 
   @media (max-width: 640px) {

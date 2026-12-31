@@ -51,14 +51,14 @@ const Sheet = styled.div<{ $height: string; $dragging: boolean }>`
 
   border-radius: 24px 24px 0 0;
   background: #ffffff;
-  box-shadow: 0 -4px 24px rgba(25, 31, 40, 0.14), 0 0 0 1px rgba(25, 31, 40, 0.04);
+  box-shadow: var(--shadow-lg);
 
   transition: ${({ $dragging }) => ($dragging ? 'none' : `height 0.4s ${IDLE_EASE}`)};
   overflow: hidden;
 
   [data-theme='dark'] & {
     background: ${surface.dark.card};
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 -1px 2px rgba(255, 255, 255, 0.04);
+    box-shadow: var(--shadow-lg);
   }
 
   @media (min-width: 1024px) {
@@ -83,7 +83,7 @@ const FloatingMyLocationButton = styled.button<{
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(25, 31, 40, 0.08);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,12 +108,12 @@ const FloatingMyLocationButton = styled.button<{
 
   &:hover {
     background: #ffffff;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--shadow-lg);
   }
 
   &:active {
     transform: scale(0.92);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
   }
 
   @media (min-width: 1024px) {
@@ -123,7 +123,7 @@ const FloatingMyLocationButton = styled.button<{
   [data-theme='dark'] & {
     background: rgba(30, 32, 38, 0.92);
     border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-md);
     color: ${palette.cheongrok[400]};
 
     &:hover {

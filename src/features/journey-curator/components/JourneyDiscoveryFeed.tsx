@@ -104,16 +104,16 @@ const NewBadge = styled.span`
   padding: 3px 8px;
   border-radius: 9999px;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: #ffffff;
   background: #1562FF;
-  box-shadow: 0 1px 5px rgba(21, 98, 255, 0.4);
+  box-shadow: var(--shadow-sm);
 `;
 
 const CourseImageWrap = styled.div`
   position:relative; width:100%; aspect-ratio:1.56; overflow:hidden;
-  background:#91857324; border-radius:9px;
+  background:#91857324; border-radius: var(--radius-md);
   [data-cover=true] & {
     aspect-ratio: .94;
     &::after {content:'';position:absolute;inset:25% 0 0;background:linear-gradient(transparent,#100c07dc);}
@@ -374,7 +374,7 @@ const CourseSkeletonCard = styled.div`
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   border: 1px solid #e5e5e3;
   background: #ffffff;
   box-shadow: ${ringShadow.light.card};
@@ -442,7 +442,7 @@ const CourseSkeletonTags = styled.div`
 
   ${SkeletonLine} {
     flex: 0 0 auto;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 `;
 
@@ -454,7 +454,7 @@ const FeedState = styled.div<{ $compact?: boolean }>`
   justify-content: center;
   padding: ${({ $compact }) => ($compact ? '12px 14px' : '24px 20px')};
   border: 1px dashed #d9d9d7;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: #f8f8f7;
   text-align: center;
   box-sizing: border-box;
@@ -470,7 +470,7 @@ const RetryButton = styled.button`
   align-items: center;
   gap: 5px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   padding: 7px 12px;
   background: #ffffff;
   box-shadow: ${ringShadow.light.button};
@@ -542,7 +542,7 @@ const RegionCard = styled.button`
   justify-content: center;
   padding: 18px 12px;
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: none;
   cursor: pointer;
   box-shadow: ${ringShadow.light.button};

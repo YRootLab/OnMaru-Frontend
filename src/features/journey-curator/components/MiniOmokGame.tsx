@@ -113,7 +113,7 @@ const TurnBadge = styled.div<{ $isUserTurn: boolean }>`
   border: none;
   box-shadow: ${ringShadow.light.button};
   color: ${({ $isUserTurn }) => ($isUserTurn ? '#008a60' : '#b8941f')};
-  font-weight: 600;
+  font-weight: 500;
   font-size: 11.5px;
 
   [data-theme='dark'] & {
@@ -134,7 +134,7 @@ const BoardContainer = styled.div`
   aspect-ratio: 1;
   background: #deb887;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: ${ringShadow.light.card};
   display: grid;
   grid-template-columns: repeat(${BOARD_SIZE}, 1fr);
@@ -226,20 +226,20 @@ const StonePiece = styled(motion.div)<{ $color: 'B' | 'W'; $isLast?: boolean }>`
     $color === 'B'
       ? `
     background: radial-gradient(circle at 35% 35%, #2b323c 0%, #111317 100%);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -1.5px 3px rgba(255, 255, 255, 0.12);
+    box-shadow: var(--shadow-sm);
 
     [data-theme='dark'] & {
       background: radial-gradient(circle at 35% 35%, #333842 0%, #0c0e11 100%);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65), inset 0 -1.5px 3px rgba(255, 255, 255, 0.16);
+      box-shadow: var(--shadow-sm);
     }
   `
       : `
     background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 100%);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), inset 0 -1.5px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-sm);
 
     [data-theme='dark'] & {
       background: radial-gradient(circle at 35% 35%, #ffffff 0%, #d1d5db 100%);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.40), inset 0 -1.5px 3px rgba(0, 0, 0, 0.12);
+      box-shadow: var(--shadow-sm);
     }
   `}
 
@@ -257,7 +257,7 @@ const StonePiece = styled(motion.div)<{ $color: 'B' | 'W'; $isLast?: boolean }>`
       border-radius: 50%;
       background: #e11d48;
       border: none;
-      box-shadow: 0 0 4px rgba(225, 29, 72, 0.6);
+      box-shadow: var(--shadow-sm);
     }
   `}
 `;
@@ -276,7 +276,7 @@ const ActionButton = styled.button`
   align-items: center;
   gap: 5px;
   padding: 5px 12px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.045);
   border: none;
   box-shadow: ${ringShadow.light.button};
@@ -322,7 +322,7 @@ const WinnerOverlay = styled(motion.div)`
   inset: 0;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -352,7 +352,7 @@ const WinnerTitle = styled.div`
 
 const WinnerDesc = styled.div`
   font-size: 12px;
-  color: #6b7280;
+  color: var(--color-text-muted);
   max-width: 240px;
 
   [data-theme='dark'] & {
@@ -375,7 +375,7 @@ const WinnerIconWrap = styled.div<{ $winner: Stone | 'DRAW' }>`
       ? 'rgba(212, 175, 55, 0.14)'
       : 'rgba(107, 114, 128, 0.12)'};
   color: ${({ $winner }) =>
-    $winner === 'B' ? '#008a60' : $winner === 'W' ? '#b8941f' : '#6b7280'};
+    $winner === 'B' ? '#008a60' : $winner === 'W' ? '#b8941f' : 'var(--color-text-muted)'};
 
   [data-theme='dark'] & {
     box-shadow: ${ringShadow.dark.button};
@@ -395,7 +395,7 @@ const NoticeText = styled.div<{ $variant?: 'gold' | 'green' }>`
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   margin: 2px 0;
   color: ${({ $variant }) => ($variant === 'green' ? '#008a60' : '#b8941f')};
 
