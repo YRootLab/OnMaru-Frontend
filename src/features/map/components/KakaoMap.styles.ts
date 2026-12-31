@@ -52,7 +52,7 @@ export const mapGlobalStyles = css`
     -webkit-backdrop-filter: blur(8px);
     color: #171513;
     letter-spacing: -0.2px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.13);
+    box-shadow: var(--shadow-md);
     border: 1px solid rgba(0, 0, 0, 0.06);
     position: relative;
     z-index: 5;
@@ -76,7 +76,7 @@ export const mapGlobalStyles = css`
     -webkit-backdrop-filter: blur(8px);
     color: #f8f8f7;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-md);
   }
 
   [data-theme='dark'] .om-my-location-bubble::after {
@@ -118,7 +118,7 @@ export const mapGlobalStyles = css`
 
   [data-theme='dark'] .om-my-location-ground-shadow {
     background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0) 75%);
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.65);
+    box-shadow: var(--shadow-md);
   }
 
   @media (max-width: 640px) {
@@ -180,8 +180,8 @@ export const MapFailureOverlay = styled.div`
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 96px);
     overflow-y: auto;
     align-items: flex-start;
-    border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
 
     & > [role='alert'] > [aria-hidden='true'] { display: none; }
   }
@@ -266,14 +266,14 @@ export const Research = styled.button`
   font-size: ${typographyRole.bodySm.fontSize};
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-md);
   animation: research-in 0.24s ease-out both;
 
   [data-theme='dark'] & {
     background: ${surface.dark.card};
     color: ${meok[100]};
     border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-md);
   }
 
   @keyframes research-in {
@@ -314,16 +314,16 @@ export const ModalBackdrop = styled.div`
 
 export const ModalCard = styled.div`
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 28px 24px 24px;
   max-width: 340px;
   width: 100%;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22), 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-xl);
   animation: modal-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 
   [data-theme='dark'] & {
     background: #292929;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-xl);
   }
 
   @keyframes modal-slide-up {
@@ -354,7 +354,7 @@ export const ModalTitle = styled.h2`
 
 export const ModalDesc = styled.p`
   font-size: 13.5px;
-  color: #6b7280;
+  color: var(--color-text-muted);
   text-align: center;
   line-height: 1.6;
   margin: 0 0 22px;
@@ -373,10 +373,10 @@ export const ModalButtonRow = styled.div`
 export const ModalDenyBtn = styled.button`
   flex: 1;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid rgba(25, 31, 40, 0.12);
   background: #f5f5f4;
-  color: #6b7280;
+  color: var(--color-text-muted);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -399,12 +399,12 @@ export const ModalDenyBtn = styled.button`
 export const ModalAllowBtn = styled.button`
   flex: 2;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: none;
   background: ${meok[900]};
   color: var(--color-bg-app);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
@@ -414,7 +414,7 @@ export const ModalAllowBtn = styled.button`
     background: ${meok[800]};
     color: var(--color-bg-app);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    box-shadow: var(--shadow-md);
   }
 
   &:active { transform: scale(0.97); }
@@ -460,7 +460,7 @@ export const SogoBubble = styled.div`
   -webkit-backdrop-filter: blur(12px);
   color: #171513;
   letter-spacing: -0.2px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-lg);
   border: 1px solid rgba(0, 0, 0, 0.07);
   position: relative;
   animation: sogo-shimmer 1s ease-in-out infinite;
@@ -480,7 +480,7 @@ export const SogoBubble = styled.div`
     background: rgba(18, 20, 28, 0.9);
     color: #f8f8f7;
     border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-lg);
     &::after {
       border-color: rgba(18, 20, 28, 0.9) transparent transparent transparent;
     }
@@ -524,14 +524,14 @@ export const Controls = styled.div`
 export const Stack = styled.div`
   display: flex;
   flex-direction: column;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #ffffff;
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
 
   [data-theme='dark'] & {
     background: ${surface.dark.card};
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-md);
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 `;
@@ -583,7 +583,7 @@ export const ThemeButton = styled(ControlButton)`
   flex-shrink: 0;
   @media (max-width: 1023px) {
     border-radius: 50%;
-    box-shadow: 0 2px 8px #0002;
+    box-shadow: var(--shadow-sm);
     [data-theme='dark'] & { background: ${surface.dark.card}; }
   }
 `;

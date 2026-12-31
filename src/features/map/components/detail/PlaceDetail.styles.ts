@@ -196,7 +196,7 @@ export const SmartFeatureChip = styled.span<{ $type?: 'free' | 'parking' | 'audi
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: ${typographyRole.caption.fontSize};
   font-weight: 500;
   color: ${({ $type }) =>
@@ -265,7 +265,7 @@ export const LiveWarmthPulse = styled.span<{ $busy: boolean }>`
   border-radius: 50%;
   flex-shrink: 0;
   background: ${({ $busy }) => ($busy ? palette.juhong[400] : palette.juhong[500])};
-  box-shadow: 0 0 0 3px rgba(255, 106, 16, 0.2);
+  box-shadow: var(--shadow-sm);
 `;
 
 const mascotBounce = keyframes`
@@ -350,7 +350,7 @@ export const StampActionBtn = styled.button<{ $isVisited: boolean }>`
   gap: 5px;
   padding: 6px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: ${typographyRole.caption.fontSize};
   font-weight: 700;
   cursor: pointer;
@@ -512,7 +512,7 @@ export const HeroActionLink = styled.a`
 export const CoreInfoBox = styled.div`
   margin: 0 16px;
   padding: 16px;
-  background: #f5f3ef;
+  background: var(--color-bg-surface);
   border-radius: 18px;
   border: none;
   display: flex;
@@ -555,7 +555,7 @@ export const CoreValue = styled.span`
 
 export const BuildingSpecValue = styled.span`
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   color: ${palette.juhong[500]};
   text-align: right;
   word-break: keep-all;
@@ -654,7 +654,7 @@ export const BookmarkButton = styled.button<{ $active: boolean }>`
   gap: 5px;
   height: 48px;
   padding: 0 8px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: none;
   background: ${({ $active }) =>
     $active ? 'rgba(235, 94, 40, 0.12)' : 'rgba(78, 89, 104, 0.08)'};
@@ -712,7 +712,7 @@ export const ShareButton = styled.button`
   height: 48px;
   padding: 0 8px;
   border: none;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: rgba(78, 89, 104, 0.08);
   color: ${meok[900]};
   font-family: inherit;
@@ -768,7 +768,7 @@ export const NavButton = styled.a`
   gap: 6px;
   height: 48px;
   padding: 0 10px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: ${meok[900]};
   color: #ffffff;
   font-family: inherit;
@@ -823,7 +823,7 @@ export const SkeletonBox = styled.div`
 export const SkeletonImg = styled(SkeletonBlock)`
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 `;
 
 export const SkeletonLine = styled(SkeletonBlock)<{ $w: string; $h: string }>`
@@ -865,7 +865,7 @@ export const RelatedCard = styled.button`
   width: 120px;
   padding: 10px 10px 8px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgba(78, 89, 104, 0.06);
   cursor: pointer;
   text-align: left;
@@ -882,7 +882,7 @@ export const RelatedCard = styled.button`
 
 export const RelatedCardName = styled.span`
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
   line-height: 1.4;
   display: -webkit-box;

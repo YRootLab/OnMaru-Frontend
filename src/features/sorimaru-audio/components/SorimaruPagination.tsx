@@ -54,7 +54,7 @@ const ArrowButton = styled.button`
   border: none;
   font-family: var(--font-hanok);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[700]};
   cursor: pointer;
   gap: 2px;

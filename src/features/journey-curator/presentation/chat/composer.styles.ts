@@ -45,7 +45,7 @@ export const LoginAction = styled.button`
   color: #191919;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   &:hover { background: #f5dc00; }
   &:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
@@ -114,7 +114,7 @@ export const QuickChipButton = styled.button`
   align-items: center;
   padding: 7px 14px;
   border: 1px solid #e5e5e3;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: #fff;
   color: #242424;
   font: inherit;
@@ -124,7 +124,7 @@ export const QuickChipButton = styled.button`
   flex-shrink: 0;
   cursor: pointer;
   transition: all 0.15s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
 
   &:hover {
     background: #f8f8f7;
@@ -161,13 +161,13 @@ export const Composer = styled.form`
   border-radius: 9999px;
   background: #fff;
   border: 1px solid #e4e3e0;
-  box-shadow: 0 4px 16px rgba(41, 33, 20, 0.07);
+  box-shadow: var(--shadow-md);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 
   &:hover { border-color: #c7c5c0; }
   &:focus-within {
     border-color: #95a5b6;
-    box-shadow: 0 4px 18px #22354814, 0 0 0 3px #849bb51a;
+    box-shadow: var(--shadow-lg);
   }
   [data-theme="dark"] & {
     background: ${surface.dark.elevated};

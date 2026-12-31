@@ -40,6 +40,11 @@ export function mobileTabs(loggedIn: boolean) {
   return [...mobilePrimaryTabs, ...mobileMoreTabs(loggedIn)];
 }
 
+/** These pages replace the desktop header with the left navigation rail. */
+export function usesNavRail(pathname: string) {
+  return pathname.startsWith('/map') || pathname === '/planner';
+}
+
 export function isHeaderLinkActive(pathname: string, href: string) {
   return href === '/' ? pathname === href : pathname.startsWith(href);
 }

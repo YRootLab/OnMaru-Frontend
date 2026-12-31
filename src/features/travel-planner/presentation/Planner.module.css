@@ -11,8 +11,6 @@
   color: var(--ink);
   background: var(--color-bg-app);
   font: 400 var(--type-body)/1.5 var(--font-ui);
-  /* The map and panel run behind the shared floating menu; their contents start below it. */
-  --menu-gap: 68px;
   letter-spacing: 0;
 }
 :global([data-theme='dark']) .root {
@@ -22,17 +20,16 @@
 :global([data-theme='dark']) .icon:not([src*='kakao'], [src*='cursor'], [src*='send-oni']) {
   filter: brightness(0) invert(0.87);
 }
-@media (max-width: 767px) {
+/* The shared menu is a bottom bar on narrow screens and a 68px left rail with 14px insets on wide ones. */
+@media screen and (max-width: 1023px) {
   .root {
-    --menu-gap: 0px;
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
-.root dialog {
-  --menu-gap: 0px;
-}
-.root > .accounts {
-  margin-top: var(--menu-gap);
+@media screen and (min-width: 1024px) {
+  .root {
+    padding-left: 96px;
+  }
 }
 .root * {
   box-sizing: border-box;
@@ -319,7 +316,6 @@
   .accountHeader {
     position: relative;
     z-index: 2;
-    top: var(--menu-gap);
     height: 0;
     min-height: 0;
     /* Keeps the actions left of the map tools button. */
@@ -340,12 +336,12 @@
     top: 76px;
   }
   .accountHeader ~ p {
-    padding: calc(var(--menu-gap) + 56px) 20px;
+    padding: 56px 20px;
   }
   .root > .accountHeader ~ .accounts {
     position: absolute;
     z-index: 3;
-    top: calc(var(--menu-gap) + 80px);
+    top: 80px;
     right: 24px;
     margin: 0;
     border-radius: 14px;
@@ -388,7 +384,7 @@
     margin-inline: 0;
   }
   .workspace .panel {
-    padding-top: calc(var(--menu-gap) + 44px);
+    padding-top: 44px;
   }
   .panel .title {
     padding-top: 4px;
@@ -724,7 +720,7 @@
 .map .tools {
   position: absolute;
   right: 24px;
-  top: calc(24px + var(--menu-gap));
+  top: 24px;
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -1404,7 +1400,7 @@
 .map .toolbox,
 .map .near {
   position: absolute;
-  top: calc(74px + var(--menu-gap));
+  top: 74px;
   right: 24px;
   width: 190px;
   background: var(--color-bg-card);

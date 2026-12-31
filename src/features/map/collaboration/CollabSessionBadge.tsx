@@ -10,9 +10,9 @@ const Badge = styled.div`
   align-items: center;
   gap: 6px;
   padding: 6px 12px 6px 9px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
   pointer-events: none;

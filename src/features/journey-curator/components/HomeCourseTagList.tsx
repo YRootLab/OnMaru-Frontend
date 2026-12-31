@@ -24,7 +24,7 @@ const Tag = styled.span<{ $kind: HomeCourseTag['kind'] }>`
   max-width: 100%;
   overflow: hidden;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: ${({ $kind }) => ($kind === 'category' ? palette.juhong[50] : '#f5f5f4')};
   color: ${({ $kind }) => ($kind === 'category' ? palette.juhong[700] : meok[600])};
   font-size: ${fontSize.xs};

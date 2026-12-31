@@ -59,7 +59,7 @@ const Input = styled.input`
 
   border: none !important;
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-sm);
   background: transparent !important;
   -webkit-appearance: none;
   appearance: none;
@@ -91,7 +91,7 @@ const Dropdown = styled.div`
   right: 0;
   z-index: 40;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #ffffff;
   border: none;
   box-shadow: ${ringShadow.light.card};
@@ -122,7 +122,7 @@ const Dropdown = styled.div`
     bottom: auto;
     top: 68px;
     max-height: 50dvh;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 `;
 

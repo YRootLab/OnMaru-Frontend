@@ -27,7 +27,7 @@ export const CompleteText = styled.div`
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: #191f28;
 
   [data-theme='dark'] & {
@@ -39,11 +39,11 @@ export const ViewJourneyBtn = styled.button`
   background: ${palette.juhong[700]};
   color: #ffffff;
   border: none;
-  box-shadow: 0 3px 10px rgba(255, 85, 0, 0.32);
+  box-shadow: var(--shadow-md);
   padding: 6px 12px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
@@ -54,7 +54,7 @@ export const ViewJourneyBtn = styled.button`
   &:hover {
     background: ${palette.juhong[800]};
     transform: scale(1.03);
-    box-shadow: 0 4px 14px rgba(255, 85, 0, 0.42);
+    box-shadow: var(--shadow-md);
   }
 
   &:active {

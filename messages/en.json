@@ -1383,7 +1383,17 @@
       "충남": "Chungnam",
       "강원": "Gangwon",
       "경기": "Gyeonggi",
-      "전남": "Jeonnam"
+      "전남": "Jeonnam",
+      "부산": "Busan",
+      "대구": "Daegu",
+      "인천": "Incheon",
+      "광주": "Gwangju",
+      "대전": "Daejeon",
+      "울산": "Ulsan",
+      "세종": "Sejong",
+      "충북": "Chungbuk",
+      "제주": "Jeju",
+      "기타": "Other"
     },
     "bridge": {
       "badge": "Sorimaru Docent Link",
@@ -1454,6 +1464,9 @@
     "map": "Map"
   },
   "exploreCopy": {
+    "NoSavedPlaces": "No saved places yet",
+    "NoSavedPlacesHint": "Save a place you like and it will appear here.",
+    "LogInToSeeSaved": "Log in to see your saved places",
     "todayHanok": "Today's hanok",
     "audioPicks": "Audio picks",
     "audioThemes": "Themes",

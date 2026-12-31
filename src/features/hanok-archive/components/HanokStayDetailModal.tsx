@@ -286,7 +286,7 @@ const DirectBookingButton = styled.a`
   background: var(--color-action-secondary);
   color: #ffffff;
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -307,7 +307,7 @@ const MapGuideBtn = styled.a`
   background: #f5f5f4;
   color: ${meok[900]};
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;

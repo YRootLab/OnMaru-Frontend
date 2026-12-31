@@ -21,7 +21,7 @@ export const Caret = styled(motion.span)`
   margin-left: 3px;
   vertical-align: -0.15em;
   background: #ff8a3d;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
 `;
 
 export const Story = styled.div`
@@ -97,7 +97,7 @@ export const Compare = styled(motion.section)`
     color: inherit;
     text-decoration: none;
   }
-  a:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 2px; border-radius: 8px; }
+  a:focus-visible { outline: 2px solid #ff8a3d; outline-offset: 2px; border-radius: var(--radius-md); }
   .num {
     color: #1f1d1a;
     font-size: 30px;
@@ -109,7 +109,7 @@ export const Compare = styled(motion.section)`
   .body { display: grid; gap: 4px; min-width: 0; }
   .n { font-size: 17px; font-weight: 700; color: #1f1d1a; word-break: keep-all; }
   .t { font-size: 15px; color: #55555a; line-height: 1.5; word-break: keep-all; }
-  .tags { display: flex; gap: 10px; color: #383532; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .tags { display: flex; gap: 10px; color: #383532; font-size: 14px; font-weight: 500; white-space: nowrap; }
   .closing {
     margin: 14px 0 0;
     color: #2b2925;

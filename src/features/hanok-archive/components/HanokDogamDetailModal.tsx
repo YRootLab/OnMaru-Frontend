@@ -487,7 +487,7 @@ const NaverDirectionsBtn = styled.a`
   background: ${palette.juhong[700]};
   color: #ffffff;
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;

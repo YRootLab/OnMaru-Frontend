@@ -175,12 +175,12 @@ const OniBubble = styled.div<{ $visible?: boolean }>`
   transform: translateX(-50%);
   white-space: nowrap;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: 9999px;
   background: rgba(21, 21, 21, 0.85);
   color: #f8fafc;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -552,8 +552,7 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   border-radius: 9999px;
   padding: ${({ $compact }) => ($compact ? "6px 8px 6px 20px" : "8px 10px 8px 24px")};
   border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow:
-    0 2px 12px -2px rgba(0, 0, 0, 0.06),
+  box-shadow: var(--shadow-md)
     0 8px 28px -4px rgba(0, 0, 0, 0.08);
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -564,7 +563,7 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
   [data-theme="dark"] & {
     background: rgba(32, 32, 32, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-lg);
 
     &:hover {
       border-color: rgba(255, 255, 255, 0.24);
@@ -573,13 +572,12 @@ const SearchForm = styled.form<{ $compact?: boolean }>`
 
   &:focus-within {
     border-color: #95a5b6;
-    box-shadow:
-      0 0 0 3px rgba(132, 155, 181, 0.10),
+    box-shadow: var(--shadow-sm)
       0 12px 32px -4px rgba(0, 0, 0, 0.1);
 
     [data-theme="dark"] & {
       border-color: rgba(255, 255, 255, 0.34);
-      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--shadow-xl);
     }
   }
 
@@ -612,7 +610,7 @@ const Input = styled.input`
     font-weight: 400;
 
     [data-theme="dark"] & {
-      color: #6b7280;
+      color: var(--color-text-muted);
     }
   }
 
@@ -686,7 +684,7 @@ const SearchTransitionStatus = styled.div`
   margin-top: 12px;
   color: #4b5563;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   animation: journey-status-in 180ms ease-out both;
 
   @keyframes journey-status-in {
@@ -750,7 +748,7 @@ const MoodChip = styled.button<{ $active: boolean }>`
   }
 
   svg {
-    color: ${({ $active }) => ($active ? "#ff8a3d" : "#6b7280")};
+    color: ${({ $active }) => ($active ? "#ff8a3d" : 'var(--color-text-muted)')};
     transition:
       color 0.2s ease,
       transform 0.2s ease;

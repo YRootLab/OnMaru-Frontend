@@ -130,7 +130,7 @@ const Toggle = styled.button`
   height: 48px;
   transform: translateY(-50%);
 
-  border-radius: 0 16px 16px 0;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   background: ${surface.light.card};
 
   color: ${meok[700]};

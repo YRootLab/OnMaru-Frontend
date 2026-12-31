@@ -8,6 +8,7 @@ import { transientProps } from '@/design-system/styled';
 import { meok, palette, ringShadow, typographyRole } from '@/design-system/tokens';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { HeadphonesIcon, MapPinIcon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
+import { useRegionName } from '@/features/hanok-archive/hooks/useRegionName';
 import type { Village } from '@/features/hanok-archive/types';
 import { filterLabel } from '@/features/hanok-archive/filterLabels';
 
@@ -245,7 +246,7 @@ const PhotoBadge = styled.span`
   border: 1px solid rgba(0, 0, 0, 0.06);
   color: ${meok[800]};
   font-size: ${typographyRole.label.fontSize};
-  font-weight: 600;
+  font-weight: 500;
   padding: 4px 10px;
   border-radius: 9999px;
   letter-spacing: -0.01em;
@@ -352,6 +353,7 @@ interface VillageCardProps {
 
 export default function VillageCard({ village, onClick }: VillageCardProps) {
   const tCard = useTranslations('hanok.card');
+  const regionLabel = useRegionName();
   const tLabels = useTranslations('hanok.filterLabels');
   const typeLabel = tLabels.has(village.type as any)
     ? tLabels(village.type as any)
@@ -401,7 +403,7 @@ export default function VillageCard({ village, onClick }: VillageCardProps) {
           {village.region ? (
             <RegionText>
               <HugeiconsIcon icon={MapPinIcon} size={12} color="currentColor" />
-              {village.region}
+              {regionLabel(village.region)}
             </RegionText>
           ) : (
             <span />

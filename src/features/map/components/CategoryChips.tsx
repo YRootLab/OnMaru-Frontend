@@ -142,7 +142,7 @@ const Chip = styled.button<{
     font-weight 0.18s ease;
 
   /* 폰트: 전체 카테고리 칩 통일 */
-  font-family: 'Spoqa Han Sans Neo', sans-serif;
+  font-family: var(--font-sans);
   font-weight: ${({ $active }) => ($active ? 700 : 500)};
   font-size: ${typographyRole.label.fontSize};
   letter-spacing: -0.02em;
@@ -277,7 +277,7 @@ export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
 
   const isItemActive = useCallback(
     (item: CategoryItem) => {
-      if (mode === 'info') return infoCategory === item.id;
+      if (mode === 'info') return category !== 'bookmark' && infoCategory === item.id;
       if (mode === 'warmth') {
         if (item.id === 'all') return warmthCongestionFilter === 'all';
         return warmthCongestionFilter === item.id;
@@ -291,6 +291,7 @@ export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
   const handleChipClick = (item: CategoryItem) => {
     if (mode === 'info') {
       const nextCategory = item.id as MapInfoCategory;
+      if (category === 'bookmark') setCategory(null);
       if (nextCategory === infoCategory) return;
       if (nextCategory === 'hanok' && !isInfoHome) {
         returnToInfoHome();

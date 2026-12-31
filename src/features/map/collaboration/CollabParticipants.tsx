@@ -27,7 +27,7 @@ const Panel = styled.div`
 `;
 
 const enter = keyframes`from { opacity: 0; transform: translateX(12px); }`;
-const pulse = keyframes`to { box-shadow: 0 0 0 7px transparent; }`;
+const pulse = keyframes`to { box-shadow: var(--shadow-sm); }`;
 
 const Header = styled.div`
   @media (prefers-reduced-motion: no-preference) { animation: ${enter} 0.25s ease-out; }
@@ -50,7 +50,7 @@ const Dot = styled.span<{ $color: string; $online?: boolean }>`
 `;
 
 const Name = styled.span`
-  font-size: 12px; font-weight: 600; color: ${meok[800]};
+  font-size: 12px; font-weight: 500; color: ${meok[800]};
   max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   [data-theme='dark'] & { color: #e8e8e8; }
 `;

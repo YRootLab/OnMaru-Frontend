@@ -95,7 +95,7 @@ const ApplyButton = styled.button`
   color: #fff;
   background: ${palette.juhong[700]};
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 
   &:hover {

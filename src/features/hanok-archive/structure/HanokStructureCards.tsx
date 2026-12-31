@@ -46,7 +46,7 @@ const CardContainer = styled.button<{ $accentColor: string }>`
   flex-direction: column;
   align-items: stretch;
   padding: 0;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   border: none;
   background: #ffffff;
   box-shadow: ${ringShadow.light.card};
@@ -165,7 +165,7 @@ const MoreLink = styled.div<{ $color: string }>`
   gap: 4px;
   color: ${({ $color }) => $color};
   font-size: ${typographyRole.bodySm.fontSize};
-  font-weight: 600;
+  font-weight: 500;
 
   svg {
     transition: transform 0.22s ease;

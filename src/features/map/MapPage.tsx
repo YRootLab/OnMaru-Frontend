@@ -117,10 +117,10 @@ const FloatingHomeButton = styled.button`
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(25, 31, 40, 0.08);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 
   color: ${meok[700]};
-  font-family: 'Spoqa Han Sans Neo', sans-serif;
+  font-family: var(--font-sans);
   font-size: ${typographyRole.label.fontSize};
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -132,7 +132,7 @@ const FloatingHomeButton = styled.button`
     background: #ffffff;
     color: ${meok[900]};
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
   }
 
   &:active {
@@ -144,7 +144,7 @@ const FloatingHomeButton = styled.button`
       background: rgba(30, 32, 38, 0.92);
       border-color: rgba(255, 255, 255, 0.1);
       color: ${meok[200]};
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      box-shadow: var(--shadow-sm);
 
       &:hover {
         background: rgba(45, 48, 56, 0.95);
@@ -157,7 +157,7 @@ const FloatingHomeButton = styled.button`
     background: rgba(30, 32, 38, 0.92);
     border-color: rgba(255, 255, 255, 0.1);
     color: ${meok[200]};
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-sm);
 
     &:hover {
       background: rgba(45, 48, 56, 0.95);
@@ -222,7 +222,7 @@ const MobileLocationBtn = styled.button<{ $spinning: boolean }>`
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(25, 31, 40, 0.08);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-md);
     align-items: center;
     justify-content: center;
     cursor: pointer;

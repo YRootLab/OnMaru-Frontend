@@ -3,6 +3,7 @@ import Planner from '@/features/travel-planner/public/editor';
 import { services, type Plan } from '@/features/travel-planner';
 import { plannerApi } from '@/features/planner';
 import { buildLoginUrl } from '@/features/auth';
+import { MapNavRail } from '@/features/map/public/navigation';
 export default function PlannerRoute({
   locale,
   ...props
@@ -19,6 +20,9 @@ export default function PlannerRoute({
     '/planner' +
     (props.planId ? '?planId=' + encodeURIComponent(props.planId) : '');
   return (
-    <Planner {...props} api={plannerApi} loginHref={buildLoginUrl(path)} services={services} />
+    <>
+      <MapNavRail page="planner" />
+      <Planner {...props} api={plannerApi} loginHref={buildLoginUrl(path)} services={services} />
+    </>
   );
 }

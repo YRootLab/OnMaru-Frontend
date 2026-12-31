@@ -43,7 +43,7 @@ const FilterChip = styled.span`
   background-color: #f3f3f2;
   padding: 0.22rem 0.65rem;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: ${meok[900]};
 
   [data-theme='dark'] & {

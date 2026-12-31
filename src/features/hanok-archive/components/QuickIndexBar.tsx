@@ -19,7 +19,7 @@ const IndexContainer = styled.nav`
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(78, 89, 104, 0.12);
   border-radius: 9999px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-lg);
   max-width: fit-content;
   margin: -24px auto 0;
   position: relative;
@@ -28,7 +28,7 @@ const IndexContainer = styled.nav`
   [data-theme='dark'] & {
     background: rgba(21, 21, 21, 0.85);
     border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-lg);
   }
 
   @media (max-width: 640px) {

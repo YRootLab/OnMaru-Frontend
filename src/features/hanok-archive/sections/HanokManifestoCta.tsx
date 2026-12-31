@@ -54,7 +54,7 @@ const Container = styled.div`
 `;
 
 const ManifestoParagraph = styled(motion.h2)`
-  font-family: 'Dohyun', 'Pretendard', var(--font-hanok), -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  font-family: var(--font-dohyun);
   /* ponytail: 예외 — Dohyun 폰트 매니페스토 시 감성 카피, display보다 절제된 극적 크기 의도 */
   font-size: clamp(20px, 3.2vw, 38px);
   font-weight: 400;

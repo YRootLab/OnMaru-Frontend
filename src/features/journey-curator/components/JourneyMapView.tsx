@@ -96,8 +96,8 @@ export default function JourneyMapView({ board, focusedRef, onFocus }: JourneyMa
         el.setAttribute('aria-label', `${idx + 1}. ${place.title}`);
         el.style.cssText =
           'display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;' +
-          `background:${palette.juhong[700]};color:#fff;font-size:12px;font-weight:600;border:2px solid #fff;` +
-          'box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;';
+          `background:${palette.juhong[700]};color:#fff;font-size:12px;font-weight:500;border:2px solid #fff;` +
+          'box-shadow: var(--shadow-sm);cursor:pointer;';
         el.textContent = String(idx + 1);
         el.addEventListener('click', () => onFocusRef.current(place.ref));
 

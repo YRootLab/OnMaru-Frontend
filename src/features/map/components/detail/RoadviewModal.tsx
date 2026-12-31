@@ -31,9 +31,9 @@ const Container = styled.div`
   max-width: 780px;
   height: 520px;
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-xl);
   display: flex;
   flex-direction: column;
   animation: ${livelyModalEnter} 0.38s cubic-bezier(0.19, 1.15, 0.22, 1) both;
@@ -44,7 +44,7 @@ const Container = styled.div`
 
   @media (max-width: 768px) {
     height: 80vh;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 `;
 
