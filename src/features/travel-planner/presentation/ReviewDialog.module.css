@@ -46,7 +46,7 @@ dialog.modal {
 }
 @media (max-width: 760px) {
   dialog.modal {
-    border-radius: var(--radius-xl) 20px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     margin: auto auto 0;
   }
 }

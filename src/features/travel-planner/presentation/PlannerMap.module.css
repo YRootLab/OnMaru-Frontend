@@ -5,10 +5,16 @@
   isolation: isolate;
   background: var(--color-bg-surface);
 }
+.view {
+  position: absolute;
+  inset: var(--map-top, 0px) 0 var(--map-bottom, 0px) var(--map-left, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
 .frame .status {
   position: absolute;
   left: calc(14px + var(--map-left, 0px));
-  bottom: 28px;
+  bottom: calc(28px + var(--map-bottom, 0px));
   max-width: calc(100% - 104px - var(--map-left, 0px));
   max-height: 65%;
   overflow: auto;
@@ -95,9 +101,14 @@
   padding: 3px 9px;
   font-size: var(--type-caption);
 }
+/* The Kakao logo and scale, above the bottom menu when the map runs behind it. */
+.canvas > div:has(> div a[href*='kakao']) {
+  margin-bottom: var(--map-bottom, 0px) !important;
+}
 @media (max-width: 760px) {
   .frame .status {
-    bottom: 19px;
+    /* Above the Kakao logo and scale. */
+    bottom: calc(25px + var(--map-bottom, 0px));
     left: 6px;
     font-size: 11px;
     padding: 4px 8px;

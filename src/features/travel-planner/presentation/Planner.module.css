@@ -27,7 +27,15 @@
 /* The shared menu is a bottom bar on narrow screens and a 68px left rail with 14px insets on wide ones. */
 @media screen and (max-width: 1023px) {
   .root {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    --nav: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: var(--nav);
+  }
+  /* The map and panel run to the screen edge behind the floating menu. Only their content stays above it. */
+  .root:has(> .workspace) {
+    padding-bottom: 0;
+  }
+  .workspace .list {
+    padding-bottom: var(--nav);
   }
 }
 @media screen and (min-width: 1024px) {
@@ -429,7 +437,7 @@
   background: var(--color-bg-card);
   border-radius: 0 10px 10px 0;
   /* Falls only to the right, so it never darkens the panel. */
-  box-shadow: var(--shadow-md);
+  box-shadow: 10px 0 14px -6px rgb(0 0 0 / 18%);
   display: grid;
   place-items: center;
 }
@@ -450,6 +458,15 @@
 }
 .workspace[data-collapsed='true'] .handle {
   right: -44px;
+}
+/* Here the map also sits behind the bottom menu, so its controls move up. */
+@media screen and (min-width: 761px) and (max-width: 1023px) {
+  .workspace .map {
+    --map-bottom: var(--nav);
+  }
+  .workspace .map .oni {
+    bottom: calc(26px + var(--nav));
+  }
 }
 /* Beside the left rail the map fills the page and the panel floats on it, like the map page. */
 @media screen and (min-width: 1024px) {
@@ -1183,9 +1200,49 @@
   aspect-ratio: 2.8;
 }
 @media (max-width: 760px) {
-  .header {
-    padding: 0 16px 0 10px;
-    gap: 28px;
+  /* The map fills the screen; the menu floats on it and the schedule is a sheet over it. */
+  .header,
+  .accountHeader {
+    position: relative;
+    z-index: 2;
+    height: 0;
+    min-height: 0;
+    padding: 0 12px;
+    gap: 8px;
+    align-items: flex-start;
+    background: none;
+    border: 0;
+  }
+  .header > .people,
+  .header > .primary,
+  .accountHeader > button,
+  .accountHeader > .live {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: var(--color-bg-card);
+    box-shadow: var(--lift);
+  }
+  .header > .primary {
+    background: var(--color-action-primary-fill);
+  }
+  .accountHeader .news {
+    top: 64px;
+    right: 12px;
+  }
+  .accountHeader ~ p {
+    padding: 72px 20px 20px;
+  }
+  .root > .accountHeader ~ .accounts {
+    position: absolute;
+    z-index: 3;
+    inset: 64px 12px auto;
+    margin: 0;
+    box-shadow: var(--lift);
   }
   .header > button:first-of-type,
   .header > button:nth-of-type(2),
@@ -1195,16 +1252,32 @@
   .header .primary {
     width: 78px;
   }
+  /* --drag is the live height while a finger moves the sheet (sheetDrag.ts). */
   .workspace {
-    flex-direction: column-reverse;
+    position: relative;
+    --sheet: var(--drag, calc(100dvh - 64px - min(185px, 23dvh)));
+  }
+  .workspace[data-collapsed='true'] {
+    --sheet: var(--drag, calc(88px + var(--nav)));
+  }
+  .workspace .map {
+    position: absolute;
+    inset: 0;
+    --map-top: 64px;
+    --map-bottom: var(--sheet);
   }
   .panel {
+    position: absolute;
+    inset: auto 0 0;
     width: 100%;
-    height: calc(100% - min(185px, 23dvh));
+    height: var(--sheet);
     padding: 0 18px;
     border-radius: 18px 18px 0 0;
-    margin-top: -14px;
     box-shadow: 0 -6px 20px rgb(0 0 0 / 16%);
+    transition: height 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .workspace[data-dragging] .panel {
+    transition: none;
   }
   .panel .handle {
     position: static;
@@ -1221,8 +1294,7 @@
     background: var(--color-border-default);
   }
   .workspace[data-collapsed='true'] .panel {
-    box-shadow: var(--shadow-lg);
-    height: 88px;
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 16%);
     width: 100%;
   }
   .title {
@@ -1259,7 +1331,7 @@
   }
   .map .tools {
     right: 12px;
-    top: 10px;
+    top: 64px;
   }
   .layer[data-muted='true'] {
     display: none;
@@ -1339,7 +1411,7 @@
   }
   .sheet {
     margin: auto auto 0;
-    border-radius: var(--radius-xl) 20px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 }
 @media print {
@@ -1909,19 +1981,17 @@
   }
   .map .oni {
     right: 6px;
-    bottom: 6px;
+    bottom: calc(6px + var(--map-bottom));
   }
   .map .oni img {
     width: 64px;
     height: 64px;
   }
-  .map:has(.toolbox, .near) {
-    overflow: visible;
-    z-index: 2;
-  }
   .map .toolbox {
-    top: 60px;
-    right: 12px;
+    top: 64px;
+    right: 64px;
+    max-height: calc(100% - 64px - var(--map-bottom));
+    overflow-y: auto;
   }
   .map .near {
     top: 10px;
@@ -2032,9 +2102,6 @@
   top: 54.65%;
 }
 @media (max-width: 760px) {
-  .workspace[data-collapsed='true'] .map .oni {
-    bottom: 32px;
-  }
   .layer .pin:first-of-type b {
     right: auto;
   }
@@ -2113,4 +2180,15 @@
   height: 15px;
   border-radius: 50%;
   position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}
+/* Landscape phones: the map strip is too short to stack Oni under the tools button. */
+@media (max-width: 760px) and (max-height: 500px) {
+  .map .oni {
+    right: 64px;
+  }
 }

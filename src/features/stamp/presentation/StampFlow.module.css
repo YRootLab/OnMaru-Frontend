@@ -106,9 +106,8 @@
 @media(max-width: 900px) {
   .nav button:first-child, .nav button:last-child { display:none; }
 }
-/* Sits beside the logo row that the shared header renders on phones. */
 @media(max-width: 767px) {
-  .nav { position:relative; z-index:101; height:44px; margin-top:-64px; margin-bottom:12px; padding-top:0; }
+  .nav { padding-top:0; }
 }
 @media(max-width: 560px) {
   .sheet[data-variant=night], .sheet[data-variant=preview] { width:min(350px,100vw - 32px); }

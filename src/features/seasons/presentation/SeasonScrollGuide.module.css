@@ -34,7 +34,7 @@
 .seasonNavItem[aria-current=location]{color:#1a2b28;font-weight:700}
 .seasonNavLabel{position:relative;z-index:2;letter-spacing:-.01em}
 .seasonNavIndicator{position:absolute;inset:0;z-index:1;border-radius:var(--radius-full);background:#f2f6f4;box-shadow:var(--shadow-sm);animation:indicatorScale .28s cubic-bezier(.22,1,.36,1) both}
-.seasonNavIndicator[data-season=autumn]{background:var(--color-bg-surface);color:var(--color-text-primary)}
+.seasonNavIndicator[data-season=autumn]{background:#f5f5f4;color:#382421}
 .seasonNavIndicator[data-season=winter]{background:#edf4f7;color:#1d2f38}
 .seasonNavIndicator[data-season=spring]{background:#eef6f0;color:#20332a}
 .seasonNavIndicator[data-season=summer]{background:#e7f5f0;color:#16362f}

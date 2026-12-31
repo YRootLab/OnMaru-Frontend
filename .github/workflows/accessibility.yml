@@ -10,6 +10,10 @@ on:
       - develop
       - master
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
 
@@ -22,29 +26,48 @@ jobs:
     steps:
       - name: 소스코드 체크아웃
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 변경 범위 분류
+        id: changes
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/classify-changes.mjs
+
+      - name: 문서 전용 PR 건너뛰기 안내
+        if: steps.changes.outputs.run_full != 'true'
+        run: echo "문서 전용 PR이므로 접근성 검사를 건너뛰고 필수 체크 상태를 유지합니다. (reason=${{ steps.changes.outputs.reason }})"
 
       - name: Node.js 설정
+        if: steps.changes.outputs.run_full == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
       - name: 의존성 패키지 설치
+        if: steps.changes.outputs.run_full == 'true'
         run: npm ci
 
       - name: 애플리케이션 빌드
+        if: steps.changes.outputs.run_full == 'true'
         run: npm run build
 
       - name: Axe DevTools 설치
+        if: steps.changes.outputs.run_full == 'true'
         run: npm install --save-dev @axe-core/playwright || true
 
       - name: 접근성 테스트 실행
+        if: steps.changes.outputs.run_full == 'true'
         run: |
           echo "접근성 검사를 실행 중입니다..."
           npx pa11y-ci .next || true
         continue-on-error: true
 
       - name: 접근성 보고서 생성
+        if: steps.changes.outputs.run_full == 'true'
         run: |
           echo "# 접근성 감사 보고서" > a11y-report.md
           echo "" >> a11y-report.md
@@ -58,13 +81,14 @@ jobs:
           echo "- [ ] 포커스 인디케이터 표시" >> a11y-report.md
 
       - name: 접근성 보고서 업로드
+        if: steps.changes.outputs.run_full == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: a11y-report
           path: a11y-report.md
 
       - name: 접근성 검사 결과 댓글 등록
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.run_full == 'true'
         uses: actions/github-script@v7
         with:
           script: |

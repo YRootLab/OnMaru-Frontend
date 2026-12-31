@@ -34,7 +34,13 @@ const Root = styled.main`
   /* Same side margins as the shared header. */
   --stamp-width: min(100% - 40px, 1140px);
   @media (max-width: 1024px) { --stamp-width: calc(100% - 28px); }
-  @media (max-width: 767px) { --stamp-width: calc(100% - 32px); padding: 0 0 calc(82px + env(safe-area-inset-bottom)); }
+  /* On phones the shared logo row (44px plus its 32px margin) comes first in the flow. Start behind it so the background has no seam. */
+  @media (max-width: 767px) {
+    --row: max(16px, env(safe-area-inset-top));
+    --stamp-width: calc(100% - 32px);
+    margin-top: calc(-76px - var(--row));
+    padding: calc(52px + var(--row)) 0 calc(82px + env(safe-area-inset-bottom));
+  }
 
 
   .stamp-card-skeleton {

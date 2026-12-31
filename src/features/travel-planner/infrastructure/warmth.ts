@@ -71,7 +71,19 @@ export function onViewChange(map: KakaoMap, listener: () => void) {
   return () => event.removeListener(map, 'idle', listener);
 }
 
-export async function loadWarmth({ sw, ne, wide }: ReturnType<typeof warmthView>) {
+/** `none` means nobody has left a review anywhere, so moving the map would not help. */
+export async function loadWarmth(view: ReturnType<typeof warmthView>) {
+  const reviews = await reviewsIn(view);
+  if (reviews.length) return { reviews, none: false };
+  if (view.wide) return { reviews, none: true };
+  const none = await repository.listReviews({ scope: 'ALL', limit: 1 }).then(
+    (all) => !all.items.length,
+    () => false,
+  );
+  return { reviews, none };
+}
+
+async function reviewsIn({ sw, ne, wide }: ReturnType<typeof warmthView>) {
   if (wide) return feed();
   const steps = [0, 0.5, 1];
   const points = steps.flatMap((y) =>

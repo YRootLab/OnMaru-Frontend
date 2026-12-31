@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import type { Page } from '@/features/planner/application/planner';
 import { label, minutes, time, visits, type Plan } from '../domain/plan';
 import { Icon, Photo } from './Parts';
 import { AccountReview } from './Review';
 import { WalkLeg } from './WalkLeg';
+import { bindSheetDrag } from './sheetDrag';
 import s from './Planner.module.css';
 
 interface ScheduleProps {
@@ -29,8 +30,12 @@ export function AccountSchedule({
 }: ScheduleProps) {
   const current = page.days[day];
   const items = visits(plan, day);
+  const sheet = useCallback(
+    (panel: HTMLElement | null) => (panel ? bindSheetDrag(panel, collapse) : undefined),
+    [collapse],
+  );
   return (
-    <section className={s.panel}>
+    <section className={s.panel} ref={sheet}>
       <button
         className={s.handle}
         aria-label={collapsed ? '일정 펼치기' : '지도 넓게 보기'}

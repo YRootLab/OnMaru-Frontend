@@ -12,7 +12,7 @@
 .description{max-width:440px;margin:18px 0 0;color:var(--color-text-secondary);font-size:clamp(.9rem,1.05vw,1.05rem);line-height:1.7;word-break:keep-all}
 .copy a{display:inline-flex;align-items:center;gap:24px;margin-top:clamp(28px,3vw,46px);padding:17px 20px;background:var(--color-text-primary);color:var(--color-bg-card);font-size:.86rem;font-weight:700;text-decoration:none;transition:background-color .2s ease,transform .2s ease}
 .copy a:hover{opacity:.88;transform:translateY(-2px)}
-.copy a:focus-visible{outline:3px solid var(--color-action-primary);outline-offset:4px}
+.copy a:focus-visible{outline:3px solid var(--color-text-primary);outline-offset:4px}
 .visualLink{display:block;position:relative;width:100%;height:100%;cursor:pointer;text-decoration:none}
 .visual{position:relative;width:100%;height:100%;min-width:0;overflow:hidden;background:#303736}
 .photo{position:absolute;inset:0;overflow:hidden}
@@ -44,6 +44,8 @@
 .gateway[data-season=spring] .atmosphere i{background:#efc8d7;border-radius:80% 20% 70% 25%}
 .gateway[data-season=summer] .atmosphere i{width:calc(var(--size) * .45);height:calc(var(--size) * .45);border-radius:50%;background:#e3f2cd;box-shadow:0 0 15px rgba(226,245,202,.7);animation-name:rise}
 .gateway[data-season=winter] .atmosphere i{width:calc(var(--size) * .48);height:calc(var(--size) * .48);border-radius:50%;background:#f5faff;box-shadow:0 0 8px rgba(255,255,255,.7)}
+:global(html:not([data-theme='dark'])) .gateway[data-season=summer] .atmosphere i{background:#6f9a54;box-shadow:none}
+:global(html:not([data-theme='dark'])) .gateway[data-season=winter] .atmosphere i{background:#65707c;box-shadow:none}
 @keyframes drift{from{transform:translate3d(0,-20vh,0) rotate(-35deg)}to{transform:translate3d(var(--drift),112vh,0) rotate(310deg)}}
 @keyframes rise{from{transform:translate3d(0,28vh,0)}to{transform:translate3d(var(--drift),-105vh,0)}}
 @media(prefers-reduced-motion:reduce){.atmosphere i{animation:none}}

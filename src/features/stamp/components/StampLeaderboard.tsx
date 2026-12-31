@@ -78,7 +78,7 @@ const Action = styled.button<{ $danger?: boolean }>`
   border: 1px solid ${({ $danger }) => ($danger ? 'var(--color-border-default)' : palette.danpung[700])};
   border-radius: var(--radius-md);
   background: ${({ $danger }) => ($danger ? 'var(--color-bg-card)' : palette.danpung[700])};
-  color: ${({ $danger }) => ($danger ? meok[700] : '#ffffff')};
+  color: ${({ $danger }) => ($danger ? 'var(--color-text-primary)' : '#ffffff')};
   font-weight: 700;
   cursor: pointer;
   &:disabled { opacity: 0.55; cursor: wait; }
@@ -110,7 +110,7 @@ const Rank = styled.div<{ $rank: number }>`
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 700;
-  color: ${({ $rank }) => ($rank <= 3 ? '#ffffff' : meok[600])};
+  color: ${({ $rank }) => ($rank <= 3 ? '#ffffff' : 'var(--color-text-primary)')};
   background: ${({ $rank }) => (
     $rank === 1 ? palette.danpung[700] : $rank <= 3 ? meok[600] : 'var(--color-border-subtle)'
   )};

@@ -86,8 +86,8 @@
 - Before opening or merging a PR targeting `master`, verify that all proposed changes have already merged into `develop`. If any change is missing, merge it into `develop` through a PR first.
 - Only `release/*` branches created from the merged `develop` may target `master`. After the release PR merges, merge the release back into `develop` through a PR.
 - Direct pushes and force pushes to `develop` or `master` are prohibited.
-- After finishing development work, agents must not create a PR or merge on their own — always get the user's final approval first.
-- Required CI checks must pass and the branch must be current before every merge. Reviewer feedback is optional. No minimum number of approving reviews or comments is required.
+- Follow the user's authorized scope for PR creation and merge. Do not ask again for an already authorized action.
+- Required CI checks must pass and the branch must be current before every merge. Review is optional from the first commit through PR creation and merge. No minimum number of approving reviews or comments is required.
 - Create semantic version tags such as `v0.3.2` only from `master` after the release merge.
 - Pushes to `develop` deploy preview/staging builds. Pushes to `master` and semantic `v*` tags deploy Production through `.github/workflows/deploy.yml`.
 - Delete short-lived branches after merge. Release automation must use least-privilege permissions and avoid workflow loops.
