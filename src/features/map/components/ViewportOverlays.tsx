@@ -266,6 +266,7 @@ export default function ViewportOverlays() {
         if (item.regionCode) {
           const store = useMapStore.getState();
           store.captureInfoHomeSnapshot();
+          store.setCategory(null);
           store.setInfoRegionCode(item.regionCode, item.name ?? null);
         }
       };

@@ -1458,6 +1458,9 @@
     "map": "地图"
   },
   "exploreCopy": {
+    "NoSavedPlaces": "还没有收藏的地点",
+    "NoSavedPlacesHint": "收藏喜欢的地点后，会显示在这里。",
+    "LogInToSeeSaved": "登录后即可查看收藏的地点",
     "todayHanok": "今日韩屋",
     "audioPicks": "精选音频",
     "audioThemes": "主题",
