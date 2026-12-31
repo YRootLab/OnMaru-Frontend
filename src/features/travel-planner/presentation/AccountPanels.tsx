@@ -6,6 +6,7 @@ import { Sheet, Icon } from './Parts';
 import { AccountChat } from './AccountChat';
 import { CatalogResults } from './CatalogResults';
 import { useRecentPlaceSearches } from './useRecentPlaceSearches';
+import { SavedPlaces } from './SavedPlaces';
 import { RecentPlaceSearches, ShowRecentSearches } from './RecentPlaceSearches';
 import s from './Planner.module.css';
 
@@ -122,7 +123,10 @@ export function AccountSearch({
           onSearched={history.remember}
         />
       ) : (
-        <RecentPlaceSearches history={history} select={search} />
+        <>
+          <SavedPlaces readOnly={!ready} choose={choosePlace} />
+          <RecentPlaceSearches history={history} select={search} />
+        </>
       )}
     </Sheet>
   );
