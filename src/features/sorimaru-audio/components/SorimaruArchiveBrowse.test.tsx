@@ -26,8 +26,8 @@ const LONG_TITLE = '봄비는 관광지는 이제 그만 나만 알고 싶은 �
 
 const story: SorimaruStorySummary = {
   storyId: 'archive-1',
-  title: LONG_TITLE,
-  audioTitle: '봄비와 한옥 처마의 소리',
+  title: '봄비와 한옥 처마의 소리',
+  audioTitle: LONG_TITLE,
   category: '오디오 관광',
   region: { regionCode: '26', name: '경북 · 대구', level: 'CITY', parentRegionCode: null },
   coordinates: { lat: 35.87, lng: 128.6 },

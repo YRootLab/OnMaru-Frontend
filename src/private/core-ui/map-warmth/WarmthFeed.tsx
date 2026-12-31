@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FlameIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, LandmarkIcon, Home01Icon, UtensilsIcon, Coffee01Icon, ShoppingBag01Icon } from '@hugeicons/core-free-icons'
@@ -71,6 +72,7 @@ function renderPlaceIcon(type: string) {
 }
 
 export default function WarmthFeed() {
+  const copy = useExploreCopy();
   const map = useMapStore((s) => s.map);
   const items = useMapStore((s) => s.items);
   const setSelectedId = useMapStore((s) => s.setSelectedId);
@@ -149,7 +151,7 @@ export default function WarmthFeed() {
         };
       default:
         return {
-          title: '온기 따라 걷는 한옥 여행',
+          title: (copy('FollowTravelersStories')),
           desc: '방문객 관측과 이곳에 남긴 이야기를 안내해 드릴게요!',
           image: '/images/character/Oni_total.png',
         };
@@ -300,7 +302,7 @@ export default function WarmthFeed() {
         <SectionHeader>
           <SectionTitleGroup>
             <HugeiconsIcon icon={FlameIcon} size={18} strokeWidth={2} color="#FF6B00" />
-            <SectionTitle>실시간 방문객 집중 명소</SectionTitle>
+            <SectionTitle>{(copy('PopularPlacesNow'))}</SectionTitle>
           </SectionTitleGroup>
         </SectionHeader>
 
@@ -389,7 +391,7 @@ export default function WarmthFeed() {
               <FeaturedInfo>
                 <FeaturedRank>
                   <HugeiconsIcon icon={FlameIcon} size={12} strokeWidth={2} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-                  <span>지금 가장 많은 분이 찾은 곳</span>
+                  <span>{(copy('MostVisitedNow'))}</span>
                 </FeaturedRank>
                 <FeaturedName>{topPlace.placeName}</FeaturedName>
                 <FeaturedMeta>
@@ -406,7 +408,7 @@ export default function WarmthFeed() {
               }}
               title="인기 장소 순위 보기"
             >
-              <span>더보기</span>
+              <span>{(copy('More'))}</span>
               <HugeiconsIcon icon={ChevronRightIcon} size={13} strokeWidth={2} />
             </MoreBtn>
           </FeaturedCard>
@@ -422,7 +424,7 @@ export default function WarmthFeed() {
       <ReviewSectionHeader>
         <ReviewSectionTitle>
           <HugeiconsIcon icon={MessageCircleIcon} size={16} strokeWidth={2} color={meok[700]} />
-          <span>다녀간 분들의 온기 이야기</span>
+          <span>{(copy('TravelerReviews'))}</span>
         </ReviewSectionTitle>
 
         <SortWrapper>
@@ -431,8 +433,8 @@ export default function WarmthFeed() {
             onChange={(e) => setSortOrder(e.target.value as 'recent' | 'place')}
             aria-label="온기 정렬 방식"
           >
-            <option value="recent">최신순</option>
-            <option value="place">이야기 많은 곳</option>
+            <option value="recent">{(copy('Newest'))}</option>
+            <option value="place">{(copy('MostReviewed'))}</option>
           </SortSelect>
           <SortChevron icon={ChevronDownIcon} size={14} strokeWidth={2} />
         </SortWrapper>
@@ -464,7 +466,7 @@ export default function WarmthFeed() {
                   transition: 'all 0.15s ease',
                 }}
               >
-                다시 시도
+                {(copy('Retry'))}
               </button>
             }
           />
@@ -478,7 +480,7 @@ export default function WarmthFeed() {
                   ? '조건에 맞는 이야기가 아직 없어요'
                   : `${selectedRegionLabel}에 남겨진 온기가 아직 없어요`
             }
-            description="첫 번째 이야기를 남겨보세요."
+            description={(copy('ShareTheFirstStory'))}
           />
         ) : (
           <>
@@ -499,7 +501,7 @@ export default function WarmthFeed() {
                   aria-label="이전 페이지로 이동"
                 >
                   <HugeiconsIcon icon={ChevronLeftIcon} size={15} strokeWidth={2} />
-                  <span>이전</span>
+                  <span>{(copy('Previous'))}</span>
                 </PageNavBtn>
 
                 <PageNumberGroup>
@@ -523,7 +525,7 @@ export default function WarmthFeed() {
                   disabled={validPage >= totalPages}
                   aria-label="다음 페이지로 이동"
                 >
-                  <span>다음</span>
+                  <span>{(copy('Next'))}</span>
                   <HugeiconsIcon icon={ChevronRightIcon} size={15} strokeWidth={2} />
                 </PageNavBtn>
               </PaginationWrapper>

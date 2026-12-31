@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -18,6 +19,7 @@ import { OniSearchEmpty } from '@/shared/components/OniSearchEmpty/OniSearchEmpt
 
 interface SorimaruEditorialRailProps {
   stories: SorimaruStorySummary[];
+  loadTheme?: (code: string) => Promise<SorimaruStorySummary[]>;
   storySets?: Record<string, SorimaruStorySummary[]>;
   isActive?: boolean;
   isLoading?: boolean;
@@ -672,7 +674,8 @@ const IndicatorDot = styled.button<{ $active: boolean }>`
 `;
 
 export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
-  function SorimaruEditorialRail({ stories, storySets, isActive = true, isLoading = false, error = null, onRetry, onSelectStory }) {
+  function SorimaruEditorialRail({ stories, storySets, loadTheme, isActive = true, isLoading = false, error = null, onRetry, onSelectStory }) {
+    const copy = useExploreCopy();
     const [selectedKeyword, setSelectedKeyword] = useState(SORIMARU_THEME_CATEGORIES[0].keyword);
     const [cachedImageUrls, setCachedImageUrls] = useState<Record<string, string>>(() => {
       if (typeof window === 'undefined') return {};
@@ -694,26 +697,32 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
     const trackRef = useRef<HTMLDivElement>(null);
     const [trackMetrics, setTrackMetrics] = useState({ cardWidth: 250, cardStep: 280 });
 
+    const theme = SORIMARU_THEME_CATEGORIES.find(item => item.keyword === selectedKeyword) ?? SORIMARU_THEME_CATEGORIES[0];
+    const [themeResult, setThemeResult] = useState<{code:string; items:SorimaruStorySummary[]} | null>(null);
+    useEffect(() => {
+      if (!loadTheme || !isActive) return;
+      let active = true;
+      loadTheme(theme.apiCategory).then(items => {
+        if (active) setThemeResult({code:theme.apiCategory, items});
+      }).catch(() => {
+        if (active) setThemeResult({code:theme.apiCategory, items:[]});
+      });
+      return () => {active = false;};
+    }, [loadTheme, isActive, theme.apiCategory]);
     const featured = useMemo(() => {
       const category =
         SORIMARU_THEME_CATEGORIES.find((item) => item.keyword === selectedKeyword) ??
         SORIMARU_THEME_CATEGORIES[0];
-      const localCategoryStories =
-        stories.filter((story) => {
-          const searchable = [...story.contentTags, story.category, story.title, story.region.name].join(' ').toLowerCase();
-          return searchable.includes(category.keyword.toLowerCase());
-        });
-      const groupedCategoryStories = storySets?.[category.label];
-      const recommendationStories = storySets?.['추천'];
-
-      const source =
-        localCategoryStories.length
-          ? localCategoryStories
-          : groupedCategoryStories?.length
-          ? groupedCategoryStories
-          : recommendationStories?.length
-          ? recommendationStories
-          : stories;
+      const patterns: Record<string, RegExp> = {
+        hanok: /한옥|고택|종택|\bhanok\b|historic house/i, market: /시장|장터|\bmarket\b/i,
+        palace: /궁궐|궁전|궁$|palace/i, village: /마을|골목|village|alley/i,
+        nature: /숲|둘레길|산책로|forest|trail/i, sound: /소리|국악|music|sound/i,
+      };
+      const source = loadTheme ? themeResult?.code === category.apiCategory
+        ? themeResult.items : []
+        : (storySets?.[category.label]?.length ? storySets[category.label] : stories)
+        .filter(story => story.category === category.apiCategory ||
+          patterns[category.id]?.test([story.title, story.audioTitle, ...story.contentTags].join(' ')));
 
       return source
         .map((story) =>
@@ -721,7 +730,7 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
             ? { ...story, imageUrl: cachedImageUrls[story.storyId] }
             : story
         );
-    }, [cachedImageUrls, selectedKeyword, stories, storySets]);
+    }, [cachedImageUrls, selectedKeyword, stories, storySets, themeResult, loadTheme]);
 
     const activeIndex = featured.length
       ? ((activePosition % featured.length) + featured.length) % featured.length
@@ -884,7 +893,7 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
       });
     };
 
-    const showSkeleton = isLoading;
+    const showSkeleton = isLoading || Boolean(loadTheme && themeResult?.code !== theme.apiCategory && !featured.length);
 
     cardInteractionRef.current = (position) => {
       if (showSkeleton) return;
@@ -894,15 +903,36 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
       if (offset === 0 && story) onSelectStory(story, 'play');
     };
 
-    if (error && !showSkeleton && onRetry) {
+    const tabs = (
+              <nav style={{ overflowX: 'auto', scrollbarWidth: 'none' }} aria-label={copy('audioThemes')}>
+                <div style={{ display: 'flex', minWidth: 'max-content', alignItems: 'center', gap: '1rem' }}>
+                  {SORIMARU_THEME_CATEGORIES.map((category) => {
+                    const isSelected = selectedKeyword === category.keyword;
+                    return (
+                      <CategoryTabButton
+                        key={category.id}
+                        type="button"
+                        onClick={() => handleCategoryChange(category.keyword)}
+                        aria-pressed={isSelected}
+                        $isSelected={isSelected}
+                      >
+                        #{copy(category.id === 'market' ? 'allMarkets' : category.id)}
+                      </CategoryTabButton>
+                    );
+                  })}
+                </div>
+              </nav>
+    );
+    if (!showSkeleton && (!activeStory || (error && onRetry))) {
       return (
         <section
-          aria-label="소리마루 추천"
+          aria-label={copy('audioPicks')}
           style={{
             position: 'relative',
             marginLeft: 'auto',
             marginRight: 'auto',
             display: 'flex',
+            flexDirection: 'column',
             minHeight: 355,
             width: '100%',
             maxWidth: '72rem',
@@ -911,40 +941,21 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
             padding: '1.5rem 0',
           }}
         >
-          <SorimaruRequestErrorState onRetry={onRetry} />
-        </section>
-      );
-    }
-
-    if (!activeStory && !showSkeleton) {
-      return (
-        <section
-          aria-label="소리마루 추천"
-          style={{
-            position: 'relative',
-            marginLeft: 'auto',
-            marginRight: 'auto',
-            display: 'flex',
-            minHeight: 355,
-            width: '100%',
-            maxWidth: '72rem',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem 0',
-          }}
-        >
+          {error && onRetry ? <SorimaruRequestErrorState onRetry={onRetry} /> : <>
+          {tabs}
           <OniSearchEmpty
             size="md"
-            title="이 주제의 이야기를 찾지 못했어요"
-            description="다른 카테고리의 소리를 선택해 보세요."
+            title={copy('noThemeStories')}
+            description={copy('chooseTheme')}
           />
+          </> }
         </section>
       );
     }
 
     return (
       <section
-        aria-label="소리마루 추천"
+        aria-label={copy('audioPicks')}
         aria-busy={showSkeleton}
         style={{
           position: 'relative',
@@ -958,24 +969,7 @@ export const SorimaruEditorialRail = React.memo<SorimaruEditorialRailProps>(
         <div style={{ width: '100%', padding: 0 }}>
           <div style={{ position: 'relative', paddingBottom: '0.5rem', paddingTop: '0.25rem' }}>
             <div style={{ marginLeft: 'auto', marginRight: 'auto', marginBottom: '0.75rem', width: '100%', maxWidth: '72rem' }}>
-              <nav style={{ overflowX: 'auto', scrollbarWidth: 'none' }} aria-label="장면 카테고리">
-                <div style={{ display: 'flex', minWidth: 'max-content', alignItems: 'center', gap: '1rem' }}>
-                  {SORIMARU_THEME_CATEGORIES.map((category) => {
-                    const isSelected = selectedKeyword === category.keyword;
-                    return (
-                      <CategoryTabButton
-                        key={category.id}
-                        type="button"
-                        onClick={() => handleCategoryChange(category.keyword)}
-                        aria-pressed={isSelected}
-                        $isSelected={isSelected}
-                      >
-                        #{category.keyword === '시장' ? '전통시장' : category.keyword === '마을' ? '전통마을' : category.keyword === '궁' ? '궁궐' : category.keyword === '길' ? '자연' : category.keyword}
-                      </CategoryTabButton>
-                    );
-                  })}
-                </div>
-              </nav>
+              {tabs}
             </div>
 
             <CarouselStageWrapper>

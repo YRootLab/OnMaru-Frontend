@@ -30,8 +30,8 @@ const LONG_TITLE = '모든 계절과 골목의 이야기를 천천히 따라 걷
 
 const story: SorimaruStorySummary = {
   storyId: 'nearby-1',
-  title: LONG_TITLE,
-  audioTitle: '한옥에서 만나는 바람과 사람의 이야기',
+  title: '한옥에서 만나는 바람과 사람의 이야기',
+  audioTitle: LONG_TITLE,
   category: '오디오 관광',
   region: { regionCode: '11', name: '서울 종로', level: 'CITY', parentRegionCode: null },
   coordinates: { lat: 37.57, lng: 126.98 },

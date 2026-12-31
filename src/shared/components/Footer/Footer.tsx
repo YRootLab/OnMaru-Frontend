@@ -180,7 +180,7 @@ export default function Footer() {
         <Inner>
           <Top>
             <Brand>
-              <strong>온마루</strong>
+              <strong>{t('brand')}</strong>
               <p>{t('watermark')}</p>
             </Brand>
             <LinkGroup aria-label={t('explore')}>

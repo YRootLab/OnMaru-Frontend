@@ -107,3 +107,10 @@ it('cancels playback when unmounted while reward preparation is pending', async 
   await act(async () => { finish(); });
   expect(audio.play).not.toHaveBeenCalled();
 });
+
+vi.mock('next-intl', async () => {
+  const intl = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return { ...intl, useLocale: () => 'ko', useTranslations: (namespace: keyof typeof messages) =>
+    intl.createTranslator({ locale: 'ko', messages, namespace }) };
+});

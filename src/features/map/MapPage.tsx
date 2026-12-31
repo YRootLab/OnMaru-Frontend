@@ -25,7 +25,6 @@ import { focusMapTarget, showJourneyPin } from './utils/focusTarget';
 import { snapshotFromMap } from './hooks/useKakaoMap';
 import { useMapData } from './hooks/useMapData';
 import { useMapNearbyStories } from './hooks/useMapNearbyStories';
-import { useSorimaruAudioStore } from '@/features/sorimaru-audio/public/player';
 import BottomSheet from './components/BottomSheet';
 import CategoryChips from './components/CategoryChips';
 import DetailPanel from './components/DetailPanel';
@@ -53,7 +52,6 @@ import { useStampStore } from '@/features/stamp/public/activity';
 
 const WriteButton = dynamic(() => import('@/private/core-ui/map-warmth/WriteButton'), { loading: () => null });
 const WarmthLegend = dynamic(() => import('@/private/core-ui/map-warmth/WarmthLegend'), { loading: () => null });
-const LocalMiniPlayer = dynamic(() => import('@/private/core-ui/sorimaru/LocalMiniPlayer').then(mod => mod.LocalMiniPlayer));
 const StampSealAnimation = dynamic(() => import('@/features/stamp/public/animation'));
 
 const FloatingPanelsContainer = styled(motion.div, transientProps)`
@@ -292,7 +290,10 @@ const CHIPS_PANELS_GAP = 16;
 
 import { useBookmarkSync } from './hooks/useBookmarkStore';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
+
 export default function MapPage() {
+  const copy = useExploreCopy();
   useBookmarkSync();
   const router = useRouter();
   const mode = useMapStore((s) => s.mode);
@@ -399,7 +400,7 @@ export default function MapPage() {
   useEffect(() => {
     if (!journeyMap || !hasTargetLocation || !window.kakao?.maps?.CustomOverlay) return;
     if (detailId !== (queryId || `target_${parsedLat}_${parsedLng}`)) return;
-    return showJourneyPin(journeyMap, parsedLat, parsedLng, queryTitle || '선택한 위치');
+    return showJourneyPin(journeyMap, parsedLat, parsedLng, queryTitle || copy('selectedPosition'));
   }, [journeyMap, hasTargetLocation, detailId, queryId, parsedLat, parsedLng, queryTitle]);
 
   usePlanDay(planId,dayId,!hasTargetLocation);
@@ -409,7 +410,7 @@ export default function MapPage() {
     const targetId = queryId || `target_${parsedLat}_${parsedLng}`;
     const targetItem: Item = {
       id: targetId,
-      name: queryTitle || '선택한 위치',
+      name: queryTitle || copy('selectedPosition'),
       category: (queryCategory as PlaceCategory) || 'spot',
       lat: parsedLat,
       lng: parsedLng,
@@ -480,7 +481,6 @@ export default function MapPage() {
   const isRouteEntrance = useMapEntranceStore((s) => s.isRouteEntrance);
   const setRouteEntrance = useMapEntranceStore((s) => s.setRouteEntrance);
 
-  const hasStory = useSorimaruAudioStore((s) => Boolean(s.currentStory));
   const activeStampModal = useStampStore((s) => s.activeStampModal);
   const activeModalIsAward = useStampStore((s) => s.activeModalIsAward);
   const closeStampModal = useStampStore((s) => s.closeStampModal);
@@ -527,14 +527,14 @@ export default function MapPage() {
           <FloatingHomeButton
             type="button"
             onClick={handleBack}
-            aria-label="온마루 메인 홈으로 이동"
-            title="온마루 메인 홈으로 이동"
+            aria-label={copy('goHomeMap')}
+            title={copy('goHomeMap')}
           >
             <HugeiconsIcon icon={ChevronLeftIcon} size={16} strokeWidth={2} />
-            <span>온마루 홈</span>
+            <span>{copy('homeMap')}</span>
           </FloatingHomeButton>
         )}
-        {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>이 주변 다시 찾기</MapAction> : <CategoryChips align="start" />}
+        {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>{copy('searchHere')}</MapAction> : <CategoryChips align="start" />}
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           {collabRoom && <CollabSessionBadge />}
           <ShareCollabButton />
@@ -547,7 +547,7 @@ export default function MapPage() {
             <WriteButton />
             <MobileLocationBtn
               type="button"
-              aria-label="내 위치로 이동"
+              aria-label={copy('moveLocation')}
               $spinning={isLocating}
               onClick={() => requestMyLocation()}
             >
@@ -578,7 +578,7 @@ export default function MapPage() {
 
       <MobileTopBar $hidden={isChipsHidden}>
         <MobileChipsScroller>
-          {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>이 주변 다시 찾기</MapAction> : <CategoryChips align="start" />}
+          {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>{copy('searchHere')}</MapAction> : <CategoryChips align="start" />}
         </MobileChipsScroller>
         <MapThemeButton />
         {collabRoom && <CollabSessionBadge />}
@@ -595,7 +595,6 @@ export default function MapPage() {
         onClose={closeStampModal}
       />
 
-      {hasStory && <LocalMiniPlayer />}
     </>
   );
 }

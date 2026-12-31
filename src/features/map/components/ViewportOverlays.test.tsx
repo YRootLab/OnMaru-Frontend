@@ -87,3 +87,10 @@ describe('ViewportOverlays', () => {
     expect(screen.getByRole('status').textContent).toContain('지도 정보를 불러오지 못했어요');
   });
 });
+
+vi.mock('next-intl', async () => {
+  const intl = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return { ...intl, useLocale: () => 'ko', useTranslations: (namespace: keyof typeof messages) =>
+    intl.createTranslator({ locale: 'ko', messages, namespace }) };
+});

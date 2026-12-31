@@ -75,6 +75,8 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
   const tFilterLabels = useTranslations('hanok.filterLabels');
   const storyRef = useRef<HTMLDivElement>(null);
   const { detailData, isLoadingOverview } = useHanokDetail(village);
+  const address = detailData?.addr || village.addr;
+  const label = (tag: string) => tag && tFilterLabels.has(tag) ? tFilterLabels(tag) : tag;
   const [isExpanded, setIsExpanded] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
 
@@ -193,7 +195,7 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
         </TypeBadge>
         <AddrText>
           <HugeiconsIcon icon={MapPinIcon} size={13} strokeWidth={2} style={{ display: 'inline', marginRight: 4 }} />
-          {village.addr}
+          {address}
         </AddrText>
       </MetaRow>
 
@@ -208,18 +210,18 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
         )}
         <InsightBadge $color="#7c5c2e">
           <HugeiconsIcon icon={Layers01Icon} size={12} strokeWidth={2} />
-          {structureTags[0]}
+          {label(structureTags[0])}
         </InsightBadge>
         {structureTags.slice(1).map((tag) => (
           <InsightBadge key={tag} $color="#595550">
             <HugeiconsIcon icon={Layers01Icon} size={12} strokeWidth={2} />
-            {tag}
+            {label(tag)}
           </InsightBadge>
         ))}
         {seasonTags.map((tag) => (
           <InsightBadge key={tag} $color="#8a6538">
             <SeasonIcon tag={tag} />
-            {tag}
+            {label(tag)}
           </InsightBadge>
         ))}
       </InsightRow>
@@ -241,11 +243,11 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
             <QuickInfoBody>
               <QuickInfoItemLabel>{tDogam('addressLabel')}</QuickInfoItemLabel>
               <QuickInfoItemValue>
-                {village.addr || tDogam('addressPending')}
-                {village.addr && (
+                {address || tDogam('addressPending')}
+                {address && (
                   <CopyBtn
                     type="button"
-                    onClick={() => handleCopyAddress(village.addr)}
+                    onClick={() => handleCopyAddress(address)}
                     title={tDogam('copyAddress')}
                     aria-label={tDogam('copyAddress')}
                   >
@@ -446,7 +448,7 @@ export default function HanokDogamDetailModal({ village, onClose }: HanokDogamDe
             <HugeiconsIcon icon={MapPinIcon} size={13} strokeWidth={2} /> {tCommon('location')}
           </MapPreviewLabel>
           <MapPreviewName>{village.name}</MapPreviewName>
-          <MapPreviewAddr>{village.addr}</MapPreviewAddr>
+          <MapPreviewAddr>{address}</MapPreviewAddr>
         </MapPreviewContent>
         <MapPreviewAction>
           {mapLabel} <HugeiconsIcon icon={ChevronRightIcon} size={14} strokeWidth={2.5} />

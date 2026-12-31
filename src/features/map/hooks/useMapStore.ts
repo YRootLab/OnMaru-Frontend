@@ -45,6 +45,7 @@ interface InfoListRestoreRequest {
 
 interface MapState {
 
+  globalBounds: { getBounds: () => unknown } | null;
   map: KakaoMap | null;
   mode: MapMode;
 
@@ -319,6 +320,7 @@ export const useMapStore = create<MapState>((set, get) => ({
   advanceVisualGeneration: () =>
     set((state) => ({ visualGeneration: state.visualGeneration + 1 })),
 
+  globalBounds: null,
   map: null,
   mode: 'info',
   category: null,

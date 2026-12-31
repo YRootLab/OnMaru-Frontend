@@ -14,6 +14,7 @@ const { listInfoPlaces, loadMapViewport, useFestivals } = vi.hoisted(() => ({
 vi.mock('../services/infoMap.service', () => ({ listInfoPlaces, loadMapViewport }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'ko',
   useTranslations: () => (key: string) => key,
 }));
 
@@ -286,3 +287,9 @@ function pageResponse() {
     coverage: 'COMPLETE',
   };
 }
+
+vi.mock('@/i18n/useExploreCopy', async () => {
+  const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return {useExploreCopy: () => createTranslator({locale:'ko', messages, namespace:'exploreCopy'})};
+});

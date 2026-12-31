@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import styled from '@emotion/styled';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import { FlameIcon, LandmarkIcon } from '@hugeicons/core-free-icons'
@@ -131,6 +132,7 @@ const IconWrap = styled.span<{ $mode: MapMode; $active: boolean; $compact?: bool
 `;
 
 export default function ModeToggle({ fullWidth, compact }: ModeToggleProps) {
+  const copy = useExploreCopy();
   const mode = useMapStore((s) => s.mode);
   const setMode = useMapStore((s) => s.setMode);
 
@@ -153,7 +155,7 @@ export default function ModeToggle({ fullWidth, compact }: ModeToggleProps) {
             <IconWrap $mode={id} $active={isActive} $compact={compact}>
               <HugeiconsIcon icon={icon} size={compact ? 13 : 15} strokeWidth={2} />
             </IconWrap>
-            <span>{label}</span>
+            <span>{copy(id === 'info' ? 'info' : 'reviews')}</span>
           </Tab>
         );
       })}

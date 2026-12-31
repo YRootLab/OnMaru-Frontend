@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useRouter } from '@/i18n/navigation';
 import Image from 'next/image';
 import styled from '@emotion/styled';
@@ -185,6 +186,7 @@ const Divider = styled.div`
 
 
 export default function MapNavRail() {
+  const copy = useExploreCopy();
   const router = useRouter();
   const { user, isLoggedIn } = useAuth();
   const mode = useMapStore((s) => s.mode);
@@ -256,26 +258,26 @@ export default function MapNavRail() {
           type="button"
           $active={false}
           onClick={() => router.push('/sorimaru')}
-          aria-label="소리마루"
-          title="소리마루"
+          aria-label={(copy('Audio'))}
+          title={(copy('Audio'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={HeadphonesIcon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>소리마루</NavItemLabel>
+          <NavItemLabel>{(copy('Audio'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/hanok')}
-          aria-label="한옥마루"
-          title="한옥마루"
+          aria-label={(copy('HanokLabel'))}
+          title={(copy('HanokLabel'))}
         >
           <NavItemIcon>
             <HanokIcon size={22} />
           </NavItemIcon>
-          <NavItemLabel>한옥마루</NavItemLabel>
+          <NavItemLabel>{(copy('HanokLabel'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
@@ -283,64 +285,64 @@ export default function MapNavRail() {
           $active={false}
           onClick={handleGoHome}
           aria-label="AI홈마루로 이동"
-          title="AI홈마루"
+          title={(copy('Home'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Home01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>AI홈마루</NavItemLabel>
+          <NavItemLabel>{(copy('Home'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={isMapActive}
           onClick={handleSelectInfoMap}
-          aria-label="지도마루"
-          title="지도마루"
+          aria-label={(copy('Map'))}
+          title={(copy('Map'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={MapIcon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>지도마루</NavItemLabel>
+          <NavItemLabel>{(copy('Map'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/discover')}
-          aria-label="K-마루"
-          title="K-마루"
+          aria-label={(copy('KCulture'))}
+          title={(copy('KCulture'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Film01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>K-마루</NavItemLabel>
+          <NavItemLabel>{(copy('KCulture'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/stamps')}
-          aria-label="수결첩"
-          title="수결첩"
+          aria-label={(copy('Stamps'))}
+          title={(copy('Stamps'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Award01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>수결첩</NavItemLabel>
+          <NavItemLabel>{(copy('Stamps'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push('/planner')}
-          aria-label="여행 플래너"
-          title="여행 플래너"
+          aria-label={(copy('TripPlanner'))}
+          title={(copy('TripPlanner'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Route01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>여행 플래너</NavItemLabel>
+          <NavItemLabel>{(copy('TripPlanner'))}</NavItemLabel>
         </NavItemBtn>
       </NavList>
 
@@ -355,21 +357,21 @@ export default function MapNavRail() {
             setCategory('bookmark');
             if (!panelOpen) setPanelOpen(true);
           }}
-          aria-label="모음마루"
-          title="모음마루"
+          aria-label={(copy('Saved'))}
+          title={(copy('Saved'))}
         >
           <NavItemIcon>
             <HugeiconsIcon icon={Bookmark01Icon} size={19} strokeWidth={2} />
           </NavItemIcon>
-          <NavItemLabel>모음마루</NavItemLabel>
+          <NavItemLabel>{(copy('Saved'))}</NavItemLabel>
         </NavItemBtn>
 
         <NavItemBtn
           type="button"
           $active={false}
           onClick={() => router.push(isLoggedIn ? '/mypage' : '/auth/login')}
-          aria-label={isLoggedIn ? '마이페이지' : '로그인'}
-          title={isLoggedIn ? (user?.displayName ?? '마이페이지') : '로그인'}
+          aria-label={isLoggedIn ? '마이페이지' : (copy('LogIn'))}
+          title={isLoggedIn ? (user?.displayName ?? '마이페이지') : (copy('LogIn'))}
         >
           <NavItemIcon>
             {isLoggedIn ? (
@@ -378,7 +380,7 @@ export default function MapNavRail() {
               <HugeiconsIcon icon={UserIcon} size={19} strokeWidth={2} />
             )}
           </NavItemIcon>
-          <NavItemLabel>{isLoggedIn ? (user?.displayName || '마이') : '마이'}</NavItemLabel>
+          <NavItemLabel>{isLoggedIn ? (user?.displayName || (copy('Profile'))) : (copy('Profile'))}</NavItemLabel>
         </NavItemBtn>
       </BottomArea>
     </RailContainer>

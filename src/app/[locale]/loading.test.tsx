@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/ko.json';
 
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
@@ -11,7 +13,7 @@ describe('global route loading footprint', () => {
   afterEach(cleanup);
 
   it('reserves a viewport in document flow so the footer stays below the initial screen', () => {
-    render(<Loading />);
+    render(<NextIntlClientProvider locale="ko" messages={messages}><Loading /></NextIntlClientProvider>);
 
     const status = screen.getByRole('status', { name: '화면 불러오는 중' });
     expect(status.getAttribute('aria-busy')).toBe('true');
