@@ -36,6 +36,7 @@
     "goHome": "オンマルのホームへ"
   },
   "footer": {
+    "brand": "OnMaru",
     "ariaLabel": "サービス案内とポリシー",
     "businessInfo": "オンマル · 韓国観光公社オープンデータ（TourAPI · Odii）基盤の韓屋キュレーションサービス",
     "privacy": "プライバシーポリシー",
@@ -1375,6 +1376,7 @@
     "postcardsTitle": "Postcards from across Korea",
     "anonymous": "Anonymous traveler",
     "signature": "From {name}",
+    "sampleLabel": "サンプル",
     "samplePostcard": "OnMaru travelers · Sample postcard",
     "closePostcard": "Close postcard",
     "viewPlace": "View place ↗",

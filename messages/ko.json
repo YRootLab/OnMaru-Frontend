@@ -93,6 +93,7 @@
     "postcardsTitle": "팔도에서 온 엽서",
     "anonymous": "익명 여행자",
     "signature": "{name} 드림",
+    "sampleLabel": "예시",
     "samplePostcard": "온마루 여행단 · 예시 엽서",
     "closePostcard": "엽서 닫기",
     "viewPlace": "장소 보기 ↗",
@@ -107,6 +108,7 @@
     "planRegion": "{region}에서 한옥과 주변 볼거리를 함께 즐길 수 있는 여정을 추천해줘"
   },
   "footer": {
+    "brand": "온마루",
     "ariaLabel": "서비스 안내 및 정책",
     "businessInfo": "온마루 · 한국관광공사 공공데이터(TourAPI · Odii) 기반 한옥 큐레이션 서비스",
     "privacy": "개인정보 처리방침",

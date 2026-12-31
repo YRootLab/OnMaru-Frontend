@@ -36,6 +36,7 @@
     "goHome": "前往OnMaru首页"
   },
   "footer": {
+    "brand": "OnMaru",
     "ariaLabel": "服务信息与政策",
     "businessInfo": "OnMaru · 基于韩国观光公社开放数据（TourAPI · Odii）的韩屋策展服务",
     "privacy": "隐私政策",
@@ -1375,6 +1376,7 @@
     "postcardsTitle": "Postcards from across Korea",
     "anonymous": "Anonymous traveler",
     "signature": "From {name}",
+    "sampleLabel": "示例",
     "samplePostcard": "OnMaru travelers · Sample postcard",
     "closePostcard": "Close postcard",
     "viewPlace": "View place ↗",

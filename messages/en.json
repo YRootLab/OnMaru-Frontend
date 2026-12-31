@@ -93,6 +93,7 @@
     "postcardsTitle": "Postcards from across Korea",
     "anonymous": "Anonymous traveler",
     "signature": "From {name}",
+    "sampleLabel": "Sample",
     "samplePostcard": "OnMaru travelers · Sample postcard",
     "closePostcard": "Close postcard",
     "viewPlace": "View place ↗",
@@ -107,6 +108,7 @@
     "planRegion": "Recommend a trip exploring hanoks and nearby sights in {region}"
   },
   "footer": {
+    "brand": "OnMaru",
     "ariaLabel": "Service information and policies",
     "businessInfo": "OnMaru — Hanok curation service based on Korea Tourism Organization open data (TourAPI · Odii)",
     "privacy": "Privacy Policy",

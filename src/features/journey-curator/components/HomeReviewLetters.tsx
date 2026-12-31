@@ -25,17 +25,22 @@ function Mountains({ dusk }: { dusk: boolean }) {
 }
 
 function Postmark() {
+  const t = useTranslations('footer');
   return <svg className={styles.stamp} viewBox="0 0 110 76" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
     <circle cx="73" cy="38" r="34"/>
     <circle cx="73" cy="38" r="29" strokeDasharray="1 2"/>
     <path d="M0 30q10 -5 22 0t22 0M0 38q10 -5 22 0t22 0M0 46q10 -5 22 0t22 0M53 38q11 1 20 -10q9 11 20 10M60 42q7 -1 13 -7q6 6 13 7"/>
     <circle cx="84" cy="25" r="3" fill="currentColor" stroke="none"/>
-    <text x="73" y="54" textAnchor="middle" fill="currentColor" stroke="none" fontSize="10" fontWeight="700">온마루</text>
+    <text x="73" y="54" textAnchor="middle" fill="currentColor" stroke="none" fontSize="10" fontWeight="700">{t('brand')}</text>
   </svg>;
 }
 
 function sample(review: HomeReview) {
   return review.isSample || /^54500700-0000-4000-9000-\d{12}$/.test(review.id);
+}
+
+function reviewBody(review: HomeReview) {
+  return sample(review) ? review.text.replace(/^\s*\[예시\]\s*/, '') : review.text;
 }
 
 function Signature({ review }: { review: HomeReview }) {
@@ -67,6 +72,7 @@ const PIXELS_PER_SECOND = 23;
 function Lane({ items, reverse, stopped, reduced, pick }: {
   items: HomeReview[]; reverse: boolean; stopped: boolean; reduced: boolean; pick: (selection: Selection) => void;
 }) {
+  const t = useTranslations('home');
   const track = useRef<HTMLDivElement>(null);
   const loop = !reduced && items.length >= 6;
   const slide = useRef<Animation | null>(null);
@@ -158,7 +164,10 @@ function Lane({ items, reverse, stopped, reduced, pick }: {
           <Photo review={review} dusk={i % 2 === 0} />
           <Postmark />
           <strong>{review.placeName}</strong>
-          <span className={styles.excerpt}>{review.text}</span>
+          <span className={styles.excerpt}>
+            {sample(review) && <small>[{t('sampleLabel')}] </small>}
+            {reviewBody(review)}
+          </span>
           <Signature review={review} />
         </button>)}
       </div>)}
@@ -251,7 +260,7 @@ function Letter({ selection, close }: { selection: Selection; close: () => void 
       <div className={styles.message}>
         {sample(review) && <small>{t('samplePostcard')}</small>}
         <h3 id="letter-place">{review.placeName}</h3>
-        <p>{review.text}</p>
+        <p>{reviewBody(review)}</p>
         <Signature review={review} />
         {review.placeId && review.lat >= 33 && review.lat <= 39 && review.lng >= 124 && review.lng <= 132
           ? <Link prefetch onNavigate={() => useMapEntranceStore.getState().setRouteEntrance(
