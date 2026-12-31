@@ -14,6 +14,7 @@ import { meok, ringShadow } from "@/design-system/tokens";
 import { useAuth } from "@/features/auth";
 import { OniAvatar } from "@/features/profile/OniAvatar";
 import MobileTabs from "./GlobalMobileTabs";
+import { usesNavRail } from './headerNavigation';
 import { HanokIcon } from "@/features/map/public/navigation";
 import {
   HEADER_EXIT_S,
@@ -373,7 +374,7 @@ function HomeLogo({ resetJourney, priority, label }: { resetJourney: () => void;
 export default function Header() {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const isMapPage = pathname.startsWith("/map");
+  const isMapPage = usesNavRail(pathname);
   const isLandingPage = pathname === "/";
   const recordNavigation = useMapEntranceStore((s) => s.recordNavigation);
   const resetJourney = useJourneyStore((s) => s.resetJourney);
@@ -410,7 +411,7 @@ export default function Header() {
 
       <MobileStatusBlur $isLanding={usesDarkSurface} aria-hidden="true" />
 
-      <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage || pathname === "/planner"}>
+      <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage}>
         <HomeLogo resetJourney={resetJourney} label={t("goHome")} />
         <div style={{marginLeft:"auto"}}>{languagePicker}</div>
       </MobileTopBar>

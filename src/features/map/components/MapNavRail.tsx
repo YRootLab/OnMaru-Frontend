@@ -52,7 +52,7 @@ const RailContainer = styled(motion.aside, transientProps)`
     box-shadow: ${ringShadow.dark.card};
   }
 
-  @media (max-width: 1023px) {
+  @media print, (max-width: 1023px) {
     display: none;
   }
 `;
@@ -185,7 +185,7 @@ const Divider = styled.div`
 `;
 
 
-export default function MapNavRail() {
+export default function MapNavRail({ page = 'map' }: { page?: 'map' | 'planner' }) {
   const copy = useExploreCopy();
   const router = useRouter();
   const { user, isLoggedIn } = useAuth();
@@ -207,11 +207,19 @@ export default function MapNavRail() {
     setMode('info');
     setCategory(null);
     if (!panelOpen) setPanelOpen(true);
+    if (page !== 'map') router.push('/map');
   };
 
 
-  const isMapActive = mode === 'info' && category !== 'bookmark';
-  const isRouteEntrance = useMapEntranceStore((s) => s.isRouteEntrance);
+  const handleSelectSaved = () => {
+    setMode('info');
+    setCategory('bookmark');
+    if (!panelOpen) setPanelOpen(true);
+    if (page !== 'map') router.push('/map');
+  };
+
+  const isMapActive = page === 'map' && mode === 'info' && category !== 'bookmark';
+  const isRouteEntrance = useMapEntranceStore((s) => s.isRouteEntrance) && page === 'map';
 
   return (
     <RailContainer
@@ -334,7 +342,7 @@ export default function MapNavRail() {
 
         <NavItemBtn
           type="button"
-          $active={false}
+          $active={page === 'planner'}
           onClick={() => router.push('/planner')}
           aria-label={(copy('TripPlanner'))}
           title={(copy('TripPlanner'))}
@@ -351,12 +359,8 @@ export default function MapNavRail() {
         <Divider />
         <NavItemBtn
           type="button"
-          $active={mode === 'info' && category === 'bookmark'}
-          onClick={() => {
-            setMode('info');
-            setCategory('bookmark');
-            if (!panelOpen) setPanelOpen(true);
-          }}
+          $active={page === 'map' && mode === 'info' && category === 'bookmark'}
+          onClick={handleSelectSaved}
           aria-label={(copy('Saved'))}
           title={(copy('Saved'))}
         >
@@ -380,7 +384,7 @@ export default function MapNavRail() {
               <HugeiconsIcon icon={UserIcon} size={19} strokeWidth={2} />
             )}
           </NavItemIcon>
-          <NavItemLabel>{isLoggedIn ? (user?.displayName || (copy('Profile'))) : (copy('Profile'))}</NavItemLabel>
+          <NavItemLabel style={{ maxWidth: '100%', overflowX: 'clip', textOverflow: 'ellipsis' }}>{isLoggedIn ? (user?.displayName || (copy('Profile'))) : (copy('Profile'))}</NavItemLabel>
         </NavItemBtn>
       </BottomArea>
     </RailContainer>
