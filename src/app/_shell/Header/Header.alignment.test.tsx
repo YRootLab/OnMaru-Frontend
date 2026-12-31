@@ -26,10 +26,12 @@ const navMessages: Record<string, string> = {
 };
 
 vi.mock("next-intl", () => ({
+  useLocale: () => 'ko',
   useTranslations: () => (key: string) => navMessages[key] ?? key,
 }));
 
 vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({replace:vi.fn()}),
   Link: ({
     children,
     href,

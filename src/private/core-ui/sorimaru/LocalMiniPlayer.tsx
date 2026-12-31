@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { Link } from '@/i18n/navigation';
 import { mapLink } from '@/features/map/public/geometry';
 import React, { useEffect, useState } from 'react';
@@ -25,6 +26,7 @@ import {
 export { LiveAudioVisualizer } from './PlayerTransport';
 
 export const LocalMiniPlayer: React.FC = () => {
+  const copy = useExploreCopy();
   const story = useSorimaruAudioStore((s) => s.currentStory);
   const isPlaying = useSorimaruAudioStore((s) => s.isPlaying);
   const currentTime = useSorimaruAudioStore((s) => s.currentTime);
@@ -162,11 +164,11 @@ export const LocalMiniPlayer: React.FC = () => {
 
                       <FullStoryMeta>
                         <motion.h3 className="main-title">
-                          {story.title || '한옥 소리 이야기'}
+                          {story.audioTitle || story.title || (copy('HanokStories'))}
                         </motion.h3>
-                        {story.coordinates && <Link style={{display:'inline-block',padding:'10px 0',color:'inherit',textDecoration:'underline',textUnderlineOffset:4}} href={mapLink({id:story.linkedPlaceId||undefined,name:story.title,...story.coordinates})}>지도마루에서 보기 ↗</Link>}
+                        {story.coordinates && <Link style={{display:'inline-block',padding:'10px 0',color:'inherit',textDecoration:'underline',textUnderlineOffset:4}} href={mapLink({id:story.linkedPlaceId||undefined,name:story.title,...story.coordinates})}>{copy('ViewOnMap')}</Link>}
                         <motion.p className="sub-info">
-                          <span>{story.audioTitle || '조선시대의 생활상을 엿볼 수 있는 한옥마을'}</span>
+                          <span>{story.title !== story.audioTitle ? story.title : null}</span>
                         </motion.p>
                         <HashtagsScrollWrap aria-label="이야기 관련 해시태그">
                           {storyHashtags(story).map((tag, idx) => (

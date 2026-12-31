@@ -287,7 +287,7 @@ export const SavedSoundDrawer: React.FC<SavedSoundDrawerProps> = ({
                             style={{ marginTop: 2, display: 'block', maxWidth: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                           >
                             <h3 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-hanok)', fontSize: '0.875rem', fontWeight: 700 }}>
-                              {story.title}
+                              {story.audioTitle || story.title}
                             </h3>
                             <p style={{ marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: typographyRole.caption.fontSize, color: meok[700] }}>
                               {story.audioTitle}

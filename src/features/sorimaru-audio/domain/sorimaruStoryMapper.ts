@@ -120,6 +120,12 @@ function isRegionGroup(value: unknown): value is SorimaruRegionGroup {
     && isNumber(value.storyCount);
 }
 
+// Localized labels vary by provider. Catalog selection still uses the canonical group names.
+const groupByCode: Record<string,string> = {
+  'kr-11':'서울·경기·인천', 'kr-42':'강원', 'kr-43':'충북', 'kr-44':'충남·대전·세종',
+  'kr-45':'전북', 'kr-46':'전남·광주', 'kr-47':'경북·대구', 'kr-48':'경남·부산·울산', 'kr-50':'제주',
+};
+
 export function mapRegionGroups(payload: unknown): SorimaruRegionGroups {
   if (!isObject(payload) || !Array.isArray(payload.groups) || !payload.groups.every(isRegionGroup)) {
     throw new Error('Invalid Sorimaru region groups');
@@ -127,7 +133,7 @@ export function mapRegionGroups(payload: unknown): SorimaruRegionGroups {
 
   return {
     groups: payload.groups.map((group) => ({
-      label: group.label,
+      label: group.regionCodes.length === 1 && !/[가-힣]/.test(group.label) ? groupByCode[group.regionCodes[0]] ?? group.label : group.label,
       regionCodes: [...group.regionCodes],
       storyCount: group.storyCount,
     })),

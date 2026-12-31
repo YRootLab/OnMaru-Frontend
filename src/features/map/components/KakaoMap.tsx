@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useRef } from 'react';
 import Script from 'next/script';
 import { Global } from '@emotion/react';
@@ -22,13 +23,14 @@ import {
 } from './KakaoMap.styles';
 
 export function MapThemeButton() {
+  const copy = useExploreCopy();
   const { mode: themeMode, setMode: setThemePreference } = useOnmaruTheme();
   const isEffectiveNight = themeMode === 'dark';
   return (
     <ThemeButton
       type="button"
-      aria-label={isEffectiveNight ? '라이트 모드로 전환' : '다크 모드로 전환'}
-      title={isEffectiveNight ? '라이트 모드로 전환' : '다크 모드로 전환'}
+      aria-label={isEffectiveNight ? copy('lightTheme') : copy('darkTheme')}
+      title={isEffectiveNight ? copy('lightTheme') : copy('darkTheme')}
       onClick={() => setThemePreference(isEffectiveNight ? 'light' : 'dark')}
     >
       <HugeiconsIcon icon={isEffectiveNight ? Sun01Icon : Moon01Icon} size={18} strokeWidth={2} />
@@ -41,6 +43,7 @@ function focusRetryWhenIdle(button: HTMLButtonElement | null) {
 }
 
 export default function KakaoMap() {
+  const copy = useExploreCopy();
   const containerRef = useRef<HTMLDivElement>(null);
   const { initMap, resetMapInitialization } = useKakaoMap(containerRef);
   const map = useMapStore((s) => s.map);
@@ -73,17 +76,16 @@ export default function KakaoMap() {
         >
           <ModalCard>
             <ModalEmoji>📍</ModalEmoji>
-            <ModalTitle id="loc-modal-title">내 주변 한옥을 찾아드릴게요</ModalTitle>
+            <ModalTitle id="loc-modal-title">{copy('locTitle')}</ModalTitle>
             <ModalDesc>
-              현재 위치를 이용하면 가까운 한옥 숙소·명소를<br />
-              바로 지도에서 확인할 수 있어요.
+              {copy('locDescription')}
             </ModalDesc>
             <ModalButtonRow>
               <ModalDenyBtn type="button" onClick={handleLocationDeny}>
-                나중에
+                {copy('locLater')}
               </ModalDenyBtn>
               <ModalAllowBtn type="button" onClick={handleLocationAllow}>
-                내 위치 허용하기
+                {copy('locAllow')}
               </ModalAllowBtn>
             </ModalButtonRow>
           </ModalCard>
@@ -93,7 +95,7 @@ export default function KakaoMap() {
       <Canvas
         ref={containerRef}
         role="application"
-        aria-label="한옥 위치 지도"
+        aria-label={copy('mapCanvas')}
       />
       <WarmTint aria-hidden="true" />
 
@@ -105,12 +107,12 @@ export default function KakaoMap() {
             role="alert"
             videoSrc=""
             imageSrc="/images/character/Oni_server_error.png"
-            title="지도를 지금 불러올 수 없어요"
-            description={mapErrorCopy.description}
+            title={copy('mapUnavailable')}
+            description={copy('connectionRetry')}
             action={(
               <MapRetryButton ref={focusRetryWhenIdle} type="button" onClick={retryMapLoad}>
                 <HugeiconsIcon icon={RotateCcwIcon} size={15} aria-hidden="true" />
-                지도 다시 불러오기
+                {copy('reloadMap')}
               </MapRetryButton>
             )}
           />
@@ -126,21 +128,21 @@ export default function KakaoMap() {
           }}
         >
           <HugeiconsIcon icon={RotateCcwIcon} size={16} strokeWidth={2} aria-hidden />
-          이 지역 재검색
+          {copy('searchHere')}
         </Research>
       )}
 
       {/* 소고 춤 로딩 오버레이 — Controls 바깥에 포지셔닝 (Frame 직소) */}
       {isLocating && (
-        <LocatingOverlay aria-live="polite" aria-label="현재 위치 찾는 중">
+        <LocatingOverlay aria-live="polite" aria-label={copy('findingLocation')}>
           <SogoBubble>
             <span>📍</span>
-            <span>위치 찾는 중...</span>
+            <span>{copy('findingShort')}</span>
           </SogoBubble>
           <SogoOniWrap>
             <SogoImg
               src="/images/character/Oni_loading.png"
-              alt="위치를 찾고 있는 온니"
+              alt={copy('findingOni')}
               draggable={false}
             />
           </SogoOniWrap>
@@ -154,10 +156,10 @@ export default function KakaoMap() {
         <Stack>
           <ControlButton
             type="button"
-            aria-label="현위치로 이동"
+            aria-label={copy('moveHere')}
             onClick={locate}
             $active={isLocating}
-            title="내 현재 위치로 이동"
+            title={copy('moveLocation')}
           >
             <HugeiconsIcon icon={LocateFixedIcon} size={18} strokeWidth={2} />
           </ControlButton>
@@ -165,10 +167,10 @@ export default function KakaoMap() {
 
         {}
         <Stack>
-          <ControlButton type="button" aria-label="확대" onClick={() => zoom(-1)}>
+          <ControlButton type="button" aria-label={copy('zoomCloser')} onClick={() => zoom(-1)}>
             <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2} />
           </ControlButton>
-          <ControlButton type="button" aria-label="축소" onClick={() => zoom(1)}>
+          <ControlButton type="button" aria-label={copy('zoomAway')} onClick={() => zoom(1)}>
             <HugeiconsIcon icon={MinusSignIcon} size={18} strokeWidth={2} />
           </ControlButton>
         </Stack>

@@ -1,3 +1,4 @@
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { useAuth } from '@/features/auth';
 import styled from '@emotion/styled';
 import { useState } from 'react';
@@ -295,11 +296,12 @@ function Walk({ start }: { start: Stop }) {
   );
 }
 export default function WalkPanel({ start }: { start: Stop }) {
+  const copy = useExploreCopy();
   const [open, setOpen] = useState(false);
   return (
     <Panel>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        여기서 산책하기<small>반경 500m</small>
+        {(copy('WalkFromHere'))}<small>{(copy('Within500M'))}</small>
         <HugeiconsIcon
           icon={ArrowDown01Icon}
           size={16}

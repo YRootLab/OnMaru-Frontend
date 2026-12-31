@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Image from "next/image";
+import LanguagePicker from "./LanguagePicker";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -381,6 +382,7 @@ export default function Header() {
   const isNarrowMapChrome = useNarrowMapChrome(isMapPage);
   const { usesDarkSurface, isScrolled, isHidden } = useHeaderSurface(isLandingPage, menu.isMobileMenuOpen);
   const tabProps = { pathname, resetJourney, isLoggedIn, isLanding: usesDarkSurface };
+  const languagePicker = <LanguagePicker />;
   const accountHref = isLoggedIn ? '/mypage' : '/auth/login';
 
   useEffect(() => {
@@ -410,6 +412,7 @@ export default function Header() {
 
       <MobileTopBar $isLanding={usesDarkSurface} $isMapPage={isMapPage || pathname === "/planner"}>
         <HomeLogo resetJourney={resetJourney} label={t("goHome")} />
+        <div style={{marginLeft:"auto"}}>{languagePicker}</div>
       </MobileTopBar>
 
       <HeaderContainer
@@ -436,6 +439,7 @@ export default function Header() {
         />
 
         <RightSection $isMapPage={isMapPage}>
+          {languagePicker}
           <LoginButton
             href={accountHref}
             $isLanding={usesDarkSurface}

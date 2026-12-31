@@ -1,3 +1,4 @@
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import { closeSearch, search } from '../hooks/useCatalogSearch';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
@@ -212,6 +213,7 @@ const Suggestion = styled.button`
 `;
 
 export default function SearchBar({ className }: SearchBarProps) {
+  const copy = useExploreCopy();
   const map = useMapStore((s) => s.map);
   const currentAddress = useMapStore((s) => s.currentAddress);
   const searchQuery = useMapStore((s) => s.searchQuery);
@@ -361,7 +363,7 @@ export default function SearchBar({ className }: SearchBarProps) {
         <Input
           type="text"
           value={value}
-          maxLength={80} placeholder="지역, 장소 이름 검색"
+          maxLength={80} placeholder={(copy('SearchRegionsAndPlaces'))}
           aria-label="장소 검색"
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => setOpen(true)}

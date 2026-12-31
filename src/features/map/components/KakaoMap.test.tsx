@@ -142,3 +142,9 @@ describe('KakaoMap SDK failure state', () => {
     });
   });
 });
+
+vi.mock('@/i18n/useExploreCopy', async () => {
+  const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return { useExploreCopy: () => createTranslator({locale:'ko', messages, namespace:'exploreCopy'}) };
+});

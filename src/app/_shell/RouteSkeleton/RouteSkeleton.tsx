@@ -1,9 +1,12 @@
+import { useTranslations } from 'next-intl';
 import s from './RouteSkeleton.module.css';
 
-type Props = { title?: string; layout?: 'gallery' | 'audio' | 'map' | 'chat' | 'book' };
-export function RouteSkeleton({ title, layout = 'gallery' }: Props) {
+type Props = { route?: string; layout?: 'gallery' | 'audio' | 'map' | 'chat' | 'book' };
+export function RouteSkeleton({ route, layout = 'gallery' }: Props) {
+  const t = useTranslations('routeLoading');
+  const title = route ? t(route) : null;
   return (
-    <div className={`${s.root} ${s[layout]}`} role="status" aria-label={title ? `${title} 불러오는 중` : '화면 불러오는 중'} aria-busy="true">
+    <div className={`${s.root} ${s[layout]}`} role="status" aria-label={t('page')} aria-busy="true">
       {layout === 'map' ? <><div className={s.mapSide}><i /><i /><i /><i /></div><div className={s.mapCanvas} /></> : <>
         <header>{title ? <h1>{title}</h1> : <i className={s.title} />}<i className={s.description} /></header>
         {layout === 'chat' ? <div className={s.chatFrame}><i /><i /><div /></div> : <>

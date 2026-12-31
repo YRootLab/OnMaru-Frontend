@@ -1,3 +1,5 @@
+import { useExploreCopy } from '@/i18n/useExploreCopy';
+import { useLocale } from 'next-intl';
 import React from 'react';
 import Image from 'next/image';
 import styled from '@emotion/styled';
@@ -213,18 +215,20 @@ interface SidebarProps {
 }
 
 export function StampBookSidebar({ model, loading, personalStateLocked, onRequestLogin, gifts, onCondition }: SidebarProps) {
+  const english = useLocale() !== 'ko';
+  const copy = useExploreCopy();
   const { summary, goal, giftRatio, giftLead, condition, showApplied, nightStamp } = model;
   const { totalCount, collectedCount: unlockedCount, completionRate: progressPercent, visitedRegionCount } = summary;
   const { requiredRegionCount } = goal;
   return (
     <Sidebar data-stamp-sidebar>
       <div data-stamp-intro>
-        <Title>나의 수결첩</Title>
-        <Subtitle data-stamp-subtitle>한옥을 찾아가 찍은 나만의 여행 기록</Subtitle>
+        <Title>{(copy('MyStampBook'))}</Title>
+        <Subtitle data-stamp-subtitle>{(copy('ARecordOfYourHanokVisits'))}</Subtitle>
 
         <CountRow data-stamp-count>
           {loading ? <StampSkeleton $width={132} $height={32} /> : personalStateLocked ? (
-            <RetryButton type="button" onClick={onRequestLogin}>로그인</RetryButton>
+            <RetryButton type="button" onClick={onRequestLogin}>{(copy('LogIn'))}</RetryButton>
           ) : (
             <>
               <Count>{String(unlockedCount).padStart(2, '0')}</Count>
@@ -242,29 +246,29 @@ export function StampBookSidebar({ model, loading, personalStateLocked, onReques
       </div>
 
       <div data-stamp-goal>
-        <SidebarSectionTitle>다음 목표</SidebarSectionTitle>
+        <SidebarSectionTitle>{(copy('NextGoal'))}</SidebarSectionTitle>
         <GoalRow>
-          <GoalName>팔도 유람 팔도어보</GoalName>
+          <GoalName>{(copy('EightProvincesSeal'))}</GoalName>
           {!personalStateLocked && !loading && <GoalProgress>{visitedRegionCount} / {requiredRegionCount} 권역</GoalProgress>}
         </GoalRow>
         <GoalDescription>
           {loading ? <StampSkeleton $width={200} $height={46} /> : personalStateLocked
-            ? '로그인하고 나의 방문 권역을 확인해 보세요.'
+            ? (copy('LogInToSeeTheRegionsYouVisited'))
             : goal.description}
         </GoalDescription>
       </div>
 
       <SidebarDivider data-stamp-divider />
       <GiftCard id="stamp-rewards" data-stamp-gift type="button" onClick={gifts}>
-        <GiftLead>{giftLead}</GiftLead>
+        <GiftLead>{english ? copy('giftTitle') : giftLead}</GiftLead>
         <GiftProgressTrack data-stamp-gift-track $ratio={giftRatio} aria-hidden="true" />
         <GiftOni src="/images/stamps/oni_present.png" alt="" width={60} height={60} />
-        <GiftPrimary data-stamp-gift-detail>30일　눈웃음온이 프로필</GiftPrimary>
-        <GiftSecondary data-stamp-gift-detail>90일　한옥마을 표지　·　120일　풍류 엽서</GiftSecondary>
+        <GiftPrimary data-stamp-gift-detail>{(copy('Day30DaysSmilingOniProfile'))}</GiftPrimary>
+        <GiftSecondary data-stamp-gift-detail>{(copy('Day90DaysHanokCover120DaysPostcard'))}</GiftSecondary>
       </GiftCard>
 
       <ConditionButton data-stamp-condition data-applied={showApplied} type="button" onClick={onCondition} disabled={!nightStamp}>
-        {condition.label}
+        {english && personalStateLocked ? 'How to earn Moonlight Walker' : condition.label}
       </ConditionButton>
     </Sidebar>
   );

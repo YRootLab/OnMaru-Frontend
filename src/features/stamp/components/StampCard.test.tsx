@@ -6,6 +6,7 @@ import type { StampCatalogResponse } from '../domain/models';
 import { mergeStampCatalog } from '../domain/stampRules';
 import StampCard from './StampCard';
 
+vi.mock('next-intl', () => ({useLocale: () => 'ko'}));
 vi.mock('../utils/sound', () => ({ stampAudio: { playMapClickSound: vi.fn() } }));
 afterEach(cleanup);
 
@@ -34,4 +35,10 @@ describe('stamp card artwork boundaries', () => {
     expect(screen.getByRole('button', { name: /로그인 후 획득 상태 확인/ })).toBeDefined();
     expect(container.querySelector('img')).toBeNull();
   });
+});
+
+vi.mock('@/i18n/useExploreCopy', async () => {
+  const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return {useExploreCopy: () => createTranslator({locale:'ko', messages, namespace:'exploreCopy'})};
 });

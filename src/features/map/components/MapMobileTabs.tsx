@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import Link from 'next/link';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -110,6 +111,7 @@ const CountBadge = styled.span`
 `;
 
 export default function MapMobileTabs() {
+  const copy = useExploreCopy();
   const mode = useMapStore((s) => s.mode);
   const setMode = useMapStore((s) => s.setMode);
   const category = useMapStore((s) => s.category);
@@ -122,25 +124,25 @@ export default function MapMobileTabs() {
 
   return (
     <Nav aria-label="지도 탐색">
-      <TabLink href="/sorimaru" aria-label="소리마루">
+      <TabLink href="/sorimaru" aria-label={(copy('Audio'))}>
         <IconSlot>
           <HugeiconsIcon icon={HeadphonesIcon} size={19} />
         </IconSlot>
-        <span>소리마루</span>
+        <span>{(copy('Audio'))}</span>
       </TabLink>
 
-      <TabLink href="/hanok" aria-label="한옥마루">
+      <TabLink href="/hanok" aria-label={(copy('HanokLabel'))}>
         <IconSlot>
           <HugeiconsIcon icon={BookOpen01Icon} size={19} />
         </IconSlot>
-        <span>한옥마루</span>
+        <span>{(copy('HanokLabel'))}</span>
       </TabLink>
 
       <TabLink href="/" aria-label="AI홈마루로 이동">
         <IconSlot>
           <HugeiconsIcon icon={Home01Icon} size={19} />
         </IconSlot>
-        <span>AI홈마루</span>
+        <span>{(copy('Home'))}</span>
       </TabLink>
 
       <TabButton
@@ -150,19 +152,19 @@ export default function MapMobileTabs() {
           setMode('info');
           if (category === 'bookmark') setCategory(null);
         }}
-        aria-label="지도마루"
+        aria-label={(copy('Map'))}
       >
         <IconSlot>
           <HugeiconsIcon icon={MapIcon} size={19} />
         </IconSlot>
-        <span>지도마루</span>
+        <span>{(copy('Map'))}</span>
       </TabButton>
 
-      <TabLink href="/discover" aria-label="K-마루">
+      <TabLink href="/discover" aria-label={(copy('KCulture'))}>
         <IconSlot>
           <HugeiconsIcon icon={Film01Icon} size={19} />
         </IconSlot>
-        <span>K-마루</span>
+        <span>{(copy('KCulture'))}</span>
       </TabLink>
 
       <TabButton
@@ -173,13 +175,13 @@ export default function MapMobileTabs() {
           setCategory('bookmark');
           setSheetSnap('half');
         }}
-        aria-label="모음마루"
+        aria-label={(copy('Saved'))}
       >
         <IconSlot>
           <HugeiconsIcon icon={Bookmark01Icon} size={19} fill={isBookmarkActive ? 'currentColor' : 'none'} />
           {bookmarkCount > 0 && <CountBadge>{bookmarkCount}</CountBadge>}
         </IconSlot>
-        <span>모음마루</span>
+        <span>{(copy('Saved'))}</span>
       </TabButton>
     </Nav>
   );

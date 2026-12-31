@@ -304,6 +304,8 @@ export default function HanokArchive({
           <HanokSectionFrame id={HANOK_REVEAL_SECTIONS.grid}>
             <SectionContainer>
               <HanokGrid
+                pending={archiveData.pending}
+                failed={archiveData.failed}
                 villages={archiveData.villages}
                 onSelectVillage={openDogam}
                 initialFilters={initialFilters}

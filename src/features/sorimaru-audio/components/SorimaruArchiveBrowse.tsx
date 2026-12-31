@@ -395,14 +395,14 @@ function StoryRow({ story, index }: StoryRowProps) {
         { }
         <img
           src={imageSrc}
-          alt={story.title}
+          alt={story.audioTitle || story.title}
           loading="lazy"
         />
         <PlayOverlay $isCurrent={isCurrent} $isPlaying={isThisPlaying}>
           <PlayIconBtn
             type="button"
             onClick={togglePlayback}
-            aria-label={`${story.title} ${isThisPlaying ? t('pause') : t('play')}`}
+            aria-label={`${story.audioTitle || story.title} ${isThisPlaying ? t('pause') : t('play')}`}
           >
             {isThisPlaying ? (
               <span style={{ display: 'flex', height: 12, alignItems: 'flex-end', gap: 2 }} aria-hidden="true">
@@ -420,7 +420,7 @@ function StoryRow({ story, index }: StoryRowProps) {
       <CardBody>
         <TitleRow>
           <StoryRowTitle $isCurrent={isCurrent}>
-            {story.title}
+            {story.audioTitle || story.title}
           </StoryRowTitle>
           <DurationPill>
             {`${Math.floor(story.durationSeconds / 60)}:${String(story.durationSeconds % 60).padStart(2, '0')}`}

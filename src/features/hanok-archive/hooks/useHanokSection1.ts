@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
+import { useEffect, useState } from 'react';
 import type { Village } from '@/features/hanok-archive/types';
 import { defaultHanokRepository } from '@/features/hanok-archive/api/hanokApi';
 import type { BackendHanokListItem } from '@/features/hanok-archive/api/hanokApi';
@@ -38,15 +39,13 @@ export type Section1State = {
 };
 
 export function useHanokSection1(): Section1State {
+  const locale = useLocale();
   const [state, setState] = useState<Section1State>({ villages: [], loading: true, error: null });
-  const fetchedRef = useRef(false);
 
   useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
     let active = true;
 
-    swrFetch(SECTION1_CACHE_KEY, fetchSection1, TTL_MS.HOME_CURATED, {
+    swrFetch(SECTION1_CACHE_KEY + ':' + locale, fetchSection1, TTL_MS.HOME_CURATED, {
       validate: (v) => Array.isArray(v) && v.length > 0,
       onRevalidate: (fresh) => {
         if (active) setState({ villages: fresh, loading: false, error: null });
@@ -67,7 +66,7 @@ export function useHanokSection1(): Section1State {
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
   return state;
 }

@@ -55,3 +55,10 @@ describe('map information list presentation', () => {
     expect(screen.getByRole('button', { name: '지도 다시 시도' })).toBeTruthy();
   });
 });
+
+vi.mock('next-intl', async () => {
+  const intl = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return { ...intl, useLocale: () => 'ko', useTranslations: (namespace: keyof typeof messages) =>
+    intl.createTranslator({ locale: 'ko', messages, namespace }) };
+});

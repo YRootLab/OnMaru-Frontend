@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMapStore } from '../hooks/useMapStore';
 import CategoryChips from './CategoryChips';
 
+vi.mock('next-intl', () => ({useLocale: () => 'ko'}));
 class ResizeObserverStub {
   observe() {}
   disconnect() {}
@@ -79,4 +80,10 @@ describe('CategoryChips information mode', () => {
 
     expect(screen.getByRole('button', { name: '전체 온기' })).toBeTruthy();
   });
+});
+
+vi.mock('@/i18n/useExploreCopy', async () => {
+  const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl');
+  const messages = (await import('../../../../messages/ko.json')).default;
+  return {useExploreCopy: () => createTranslator({locale:'ko', messages, namespace:'exploreCopy'})};
 });

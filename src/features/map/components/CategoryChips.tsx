@@ -1,5 +1,6 @@
 'use client';
 
+import { useExploreCopy } from '@/i18n/useExploreCopy';
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import { keyframes } from '@emotion/react';
@@ -255,6 +256,7 @@ interface CategoryChipsProps {
 }
 
 export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
+  const copy = useExploreCopy();
   const mode = useMapStore((s) => s.mode);
   const category = useMapStore((s) => s.category);
   const setCategory = useMapStore((s) => s.setCategory);
@@ -448,7 +450,7 @@ export default function CategoryChips({ align = 'start' }: CategoryChipsProps) {
                   ) : (
                     <HugeiconsIcon icon={item.icon} size={16} aria-hidden />
                   )}
-                  <span>{item.label}</span>
+                  <span>{copy(item.id)}</span>
                 </Chip>
               </ChipWrap>
             );

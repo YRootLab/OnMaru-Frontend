@@ -305,6 +305,7 @@ export default function KCultureDiscovery({ initialTopic = 'all', workId }: KCul
         <UnavailableBox role="status">
           <UnavailableTitle>{t('serviceTitle')}</UnavailableTitle>
           <UnavailableSub>{t('serviceSub')}</UnavailableSub>
+          <button type="button" onClick={() => window.location.reload()}>{t('reload')}</button>
         </UnavailableBox>
       ) : (
         <>
