@@ -1,7 +1,5 @@
 import { apiRequest } from '@/shared/api';
 import type {
-  CreateRoomResponse,
-  InviteResponse,
   JoinRoomResponse,
   PinAddResponse,
   PinRemoveResponse,
@@ -21,10 +19,6 @@ function assertUuid(value: string, label: string): void {
 }
 
 export const mapCollabApi = {
-  createRoom(): Promise<CreateRoomResponse> {
-    return apiRequest(`/${BASE}`, { method: 'POST', csrf: true });
-  },
-
   joinRoom(token: string): Promise<JoinRoomResponse> {
     return apiRequest(`/${BASE}/joins`, { method: 'POST', csrf: true, body: { token } });
   },
@@ -41,17 +35,6 @@ export const mapCollabApi = {
 
   getMyRooms() {
     return apiRequest<{ schemaVersion: string; rooms: Array<{ id: string; status: string; expiresAt: string; role: string; joinedAt: string }> }>(`/${BASE}/mine`);
-  },
-
-  createInvite(roomId: string): Promise<InviteResponse> {
-    assertUuid(roomId, 'roomId');
-    return apiRequest(`/${BASE}/${enc(roomId)}/invites`, { method: 'POST', csrf: true });
-  },
-
-  deleteInvite(roomId: string, inviteId: string): Promise<void> {
-    assertUuid(roomId, 'roomId');
-    assertUuid(inviteId, 'inviteId');
-    return apiRequest(`/${BASE}/${enc(roomId)}/invites/${enc(inviteId)}`, { method: 'DELETE', csrf: true });
   },
 
   addPin(roomId: string, placeId: string, opId: string): Promise<PinAddResponse> {

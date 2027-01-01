@@ -244,22 +244,25 @@ export default function Planner({
                     </button>
                   </h1>
                 ) : (
-                  <input
-                    autoFocus
-                    aria-label="여행 제목"
-                    placeholder="예) 경주 한옥 여행"
-                    maxLength={50}
-                    value={title}
-                    onChange={(e) => rename(e.target.value)}
-                    onBlur={() => {
-                      if (title.trim()) change({ ...plan, title: title.trim() });
-                      rename(undefined);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur();
-                      if (e.key === 'Escape') rename(undefined);
-                    }}
-                  />
+                  <label className={s.titleField}>
+                    <input
+                      autoFocus
+                      aria-label="여행 제목"
+                      placeholder="여행 이름을 지어주세요"
+                      maxLength={50}
+                      value={title}
+                      onChange={(e) => rename(e.target.value)}
+                      onBlur={() => {
+                        if (title.trim()) change({ ...plan, title: title.trim() });
+                        rename(undefined);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur();
+                        if (e.key === 'Escape') rename(undefined);
+                      }}
+                    />
+                    <Icon name="edit" />
+                  </label>
                 )}
                 <button onClick={() => show('week')}>계획표</button>
               </div>

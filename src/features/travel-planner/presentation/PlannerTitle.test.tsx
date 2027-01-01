@@ -22,7 +22,7 @@ it('treats the default trip name as unnamed until one is typed', () => {
   };
   let input = edit();
   expect(input.value).toBe('');
-  expect(input.placeholder).toBe('예) 경주 한옥 여행');
+  expect(input.placeholder).toBe('여행 이름을 지어주세요');
   fireEvent.blur(input);
   expect(screen.getByRole('button', { name: '여행 이름을 지어주세요 · 이름 수정' })).toBeTruthy();
   input = edit();
