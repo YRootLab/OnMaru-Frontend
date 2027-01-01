@@ -31,14 +31,24 @@ describe('loadWarmth', () => {
 
   it('says there are none when the whole country is empty', async () => {
     listReviews.mockResolvedValue(page());
-    expect(await loadWarmth(view(true))).toEqual({ reviews: [], none: true });
-    expect(await loadWarmth(view(false))).toEqual({ reviews: [], none: true });
+    expect(await loadWarmth(view(true), () => {})).toEqual({ reviews: [], none: true });
+    expect(await loadWarmth(view(false), () => {})).toEqual({ reviews: [], none: true });
   });
 
   it('does not say so when only this area is empty or the check fails', async () => {
     nearby(() => Promise.resolve(page({ id: 'elsewhere' })));
-    expect(await loadWarmth(view(false))).toEqual({ reviews: [], none: false });
+    expect(await loadWarmth(view(false), () => {})).toEqual({ reviews: [], none: false });
     nearby(() => Promise.reject(Error('offline')));
-    expect(await loadWarmth(view(false))).toEqual({ reviews: [], none: false });
+    expect(await loadWarmth(view(false), () => {})).toEqual({ reviews: [], none: false });
+  });
+
+  it('hands over the first page before the next one arrives', async () => {
+    const onPage = vi.fn();
+    listReviews
+      .mockResolvedValueOnce({ items: [{ id: 'a' }], hasMore: true, nextCursor: 'next' })
+      .mockReturnValueOnce(new Promise(() => {}));
+    void loadWarmth(view(true), onPage);
+    await vi.waitFor(() => expect(listReviews).toHaveBeenCalledTimes(2));
+    expect(onPage).toHaveBeenCalledExactlyOnceWith([{ id: 'a' }]);
   });
 });

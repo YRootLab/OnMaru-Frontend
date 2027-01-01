@@ -40,6 +40,7 @@ export function AccountSchedule({
     <section className={s.panel} ref={sheet}>
       <button
         className={s.handle}
+        data-over-map
         aria-label={collapsed ? ui.t('일정 펼치기') : ui.t('지도 넓게 보기')}
         onClick={() => collapse(!collapsed)}
       />

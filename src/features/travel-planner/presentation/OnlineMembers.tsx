@@ -22,6 +22,7 @@ export function OnlineMembers({
   const names = online.map((m) => m.displayName).join(', ');
   return (
     <button
+      data-over-map
       onClick={open}
       disabled={disabled}
       aria-label={ui.t("동행 관리")}
