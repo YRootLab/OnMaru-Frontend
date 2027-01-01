@@ -83,6 +83,7 @@ const flows: Record<string, (page: Page, mobile: boolean) => Promise<void>> = {
   },
 
   async planner(page) {
+    await page.getByRole('button', { name: '지도부터 둘러보기' }).click();
     await expect(page.getByText('지도 설정이 없어 일정을 목록으로만 볼 수 있어요.')).toBeVisible();
     await page.getByRole('button', { name: /이름 수정$/ }).click();
     const title = page.getByRole('textbox', { name: '여행 제목' });
