@@ -63,7 +63,7 @@ function TripList({
     <>
       {error ? (
         <div role="alert" className={s.tripsError}>
-          <span>{ui.t(error || '')}</span>
+          <span>{ui.t(error)}</span>
           <a href={loginHref}>{ui.t("로그인")}</a>
           <button onClick={retry}>{ui.t("다시 시도")}</button>
         </div>
@@ -106,7 +106,7 @@ export function LinkedTrip({ api, planId, loginHref, exit }: EditorProps & { pla
       <h1>{ui.t("공유 여행")}</h1>
       {error ? (
         <p role="alert">
-          {ui.t(error || '')} <a href={loginHref}>{ui.t("로그인")}</a>
+          {ui.t(error)} <a href={loginHref}>{ui.t("로그인")}</a>
         </p>
       ) : (
         <p role="status">{ui.t("공유 일정을 여는 중이에요.")}</p>
@@ -178,7 +178,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
       )}
       {error && !sync.expired && (
         <div role="alert" className={s.accounts}>
-          {ui.t(error || '')} <button onClick={sync.reconnect}>{ui.t("다시 연결")}</button> <a href={loginHref}>{ui.t("로그인")}</a>
+          {ui.t(error)} <button onClick={sync.reconnect}>{ui.t("다시 연결")}</button> <a href={loginHref}>{ui.t("로그인")}</a>
         </div>
       )}
       {!page && !error && <p role="status">{ui.t("여행 일정을 불러오고 있어요.")}</p>}

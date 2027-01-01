@@ -315,7 +315,7 @@ export function Review({
             </button>
           </>
         )}
-        {error && <p role="alert">{ui.t(error || '')}</p>}
+        {error && <p role="alert">{ui.t(error)}</p>}
         {conflict !== undefined ? (
           <button className={r.soft} onClick={() => open(conflict)}>
             {conflict + 1}{ui.t("일차 시간 겹침 수정")}
@@ -474,7 +474,7 @@ function Loading({ error, close, retry }: { error?: string; close: () => void; r
     <Sheet title={ui.t("내 여행")} close={close}>
       {error ? (
         <>
-          <p role="alert">{ui.t(error || '')}</p>
+          <p role="alert">{ui.t(error)}</p>
           <button className={s.soft} onClick={retry}>
             {ui.t("다시 시도")}
           </button>
@@ -566,7 +566,7 @@ export function Library({
             {ui.t("새 플랜")}
           </button>
         </div>
-        {error && <p role="alert">{ui.t(error || '')}</p>}
+        {error && <p role="alert">{ui.t(error)}</p>}
         {months.map((month) => (
           <section key={month}>
             <div className={r.month}>

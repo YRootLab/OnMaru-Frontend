@@ -21,7 +21,6 @@ export const types = [...categories, '관광지', '기타'];
 const art = [hanok, food, cafe, stay, sight, other];
 const small = [hanokSmall, foodSmall, cafeSmall, staySmall, sightSmall, otherSmall];
 export function Thumb({ place, compact = false }: { place: Place; compact?: boolean }) {
-  const ui = usePlannerLocale();
   const index = types.indexOf(place.category === '한옥 관광지' ? '한옥' : place.category);
   if (!compact && place.photo !== undefined) return <Photo place={place} />;
   return <Image unoptimized alt="" src={(compact ? small : art)[index < 0 ? 5 : index]} />;
