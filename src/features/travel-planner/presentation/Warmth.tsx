@@ -1,17 +1,47 @@
 import { usePlannerLocale } from './locale';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@/i18n/navigation';
 import { OniAvatar } from '@/features/profile/OniAvatar';
 import type { VisitReview } from '@/features/visit-review';
-import { loadWarmth, onViewChange, placeWarmth, warmthView, type KakaoMap } from '../map';
+import { loadWarmth, onViewChange, placeBubble, warmthView, type KakaoMap } from '../map';
 import { warmthSpots, type WarmthSpot } from '../application/warmth';
 import { Icon } from './Parts';
 import s from './Warmth.module.css';
 
 type View = ReturnType<typeof warmthView>;
 
-export function Warmth({ map }: { map: KakaoMap }) {
+/** Keeps its place on the map while others come and go, so it does not blink. */
+function Bubble({ map, spot, pick }: { map: KakaoMap; spot: WarmthSpot; pick: (spot: WarmthSpot) => void }) {
+  const [host] = useState(() => document.createElement('div'));
+  const { lat, lng } = spot;
+  // Runs after the portal below has filled the host.
+  useEffect(() => placeBubble(map, { lat, lng }, host), [map, lat, lng, host]);
+  return createPortal(
+    <button
+      type="button"
+      className={s.bubble}
+      data-mood={spot.mood}
+      aria-label={`${spot.name} ${spot.mood}, 후기 ${spot.reviews.length}개`}
+      onClick={() => pick(spot)}
+    >
+      <OniAvatar
+        size={32}
+        characterId={spot.reviews[0].author?.characterId}
+        backgroundId={spot.reviews[0].author?.backgroundId}
+      />
+      <span>
+        <b>
+          <span>{spot.name}</span> <i>{spot.mood}</i>
+        </b>
+        <small>{spot.reviews[0].text}</small>
+      </span>
+    </button>,
+    host,
+  );
+}
+
+export function Warmth({ map, visible }: { map: KakaoMap; visible: RefObject<HTMLElement | null> }) {
   const ui = usePlannerLocale();
   const [on, toggle] = useState(false);
   const [view, setView] = useState<View>();
@@ -23,17 +53,21 @@ export function Warmth({ map }: { map: KakaoMap }) {
   const [picked, pick] = useState<WarmthSpot>();
 
   useEffect(() => {
-    if (!on) return;
-    const update = () => setView(warmthView(map));
+    const free = visible.current;
+    if (!on || !free) return;
+    const update = () => setView(warmthView(map, free));
     update();
-    return onViewChange(map, update);
-  }, [map, on]);
+    return onViewChange(map, free, update);
+  }, [map, on, visible]);
 
   useEffect(() => {
     if (!on || !view) return;
     let active = true;
     setStatus('loading');
-    loadWarmth(view).then(
+    const add = (page: VisitReview[]) => {
+      if (active) setReviews((old = []) => [...new Map([...old, ...page].map((review) => [review.id, review])).values()]);
+    };
+    loadWarmth(view, add).then(
       (next) => {
         if (!active) return;
         setReviews(next.reviews);
@@ -51,12 +85,6 @@ export function Warmth({ map }: { map: KakaoMap }) {
     () => (on && view && reviews ? warmthSpots(reviews, view) : undefined),
     [on, view, reviews],
   );
-  const bubbles = useMemo(
-    () => spots?.map((spot) => ({ spot, host: document.createElement('div') })),
-    [spots],
-  );
-  // Runs after the portals below have filled the hosts.
-  useEffect(() => (bubbles ? placeWarmth(map, bubbles) : undefined), [map, bubbles]);
   // The card stays open when its place leaves the map.
   const open = picked && (spots?.find((spot) => spot.placeId === picked.placeId) ?? picked);
 
@@ -95,31 +123,9 @@ export function Warmth({ map }: { map: KakaoMap }) {
           )}
         </span>
       </div>
-      {bubbles?.map(({ spot, host }) =>
-        createPortal(
-          <button
-            type="button"
-            className={s.bubble}
-            data-mood={spot.mood}
-            aria-label={`${spot.name} ${spot.mood}, 후기 ${spot.reviews.length}개`}
-            onClick={() => pick(spot)}
-          >
-            <OniAvatar
-              size={32}
-              characterId={spot.reviews[0].author?.characterId}
-              backgroundId={spot.reviews[0].author?.backgroundId}
-            />
-            <span>
-              <b>
-                <span>{spot.name}</span> <i>{spot.mood}</i>
-              </b>
-              <small>{spot.reviews[0].text}</small>
-            </span>
-          </button>,
-          host,
-          spot.placeId,
-        ),
-      )}
+      {spots?.map((spot) => (
+        <Bubble key={spot.placeId} map={map} spot={spot} pick={pick} />
+      ))}
       {open && (
         <section className={s.card} aria-label={open.name + ui.t(' 후기')}>
           <header>
