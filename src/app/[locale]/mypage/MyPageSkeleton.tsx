@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { PageContainer, PageHeader, SkeletonBox, MainGrid, SidebarWrapper, SurfaceCard, ContentWrapper, RecordGrid, CardListRow } from './MyPage.styles';
 
 export function MyPageSkeleton() {
+  const t = useTranslations('routeLoading');
   return (
-    <PageContainer role="status" aria-label="여행 기록 불러오는 중" aria-busy="true">
+    <PageContainer role="status" aria-label={t('page')} aria-busy="true">
       <PageHeader>
         <SkeletonBox style={{ width: 'min(300px, 75%)', height: 44 }} />
         <SkeletonBox style={{ width: 'min(340px, 90%)', height: 20 }} />
