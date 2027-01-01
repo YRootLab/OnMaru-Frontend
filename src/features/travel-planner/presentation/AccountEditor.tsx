@@ -149,10 +149,10 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
   return (
     <>
       <header className={s.accountHeader} data-collapsed={collapsed}>
-        <button onClick={exit}>
+        <button data-over-map onClick={exit}>
           <Icon name="back" />{ui.t("내 플랜")}
         </button>
-        <small role="status" className={s.live} data-live={live}>
+        <small role="status" className={s.live} data-over-map data-live={live}>
           {ready ? ui.t('실시간 연결됨') : live ? ui.t('변경 반영 중') : ui.t('읽기 전용')}
         </small>
         {news && (
@@ -200,7 +200,7 @@ export function AccountEditor({ api, trip, loginHref, exit }: EditorProps & { tr
                 hot={hot}
                 onHover={point}
               />
-              <button className={s.oni} aria-label={ui.t("온이와 대화하기")} onClick={panels.openChat}>
+              <button className={s.oni} data-over-map aria-label={ui.t("온이와 대화하기")} onClick={panels.openChat}>
                 <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
             </section>

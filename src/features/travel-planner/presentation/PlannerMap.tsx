@@ -107,7 +107,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
       />
       <div key={'canvas-' + sdk.sdkAttempt} className={s.canvas} ref={container} />
       <div className={s.view} ref={view} />
-      {map && <Warmth map={map} />}
+      {map && <Warmth map={map} visible={view} />}
       {error ? (
         <div role="alert" className={s.status}>
           {error}

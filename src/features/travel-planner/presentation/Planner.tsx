@@ -214,8 +214,8 @@ export default function Planner({
       ) : (
         <>
           <header className={s.header} data-collapsed={collapsed}>
-            <button onClick={() => show('menu')}>{ui.t("플래너 메뉴")}</button>
-            <button onClick={library}>{ui.t("내 플랜")}</button>
+            <button data-over-map onClick={() => show('menu')}>{ui.t("플래너 메뉴")}</button>
+            <button data-over-map onClick={library}>{ui.t("내 플랜")}</button>
             <button className={s.people} data-over-map aria-label={ui.t("함께 여행하는 사람")} onClick={() => show('team')}>
               {ui.t("함께 편집")}
             </button>
@@ -227,6 +227,7 @@ export default function Planner({
             <section className={s.panel} ref={sheet}>
               <button
                 className={s.handle}
+                data-over-map
                 aria-label={collapsed ? ui.t('일정 펼치기') : ui.t('지도 넓게 보기')}
                 onClick={() => collapse(!collapsed)}
               />
@@ -494,7 +495,7 @@ export default function Planner({
               >
                 <Icon name={screen === 'tools' ? 'close' : 'layers'} />
               </button>
-              <button className={s.oni} onClick={() => show('oni')} aria-label={ui.t("온이와 대화하기")}>
+              <button className={s.oni} data-over-map onClick={() => show('oni')} aria-label={ui.t("온이와 대화하기")}>
                 <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
               {screen === 'tools' && (
