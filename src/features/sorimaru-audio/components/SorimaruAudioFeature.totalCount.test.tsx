@@ -150,12 +150,11 @@ describe('SorimaruAudioFeature archive count', () => {
     expect(latestProps.stories.map((story: SorimaruStoryPage['items'][number]) => story.storyId)).toEqual(['story-1']);
   });
 
-  it('shows the filtered backend total instead of the current page length', async () => {
+  it('pages by the backend total without showing the story count', async () => {
     renderWithIntl(<SorimaruAudioFeature apiService={repository()} initialPage={initialPage} />);
 
-    expect(await screen.findByText('23,675편')).toBeTruthy();
-    expect(screen.getByText('1 / 1184')).toBeTruthy();
-    expect(screen.queryByText('1편')).toBeNull();
+    expect(await screen.findByText('1 / 1184')).toBeTruthy();
+    expect(screen.queryByText(/^[\d,]+편$/)).toBeNull();
   });
 
   it.each([
@@ -169,29 +168,19 @@ describe('SorimaruAudioFeature archive count', () => {
     const api = repository([{ ...initialPage, totalCount: 42 }]);
     renderWithIntl(<SorimaruAudioFeature apiService={api} initialPage={initialPage} />);
 
-    expect(await screen.findByText('23,675편')).toBeTruthy();
+    expect(await screen.findByText('1 / 1184')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: label }));
 
     await waitFor(() => expect(api.listStories).toHaveBeenCalledWith({
       language: 'ko-KR', limit: 20, category,
     }));
-    expect(await screen.findByText('42편')).toBeTruthy();
+    expect(await screen.findByText('1 / 3')).toBeTruthy();
   });
 
   it('does not render region chips in the theme tab list', async () => {
     renderWithIntl(<SorimaruAudioFeature apiService={repository()} initialPage={initialPage} />);
 
-    expect(await screen.findByText('23,675편')).toBeTruthy();
+    expect(await screen.findByText('1 / 1184')).toBeTruthy();
     expect(screen.queryByRole('button', { name: '경주' })).toBeNull();
-  });
-
-  it('shows the filtered current-page count while a keyword search is active', async () => {
-    renderWithIntl(<SorimaruAudioFeature apiService={repository()} initialPage={initialPage} />);
-    expect(await screen.findByText('23,675편')).toBeTruthy();
-
-    act(() => useSorimaruAudioStore.getState().setSearchQuery('첫'));
-
-    expect(await screen.findByText('1편')).toBeTruthy();
-    expect(screen.queryByText('23,675편')).toBeNull();
   });
 });

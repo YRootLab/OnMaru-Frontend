@@ -106,7 +106,7 @@ export function ProfileForm({
         {/* 캐릭터 선택 (5종) */}
         <div style={{ marginBottom: '20px' }}>
           <div style={{ fontSize: '12px', fontWeight: 700, color: c.text.secondary, marginBottom: '10px' }}>캐릭터 선택</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(max(56px, 18%), 1fr))', gap: '6px' }}>
             {CHARACTER_IDS.map((id) => (
               <button
                 key={id}

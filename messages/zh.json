@@ -805,7 +805,6 @@
     "metaBar": {
       "allStories": "全部故事",
       "searchResult": "“{query}”的搜索结果",
-      "countSuffix": "{count}个",
       "searchLabel": "搜索音频故事",
       "searchPlaceholder": "按地点或关键词搜索",
       "clearSearch": "清除搜索",

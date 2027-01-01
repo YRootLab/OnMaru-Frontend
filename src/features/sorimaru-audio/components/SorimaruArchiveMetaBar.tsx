@@ -9,11 +9,6 @@ import { useSorimaruAudioStore } from '@/features/sorimaru-audio/store/useSorima
 import { SORIMARU_THEME_CATEGORIES } from '@/features/sorimaru-audio/data/sorimaruCategoryData';
 import { palette, meok, surface } from '@/design-system/tokens';
 
-interface Props {
-  resultCount: number;
-  totalCount?: number;
-}
-
 const BarWrapper = styled.div`
   margin-bottom: 0.75rem;
   display: flex;
@@ -197,7 +192,7 @@ const ResetBtn = styled.button`
   }
 `;
 
-export const SorimaruArchiveMetaBar: React.FC<Props> = ({ resultCount, totalCount }) => {
+export const SorimaruArchiveMetaBar: React.FC = () => {
   const t = useTranslations('sorimaru.metaBar');
   const tData = useTranslations('sorimaru.categoryData');
   const selectedCategory = useSorimaruAudioStore((state) => state.selectedCategory);
@@ -238,9 +233,6 @@ export const SorimaruArchiveMetaBar: React.FC<Props> = ({ resultCount, totalCoun
             {t('searchResult', { query: searchQuery })}
           </span>
         )}
-        <span style={{ flexShrink: 0, color: meok[500] }}>
-          {t('countSuffix', { count: (totalCount ?? resultCount).toLocaleString() })}
-        </span>
       </MetaInfoGroup>
 
       <SearchForm onSubmit={submit}>
