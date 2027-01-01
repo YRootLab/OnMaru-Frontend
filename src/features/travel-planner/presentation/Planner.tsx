@@ -303,7 +303,7 @@ export default function Planner({
                       onClick={() => (i === day ? show('colors') : jump(i))}
                     >
                       <small>{weekday}</small>
-                      {date.split('.')[1]}
+                      {date.split(/[./]/)[1]}
                     </button>
                   );
                 })}

@@ -48,6 +48,7 @@ it.each(['en', 'ja', 'zh'])('renders %s immediately and preserves user text', as
   const view = render(trip('새 여행'));
   expect(view.container.textContent).toContain(messages['여행 이름을 지어주세요']);
   expect(view.container.textContent).not.toMatch(/[가-힣]/);
+  expect(view.container.querySelector('button[aria-pressed="true"] > small')?.parentElement?.textContent).toMatch(/16$/);
   const prototype = HTMLDialogElement.prototype;
   const { showModal, close } = prototype;
   try {

@@ -739,7 +739,7 @@ function SavedJourney({
             {days.map((i) => (
               <button key={i} aria-pressed={i === day} onClick={() => setDay(i)}>
                 <small>{ui.label(plan.start, i, true).split(' ')[1]}</small>
-                {ui.label(plan.start, i, true).split(' ')[0].split('.')[1]}
+                {ui.label(plan.start, i, true).split(' ')[0].split(/[./]/)[1]}
               </button>
             ))}
           </div>
