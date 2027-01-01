@@ -19,7 +19,7 @@ import { StampBookCollection } from './StampBookCollection';
 import { TEXT, RetryButton } from './StampBook.styles';
 import { StampRewardDialog } from './StampRewardDialog';
 import StampLeaderboard from './StampLeaderboard';
-import { StampFlow, type StampPanel } from '../presentation/StampFlow';
+import { StampFlow, StampLinks, type StampPanel } from '../presentation/StampFlow';
 import { StampGuestLoginDialog } from './StampGuestLoginDialog';
 
 const Root = styled.main`
@@ -62,11 +62,13 @@ const Root = styled.main`
       min-height: 0;
       grid-template-columns: minmax(0, 1fr);
       row-gap: 0;
-      padding: 19px 0 40px;
+      padding: 0 0 40px;
     }
     [data-stamp-sidebar], [data-stamp-main] { display: contents; }
+    [data-stamp-links] { grid-row: 1; }
     [data-stamp-intro] {
-      grid-row: 1;
+      grid-row: 2;
+      margin-top: 19px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: baseline;
@@ -80,7 +82,7 @@ const Root = styled.main`
     [data-stamp-count] > :last-child:not(:first-child) { margin-left: 5px; }
     [data-stamp-segments] { grid-column: 1 / -1; margin: 5px 0 19px; gap: 3px; }
     [data-stamp-segments] > * { height: 5px; }
-    [data-stamp-hero] { grid-row: 2; min-height: 163px; aspect-ratio: 358 / 163; border-radius: var(--radius-xl); }
+    [data-stamp-hero] { grid-row: 3; min-height: 163px; aspect-ratio: 358 / 163; border-radius: var(--radius-xl); }
     [data-stamp-hero-oni] { right: -8px; bottom: -8px; width: min(45.25%, 280px); opacity: 1; }
     [data-stamp-hero-copy] { width: 68%; padding: 16px 0 16px 15px; }
     [data-stamp-hero-copy] h2 { font-size: 21px; }
@@ -88,15 +90,15 @@ const Root = styled.main`
     [data-stamp-hero-copy] [data-stamp-hero-desktop] { display: none; }
     [data-stamp-hero-copy] [data-stamp-hero-mobile] { display: inline; }
     [data-stamp-hero-copy] button { width: 164px; height: 45px; margin-top: 21px; font-size: 15px; }
-    [data-stamp-gift] { grid-row: 3; min-height: 64px; margin: 5px 0 0; padding: 8px 16px; }
+    [data-stamp-gift] { grid-row: 4; min-height: 64px; margin: 5px 0 0; padding: 8px 16px; }
     [data-stamp-gift] strong { font-size: 15px; line-height: 22px; }
     [data-stamp-gift] img { top: 2px; right: 12px; }
     [data-stamp-gift] [data-stamp-gift-track] { width:calc(100% - 66px); margin-top: 12px; }
-    [data-stamp-collection] { grid-row: 4; }
+    [data-stamp-collection] { grid-row: 5; }
     [data-stamp-collection] header { margin: 13px 0 0; padding: 0; border-bottom: 0; }
     [data-stamp-collection] h2 { font-size: 20px; line-height: 28px; }
     [data-stamp-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px 6px; padding-top: 15px; }
-    [data-stamp-condition] { grid-row: 5; margin-top: 13px; }
+    [data-stamp-condition] { grid-row: 6; margin-top: 13px; }
   }
 
 `;
@@ -159,7 +161,7 @@ export function StampBookView({
     <Root aria-busy={loading || undefined}>
       <StampFlow panel={panel} setPanel={setPanel} collection={collection} activeStamp={activeModalStamp}
         celebrate={celebrate} closeStamp={onCloseStamp} guest={personalStateLocked} onLogin={onRequestLogin}
-        onGifts={gifts} ranking={ranking} applied={model.applied} />
+        onGifts={gifts} ranking={ranking} />
       <Layout data-stamp-layout>
         <StampBookSidebar
           model={model}
@@ -167,6 +169,7 @@ export function StampBookView({
           personalStateLocked={personalStateLocked}
           onRequestLogin={onRequestLogin}
           gifts={gifts}
+          links={<StampLinks applied={model.applied} gifts={gifts} menu={() => setPanel('menu')} />}
           onCondition={actions[model.condition.target]}
         />
         <StampBookCollection

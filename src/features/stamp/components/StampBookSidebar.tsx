@@ -122,7 +122,7 @@ const GoalDescription = styled.p`
 
 const SidebarDivider = styled.div`
   height: 1px;
-  margin-top: 93px;
+  margin-top: 24px;
   background: ${DIVIDER};
 
   @media (max-width: 1120px) {
@@ -213,10 +213,11 @@ interface SidebarProps {
   personalStateLocked: boolean;
   onRequestLogin?: () => void;
   gifts: () => void;
+  links: React.ReactNode;
   onCondition: () => void;
 }
 
-export function StampBookSidebar({ model, loading, personalStateLocked, onRequestLogin, gifts, onCondition }: SidebarProps) {
+export function StampBookSidebar({ model, loading, personalStateLocked, onRequestLogin, gifts, links, onCondition }: SidebarProps) {
   const english = useLocale() !== 'ko';
   const copy = useExploreCopy();
   const txt = usePageText('visit');
@@ -262,6 +263,7 @@ export function StampBookSidebar({ model, loading, personalStateLocked, onReques
         </GoalDescription>
       </div>
 
+      {links}
       <SidebarDivider data-stamp-divider />
       <GiftCard id="stamp-rewards" data-stamp-gift type="button" onClick={gifts}>
         <GiftLead>{english ? copy('giftTitle') : giftLead}</GiftLead>
