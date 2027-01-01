@@ -1,7 +1,7 @@
-.nav { display:flex; align-items:center; justify-content:flex-end; gap:8px; width:var(--stamp-width); margin:auto; padding:8px 0 0; }
-.nav button { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 16px; border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-text-primary); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.nav { display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:24px; }
+.nav button { display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border:0; border-radius:var(--radius-md); background:transparent; color:var(--color-text-primary); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
 .nav button:nth-child(2) { background:var(--color-action-primary-bg); color:var(--color-action-primary-text); }
-.nav button:last-child { padding:0; }
+.nav button:first-child, .nav button:last-child { padding:0; }
 .sheet { margin: auto; padding: 0; border: none; border-radius: var(--radius-2xl); width: min(420px, 100vw - 36px); max-width:100vw; font-family:var(--font-ui); max-height: calc(100dvh - 24px); color: var(--color-text-primary); background: var(--color-bg-card); }
 .sheet::backdrop { background: rgb(24 38 46 / 50%); }
 .sheet > div { padding: 16px 22px 24px; text-align: center; }
@@ -102,6 +102,10 @@
   .gift > div > span img { width:min(9vw,120px); }
   .gift b { margin:36px 0 18px; font-size:19px; }
   .gift strong { font-size:clamp(18px,1.8vw,24px); margin-bottom:56px; }
+}
+@media(max-width: 1120px) {
+  .nav { justify-content:flex-end; gap:8px; margin-top:0; padding-top:8px; }
+  .nav button { padding:0 16px; }
 }
 @media(max-width: 900px) {
   .nav button:first-child, .nav button:last-child { display:none; }
