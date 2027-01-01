@@ -232,5 +232,7 @@ Backlog for follow-up improvements that are useful but not required to resume th
 ## 2027-01-01 후속
 
 - 로그인 후 화면을 확인한다. 다크 모드 수결첩 랭킹의 "참여 취소하기" 버튼과 플래너 공동 편집이 남아 있다.
+- 외국어 플래너의 좁은 칸에서 글자가 두 줄로 꺾인다. 영어 출발·도착 날짜(1280px), 일본어 "スケジュール表" 버튼(1280px), 중국어 "保存行程" 버튼(390px)에서 확인했다.
+- 외국어 플래너는 첫 화면만 확인했다. 장소 검색, 날짜 선택, 계획표, 로그인 후 공동 편집 화면의 문구도 확인한다.
 - 지도 초대 버튼을 없애 새 공유 지도를 만들 수 없다. 기존 초대 링크가 모두 만료되면 `src/features/map/collaboration`의 참여, 핀, 커서 코드와 `messages/*.json`의 `mapCollab` 문구를 지울지 정한다. 관리용 화면과 플래너가 일부 코드와 타입을 가져다 쓰므로 먼저 확인한다.
 - `sorimaru-editorial-rail.spec.ts`와 `qa-edge-cases.spec.ts`가 #753 검사에서 한 번 실패하고 다시 실행해 통과했다. 반복되면 원인을 찾는다.
