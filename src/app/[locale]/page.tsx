@@ -4,24 +4,29 @@ import { JourneyHome, HomeFaqSection } from '@/features/journey-curator/public/h
 import JsonLd from '@/shared/components/JsonLd';
 import { OG_IMAGE, withLocalizedMetadata } from '@/shared/utils/seo';
 
-const pageMetadata: Metadata = {
-  title: '온마루 — 한옥의 온기를 잇다',
-  description:
-    '온마루는 한옥과 한국 문화유산을 탐색하고, 장소 이야기와 오디오 도슨트, 여행 여정을 연결하는 문화관광 플랫폼입니다.',
-  openGraph: {
-    title: '온마루 — 한옥의 온기를 잇다',
-    description: '한옥과 한국 문화유산을 탐색하고 장소 이야기, 오디오 도슨트, 여행 여정을 연결하는 온마루 문화관광 플랫폼입니다.',
-    images: [OG_IMAGE],
-    type: 'website',
-  },
-};
-
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({locale, namespace: 'meta'});
-  const title = t('siteTitle');
-  const description = t('siteDescription');
-  return withLocalizedMetadata({...pageMetadata, title, description, openGraph:{...pageMetadata.openGraph,title,description}}, '', locale);
+  const metadata = withLocalizedMetadata({
+    title: t('siteTitle'),
+    description: t('siteDescription'),
+  }, '', locale);
+  const share = {
+    title: t('shareTitle'),
+    description: t('shareDescription'),
+    images: [{ ...OG_IMAGE, alt: t('shareImageAlt') }],
+  };
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      ...share,
+      type: 'website',
+      siteName: locale === 'ko' ? '온마루' : 'OnMaru',
+      locale: ({ ko: 'ko_KR', en: 'en_US', ja: 'ja_JP', zh: 'zh_CN' } as Record<string, string>)[locale],
+    },
+    twitter: { card: 'summary_large_image', ...share },
+  };
 }
 
 const websiteJsonLd = {

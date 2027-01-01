@@ -55,7 +55,8 @@ export function withLocalizedMetadata(
 }
 
 export const OG_IMAGE = {
-  url: `${BASE_URL}/hanok.png`,
-  width: 1000,
-  height: 475,
+  url: `${BASE_URL}/images/share/oni-night-v1.jpg`,
+  width: 1200,
+  height: 630,
+  type: 'image/jpeg',
 };
