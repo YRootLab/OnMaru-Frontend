@@ -20,7 +20,6 @@ interface Props {
   collection: StampCollectionView;
   activeStamp: StampDef | null;
   guest: boolean;
-  applied?: boolean;
   celebrate: boolean;
   closeStamp: () => void;
   onLogin?: () => void;
@@ -61,7 +60,19 @@ function Detail({ stamp, guest, collection, close, go, gifts }: {
   </Sheet>;
 }
 
-export function StampFlow({ panel, setPanel, collection, activeStamp, guest, applied, celebrate, closeStamp, onLogin, onGifts, ranking }: Props) {
+export function StampLinks({ applied, gifts, menu }: { applied?: boolean; gifts: () => void; menu: () => void }) {
+  const copy = useExploreCopy();
+  const txt = usePageText('visit');
+  return (
+    <nav className={css.nav} data-stamp-links aria-label={txt('back')}>
+      <button type="button" onClick={gifts}>{copy('MilestoneGifts')}</button>
+      <button type="button" onClick={menu}>{copy('TripsAndActivity')}</button>
+      <button type="button" aria-label={txt('activity')} onClick={menu}><Oni name={applied ? 'smile-oni' : 'lantern-oni'} size={42} /></button>
+    </nav>
+  );
+}
+
+export function StampFlow({ panel, setPanel, collection, activeStamp, guest, celebrate, closeStamp, onLogin, onGifts, ranking }: Props) {
   const copy = useExploreCopy();
   const txt = usePageText('visit');
   const stampLabel = (id: string, name: string) => txt('cities').split('~')[STAMP_CODES.findIndex(code => code === id)] ?? name;
@@ -73,11 +84,6 @@ export function StampFlow({ panel, setPanel, collection, activeStamp, guest, app
   const featured = celebrate ? activeStamp : panel === 'night' ? night : null;
   const areas = collection.stamps.filter(stamp => !stamp.collected && Object.hasOwn(stampAreas, stamp.id));
   return <>
-    <nav className={css.nav} aria-label={txt('back')}>
-      <button onClick={gifts}>{(copy('MilestoneGifts'))}</button>
-      <button onClick={() => go('menu')}>{(copy('TripsAndActivity'))}</button>
-      <button aria-label={txt('activity')} onClick={() => go('menu')}><Oni name={applied ? 'smile-oni' : 'lantern-oni'} size={42} /></button>
-    </nav>
     {featured ? <Sheet variant="night" close={celebrate ? closeStamp : close}>
       <div className={css.badge}><Oni name={celebrate ? 'smile-oni' : 'lantern-oni'} size={138} /><StampArtwork stamp={featured} size={52} /></div>
       <b>{celebrate ? `${txt('back')}  ${String(collection.summary.collectedCount).padStart(2, '0')} / ${collection.summary.totalCount}` : txt('special')+' / 01'}</b>
