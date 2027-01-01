@@ -28,6 +28,7 @@ import { PlannerMap } from './PlannerMap';
 import { AccountTrips, AccountEditor, LinkedTrip } from './AccountEditor';
 import { Course } from './Course';
 import { Oni } from './Oni';
+import { StartChoice } from './StartChoice';
 import { StartTrip } from './StartTrip';
 import { bindSheetDrag } from './sheetDrag';
 import s from './Planner.module.css';
@@ -41,6 +42,8 @@ type Screen =
   | 'excluded'
   | 'removed'
   | 'history'
+  | 'start'
+  | 'alone'
   | 'new'
   | 'login'
   | 'add'
@@ -67,6 +70,7 @@ export default function Planner({
   planId,
   resume,
   newTrip,
+  askStart,
 }: {
   initial: Plan;
   services: PlannerServices;
@@ -75,13 +79,14 @@ export default function Planner({
   planId?: string;
   resume?: Plan;
   newTrip?: boolean;
+  askStart?: boolean;
 }) {
   const ui = usePlannerLocale();
   const [hot, point] = useState<string>();
   const [account, chooseAccount] = useAccountSelection(planId);
   const [plan, update] = useState(initial);
   const [day, select] = useState(0);
-  const [screen, show] = useState<Screen>(resume ? 'login' : newTrip ? 'new' : null);
+  const [screen, show] = useState<Screen>(resume ? 'login' : newTrip ? 'new' : askStart ? 'start' : null);
   const [collapsed, collapse] = useState(false);
   const sheet = useCallback((panel: HTMLElement | null) => (panel ? bindSheetDrag(panel, collapse) : undefined), []);
   const [title, rename] = useState<string>();
@@ -515,7 +520,21 @@ export default function Planner({
               {error}
             </button>
           )}
-          {(screen === 'dates' || screen === 'new') && (
+          {screen === 'start' && (
+            <StartChoice
+              services={services}
+              api={api}
+              close={close}
+              alone={() => show('alone')}
+              together={createTrip}
+              resume={(p) => {
+                change(p);
+                jump(0);
+              }}
+              account={chooseAccount}
+            />
+          )}
+          {(screen === 'dates' || screen === 'alone' || screen === 'new') && (
             <Dates
               newTrip={screen === 'new'}
               plan={screen === 'new' ? (pending ?? { ...plan, stops: [] }) : plan}
@@ -534,7 +553,7 @@ export default function Planner({
                 } else {
                   change({ ...plan, start, days });
                   jump(0);
-                  show('week');
+                  if (screen === 'dates') show('week');
                 }
               }}
             />

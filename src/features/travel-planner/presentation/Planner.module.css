@@ -945,6 +945,35 @@
 .choice img:last-child {
   margin-left: auto;
 }
+.choice > span {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.startIntro {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.startIntro h2:focus {
+  outline: none;
+}
+.startGroup {
+  display: grid;
+  gap: 10px;
+}
+.startGroup .choice[data-main] {
+  background: var(--color-action-primary-fill);
+  color: #ffffff;
+}
+.startGroup .choice[data-main] small {
+  color: inherit;
+}
+.startGroup .choice[data-main] img {
+  filter: brightness(0) invert(1);
+}
 .body button[aria-pressed='true'],
 .body button[data-range='true'] {
   background: var(--color-action-primary-bg);
