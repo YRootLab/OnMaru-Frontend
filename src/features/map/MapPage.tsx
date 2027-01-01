@@ -42,7 +42,6 @@ import WarmthLayer from '@/private/core-ui/map-warmth/WarmthLayer';
 import WarmthNotesLayer from '@/private/core-ui/map-warmth/WarmthNotesLayer';
 import { MapThemeButton } from './components/KakaoMap';
 import MapNavRail, { RAIL_INSET, RAIL_WIDTH } from './components/MapNavRail';
-import { ShareCollabButton } from './collaboration/ShareCollabButton';
 import { CollabSessionBadge } from './collaboration/CollabSessionBadge';
 import { CollabPinsOverlay } from './collaboration/CollabPinsOverlay';
 import { CollabCursorsOverlay } from './collaboration/CollabCursorsOverlay';
@@ -536,10 +535,11 @@ export default function MapPage() {
           </FloatingHomeButton>
         )}
         {searching ? <MapAction onClick={() => nearby(request.nearby?.radiusM)}>{copy('searchHere')}</MapAction> : <CategoryChips align="start" />}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-          {collabRoom && <CollabSessionBadge />}
-          <ShareCollabButton />
-        </div>
+        {collabRoom && (
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
+            <CollabSessionBadge />
+          </div>
+        )}
       </MapChips>
       {mode === 'warmth' && (
         <WarmthControlsCluster>
@@ -583,7 +583,6 @@ export default function MapPage() {
         </MobileChipsScroller>
         <MapThemeButton />
         {collabRoom && <CollabSessionBadge />}
-        <ShareCollabButton />
       </MobileTopBar>
 
 
