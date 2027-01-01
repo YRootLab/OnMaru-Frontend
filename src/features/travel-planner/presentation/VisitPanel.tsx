@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { Icon, Photo, categories, usePlannerDialog } from './Parts';
@@ -44,6 +45,7 @@ export function Panel({
   /** Keep one size and top edge while results load; height 0 fits the content. */
   search?: boolean;
 }) {
+  const ui = usePlannerLocale();
   const ref = usePlannerDialog();
   return (
     <dialog
@@ -74,8 +76,8 @@ export function Panel({
         {!custom && (
           <div className={s.heading}>
             <h2>{title}</h2>
-            <button type="button" aria-label={wide ? '닫기' : cancel ? '취소' : '뒤로'} onClick={close}>
-              {cancel ? '취소' : <Icon name={wide ? 'close' : 'back'} />}
+            <button type="button" aria-label={wide ? ui.t('닫기') : cancel ? ui.t('취소') : ui.t('뒤로')} onClick={close}>
+              {cancel ? ui.t('취소') : <Icon name={wide ? 'close' : 'back'} />}
             </button>
           </div>
         )}

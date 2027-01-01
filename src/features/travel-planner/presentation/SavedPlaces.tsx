@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { useBookmarkStore, useBookmarkSync, type BookmarkedPlace } from '@/features/map/public/stores';
@@ -11,6 +12,7 @@ import base from './Planner.module.css';
 const FIRST = 3;
 
 export function SavedPlaces({ choose, readOnly }: { choose: (visit: SavedVisit) => void; readOnly?: boolean }) {
+  const ui = usePlannerLocale();
   const { isLoggedIn } = useAuth();
   useBookmarkSync();
   const places = useBookmarkStore((state) => state.bookmarks);
@@ -38,16 +40,16 @@ export function SavedPlaces({ choose, readOnly }: { choose: (visit: SavedVisit) 
   }
 
   return (
-    <section className={base.recent} aria-label="저장한 장소">
+    <section className={base.recent} aria-label={ui.t("저장한 장소")}>
       <div className={base.row}>
-        <h3>저장한 장소</h3>
+        <h3>{ui.t("저장한 장소")}</h3>
         {places.length > FIRST && (
           <button type="button" aria-expanded={all} onClick={() => showAll(!all)}>
-            {all ? '접기' : `${places.length}곳 모두 보기`}
+            {all ? ui.t('접기') : `${places.length}곳 모두 보기`}
           </button>
         )}
       </div>
-      {failed && <p role="alert">장소 위치를 불러오지 못했어요. 다시 눌러 주세요.</p>}
+      {failed && <p role="alert">{ui.t("장소 위치를 불러오지 못했어요. 다시 눌러 주세요.")}</p>}
       {places.slice(0, all ? undefined : FIRST).map((place) => {
         const category = categories[savedCategory(place.category)];
         return (
@@ -63,23 +65,23 @@ export function SavedPlaces({ choose, readOnly }: { choose: (visit: SavedVisit) 
               {place.name}
               <small>{[category, place.addr].filter(Boolean).join(' · ')}</small>
             </span>
-            <b>{readOnly ? '읽기 전용' : loading === place.id ? '여는 중…' : '추가'}</b>
+            <b>{readOnly ? ui.t('읽기 전용') : loading === place.id ? ui.t('여는 중…') : ui.t('추가')}</b>
           </button>
         );
       })}
       {!places.length &&
         (status === 'error' ? (
           <p role="alert">
-            저장한 장소를 불러오지 못했어요.{' '}
+            {ui.t("저장한 장소를 불러오지 못했어요.")}{' '}
             <button type="button" className={s.plain} onClick={() => void retry()}>
-              다시 시도
+              {ui.t("다시 시도")}
             </button>
           </p>
         ) : (
           <p role="status">
             {status === 'ready'
-              ? '지도마루에서 장소를 저장하면 여기에서 바로 담을 수 있어요.'
-              : '저장한 장소를 불러오고 있어요.'}
+              ? ui.t('지도마루에서 장소를 저장하면 여기에서 바로 담을 수 있어요.')
+              : ui.t('저장한 장소를 불러오고 있어요.')}
           </p>
         ))}
     </section>

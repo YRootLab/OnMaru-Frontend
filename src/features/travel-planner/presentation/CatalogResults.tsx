@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useKeyword } from './useKeyword';
 import { KakaoResults } from './KakaoResults';
 import { useEffect, useState } from 'react';
@@ -25,17 +26,18 @@ type Props = {
   onSearched?: (query: string) => void;
 };
 export function CatalogResults(props: Props) {
+  const ui = usePlannerLocale();
   const [page, set] = useState(1);
   const [attempt, retry] = useState(0);
   const { user, isLoggedIn, isLoading, loginWithKakao } = useAuth();
-  if (isLoading) return <small role="status">로그인 상태를 확인하고 있어요.</small>;
+  if (isLoading) return <small role="status">{ui.t("로그인 상태를 확인하고 있어요.")}</small>;
   if (!isLoggedIn)
     return (
       <div className={base.results}>
         {props.chooseLocal && <GuestResults query={props.query} choose={props.chooseLocal} />}
-        <p>로그인하면 온마루에 등록된 장소도 함께 찾을 수 있어요.</p>
+        <p>{ui.t("로그인하면 온마루에 등록된 장소도 함께 찾을 수 있어요.")}</p>
         <button className={s.plain} onClick={loginWithKakao}>
-          로그인하기
+          {ui.t("로그인하기")}
         </button>
       </div>
     );
@@ -66,6 +68,7 @@ function Results({
   retry,
   onSearched,
 }: Props & { page: number; next: (n: number) => void; retry: () => void }) {
+  const ui = usePlannerLocale();
   const pickLocal = chooseLocal ?? createCustom;
   const lookup = useKeyword(query, !!pickLocal && page === 1);
   const local = pickLocal && page === 1 && (
@@ -81,7 +84,7 @@ function Results({
       <div className={base.results}>
         {local}
         <p role="alert">
-          {error} <button onClick={retry}>다시 시도</button>
+          {error} <button onClick={retry}>{ui.t("다시 시도")}</button>
         </p>
       </div>
     );
@@ -89,7 +92,7 @@ function Results({
     return (
       <div className={base.results}>
         {local}
-        <small role="status">장소 검색 중…</small>
+        <small role="status">{ui.t("장소 검색 중…")}</small>
       </div>
     );
   const custom = createCustom && manualVisit(query, kind);
@@ -99,17 +102,17 @@ function Results({
       {!result.items.length && !lookup.items?.length && !lookup.loading ? (
         <>
           <h3>
-            {result.coverage === 'UNSUPPORTED' ? '아직 지원하지 않는 지역이에요.' : '검색 결과가 없어요'}
+            {result.coverage === 'UNSUPPORTED' ? ui.t('아직 지원하지 않는 지역이에요.') : ui.t('검색 결과가 없어요')}
           </h3>
           <p role="status">
             {result.coverage === 'PARTIAL'
-              ? '온마루가 제공하는 장소 목록에서 찾지 못했어요. 다른 이름이나 주소로 검색해 주세요.'
-              : '다른 이름이나 주소로 검색해 주세요.'}
+              ? ui.t('온마루가 제공하는 장소 목록에서 찾지 못했어요. 다른 이름이나 주소로 검색해 주세요.')
+              : ui.t('다른 이름이나 주소로 검색해 주세요.')}
           </p>
           {custom && createCustom && (
             <>
               <label className={base.row}>
-                장소 종류
+                {ui.t("장소 종류")}
                 <select
                   value={kind}
                   disabled={readOnly}
@@ -123,28 +126,28 @@ function Results({
                 </select>
               </label>
               <button className={base.choice} disabled={readOnly} onClick={() => createCustom(custom)}>
-                입력한 이름으로 직접 추가
+                {ui.t("입력한 이름으로 직접 추가")}
               </button>
               <small>
                 {readOnly
-                  ? '실시간 연결 후 장소를 추가할 수 있어요.'
-                  : '위치 없이 이름과 종류만 추가해요. 저장하면 동행에게도 보여요.'}
+                  ? ui.t('실시간 연결 후 장소를 추가할 수 있어요.')
+                  : ui.t('위치 없이 이름과 종류만 추가해요. 저장하면 동행에게도 보여요.')}
               </small>
             </>
           )}
           {reset && (
             <button className={s.soft} onClick={reset}>
-              다시 검색
+              {ui.t("다시 검색")}
             </button>
           )}
           {manual && (
             <button className={s.plain} disabled={readOnly} onClick={manual}>
-              내 장소 만들기
+              {ui.t("내 장소 만들기")}
             </button>
           )}
         </>
       ) : (
-        !!result.items.length && <h3>온마루 검색 결과 {result.items.length}곳</h3>
+        !!result.items.length && <h3>{ui.t("온마루 검색 결과")} {result.items.length}{ui.t("곳")}</h3>
       )}
       {result.items.map((p) => (
         <button
@@ -158,19 +161,19 @@ function Results({
             {p.name}
             <small>{p.address}</small>
           </span>
-          <b>{readOnly ? '읽기 전용' : '추가'}</b>
+          <b>{readOnly ? ui.t('읽기 전용') : ui.t('추가')}</b>
         </button>
       ))}
       {!!result.items.length && result.coverage === 'PARTIAL' && (
-        <small>이 지역의 일부 장소만 검색할 수 있어요.</small>
+        <small>{ui.t("이 지역의 일부 장소만 검색할 수 있어요.")}</small>
       )}
       <div className={base.actions}>
-        {page > 1 && <button onClick={() => next(page - 1)}>이전 결과</button>}
+        {page > 1 && <button onClick={() => next(page - 1)}>{ui.t("이전 결과")}</button>}
         {result.hasMore &&
           (page < 3 ? (
-            <button onClick={() => next(page + 1)}>다음 결과</button>
+            <button onClick={() => next(page + 1)}>{ui.t("다음 결과")}</button>
           ) : (
-            <small>검색어를 더 구체적으로 입력해 주세요.</small>
+            <small>{ui.t("검색어를 더 구체적으로 입력해 주세요.")}</small>
           ))}
       </div>
     </div>

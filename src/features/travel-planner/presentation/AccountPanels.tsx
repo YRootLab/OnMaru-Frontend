@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import type { PlannerActions as Planner, NewVisit, Trip } from '@/features/planner/application/planner';
 import type { Plan } from '../domain/plan';
@@ -95,18 +96,19 @@ export function AccountSearch({
   choosePlace: (visit: NewVisit) => void;
   notice: ReactNode;
 }) {
+  const ui = usePlannerLocale();
   const { query, search, closeSearch } = panels;
   const history = useRecentPlaceSearches();
   return (
-    <Sheet title={ready ? day + 1 + '일차에 추가' : '장소 둘러보기'} close={closeSearch}>
+    <Sheet title={ready ? ui.addToDay(day + 1) : ui.t('장소 둘러보기')} close={closeSearch}>
       {notice}
       <label className={s.search}>
         <Icon name="search" />
         <input
           type="search"
-          aria-label="장소 검색"
+          aria-label={ui.t("장소 검색")}
           maxLength={80}
-          placeholder="전국 지역, 한옥, 상호 검색"
+          placeholder={ui.t("전국 지역, 한옥, 상호 검색")}
           value={query}
           onChange={(e) => search(e.target.value)}
         />

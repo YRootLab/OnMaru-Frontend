@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import styled from '@emotion/styled';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -210,17 +211,18 @@ function StampRankings({ loggedIn, login }: { loggedIn: boolean; login: () => vo
   );
 }
 
-function StampBookError({ title, retry }: { title: string; retry: () => Promise<unknown> }) {
+function StampBookError({ titleKey, retry }: { titleKey: 'loadCatalogError' | 'loadBookError'; retry: () => Promise<unknown> }) {
+  const t = useTranslations('visit');
   return (
     <Root>
       <ErrorShell>
         <OniSearchEmpty
           size="md"
-          title={title}
-          description="잠시 후 다시 시도해 주세요."
+          title={t(titleKey)}
+          description={t('retryDesc')}
           action={
             <RetryButton type="button" onClick={() => void retry().catch(() => undefined)}>
-              <HugeiconsIcon icon={RefreshCwIcon} size={15} /> 다시 시도하기
+              <HugeiconsIcon icon={RefreshCwIcon} size={15} /> {t('retry')}
             </RetryButton>
           }
         />
@@ -270,10 +272,10 @@ export default function StampBook({ initialCatalog }: StampBookProps) {
   );
 
   if (!effectiveCatalog || viewState === 'catalog-error') {
-    return <StampBookError title="수결 목록을 불러오지 못했어요" retry={refreshCatalog} />;
+    return <StampBookError titleKey="loadCatalogError" retry={refreshCatalog} />;
   }
   if (viewState === 'book-error') {
-    return <StampBookError title="수결첩을 불러오지 못했어요" retry={refreshBook} />;
+    return <StampBookError titleKey="loadBookError" retry={refreshBook} />;
   }
 
   const collection = mergeStampCatalog(effectiveCatalog, isLoggedIn ? book : null);
