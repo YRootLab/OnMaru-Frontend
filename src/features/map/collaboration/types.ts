@@ -157,5 +157,4 @@ export interface CollabContextValue {
   addPin: (placeId: string) => void;
   removePin: (pinId: string) => void;
   sendCursor: (lat: number | null, lng: number | null) => void;
-  createInvite: () => Promise<{ shareUrl: string; inviteId: string }>;
 }
