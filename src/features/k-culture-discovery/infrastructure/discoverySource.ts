@@ -46,11 +46,11 @@ export async function fetchDiscoveryPlaceDetail(
   placeId: string,
   locale?: string,
 ): Promise<DiscoveryPlaceDetail | null> {
-  const res = await apiGet<DiscoveryPlaceDetail>(
+  const res = await apiGet<Omit<DiscoveryPlaceDetail, 'description'> & { description: string | null }>(
     `/api/v1/discovery/places/${encodeURIComponent(placeId)}`,
     ...(locale ? [{locale}] as const : [] as const),
   );
-  if (res?.placeId) return res;
+  if (res?.placeId) return { ...res, description: res.description ?? '' };
   throw new Error('Invalid discovery place detail response');
 }
 

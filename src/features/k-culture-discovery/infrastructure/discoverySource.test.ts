@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiGet } from '@/shared/api';
-import { fetchDiscoveryPlaces, fetchDiscoveryTopics } from './discoverySource';
+import { fetchDiscoveryPlaceDetail, fetchDiscoveryPlaces, fetchDiscoveryTopics } from './discoverySource';
 
 vi.mock('@/shared/api', () => ({ apiGet: vi.fn() }));
 
@@ -21,5 +21,11 @@ describe('discovery API source', () => {
 
     await expect(fetchDiscoveryPlaces({ limit: 20 })).rejects.toBe(error);
     expect(apiGet).toHaveBeenCalledWith('/api/v1/discovery/places', { limit: '20' });
+  });
+
+  it('keeps a place readable when the backend has no description yet', async () => {
+    vi.mocked(apiGet).mockResolvedValue({ placeId: 'p1', name: '카페', description: null });
+
+    await expect(fetchDiscoveryPlaceDetail('p1')).resolves.toEqual({ placeId: 'p1', name: '카페', description: '' });
   });
 });
