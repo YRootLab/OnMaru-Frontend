@@ -280,6 +280,11 @@
   color: var(--accent);
   min-height: 46px;
 }
+.root .outline {
+  background: var(--color-bg-card);
+  border: 1.5px solid var(--color-action-primary-fill);
+  min-height: 52px;
+}
 .header {
   height: 64px;
   flex: none;

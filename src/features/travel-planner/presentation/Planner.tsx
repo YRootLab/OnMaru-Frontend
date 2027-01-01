@@ -841,7 +841,7 @@ export default function Planner({
                 {ui.t("여행 플래너 도구")}
               </button>
               <p>{ui.t("이 브라우저에 저장한 일정은 공동 편집할 수 없어요. 계획표를 PDF로 저장해 공유하세요.")}</p>
-              <button className={s.primary} onClick={() => show('week')}>
+              <button className={s.soft + ' ' + s.outline} onClick={() => show('week')}>
                 {ui.t("계획표 보기")}
               </button>
             </Sheet>
