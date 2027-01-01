@@ -527,10 +527,12 @@
   min-width: 0;
   overflow: hidden;
 }
-.title h1 button {
+.title h1 button,
+.titleField {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   max-width: 100%;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-border-default);
@@ -539,7 +541,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.title h1 button img {
+.titleField input {
+  color: var(--ink);
+  field-sizing: content;
+  line-height: 1.45;
+}
+.titleField input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.title h1 button img,
+.titleField img {
   flex: none;
 }
 .title h1 button[data-unnamed='true'] {
@@ -1456,15 +1468,13 @@
     break-inside: avoid;
   }
 }
-.title h1 button:hover,
-.title input {
+.title h1 button:hover {
   color: var(--ink);
   border-bottom: 1px solid var(--accent);
 }
 .title input {
   caret-color: var(--accent);
   outline: none;
-  border-bottom-width: 2px;
 }
 .visit button:nth-child(2) {
   font-size: var(--type-body);
