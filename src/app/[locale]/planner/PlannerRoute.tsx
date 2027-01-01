@@ -11,6 +11,7 @@ export default function PlannerRoute({
   initial: Plan;
   resume?: Plan;
   newTrip?: boolean;
+  askStart?: boolean;
   locale: string;
   planId?: string;
 }) {

@@ -33,6 +33,7 @@ for (const width of [1320, 390]) {
     });
     await page.goto('/ko/planner', { waitUntil: 'domcontentloaded' });
     await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: '지도부터 둘러보기' }).click();
     if (width < 600) await page.getByRole('button', { name: '함께 여행하는 사람' }).click();
     await page.getByRole('button', { name: '내 플랜', exact: true }).click();
     await expect(page.getByRole('dialog', { name: '내 플랜' })).toBeVisible({ timeout: 10000 });

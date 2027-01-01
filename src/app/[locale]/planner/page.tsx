@@ -31,6 +31,7 @@ export default async function Page({
     <PlannerRoute
       key={selected ?? (newTrip === '1' ? 'new' : resume?.id)}
       newTrip={!selected && newTrip === '1'}
+      askStart={!selected && !resume && newTrip !== '1'}
       resume={resume}
       initial={
         resume ?? {

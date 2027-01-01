@@ -412,7 +412,6 @@
   "이 탭을 닫으면 선택한 날짜가 사라져요.": "Closing this tab clears your selected dates.",
   "이 탭을 열어 두면 출발 10분 전에 알려 드려요.": "Keep this tab open to get notified 10 min before departure.",
   "이 한옥을 찾을 수 없어요.": "Couldn't find this Hanok.",
-  "이날의 방문 장소를 추가해 주세요.": "Add places to visit on this day.",
   "이동": "Move",
   "이동 구간": "Transit",
   "이동 미정": "Transit TBD",
@@ -679,5 +678,12 @@
   "더 이상 열 수 없는 일정이에요.": "This trip is no longer available.",
   "장소 정보가 변경됐어요. 다시 검색해 주세요.": "Place information changed. Search again.",
   "일정이 변경됐어요. 최신 일정을 확인하고 다시 미리 보세요.": "The itinerary changed. Check the latest version before previewing again.",
-  "방문 시각과 입력값을 확인해 주세요.": "Check your visit time and other details."
+  "방문 시각과 입력값을 확인해 주세요.": "Check your visit time and other details.",
+  "어떤 여행을 계획할까요?": "What kind of trip are you planning?",
+  "혼자 계획하기": "Plan alone",
+  "로그인 없이 바로 시작해요": "Start right away, no login needed",
+  "함께 계획하기": "Plan together",
+  "로그인하고 친구를 초대해 같이 편집해요": "Log in and invite friends to edit with you",
+  "이어서 하기": "Continue",
+  "지도부터 둘러보기": "Look at the map first"
 }

@@ -129,13 +129,9 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
         <button className={s.status} onClick={() => setFocus(undefined)}>
           {focus.name} · {time(focus.start)} – {time(focus.start + focus.duration)}　{ui.t("닫기")}
         </button>
-      ) : (
-        <small className={s.status}>
-          {plan.stops.some((stop) => stop.day === day)
-            ? ui.t('방문 순서 · 실제 이동 경로와 다를 수 있어요.')
-            : ui.t('이날의 방문 장소를 추가해 주세요.')}
-        </small>
-      )}
+      ) : plan.stops.some((stop) => stop.day === day) ? (
+        <small className={s.status}>{ui.t('방문 순서 · 실제 이동 경로와 다를 수 있어요.')}</small>
+      ) : null}
     </div>
   );
 }
