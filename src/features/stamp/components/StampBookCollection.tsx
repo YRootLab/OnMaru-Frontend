@@ -7,6 +7,7 @@ import type { StampDef } from '../domain/models';
 import type { StampBookModel } from '../presentation/stampBookModel';
 import { STAMP_CODES } from '../presentation/stampArtwork';
 import { StampSkeleton } from './StampBookSkeleton';
+import { meok } from '@/design-system/tokens';
 import StampCard from './StampCard';
 import { TEXT, DIVIDER, PrimaryActionButton } from './StampBook.styles';
 
@@ -92,6 +93,11 @@ const HeroButton = styled(PrimaryActionButton)`
   width: 220px;
   height: 54px;
   margin-top: 64px;
+  /* 밤 사진 위에서는 차콜이 묻혀 흰 버튼을 쓴다. */
+  background: #ffffff;
+  color: ${meok[900]};
+
+  &:hover { background: ${meok[200]}; }
 
   @media (max-width: 620px) {
     width: 180px;
