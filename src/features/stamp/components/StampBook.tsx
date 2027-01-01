@@ -17,13 +17,14 @@ import { STAMP_CODES } from '../presentation/stampArtwork';
 import { stampBookModel } from '../presentation/stampBookModel';
 import { StampBookSidebar } from './StampBookSidebar';
 import { StampBookCollection } from './StampBookCollection';
-import { TEXT, RetryButton } from './StampBook.styles';
+import { STAMP_TONE, TEXT, RetryButton } from './StampBook.styles';
 import { StampRewardDialog } from './StampRewardDialog';
 import StampLeaderboard from './StampLeaderboard';
 import { StampFlow, StampLinks, type StampPanel } from '../presentation/StampFlow';
 import { StampGuestLoginDialog } from './StampGuestLoginDialog';
 
 const Root = styled.main`
+  ${STAMP_TONE}
   width: 100%;
   min-height: 100dvh;
   overflow-x: clip;

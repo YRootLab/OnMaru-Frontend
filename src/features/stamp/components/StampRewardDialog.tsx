@@ -6,10 +6,12 @@ import Image from 'next/image';
 import styled from '@emotion/styled';
 import type { StampReward, StampRewardCode, EquipableStampRewardSlot } from '../domain/models';
 import { daysUntilNextReward } from '../domain/rewardRules';
+import { STAMP_TONE } from './StampBook.styles';
 import { getStampRewardArtwork } from '../presentation/stampArtwork';
 import type { useStampRewards } from '../presentation/useStampRewards';
 
 const Dialog = styled.dialog`
+  ${STAMP_TONE}
   width: min(420px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
@@ -40,7 +42,8 @@ const Gift = styled.li<{ $available: boolean }>`
   gap: 8px 14px;
   padding: 10px;
   border-radius: var(--radius-lg);
-  background: ${({ $available }) => $available ? 'var(--color-action-primary-bg)' : 'var(--color-bg-surface)'};
+  background: var(--color-bg-surface);
+  box-shadow: ${({ $available }) => $available ? 'inset 0 0 0 1.5px var(--color-action-primary-fill)' : 'none'};
 
   small { display: block; margin-bottom: 3px; color: var(--color-text-secondary); }
   button { grid-column: 2; justify-self: start; }
