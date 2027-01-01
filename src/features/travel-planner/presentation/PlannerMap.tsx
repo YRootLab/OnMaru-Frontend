@@ -1,4 +1,5 @@
 'use client';
+import { usePlannerLocale } from './locale';
 
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState, useEffectEvent } from 'react';
@@ -21,18 +22,20 @@ type Props = {
 };
 
 export function PlannerMap(props: Props) {
+  const ui = usePlannerLocale();
   return process.env.NEXT_PUBLIC_KAKAO_MAP_KEY ? (
     <RouteMap {...props} />
   ) : (
     <div className={s.frame}>
       <p role="status" className={s.status}>
-        지도 설정이 없어 일정을 목록으로만 볼 수 있어요.
+        {ui.t("지도 설정이 없어 일정을 목록으로만 볼 수 있어요.")}
       </p>
     </div>
   );
 }
 
 function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Props) {
+  const ui = usePlannerLocale();
   const container = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<KakaoMap>(null);
@@ -44,7 +47,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
   const [retry, setRetry] = useState(0);
   const resetMapInitialization = useCallback(() => setMap(null), []);
   const initMap = useCallback(() => {
-    if (container.current) initialize(container.current, setMap, () => setMessage('지도를 열지 못했어요.'), view.current ?? undefined);
+    if (container.current) initialize(container.current, setMap, () => setMessage(ui.t('지도를 열지 못했어요.')), view.current ?? undefined);
   }, []);
   const sdk = useKakaoSdkLoad({ map, initMap, resetMapInitialization });
   const select = useEffectEvent((stop: Stop) => {
@@ -82,10 +85,10 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
         );
         setFocus(undefined);
         const missing = points.filter((p) => !p.position).map((p) => p.stop.name);
-        setMessage(missing.length ? '위치를 찾지 못했어요 · ' + missing.join(', ') : '');
+        setMessage(missing.length ? ui.t('위치를 찾지 못했어요 · ') + missing.join(', ') : '');
       })
       .catch(() => {
-        if (active) setMessage('경로를 표시하지 못했어요.');
+        if (active) setMessage(ui.t('경로를 표시하지 못했어요.'));
       });
     return () => {
       active = false;
@@ -93,7 +96,7 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
     };
   }, [day, map, plan, retry, showNext]);
 
-  const error = sdk.mapLoadError ? '지도를 불러오지 못했어요.' : message;
+  const error = sdk.mapLoadError ? ui.t('지도를 불러오지 못했어요.') : message;
   return (
     <div className={s.frame}>
       <Script
@@ -115,22 +118,22 @@ function RouteMap({ plan, day, showNext, onSelect, cursors, hot, onHover }: Prop
               else sdk.retryMapLoad();
             }}
           >
-            다시 시도
+            {ui.t("다시 시도")}
           </button>
         </div>
       ) : !map ? (
         <p role="status" className={s.status}>
-          지도를 불러오고 있어요.
+          {ui.t("지도를 불러오고 있어요.")}
         </p>
       ) : focus ? (
         <button className={s.status} onClick={() => setFocus(undefined)}>
-          {focus.name} · {time(focus.start)} – {time(focus.start + focus.duration)}　닫기
+          {focus.name} · {time(focus.start)} – {time(focus.start + focus.duration)}　{ui.t("닫기")}
         </button>
       ) : (
         <small className={s.status}>
           {plan.stops.some((stop) => stop.day === day)
-            ? '방문 순서 · 실제 이동 경로와 다를 수 있어요.'
-            : '이날의 방문 장소를 추가해 주세요.'}
+            ? ui.t('방문 순서 · 실제 이동 경로와 다를 수 있어요.')
+            : ui.t('이날의 방문 장소를 추가해 주세요.')}
         </small>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useAuth } from '@/features/auth';
 import { OniAvatar } from '@/features/profile/OniAvatar';
 import type { Roster } from '@/features/planner';
@@ -13,6 +14,7 @@ export function OnlineMembers({
   disabled: boolean;
   open: () => void;
 }) {
+  const ui = usePlannerLocale();
   const { user } = useAuth();
   const online = (roster?.members ?? [])
     .filter((member) => member.online)
@@ -22,8 +24,8 @@ export function OnlineMembers({
     <button
       onClick={open}
       disabled={disabled}
-      aria-label="동행 관리"
-      title={names ? '접속 중 · ' + names : '동행 관리'}
+      aria-label={ui.t("동행 관리")}
+      title={names ? ui.t('접속 중 · ') + names : ui.t('동행 관리')}
       className={styles.group}
     >
       {online.length ? (
@@ -40,7 +42,7 @@ export function OnlineMembers({
                 {profile.characterId ? (
                   <OniAvatar characterId={profile.characterId} backgroundId={profile.backgroundId} />
                 ) : self ? (
-                  '나'
+                  ui.t('나')
                 ) : (
                   Array.from(displayName.trim())[0] ?? '동'
                 )}
@@ -49,7 +51,7 @@ export function OnlineMembers({
           })}
           {online.length > 3 && <span className={styles.more}>+{online.length - 3}</span>}
         </>
-      ) : '동행 관리'}
+      ) : ui.t('동행 관리')}
     </button>
   );
 }

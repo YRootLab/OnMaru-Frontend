@@ -1,5 +1,12 @@
 import PlannerRoute from './PlannerRoute';
-export const metadata = { title: '여행 플래너 — 온마루' };
+import { getTranslations } from 'next-intl/server';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'nav' });
+  return { title: t('plannerFull') + (locale === 'ko' ? ' — 온마루' : ' — OnMaru') };
+}
+
 export default async function Page({
   params,
   searchParams,

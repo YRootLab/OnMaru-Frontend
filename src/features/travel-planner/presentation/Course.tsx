@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { colors, label, visits, type Plan, type Stop } from '../domain/plan';
 import { Sheet, Photo, Icon } from './Parts';
 import s from './Planner.module.css';
@@ -24,12 +25,13 @@ export function Course({
   drop: (stop: Stop) => void;
   error: string;
 }) {
+  const ui = usePlannerLocale();
   const days = Array.from({ length: plan.days }, (_, i) => i);
   if (screen === 'colors') {
     const group = days.filter((i) => i % 7 === day % 7);
     return (
-      <Sheet variant="compact" title="날짜별 경로 색상" close={close}>
-        <h3>{group.map((i) => i + 1 + '일차').join(' · ')}</h3>
+      <Sheet variant="compact" title={ui.t("날짜별 경로 색상")} close={close}>
+        <h3>{group.map((i) => ui.day(i + 1)).join(' · ')}</h3>
         <div className={s.palette}>
           {colors.map((color, i) => (
             <button
@@ -44,19 +46,19 @@ export function Course({
               {['새잎', '쪽빛', '바위', '자두', '황토', '장미', '바다'][i]}
             </button>
           ))}
-          <button onClick={() => paint([])}>전체 초기화</button>
+          <button onClick={() => paint([])}>{ui.t("전체 초기화")}</button>
         </div>
-        <small>7일 간격으로 같은 색을 사용해요.</small>
+        <small>{ui.t("7일 간격으로 같은 색을 사용해요.")}</small>
         <button className={s.primary} onClick={close}>
-          기존 색상 유지
+          {ui.t("기존 색상 유지")}
         </button>
       </Sheet>
     );
   }
   if (screen === 'routes') {
     return (
-      <Sheet variant="compact" title="이 구간을 지나는 일정" close={close}>
-        <small>직선은 실제 길 대신 방문 순서를 보여줘요.</small>
+      <Sheet variant="compact" title={ui.t("이 구간을 지나는 일정")} close={close}>
+        <small>{ui.t("직선은 실제 길 대신 방문 순서를 보여줘요.")}</small>
         {days.slice(day, day + 2).map((i) => {
           const rows = visits(plan, i);
           return (
@@ -68,15 +70,15 @@ export function Course({
             >
               {rows[0] && <Photo place={rows[0]} />}
               <span>
-                {i + 1}일차　{i === day ? '━　실선' : '┄　점선'}
-                <small>{rows.map((v) => v.name).join(' → ') || '방문 장소 없음'}</small>
+                {ui.day(i + 1)}　{i === day ? ui.t('━　실선') : ui.t('┄　점선')}
+                <small>{rows.map((v) => v.name).join(' → ') || ui.t('방문 장소 없음')}</small>
               </span>
               <Icon name="right" />
             </button>
           );
         })}
         <button className={s.primary} onClick={() => route(day, true)}>
-          두 경로 함께 보기
+          {ui.t("두 경로 함께 보기")}
         </button>
       </Sheet>
     );
@@ -87,10 +89,10 @@ export function Course({
   return (
     <Sheet
       variant="compact"
-      title={(stop.day === 0 ? '첫날' : stop.day + 1 + '일차') + ' 방문 순서'}
+      title={(stop.day === 0 ? ui.t('첫날') : ui.day(stop.day + 1)) + ui.t(' 방문 순서')}
       close={close}
     >
-      <small>처음과 끝을 바꾸면 방문 메모도 함께 이동해요.</small>
+      <small>{ui.t("처음과 끝을 바꾸면 방문 메모도 함께 이동해요.")}</small>
       {rows
         .slice(1)
         .reverse()
@@ -98,7 +100,7 @@ export function Course({
           <button className={s.course} key={v.id} onClick={() => move(v, stop.day, 0)}>
             <Photo place={v} />
             <span>
-              {v.name}에서 출발
+              {v.name}{ui.t("에서 출발")}
               <small>{[v, ...rows.filter((r) => r !== v)].map((r) => r.name).join(' → ')}</small>
             </span>
             <Icon name="right" />
@@ -106,14 +108,14 @@ export function Course({
         ))}
       {days.length > 1 && (
         <label className={s.row}>
-          {stop.name} 이동
+          {stop.name} {ui.t("이동")}
           <select
             value={stop.day}
             onChange={(e) => move(stop, +e.target.value, visits(plan, +e.target.value).length)}
           >
             {days.map((i) => (
               <option key={i} value={i}>
-                {label(plan.start, i)} · {i + 1}일차
+                {ui.label(plan.start, i)} · {ui.day(i + 1)}
               </option>
             ))}
           </select>
@@ -121,10 +123,10 @@ export function Course({
       )}
       {error && <p role="alert">{error}</p>}
       <button className={s.primary} onClick={close}>
-        현재 순서 유지
+        {ui.t("현재 순서 유지")}
       </button>
       <button className={s.soft} onClick={() => drop(excluded)}>
-        {excluded.name} 제외하기
+        {excluded.name} {ui.t("제외하기")}
       </button>
     </Sheet>
   );

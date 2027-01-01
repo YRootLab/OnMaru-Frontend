@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useState } from 'react';
 import { validPosition } from '../application/map';
 import type { Cell } from '../application/visitSearch';
@@ -6,6 +7,7 @@ import type { Area } from '../application/visitQueries';
 export const labels = ['전체', '한옥', '음식점', '카페', '숙소'];
 
 export function useVisitSearch(plan: Plan, day: number, choose: (place: Place) => void) {
+  const ui = usePlannerLocale();
   const [page, go] = useState<
     'home' | 'national' | 'near' | 'landmark' | 'coverage' | 'external' | 'live' | 'regions'
   >('home');
@@ -44,9 +46,9 @@ export function useVisitSearch(plan: Plan, day: number, choose: (place: Place) =
       name: empty ? '' : query.trim(),
       category: !empty && page === 'near' && category ? labels[category] : '기타',
     });
-  const title = day + 1 + '일차에 추가';
+  const title = ui.addToDay(day + 1);
   const searchKey = [area.name, area.lat, area.lng, query, category, index, region].join(':');
-  const nearbyTitle = (day ? day + 1 + '일차 · ' : '') + labels[category] + ' 찾기';
+  const nearbyTitle = (day ? ui.day(day + 1) + ' · ' : '') + ui.t(labels[category]) + ui.t(' 찾기');
   return {
     page, go, query, search, category, index, turn, landmark, focus, landmarks, current,
     area, locate, region, regionOnly, cell, zoom, home, national, near, manual, title,

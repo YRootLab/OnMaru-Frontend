@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import type { ReactNode } from 'react';
 import s from './ReviewDialog.module.css';
 import { Icon, usePlannerDialog } from './Parts';
@@ -10,6 +11,7 @@ type DialogProps = {
   heading?: boolean;
 };
 export function ReviewDialog({ title, close, children, className, heading }: DialogProps) {
+  const ui = usePlannerLocale();
   const ref = usePlannerDialog();
   return (
     <dialog
@@ -37,7 +39,7 @@ export function ReviewDialog({ title, close, children, className, heading }: Dia
     >
       {heading && (
         <header className={s.heading}>
-          <button aria-label="뒤로" onClick={close}>
+          <button aria-label={ui.t("뒤로")} onClick={close}>
             <Icon name="back" />
           </button>
           <h2>{title}</h2>

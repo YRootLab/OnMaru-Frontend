@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import Image from 'next/image';
 import type { Planner } from '@/features/planner/application/planner';
 import type { PlannerServices } from '../application/planner';
@@ -46,21 +47,22 @@ function NearbyKakao({ query, around, choose }: { query: string; around: Around;
 
 // Return the same Panel element type across transitions to preserve focus and scroll behavior.
 export function Add({ api, day, choose, close, onHistory, plan }: Props) {
+  const ui = usePlannerLocale();
   const state = useVisitSearch(plan, day, choose);
   const history = useRecentPlaceSearches();
   switch (state.page) {
-    case 'home': return renderHome(state, close, onHistory);
-    case 'national': return renderNational(state, api, history);
-    case 'regions': return renderRegions(state);
-    case 'landmark': return renderLandmark(state);
-    case 'coverage': return renderCoverage(state);
-    case 'external': return renderExternal(state);
-    case 'live': return renderResults(state);
-    case 'near': return renderNearby(state);
+    case 'home': return renderHome(ui, state, close, onHistory);
+    case 'national': return renderNational(ui, state, api, history);
+    case 'regions': return renderRegions(ui, state);
+    case 'landmark': return renderLandmark(ui, state);
+    case 'coverage': return renderCoverage(ui, state);
+    case 'external': return renderExternal(ui, state);
+    case 'live': return renderResults(ui, state);
+    case 'near': return renderNearby(ui, state);
   }
 }
 
-function renderHome(
+function renderHome(ui: ReturnType<typeof usePlannerLocale>,
   { title, current, choose, national, near, manual }: SearchState,
   close: Props['close'],
   onHistory: Props['onHistory'],
@@ -69,20 +71,20 @@ function renderHome(
     <Panel search title={title} close={close}>
       <button className={s.search} onClick={national}>
         <Icon name="search" />
-        전국 지역, 한옥, 상호 검색
+        {ui.t("전국 지역, 한옥, 상호 검색")}
       </button>
       <div className={s.tabs + ' ' + s.categories}>
         {categories.map((label, i) => (
-          <button key={label} aria-pressed={!i} onClick={() => (i ? near(i + 1) : national())}>
+          <button key={ui.t(label)} aria-pressed={!i} onClick={() => (i ? near(i + 1) : national())}>
             <Icon name={icons[i]} />
-            {label}
+            {ui.t(label)}
           </button>
         ))}
       </div>
       <SavedPlaces choose={(p) => choose(fromLocal(p))} />
       {current && validPosition(current) && (
         <>
-          <h3>{current.name} 주변 한옥</h3>
+          <h3>{current.name} {ui.t("주변 한옥")}</h3>
           <Read
             key={current.id}
             run={queries.nearbyHanoks(current)}
@@ -92,7 +94,7 @@ function renderHome(
               return nearby.length ? (
                 <Rows items={nearby} choose={choose} />
               ) : (
-                <p>근처 한옥을 찾지 못했어요.</p>
+                <p>{ui.t("근처 한옥을 찾지 못했어요.")}</p>
               );
             }}
           </Read>
@@ -101,18 +103,18 @@ function renderHome(
       {onHistory && (
         <button className={s.history + ' ' + s.soft} onClick={onHistory}>
           <Image src="/planner/oni_select.png" width={52} height={52} alt="" />
-          온이와 대화한 장소 보기
+          {ui.t("온이와 대화한 장소 보기")}
         </button>
       )}
       <button className={s.manual} onClick={() => manual()}>
         <Icon name="location" />
-        검색에 없는 장소 직접 추가
+        {ui.t("검색에 없는 장소 직접 추가")}
       </button>
     </Panel>
   );
 }
 
-function renderNational(
+function renderNational(ui: ReturnType<typeof usePlannerLocale>,
   { query, search, home, choose, manual, landmarks, focus, go, zoom, near }: SearchState,
   api: Planner,
   history: ReturnType<typeof useRecentPlaceSearches>,
@@ -120,11 +122,11 @@ function renderNational(
   return (
     <Panel
       search
-      title={query.trim() ? '관광지 검색' : '장소 찾기'}
+      title={query.trim() ? ui.t('관광지 검색') : ui.t('장소 찾기')}
       close={home}
       height={query.trim() || landmarks.length ? 760 : 0}
     >
-      <Search query={query} set={search} placeholder="전국 지역, 한옥, 상호 검색" />
+      <Search query={query} set={search} placeholder={ui.t("전국 지역, 한옥, 상호 검색")} />
       {query.trim() && <ShowRecentSearches show={() => search('')} />}
       {query.trim() ? (
         <>
@@ -142,11 +144,11 @@ function renderNational(
             className={s.info}
             style={{ marginTop: 'auto', borderTop: '1px solid var(--line)', paddingBlock: 32 }}
           >
-            <h3>직접 추가할까요?</h3>
-            <p>다음 화면에서 이름과 위치를 수정할 수 있어요.</p>
+            <h3>{ui.t("직접 추가할까요?")}</h3>
+            <p>{ui.t("다음 화면에서 이름과 위치를 수정할 수 있어요.")}</p>
           </div>
           <button className={s.primary} onClick={() => manual()}>
-            내 장소 만들기
+            {ui.t("내 장소 만들기")}
           </button>
         </>
       ) : (
@@ -155,8 +157,8 @@ function renderNational(
           {!!landmarks.length && (
             <>
               <div className={s.info}>
-                <h3>한옥을 중심으로 둘러보기</h3>
-                <p>가고 싶은 곳 주변의 식당과 숙소를 찾아보세요.</p>
+                <h3>{ui.t("한옥을 중심으로 둘러보기")}</h3>
+                <p>{ui.t("가고 싶은 곳 주변의 식당과 숙소를 찾아보세요.")}</p>
               </div>
               <div style={{ marginTop: 18 }}>
                 {landmarks.map(({ id, name, address }) => (
@@ -191,10 +193,10 @@ function renderNational(
               go('regions');
             }}
           >
-            시·군·구로 직접 찾기
+            {ui.t("시·군·구로 직접 찾기")}
           </button>
           <button className={s.plain} onClick={() => near(2)}>
-            현재 일정 주변 음식점 보기
+            {ui.t("현재 일정 주변 음식점 보기")}
           </button>
         </>
       )}
@@ -202,10 +204,10 @@ function renderNational(
   );
 }
 
-function renderRegions({ national, query, search, locate, near, category, regionOnly, cell, zoom }: SearchState) {
+function renderRegions(ui: ReturnType<typeof usePlannerLocale>, { national, query, search, locate, near, category, regionOnly, cell, zoom }: SearchState) {
   return (
-    <Panel search title="지역 변경" height={760} close={national}>
-      <Search query={query} set={search} placeholder="시·군·구로 직접 찾기" />
+    <Panel search title={ui.t("지역 변경")} height={760} close={national}>
+      <Search query={query} set={search} placeholder={ui.t("시·군·구로 직접 찾기")} />
       {query.trim() ? (
         <Read key={query} run={queries.regions(query)}>
           {(result) => (
@@ -224,13 +226,13 @@ function renderRegions({ national, query, search, locate, near, category, region
                   <Icon name="right" />
                 </button>
               ))}
-              {!result.items.length && <p>지역을 찾지 못했어요.</p>}
+              {!result.items.length && <p>{ui.t("지역을 찾지 못했어요.")}</p>}
             </>
           )}
         </Read>
       ) : (
         <>
-          <h3 style={{ marginTop: 24 }}>전국 장소 분포</h3>
+          <h3 style={{ marginTop: 24 }}>{ui.t("전국 장소 분포")}</h3>
           <Read key={cell?.id ?? 'all'} run={queries.overview(!!cell)}>
             {(cells) => (
               <>
@@ -255,7 +257,7 @@ function renderRegions({ national, query, search, locate, near, category, region
                         }
                       }}
                     >
-                      {c.lat.toFixed(2)}° N　{c.lng.toFixed(2)}° E　{c.count.toLocaleString()}곳
+                      {c.lat.toFixed(2)}° N　{c.lng.toFixed(2)}° E　{c.count.toLocaleString()}{ui.t("곳")}
                       <Icon name="right" />
                     </button>
                   ))}
@@ -268,9 +270,9 @@ function renderRegions({ national, query, search, locate, near, category, region
   );
 }
 
-function renderLandmark({ national, landmark, choose, locate, near }: SearchState) {
+function renderLandmark(ui: ReturnType<typeof usePlannerLocale>, { national, landmark, choose, locate, near }: SearchState) {
   return (
-    <Panel search title="주변 장소" close={national} height={765}>
+    <Panel search title={ui.t("주변 장소")} close={national} height={765}>
       <Read run={queries.landmark(landmark)}>
         {(value) =>
           value ? (
@@ -281,8 +283,8 @@ function renderLandmark({ national, landmark, choose, locate, near }: SearchStat
                 <p>{value.center.address}</p>
               </div>
               <div className={s.line}>
-                <b>주변 장소</b>
-                <small>직선거리</small>
+                <b>{ui.t("주변 장소")}</b>
+                <small>{ui.t("직선거리")}</small>
               </div>
               <Rows items={value.items} choose={choose} />
               {(['FOOD', 'CAFE', 'STAY'] as const)
@@ -303,27 +305,27 @@ function renderLandmark({ national, landmark, choose, locate, near }: SearchStat
                   near(0);
                 }}
               >
-                주변 업종 더 보기
+                {ui.t("주변 업종 더 보기")}
               </button>
             </>
           ) : (
-            <p>이 한옥을 찾을 수 없어요.</p>
+            <p>{ui.t("이 한옥을 찾을 수 없어요.")}</p>
           )
         }
       </Read>
       <button className={s.soft + ' ' + s.bottom} onClick={national}>
-        다른 한옥 주변 찾기
+        {ui.t("다른 한옥 주변 찾기")}
       </button>
     </Panel>
   );
 }
 
-function renderCoverage({ go, area, national }: SearchState) {
+function renderCoverage(ui: ReturnType<typeof usePlannerLocale>, { go, area, national }: SearchState) {
   return (
-    <Panel search title="이 지역의 장소 정보" height={760} close={() => go('near')}>
+    <Panel search title={ui.t("이 지역의 장소 정보")} height={760} close={() => go('near')}>
       <div className={s.info}>
         <h3>{area.name}</h3>
-        <p>상호와 위치를 찾을 수 있는 업종이에요.</p>
+        <p>{ui.t("상호와 위치를 찾을 수 있는 업종이에요.")}</p>
       </div>
       <Read run={queries.coverage(area)}>
         {(sources) => (
@@ -334,33 +336,33 @@ function renderCoverage({ go, area, national }: SearchState) {
                   place={fromCatalog({ placeId: '', name: '', category: item.category, address: '' })}
                 />
                 <span>
-                  {labels[codes.indexOf(item.category as Category)] ?? '기타'}
+                  {ui.t(labels[codes.indexOf(item.category as Category)] ?? '기타')}
                   <small>{provider(item.provider)}</small>
                 </span>
                 <small>{item.dataAsOf}</small>
               </div>
             ))}
-            {!sources.length && <p>이 지역의 지원 정보를 찾지 못했어요.</p>}
+            {!sources.length && <p>{ui.t("이 지역의 지원 정보를 찾지 못했어요.")}</p>}
           </>
         )}
       </Read>
       <button className={s.primary + ' ' + s.bottom} onClick={national}>
-        지역 변경
+        {ui.t("지역 변경")}
       </button>
     </Panel>
   );
 }
 
-function renderExternal({ go, query, search, turn }: SearchState) {
+function renderExternal(ui: ReturnType<typeof usePlannerLocale>, { go, query, search, turn }: SearchState) {
   return (
-    <Panel search title="카카오맵에서 확인" close={() => go('near')} height={760}>
-      <Search query={query} set={search} placeholder="상호 또는 주소 검색" />
+    <Panel search title={ui.t("카카오맵에서 확인")} close={() => go('near')} height={760}>
+      <Search query={query} set={search} placeholder={ui.t("상호 또는 주소 검색")} />
       <div className={s.info}>
-        <h3>카카오에 검색어를 보내요</h3>
+        <h3>{ui.t("카카오에 검색어를 보내요")}</h3>
         <p>
-          결과는 나만 볼 수 있고 일정에 저장되지 않아요.
+          {ui.t("결과는 나만 볼 수 있고 일정에 저장되지 않아요.")}
           <br />
-          결과를 확인한 뒤 온마루에서 장소를 찾아보세요.
+          {ui.t("결과를 확인한 뒤 온마루에서 장소를 찾아보세요.")}
         </p>
       </div>
       <button
@@ -371,26 +373,26 @@ function renderExternal({ go, query, search, turn }: SearchState) {
           go('live');
         }}
       >
-        카카오맵에서 검색
+        {ui.t("카카오맵에서 검색")}
       </button>
       <button className={s.soft} style={{ marginTop: 14 }} onClick={() => go('near')}>
-        온마루 검색으로
+        {ui.t("온마루 검색으로")}
       </button>
     </Panel>
   );
 }
 
-function renderResults({ go, query, index, turn, manual }: SearchState) {
+function renderResults(ui: ReturnType<typeof usePlannerLocale>, { go, query, index, turn, manual }: SearchState) {
   return (
-    <Panel search height={760} title="카카오맵 검색 결과" close={() => go('external')}>
+    <Panel search height={760} title={ui.t("카카오맵 검색 결과")} close={() => go('external')}>
       <div className={s.info}>
         <h3>{query}</h3>
-        <p>카카오맵　·　확인 전용</p>
+        <p>{ui.t("카카오맵 · 확인 전용")}</p>
       </div>
       <Read key={index} run={queries.external(query, index)}>
         {(result) => (
           <>
-            {!result.items.length && <p>검색 결과가 없어요.</p>}
+            {!result.items.length && <p>{ui.t("검색 결과가 없어요.")}</p>}
             {result.items.map((p) => (
               <a
                 className={s.hit + ' ' + s.nearby}
@@ -402,9 +404,9 @@ function renderResults({ go, query, index, turn, manual }: SearchState) {
                 <span>
                   {p.name}
                   <small>
-                    {p.address} · {p.category}
+                    {p.address} · {ui.t(p.category)}
                   </small>
-                  <strong>카카오맵에서 장소 보기 ↗</strong>
+                  <strong>{ui.t("카카오맵에서 장소 보기 ↗")}</strong>
                 </span>
               </a>
             ))}
@@ -413,9 +415,9 @@ function renderResults({ go, query, index, turn, manual }: SearchState) {
         )}
       </Read>
       <p className={s.info}>
-        일정에 담으려면 온마루에서 다시 검색하세요.
+        {ui.t("일정에 담으려면 온마루에서 다시 검색하세요.")}
         <br />
-        검색 결과는 동행과 공유되지 않아요.
+        {ui.t("검색 결과는 동행과 공유되지 않아요.")}
       </p>
       <button
         className={s.primary + ' ' + s.bottom}
@@ -424,16 +426,16 @@ function renderResults({ go, query, index, turn, manual }: SearchState) {
           go('near');
         }}
       >
-        온마루에서 다시 찾기
+        {ui.t("온마루에서 다시 찾기")}
       </button>
       <button className={s.soft} style={{ marginTop: 14 }} onClick={() => manual(true)}>
-        빈 양식에 직접 입력
+        {ui.t("빈 양식에 직접 입력")}
       </button>
     </Panel>
   );
 }
 
-function renderNearby({
+function renderNearby(ui: ReturnType<typeof usePlannerLocale>, {
   home, category, query, title, nearbyTitle, search, area, region, national, near, searchKey,
   index, choose, turn, regionOnly, day, go, manual,
 }: SearchState) {
@@ -442,24 +444,24 @@ function renderNearby({
       <Search
         query={query}
         set={search}
-        placeholder={category === 2 ? '상호 또는 업종 검색' : '상호 또는 주소 검색'}
+        placeholder={category === 2 ? ui.t('상호 또는 업종 검색') : ui.t('상호 또는 주소 검색')}
       />
       <div className={s.split} style={{ marginTop: 18 }}>
-        <b>{area.name ? area.name + (region ? ' 전체' : ' 주변 500m') : '검색 지역을 선택해 주세요.'}</b>
+        <b>{area.name ? area.name + (region ? ui.t(' 전체') : ui.t(' 주변 500m')) : ui.t('검색 지역을 선택해 주세요.')}</b>
         <button onClick={national}>
-          <strong>지역 변경</strong>
+          <strong>{ui.t("지역 변경")}</strong>
         </button>
       </div>
       <div className={s.tabs} style={{ marginBlock: '10px 20px' }}>
         {labels.map((label, i) => (
-          <button key={label} aria-pressed={category === i} onClick={() => near(i)}>
-            {i === 2 ? '음식' : label}
+          <button key={ui.t(label)} aria-pressed={category === i} onClick={() => near(i)}>
+            {i === 2 ? ui.t('음식') : label}
           </button>
         ))}
       </div>
       <div className={s.split} style={{ minHeight: 46 }}>
-        <b>{query || '가까운 ' + labels[category]}</b>
-        <small>{region ? '지역 내' : '직선거리순'}</small>
+        <b>{query || ui.t('가까운 ') + ui.t(labels[category])}</b>
+        <small>{region ? ui.t('지역 내') : ui.t('직선거리순')}</small>
       </div>
       <Read
         key={searchKey}
@@ -468,7 +470,7 @@ function renderNearby({
         {(value) =>
           value ? (
             <>
-              {value.result.items.some((p) => Number(p.distanceM) > 500) && <b>1km까지 넓혀 찾은 곳</b>}
+              {value.result.items.some((p) => Number(p.distanceM) > 500) && <b>{ui.t("1km까지 넓혀 찾은 곳")}</b>}
               {value.result.items.length || index > 1 ? (
                 <Rows items={value.result.items} choose={choose} />
               ) : (
@@ -492,12 +494,12 @@ function renderNearby({
                     regionOnly(true);
                   }}
                 >
-                  지역 전체에서 찾기
+                  {ui.t("지역 전체에서 찾기")}
                 </button>
               )}
             </>
           ) : (
-            <p>주변 검색 기준 위치를 확인하지 못했어요. 지역을 변경해 주세요.</p>
+            <p>{ui.t("주변 검색 기준 위치를 확인하지 못했어요. 지역을 변경해 주세요.")}</p>
           )
         }
       </Read>
@@ -505,14 +507,14 @@ function renderNearby({
         className={s.soft + ' ' + s.bottom}
         onClick={day && category >= 3 ? national : () => go('coverage')}
       >
-        {day && category >= 3 ? '검색 지역 바꾸기' : '지역별 지원 정보'}
+        {day && category >= 3 ? ui.t('검색 지역 바꾸기') : ui.t('지역별 지원 정보')}
       </button>
       <div className={s.split}>
         <button className={s.plain} onClick={day && category >= 3 ? () => near(2) : () => go('external')}>
-          {day && category >= 3 ? '음식점 찾기' : '카카오맵에서 확인'}
+          {day && category >= 3 ? ui.t('음식점 찾기') : ui.t('카카오맵에서 확인')}
         </button>
         <button className={s.plain} onClick={() => manual()}>
-          직접 입력
+          {ui.t("직접 입력")}
         </button>
       </div>
     </Panel>

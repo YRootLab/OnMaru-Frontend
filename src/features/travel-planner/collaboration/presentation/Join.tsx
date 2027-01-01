@@ -1,3 +1,4 @@
+import { usePlannerLocale } from '../../presentation/locale';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
@@ -7,6 +8,7 @@ import s from './controls.module.css';
 
 const pending = 'onmaru.planner.invite';
 function useJoin(api: Collaboration) {
+  const ui = usePlannerLocale();
   const router = useRouter();
   const locale = useLocale();
   const { isLoggedIn, isLoading, loginWithKakao } = useAuth();
@@ -44,7 +46,7 @@ function useJoin(api: Collaboration) {
         sessionStorage.setItem(pending, token);
         loginWithKakao();
       } catch {
-        setError('로그인을 시작하지 못했어요. 브라우저 저장 권한을 확인해 주세요.');
+        setError(ui.t('로그인을 시작하지 못했어요. 브라우저 저장 권한을 확인해 주세요.'));
       }
       return;
     }
@@ -64,7 +66,7 @@ function useJoin(api: Collaboration) {
         )
       )
         setExpired(true);
-      else setError('여행 일정을 열 수 없어요. 잠시 후 다시 시도해 주세요.');
+      else setError(ui.t('여행 일정을 열 수 없어요. 잠시 후 다시 시도해 주세요.'));
     }
   }
   return {
@@ -84,6 +86,7 @@ function useJoin(api: Collaboration) {
 }
 
 export function Join({ api }: { api: Collaboration }) {
+  const ui = usePlannerLocale();
   const c = useJoin(api);
   const confirm = c.valid && c.isLoggedIn && !c.existing;
   const [title, body, hint] = c.loading
@@ -114,11 +117,11 @@ export function Join({ api }: { api: Collaboration }) {
   return (
     <main className={s.backdrop}>
       <section className={s.join}>
-        <h1>{confirm ? '공동 편집' : '여행 초대'}</h1>
-        <h2>{title}</h2>
-        <p>{body}</p>
-        <small>{hint}</small>
-        <small role="status">{c.error}</small>
+        <h1>{confirm ? ui.t('공동 편집') : ui.t('여행 초대')}</h1>
+        <h2>{ui.t(title)}</h2>
+        <p>{ui.t(body)}</p>
+        <small>{ui.t(hint)}</small>
+        <small role="status">{ui.t(c.error)}</small>
         {!c.loading &&
           (c.valid ? (
             <>
@@ -128,24 +131,24 @@ export function Join({ api }: { api: Collaboration }) {
                 onClick={c.existing ? c.reopen : c.accept}
               >
                 {c.busy ? (
-                  '일정 여는 중'
+                  ui.t('일정 여는 중')
                 ) : c.existing ? (
-                  '일정 열기'
+                  ui.t('일정 열기')
                 ) : c.isLoggedIn ? (
-                  '참여하고 일정 열기'
+                  ui.t('참여하고 일정 열기')
                 ) : (
-                  '로그인하고 계속하기'
+                  ui.t('로그인하고 계속하기')
                 )}
               </button>
               {!c.existing && (
                 <button disabled={c.busy} onClick={c.leave}>
-                  {confirm ? '참여하지 않기' : '새 여행 만들기'}
+                  {confirm ? ui.t('참여하지 않기') : ui.t('새 여행 만들기')}
                 </button>
               )}
             </>
           ) : (
             <button className={s.primary} style={{ marginTop: 'auto' }} onClick={c.leave}>
-              새 여행 만들기
+              {ui.t("새 여행 만들기")}
             </button>
           ))}
       </section>

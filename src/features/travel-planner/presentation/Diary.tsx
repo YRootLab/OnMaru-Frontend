@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
@@ -23,6 +24,7 @@ export function Diary(props: Props) {
 }
 
 function Journal({ plan, close }: Props) {
+  const ui = usePlannerLocale();
   const [journal, setJournal] = useState(() => load(plan.id));
   const [confirm, setConfirm] = useState(!journal?.pages.length);
   const [failed, setFailed] = useState(false);
@@ -46,7 +48,7 @@ function Journal({ plan, close }: Props) {
     return (
       <Message
         close={close}
-        error="일기를 열지 못했어요. 브라우저 저장 공간을 확인해 주세요."
+        error={ui.t("일기를 열지 못했어요. 브라우저 저장 공간을 확인해 주세요.")}
         retry={() => {
           const saved = load(plan.id);
           setJournal(saved);
@@ -80,20 +82,21 @@ function Journal({ plan, close }: Props) {
             else close();
           }}
           generate={generate}
-          error={failed ? '일기를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.' : ''}
+          error={failed ? ui.t('일기를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.') : ''}
         />
       )}
     </>
   );
 }
 function Message({ close, error, retry }: { close: () => void; error?: string; retry: () => void }) {
+  const ui = usePlannerLocale();
   return (
-    <ReviewDialog className={d.confirm} title="온이의 여행 일기" close={close}>
-      <h2>온이의 여행 일기</h2>
-      {error ? <p role="alert">{error}</p> : <p role="status">여행 일기를 만들고 있어요.</p>}
+    <ReviewDialog className={d.confirm} title={ui.t("온이의 여행 일기")} close={close}>
+      <h2>{ui.t("온이의 여행 일기")}</h2>
+      {error ? <p role="alert">{error}</p> : <p role="status">{ui.t("여행 일기를 만들고 있어요.")}</p>}
       <footer>
-        <button onClick={close}>내 여행</button>
-        {error && <button onClick={retry}>다시 시도</button>}
+        <button onClick={close}>{ui.t("내 여행")}</button>
+        {error && <button onClick={retry}>{ui.t("다시 시도")}</button>}
       </footer>
     </ReviewDialog>
   );
@@ -104,6 +107,7 @@ export function AccountDiary({
   entry,
   remaining,
 }: Props & { entry: ExportRef & Partial<Journey>; remaining: number | null }) {
+  const ui = usePlannerLocale();
   const flow = useDiaryJob(exportApi, entry, entry.diary?.jobId);
   const [confirm, setConfirm] = useState(!entry.diary);
   const success = flow.job?.state === 'SUCCEEDED' ? flow.job : flow.previous;
@@ -135,7 +139,7 @@ export function AccountDiary({
           close={cancel}
           remaining={quota}
           empty={!plan.stops.length}
-          error={flow.error ?? (failed ? '일기를 완성하지 못했어요. 다시 만들 수 있어요.' : '')}
+          error={flow.error ?? (failed ? ui.t('일기를 완성하지 못했어요. 다시 만들 수 있어요.') : '')}
           generate={async () => {
             await flow.request();
             setConfirm(false);
@@ -157,35 +161,36 @@ type ConfirmProps = {
   error: string;
 };
 function Confirmation({ local, existing, remaining, empty, close, generate, error }: ConfirmProps) {
+  const ui = usePlannerLocale();
   const limit = remaining === 0;
-  const title = limit ? '이번 달 3회를 다 썼어요' : '여행 일기를 만들까요?';
+  const title = limit ? ui.t('이번 달 3회를 다 썼어요') : ui.t('여행 일기를 만들까요?');
   return (
     <ReviewDialog className={limit ? d.limit : d.confirm} title={title} close={close}>
       <header>
         <h2>{title}</h2>
-        <button aria-label="닫기" onClick={close}>
+        <button aria-label={ui.t("닫기")} onClick={close}>
           ×
         </button>
       </header>
       {limit ? (
         <>
-          <p role="status">다음 달 1일부터 다시 만들 수 있어요.</p>
-          <p>이미 만든 일기는 무료로 다시 볼 수 있어요.</p>
+          <p role="status">{ui.t("다음 달 1일부터 다시 만들 수 있어요.")}</p>
+          <p>{ui.t("이미 만든 일기는 무료로 다시 볼 수 있어요.")}</p>
         </>
       ) : (
         <>
           <strong>
             {remaining === null
-              ? '이번 달 잔여 횟수 확인 불가'
-              : '이번 달 ' + remaining + '회 남음　/　월 ' + monthlyLimit + '회'}
+              ? ui.t('이번 달 잔여 횟수 확인 불가')
+              : ui.t('이번 달 ') + remaining + ui.t('회 남음　/　월 ') + monthlyLimit + ui.t('회')}
           </strong>
           {empty ? (
-            <p role="status">방문할 장소를 먼저 추가해 주세요.</p>
+            <p role="status">{ui.t("방문할 장소를 먼저 추가해 주세요.")}</p>
           ) : (
             <>
-              <p>{local ? '저장한 일정으로 최대 네 장면을 만들어요.' : '여행 전체를 네 장면에 담아요.'}</p>
+              <p>{local ? ui.t('저장한 일정으로 최대 네 장면을 만들어요.') : ui.t('여행 전체를 네 장면에 담아요.')}</p>
               <small>
-                여행 전체 생성에 1회 사용해요. 다시 읽기는 무료예요.{local && ' 이 브라우저에만 저장돼요.'}
+                {ui.t("여행 전체 생성에 1회 사용해요. 다시 읽기는 무료예요.")}{local && ' 이 브라우저에만 저장돼요.'}
               </small>
             </>
           )}
@@ -193,8 +198,8 @@ function Confirmation({ local, existing, remaining, empty, close, generate, erro
       )}
       {error && <p role="alert">{error}</p>}
       <footer>
-        <button onClick={close}>{existing ? '기존 일기 읽기' : limit ? '알겠어요' : '취소'}</button>
-        {!limit && !empty && <button onClick={generate}>{error ? '다시 시도' : '1회 사용해 만들기'}</button>}
+        <button onClick={close}>{existing ? ui.t('기존 일기 읽기') : limit ? ui.t('알겠어요') : ui.t('취소')}</button>
+        {!limit && !empty && <button onClick={generate}>{error ? ui.t('다시 시도') : ui.t('1회 사용해 만들기')}</button>}
       </footer>
     </ReviewDialog>
   );
@@ -240,15 +245,16 @@ function Reader({
   recreate,
   job,
 }: Props & { pages: Chapter[]; recreate: () => void; job?: Job }) {
+  const ui = usePlannerLocale();
   const [page, setPage] = useState(0);
   const [contents, show] = useState(false);
   const current = pages[page],
     last = page === pages.length - 1;
-  const dates = label(plan.start, 0) + ' – ' + label(plan.start, plan.days - 1);
+  const dates = ui.label(plan.start, 0) + ' – ' + ui.label(plan.start, plan.days - 1);
   const description = job
-    ? '저장한 일정을 바탕으로 온이가 쓴 AI 상상 일기예요.'
-    : '이 브라우저에 저장한 일정과 메모로 만든 여행 일기예요.';
-  const title = job ? '온이의 상상 일기' : '온이의 여행 일기';
+    ? ui.t('저장한 일정을 바탕으로 온이가 쓴 AI 상상 일기예요.')
+    : ui.t('이 브라우저에 저장한 일정과 메모로 만든 여행 일기예요.');
+  const title = job ? ui.t('온이의 상상 일기') : ui.t('온이의 여행 일기');
   const art = (i: number) =>
     job?.result ? (
       <Artwork key={job.jobId + i} jobId={job.jobId} page={i} art={job.result[i]} />
@@ -270,7 +276,7 @@ function Reader({
       {art(i)}
       <span>
         <small>
-          {item.date || i + 1 + '장'}
+          {item.date || i + 1 + ui.t('장')}
           {i === page && '　·　읽는 중'}
         </small>
         <b>{item.title}</b>
@@ -280,45 +286,45 @@ function Reader({
   return (
     <ReviewDialog className={d.journal} title={title} close={close}>
       <header>
-        <Link href="/" aria-label="온마루 홈">
+        <Link href="/" aria-label={ui.t("온마루 홈")}>
           <Image src="/planner/logo.png" width={54} height={54} alt="" />
         </Link>
-        <Link href="/map">지도마루</Link>
-        <button onClick={close}>플랜</button>
-        <button onClick={close}>마이페이지</button>
+        <Link href="/map">{ui.t("지도마루")}</Link>
+        <button onClick={close}>{ui.t("플랜")}</button>
+        <button onClick={close}>{ui.t("마이페이지")}</button>
       </header>
       <div className={d.paper}>
         <header>
-          <button onClick={close}>‹　내 여행</button>
+          <button onClick={close}>{ui.t("‹ 내 여행")}</button>
           <h2>
             <span>{title}</span>
             <span>{plan.title}</span>
           </h2>
-          <button onClick={() => show(true)}>목차</button>
+          <button onClick={() => show(true)}>{ui.t("목차")}</button>
         </header>
         <div className={d.reader}>
           <section>
             <div>
               <h2>{plan.title}</h2>
               <small>
-                {dates}　/　{plan.days}일간의 여정
+                {dates}　/　{plan.days}{ui.t("일간의 여정")}
               </small>
             </div>
             {art(page)}
             <div>
-              <b>여행의 {pages.length}장면</b>
+              <b>{ui.t("여행의")} {pages.length}{ui.t("장면")}</b>
               <small>{description}</small>
             </div>
             <nav>{list}</nav>
           </section>
           <article key={page} tabIndex={0} aria-live="polite">
             <div className={d.mobile}>{art(page)}</div>
-            <strong>{current.date || page + 1 + '장　·　AI가 상상한 이야기'}</strong>
+            <strong>{current.date || page + 1 + ui.t('장　·　AI가 상상한 이야기')}</strong>
             <h3>{current.title}</h3>
             {current.paragraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
-            {last && <button onClick={recreate}>다시 만들기</button>}
+            {last && <button onClick={recreate}>{ui.t("다시 만들기")}</button>}
           </article>
         </div>
         <div className={d.progress}>
@@ -327,18 +333,18 @@ function Reader({
           ))}
         </div>
         <footer>
-          <button onClick={() => (page ? turn(page - 1) : show(true))}>{page ? '이전 장' : '목차'}</button>
+          <button onClick={() => (page ? turn(page - 1) : show(true))}>{page ? ui.t('이전 장') : ui.t('목차')}</button>
           {page + 1}　/　{pages.length}
           <button onClick={() => (last ? close() : turn(page + 1))}>
-            {last ? '다 읽었어요' : '다음 장'}
+            {last ? ui.t('다 읽었어요') : ui.t('다음 장')}
           </button>
         </footer>
       </div>
       {contents && (
-        <ReviewDialog className={d.contents} title="목차" close={() => show(false)}>
+        <ReviewDialog className={d.contents} title={ui.t("목차")} close={() => show(false)}>
           <header>
             <h2>{plan.title}</h2>
-            <button onClick={() => show(false)}>닫기</button>
+            <button onClick={() => show(false)}>{ui.t("닫기")}</button>
           </header>
           <p>
             {dates}　·　{title}
