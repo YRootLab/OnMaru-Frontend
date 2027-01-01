@@ -81,7 +81,7 @@ const PreviewWrap = styled.div`
 
 const CharGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(max(66px, 18%), 1fr));
   gap: 8px;
 `;
 

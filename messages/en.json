@@ -899,7 +899,6 @@
     "metaBar": {
       "allStories": "All stories",
       "searchResult": "Results for \"{query}\"",
-      "countSuffix": "{count}",
       "searchLabel": "Search audio stories",
       "searchPlaceholder": "Search by place or keyword",
       "clearSearch": "Clear search",
