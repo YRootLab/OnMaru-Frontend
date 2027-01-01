@@ -518,10 +518,7 @@ export const SorimaruAudioFeature: React.FC<SorimaruAudioFeatureProps> = ({
                   </div>
 
                   <div>
-                    <SorimaruArchiveMetaBar
-                      resultCount={storyList.length}
-                      totalCount={searchQuery ? undefined : currentCatalogPage?.totalCount}
-                    />
+                    <SorimaruArchiveMetaBar />
                   </div>
 
                   <div style={{ position: 'relative', overflow: 'visible' }}>

@@ -805,7 +805,6 @@
     "metaBar": {
       "allStories": "すべての物語",
       "searchResult": "「{query}」の検索結果",
-      "countSuffix": "{count}件",
       "searchLabel": "オーディオ物語検索",
       "searchPlaceholder": "場所またはキーワードで検索",
       "clearSearch": "検索をクリア",
