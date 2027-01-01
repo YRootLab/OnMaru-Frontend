@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useState, useRef } from 'react';
 import type { PlanAnswer, PlannerActions, Question, Place } from '@/features/planner/application/planner';
 import { status } from '@/features/planner/public/editor';
@@ -60,31 +61,32 @@ function useAccountChat({ api, planId, dayId }: Props) {
   return { submit, history, result, select, error, busy, back: () => list(undefined) };
 }
 export function AccountChat(props: Props) {
+  const ui = usePlannerLocale();
   const { submit, history, result, select, error, busy, back } = useAccountChat(props);
   const [query, type] = useState('');
   return (
-    <Sheet variant="drawer" title="온이와 대화하기" close={props.close}>
+    <Sheet variant="drawer" title={ui.t("온이와 대화하기")} close={props.close}>
       <div className={s.chatTop}>
-        <button onClick={history ? back : props.close}>{history ? '뒤로' : '닫기'}</button>
+        <button onClick={history ? back : props.close}>{history ? ui.t('뒤로') : ui.t('닫기')}</button>
         <button disabled={busy} onClick={() => submit('history')}>
-          이전 대화
+          {ui.t("이전 대화")}
           <Icon name="right" />
         </button>
       </div>
       <strong>{props.title}</strong>
-      <h2>{history ? '온이와 나눈 대화' : '어떤 여행을 만들까요?'}</h2>
+      <h2>{history ? ui.t('온이와 나눈 대화') : ui.t('어떤 여행을 만들까요?')}</h2>
       {error && <p role="alert">{error}</p>}
-      {busy && <small role="status">잠시만 기다려 주세요.</small>}
+      {busy && <small role="status">{ui.t("잠시만 기다려 주세요.")}</small>}
       {history ? (
         <>
-          {!history.items.length && <small>아직 나눈 대화가 없어요.</small>}
+          {!history.items.length && <small>{ui.t("아직 나눈 대화가 없어요.")}</small>}
           {history.items.map((v) => (
             <button className={s.course} key={v.cursor} onClick={() => select(v.response)}>
               {v.question}
             </button>
           ))}
           {history.nextCursor && (
-            <button onClick={() => submit('history', history.nextCursor!)}>더 보기</button>
+            <button onClick={() => submit('history', history.nextCursor!)}>{ui.t("더 보기")}</button>
           )}
         </>
       ) : (
@@ -92,9 +94,9 @@ export function AccountChat(props: Props) {
           {result && (
             <>
               <p>{result.answer}</p>
-              {!result.items.length && <small>추천 장소가 없어요.</small>}
+              {!result.items.length && <small>{ui.t("추천 장소가 없어요.")}</small>}
               {props.readOnly && result.items.length > 0 && (
-                <small role="status">실시간 연결 후 추천 장소를 일정에 담을 수 있어요.</small>
+                <small role="status">{ui.t("실시간 연결 후 추천 장소를 일정에 담을 수 있어요.")}</small>
               )}
               {result.items.map((v) => (
                 <button key={v.placeId} disabled={props.readOnly} className={s.course} onClick={() => props.choose(v)}>
@@ -112,7 +114,7 @@ export function AccountChat(props: Props) {
             className={s.soft}
             onClick={() => submit('suggest', query.trim())}
           >
-            추천 장소 찾기
+            {ui.t("추천 장소 찾기")}
           </button>
           <form
             className={s.ask}
@@ -125,9 +127,9 @@ export function AccountChat(props: Props) {
               maxLength={500}
               value={query}
               onChange={(e) => type(e.target.value)}
-              placeholder="온이에게 물어보세요"
+              placeholder={ui.t("온이에게 물어보세요")}
             />
-            <button disabled={busy || !query.trim()} aria-label="온이에게 보내기">
+            <button disabled={busy || !query.trim()} aria-label={ui.t("온이에게 보내기")}>
               <Icon name="send-oni" />
             </button>
           </form>

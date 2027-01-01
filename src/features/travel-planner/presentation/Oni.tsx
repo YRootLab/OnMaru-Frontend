@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -16,6 +17,7 @@ function Calendar({
   selected?: number;
   choose: (index: number) => void;
 }) {
+  const ui = usePlannerLocale();
   const [month, set] = useState(dateAt(plan.start, selected ?? 0).slice(0, 7));
   const start = month + '-01',
     date = new Date(start);
@@ -26,11 +28,11 @@ function Calendar({
   return (
     <div className={s.month}>
       <h3>
-        {month.slice(0, 4)}년 {+month.slice(-2)}월
+        {month.slice(0, 4)}{ui.t("년")} {+month.slice(-2)}{ui.t("월")}
         {month > plan.start.slice(0, 7) && (
-          <button onClick={() => set(dateAt(start, -1).slice(0, 7))}>이전 달</button>
+          <button onClick={() => set(dateAt(start, -1).slice(0, 7))}>{ui.t("이전 달")}</button>
         )}
-        {month < end.slice(0, 7) && <button onClick={() => set(next)}>다음 달</button>}
+        {month < end.slice(0, 7) && <button onClick={() => set(next)}>{ui.t("다음 달")}</button>}
       </h3>
       <div>
         {[...'일월화수목금토'].map((d) => (
@@ -49,7 +51,7 @@ function Calendar({
               onClick={() => choose(index)}
             >
               {i + 1}
-              {selected === undefined && active && <small>{index + 1}일차</small>}
+              {selected === undefined && active && <small>{ui.day(index + 1)}</small>}
             </button>
           );
         })}
@@ -68,13 +70,14 @@ type Props = {
   apply: (plan: Plan, day: number, message: string) => void;
 };
 function useExplorations(services: PlannerServices) {
+  const ui = usePlannerLocale();
   const recent = useRecentExplorations();
   const [notice, set] = useState('');
   async function load(id: string) {
     set('장소를 찾고 있어요.');
     try {
       const results = await services.places(id);
-      set(results.length ? '' : '추천 장소가 없어요.');
+      set(results.length ? '' : ui.t('추천 장소가 없어요.'));
       return results;
     } catch {
       set('대화를 열지 못했어요. 다시 시도해 주세요.');
@@ -84,6 +87,7 @@ function useExplorations(services: PlannerServices) {
   return { recent, notice, load };
 }
 export function Oni({ screen, plan, day, services, apply, search, close }: Props) {
+  const ui = usePlannerLocale();
   const [view, show] = useState<View>(screen);
 
   const [text, type] = useState('');
@@ -98,42 +102,42 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
   const history = useExplorations(services);
 
   const span =
-    label(plan.start, 0) +
+    ui.label(plan.start, 0) +
     ' – ' +
     (plan.start.slice(0, 7) === dateAt(plan.start, plan.days - 1).slice(0, 7)
-      ? +dateAt(plan.start, plan.days - 1).slice(-2) + '일'
-      : label(plan.start, plan.days - 1));
+      ? +dateAt(plan.start, plan.days - 1).slice(-2) + ui.t('일')
+      : ui.label(plan.start, plan.days - 1));
   function insert(item: Place) {
     const stop = { ...blank(item, target, [], crypto.randomUUID()), start, duration: stay };
     const stops = [...plan.stops, stop].sort((a, b) => a.day - b.day || a.start - b.start);
-    apply({ ...plan, stops }, target, item.name + ' 추가했어요');
+    apply({ ...plan, stops }, target, item.name + ui.t(' 추가했어요'));
   }
   if (view === 'oni') {
     return (
-      <Sheet variant="drawer" title="온이와 대화하기" close={close}>
+      <Sheet variant="drawer" title={ui.t("온이와 대화하기")} close={close}>
         <div className={s.chatTop}>
-          <button onClick={close}>닫기</button>
+          <button onClick={close}>{ui.t("닫기")}</button>
           <button onClick={() => show('history')}>
-            이전 대화 <Icon name="right" />
+            {ui.t("이전 대화")} <Icon name="right" />
           </button>
         </div>
         <div className={s.hero}>
-          <Image src="/planner/oni_map.png" alt="온이" width={86} height={86} />
+          <Image src="/planner/oni_map.png" alt={ui.t("온이")} width={86} height={86} />
           <strong>{plan.title}</strong>
-          <h2>어떤 여행을 만들까요?</h2>
+          <h2>{ui.t("어떤 여행을 만들까요?")}</h2>
           <small>
-            {span}　·　{plan.days}일간의 여행
+            {span}　·　{plan.days}{ui.t("일간의 여행")}
           </small>
         </div>
 
         <div className={s.prompts}>
           <Link href="/journey">
-            온이와 여행 계획하기
+            {ui.t("온이와 여행 계획하기")}
             <Icon name="right" />
           </Link>
 
           <button onClick={() => show('today')}>
-            선택한 날의 일정과 출발 알림 보기
+            {ui.t("선택한 날의 일정과 출발 알림 보기")}
             <Icon name="right" />
           </button>
         </div>
@@ -147,11 +151,11 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
           <input
             value={text}
             onChange={(e) => type(e.target.value)}
-            placeholder="온이에게 물어보세요"
+            placeholder={ui.t("온이에게 물어보세요")}
             maxLength={500}
           />
           <Link
-            aria-label="온이에게 보내기"
+            aria-label={ui.t("온이에게 보내기")}
             href={{ pathname: '/journey', query: { query: text.trim() } }}
             target="_blank"
             rel="noopener"
@@ -166,15 +170,15 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
   if (view === 'today') {
     const [first, next] = visits(plan, day);
     return (
-      <Sheet variant="compact" title={'선택한 날의 여정　·　' + label(plan.start, day)} close={close}>
+      <Sheet variant="compact" title={ui.t('선택한 날의 여정　·　') + ui.label(plan.start, day)} close={close}>
         {first ? (
           <>
             <div className={s.soft}>
-              {time(first.start)}　{first.name} 방문
+              {time(first.start)}　{first.name} {ui.t("방문")}
             </div>
             {next && (
               <p>
-                {time(first.start + first.duration)} 출발　·　{first.mode} {minutes(first.travel)}　→　
+                {time(first.start + first.duration)} {ui.t("출발 ·")}　{ui.t(first.mode)} {ui.minutes(first.travel)}　→　
                 {next.name}
               </p>
             )}
@@ -186,30 +190,30 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
                   (first.start + first.duration - 10) * 60000;
                 const wait = alarm - Date.now();
                 if (wait < 0 || wait > 2147483647 || !('Notification' in window)) {
-                  notify('이 기기에서 해당 날짜의 알림을 설정할 수 없어요.');
+                  notify(ui.t('이 기기에서 해당 날짜의 알림을 설정할 수 없어요.'));
                   return;
                 }
                 void Notification.requestPermission()
                   .then((p) => {
                     if (p !== 'granted') {
-                      notify('알림 권한을 확인해 주세요.');
+                      notify(ui.t('알림 권한을 확인해 주세요.'));
                       return;
                     }
-                    window.setTimeout(() => new Notification(first.name + ' 출발 10분 전이에요.'), wait);
-                    notify('이 탭을 열어 두면 출발 10분 전에 알려 드려요.');
+                    window.setTimeout(() => new Notification(first.name + ui.t(' 출발 10분 전이에요.')), wait);
+                    notify(ui.t('이 탭을 열어 두면 출발 10분 전에 알려 드려요.'));
                   })
-                  .catch(() => notify('알림 권한을 확인해 주세요.'));
+                  .catch(() => notify(ui.t('알림 권한을 확인해 주세요.')));
               }}
             >
-              출발 10분 전 알림 받기
+              {ui.t("출발 10분 전 알림 받기")}
             </button>
             {alert && <small role="status">{alert}</small>}
           </>
         ) : (
-          <p>아직 일정이 없어요.</p>
+          <p>{ui.t("아직 일정이 없어요.")}</p>
         )}
         <button className={s.primary} onClick={() => show('history')}>
-          온이와 나눈 대화 보기
+          {ui.t("온이와 나눈 대화 보기")}
         </button>
       </Sheet>
     );
@@ -217,23 +221,23 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
   if (view === 'history') {
     const has = history.recent.length > 0;
     return (
-      <Sheet title="내 탐색 기록" close={close}>
+      <Sheet title={ui.t("내 탐색 기록")} close={close}>
         <div className={s.records}>
           <Image
             src={has ? '/planner/profile.png' : '/planner/empty-oni.png'}
             width={94}
             height={94}
-            alt="온이"
+            alt={ui.t("온이")}
           />
-          <h2>{has ? '온이와 나눈 대화' : '아직 나눈 대화가 없어요'}</h2>
+          <h2>{has ? ui.t('온이와 나눈 대화') : ui.t('아직 나눈 대화가 없어요')}</h2>
           {!has ? (
             <>
-              <small>온이와 찾은 장소를 일정에 담을 수 있어요.</small>
+              <small>{ui.t("온이와 찾은 장소를 일정에 담을 수 있어요.")}</small>
               <Link className={s.soft} href="/journey">
-                첫 대화를 시작해 볼까요?
+                {ui.t("첫 대화를 시작해 볼까요?")}
               </Link>
               <button className={s.soft} onClick={search}>
-                관광지 검색
+                {ui.t("관광지 검색")}
               </button>
             </>
           ) : (
@@ -253,12 +257,12 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
                 >
                   <span>
                     {item.title}
-                    <small>추천 장소 {item.candidateCount}곳</small>
+                    <small>{ui.t("추천 장소")} {item.candidateCount}{ui.t("곳")}</small>
                   </span>
                   <Icon name="right" />
                 </button>
               ))}
-              <small>{history.notice || '대화 내용은 나만 볼 수 있어요.'}</small>
+              <small>{history.notice || ui.t('대화 내용은 나만 볼 수 있어요.')}</small>
             </>
           )}
         </div>
@@ -267,7 +271,7 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
   }
   if (view === 'thread')
     return (
-      <Sheet title="대화 속 장소" close={() => show('history')}>
+      <Sheet title={ui.t("대화 속 장소")} close={() => show('history')}>
         <h2 className={s.thread}>{title}</h2>
 
         <div className={s.threadPlaces}>
@@ -285,19 +289,19 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
             </button>
           ))}
         </div>
-        <small style={{ textAlign: 'center' }}>선택한 장소를 이 브라우저의 일정에 담을 수 있어요.</small>
+        <small style={{ textAlign: 'center' }}>{ui.t("선택한 장소를 이 브라우저의 일정에 담을 수 있어요.")}</small>
       </Sheet>
     );
   if (!place) return null;
   return (
-    <Sheet title="일정에 담기" close={() => (expand ? toggle('') : show('thread'))}>
+    <Sheet title={ui.t("일정에 담기")} close={() => (expand ? toggle('') : show('thread'))}>
       <div className={s.when}>
         <h2>{place.name}</h2>
-        <small>{place.category}</small>
+        <small>{ui.t(place.category)}</small>
         <button onClick={() => toggle(expand === 'date' ? '' : 'date')}>
-          방문 날짜
+          {ui.t("방문 날짜")}
           <b>
-            {target + 1}일차　{label(plan.start, target)} {label(plan.start, target, true).split(' ')[1]}
+            {ui.day(target + 1)}　{ui.label(plan.start, target)} {ui.label(plan.start, target, true).split(' ')[1]}
           </b>
           <Icon name="down" />
         </button>
@@ -311,16 +315,16 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
                 toggle('');
               }}
             />
-            <small>날짜를 누르면 방문 일정에 반영돼요.</small>
+            <small>{ui.t("날짜를 누르면 방문 일정에 반영돼요.")}</small>
           </>
         ) : (
           <>
             <button onClick={() => toggle(expand === 'time' ? '' : 'time')}>
-              시작 시각<b>{time(start)}</b>
+              {ui.t("시작 시각")}<b>{time(start)}</b>
               <Icon name="down" />
             </button>
             <button onClick={() => toggle(expand === 'stay' ? '' : 'stay')}>
-              머무는 시간<b>{minutes(stay)}</b>
+              {ui.t("머무는 시간")}<b>{ui.minutes(stay)}</b>
               <Icon name="down" />
             </button>
             {expand && (
@@ -334,20 +338,20 @@ export function Oni({ screen, plan, day, services, apply, search, close }: Props
                       toggle('');
                     }}
                   >
-                    {expand === 'time' ? time(n) : minutes(n)}
+                    {expand === 'time' ? time(n) : ui.minutes(n)}
                   </button>
                 ))}
               </div>
             )}
             <p>
-              방문 종료<strong>{time(start + stay)}</strong>
+              {ui.t("방문 종료")}<strong>{time(start + stay)}</strong>
             </p>
           </>
         )}
       </div>
       {expand !== 'date' && (
         <button className={s.primary} style={{ marginTop: 'auto' }} onClick={() => insert(place)}>
-          {target + 1}일차에 추가
+          {ui.addToDay(target + 1)}
         </button>
       )}
     </Sheet>

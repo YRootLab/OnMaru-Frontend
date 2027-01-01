@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@/i18n/navigation';
@@ -11,6 +12,7 @@ import s from './Warmth.module.css';
 type View = ReturnType<typeof warmthView>;
 
 export function Warmth({ map }: { map: KakaoMap }) {
+  const ui = usePlannerLocale();
   const [on, toggle] = useState(false);
   const [view, setView] = useState<View>();
   // The reviews stay on screen while the next ones load, so the bubbles do not blink on every move.
@@ -69,26 +71,26 @@ export function Warmth({ map }: { map: KakaoMap }) {
             pick(undefined);
           }}
         >
-          <Icon name="flame" /> 온기
+          <Icon name="flame" /> {ui.t("온기")}
         </button>
         <span role="status">
           {on && (
             <small className={s.note}>
               {status === 'failed'
-                ? '후기를 불러오지 못했어요.'
+                ? ui.t('후기를 불러오지 못했어요.')
                 : spots?.length
                   ? view?.wide
-                    ? '확대하면 더 많은 후기가 보여요.'
+                    ? ui.t('확대하면 더 많은 후기가 보여요.')
                     : `이 지도에 후기 있는 장소 ${spots.length}곳`
                   : status === 'loading'
-                    ? '후기를 찾고 있어요.'
+                    ? ui.t('후기를 찾고 있어요.')
                     : none
-                      ? '아직 남겨진 후기가 없어요. 첫 후기를 남겨 보세요.'
+                      ? ui.t('아직 남겨진 후기가 없어요. 첫 후기를 남겨 보세요.')
                       : view?.wide
-                        ? '지도를 확대하면 주변 후기를 볼 수 있어요.'
-                        : '이 근처에는 후기가 없어요. 지도를 옮겨 보세요.'}{' '}
-              {status === 'ready' && none && <Link href="/map?mode=warmth">지도마루에서 쓰기</Link>}
-              {status === 'failed' && <button onClick={() => retry(attempt + 1)}>다시 시도</button>}
+                        ? ui.t('지도를 확대하면 주변 후기를 볼 수 있어요.')
+                        : ui.t('이 근처에는 후기가 없어요. 지도를 옮겨 보세요.')}{' '}
+              {status === 'ready' && none && <Link href="/map?mode=warmth">{ui.t("지도마루에서 쓰기")}</Link>}
+              {status === 'failed' && <button onClick={() => retry(attempt + 1)}>{ui.t("다시 시도")}</button>}
             </small>
           )}
         </span>
@@ -119,10 +121,10 @@ export function Warmth({ map }: { map: KakaoMap }) {
         ),
       )}
       {open && (
-        <section className={s.card} aria-label={open.name + ' 후기'}>
+        <section className={s.card} aria-label={open.name + ui.t(' 후기')}>
           <header>
             <h3>{open.name}</h3>
-            <button aria-label="후기 닫기" onClick={() => pick(undefined)}>
+            <button aria-label={ui.t("후기 닫기")} onClick={() => pick(undefined)}>
               <Icon name="close" />
             </button>
           </header>

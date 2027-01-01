@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { initialize, KAKAO_SDK_SRC, resolveStops, useKakaoSdkLoad, type KakaoMap } from '../map';
@@ -108,30 +109,32 @@ function usePin(center: Position | undefined, previous?: Stop) {
   return { container, sdk, map, point, set, busy, confirm, failed: failed || sdk.mapLoadError };
 }
 export function LocationPicker(props: Props) {
+  const ui = usePlannerLocale();
   const [error, show] = useState(!process.env.NEXT_PUBLIC_KAKAO_MAP_KEY);
   if (error)
     return (
-      <Panel custom title="위치는 나중에 정할 수 있어요" height={435} close={props.close}>
-        <h2 style={{ fontSize: 'var(--type-card-title)', marginTop: 34 }}>위치는 나중에 정할 수 있어요</h2>
+      <Panel custom title={ui.t("위치는 나중에 정할 수 있어요")} height={435} close={props.close}>
+        <h2 style={{ fontSize: 'var(--type-card-title)', marginTop: 34 }}>{ui.t("위치는 나중에 정할 수 있어요")}</h2>
         <p style={{ marginTop: 22, color: 'var(--muted)' }}>
-          카카오 지도에서 주소를 찾지 못했어요.
+          {ui.t("카카오 지도에서 주소를 찾지 못했어요.")}
           <br />
-          입력한 장소 이름과 시간은 그대로예요.
+          {ui.t("입력한 장소 이름과 시간은 그대로예요.")}
         </p>
         <button className={s.minor + ' ' + s.bottom} onClick={() => show(false)}>
-          다시 위치 선택
+          {ui.t("다시 위치 선택")}
         </button>
         <button style={{ marginBlock: 14 }} className={s.primary} onClick={props.without}>
-          위치 없이 추가
+          {ui.t("위치 없이 추가")}
         </button>
         <button className={s.plain} onClick={props.close}>
-          돌아가기
+          {ui.t("돌아가기")}
         </button>
       </Panel>
     );
   return <PinMap {...props} error={() => show(true)} />;
 }
 function PinMap({ stop, plan, close, save, error }: Props & { error: () => void }) {
+  const ui = usePlannerLocale();
   const previous = plan.stops.filter((p) => p.day === stop.day && p.id !== stop.id && !p.manual).at(-1);
   const center = validPosition(stop) ? stop : previous;
   const { point, set, container, map, busy, confirm, failed, sdk } = usePin(
@@ -140,7 +143,7 @@ function PinMap({ stop, plan, close, save, error }: Props & { error: () => void 
   );
   const back = () => (point ? set(undefined) : close());
   return (
-    <Panel custom title={point ? '위치 확인' : '위치 지정'} close={back}>
+    <Panel custom title={point ? ui.t('위치 확인') : ui.t('위치 지정')} close={back}>
       {process.env.NEXT_PUBLIC_KAKAO_MAP_KEY && (
         <Script
           key={sdk.sdkAttempt}
@@ -162,36 +165,36 @@ function PinMap({ stop, plan, close, save, error }: Props & { error: () => void 
         )}
         <button className={s.mapBack} onClick={back}>
           <Icon name="back" />
-          {point ? '다시 선택' : '돌아가기'}
+          {point ? ui.t('다시 선택') : ui.t('돌아가기')}
         </button>
       </div>
       {point ? (
         <>
-          <h3 style={{ marginTop: 18 }}>{point.address || '주소를 확인하지 못했어요.'}</h3>
-          <small style={{ marginTop: 12 }}>선택한 위치　·　{stop.name || '내 장소'}</small>
+          <h3 style={{ marginTop: 18 }}>{point.address || ui.t('주소를 확인하지 못했어요.')}</h3>
+          <small style={{ marginTop: 12 }}>{ui.t("선택한 위치 ·")}　{stop.name || ui.t('내 장소')}</small>
           <small style={{ marginTop: 10 }}>
             {point.lat.toFixed(6)}　{point.lng.toFixed(6)}
           </small>
           <button className={s.plain} onClick={error}>
-            주소가 다르거나 표시되지 않나요?
+            {ui.t("주소가 다르거나 표시되지 않나요?")}
           </button>
           <button
             className={s.primary + ' ' + s.bottom}
             onClick={() => save({ ...stop, ...point, address: point.address, point: undefined })}
           >
-            이 위치 사용
+            {ui.t("이 위치 사용")}
           </button>
         </>
       ) : failed || !process.env.NEXT_PUBLIC_KAKAO_MAP_KEY ? (
         <button className={s.soft + ' ' + s.bottom} onClick={error}>
-          지도를 열 수 없어요. 위치 없이 계속하기
+          {ui.t("지도를 열 수 없어요. 위치 없이 계속하기")}
         </button>
       ) : (
         <>
-          <h3 style={{ marginTop: 28, textAlign: 'center' }}>{stop.name || '내 장소'}</h3>
-          <small style={{ textAlign: 'center' }}>지도를 움직여 핀을 맞춰 주세요.</small>
+          <h3 style={{ marginTop: 28, textAlign: 'center' }}>{stop.name || ui.t('내 장소')}</h3>
+          <small style={{ textAlign: 'center' }}>{ui.t("지도를 움직여 핀을 맞춰 주세요.")}</small>
           <button className={s.primary + ' ' + s.bottom} disabled={!map || busy} onClick={confirm}>
-            {busy ? '주소 확인 중' : '이 위치 확인'}
+            {busy ? ui.t('주소 확인 중') : ui.t('이 위치 확인')}
           </button>
         </>
       )}

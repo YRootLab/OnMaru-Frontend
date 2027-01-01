@@ -1,4 +1,5 @@
 'use client';
+import { usePlannerLocale } from './locale';
 import Image from 'next/image';
 import { useCallback, useState, useRef, type CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -75,6 +76,7 @@ export default function Planner({
   resume?: Plan;
   newTrip?: boolean;
 }) {
+  const ui = usePlannerLocale();
   const [hot, point] = useState<string>();
   const [account, chooseAccount] = useAccountSelection(planId);
   const [plan, update] = useState(initial);
@@ -100,7 +102,7 @@ export default function Planner({
   const editing = !!stop && plan.stops.some((v) => v.id === stop.id);
   // '새 여행' is the stored default, so it is shown as an empty name.
   const unnamed = plan.title === '새 여행';
-  const shownTitle = unnamed ? '여행 이름을 지어주세요' : plan.title;
+  const shownTitle = unnamed ? ui.t('여행 이름을 지어주세요') : plan.title;
   const close = () => {
     show(null);
     warn('');
@@ -130,14 +132,14 @@ export default function Planner({
   function move(v: Stop, i: number, index: number) {
     const next = reorder(plan, v, i, index);
     if (!next) {
-      warn('하루 안에 방문을 마칠 수 없어요. 시간을 조정해 주세요.');
+      warn(ui.t('하루 안에 방문을 마칠 수 없어요. 시간을 조정해 주세요.'));
       return;
     }
     change(next);
     revert({
       plan,
       day: v.day,
-      message: v.day === i ? v.name + ' 방문 순서를 바꿨어요' : v.name + ' · ' + (i + 1) + '일차로 옮겼어요',
+      message: v.day === i ? v.name + ui.t(' 방문 순서를 바꿨어요') : v.name + ' · ' + (i + 1) + ui.t('일차로 옮겼어요'),
     });
     jump(i);
   }
@@ -158,7 +160,7 @@ export default function Planner({
       load(services.list());
       warn('');
     } catch {
-      warn('이 브라우저의 저장 목록을 열 수 없어요.');
+      warn(ui.t('이 브라우저의 저장 목록을 열 수 없어요.'));
     }
     show('plans');
   }
@@ -207,35 +209,35 @@ export default function Planner({
       ) : (
         <>
           <header className={s.header} data-collapsed={collapsed}>
-            <button onClick={() => show('menu')}>플래너 메뉴</button>
-            <button onClick={library}>내 플랜</button>
-            <button className={s.people} data-over-map aria-label="함께 여행하는 사람" onClick={() => show('team')}>
-              함께 편집
+            <button onClick={() => show('menu')}>{ui.t("플래너 메뉴")}</button>
+            <button onClick={library}>{ui.t("내 플랜")}</button>
+            <button className={s.people} data-over-map aria-label={ui.t("함께 여행하는 사람")} onClick={() => show('team')}>
+              {ui.t("함께 편집")}
             </button>
             <button className={s.primary} data-over-map onClick={() => show('review')}>
-              <span>일정 </span>저장
+              {ui.locale === 'ko' ? <><span>일정 </span>저장</> : ui.t('일정 저장')}
             </button>
           </header>
           <div className={s.workspace} data-collapsed={collapsed}>
             <section className={s.panel} ref={sheet}>
               <button
                 className={s.handle}
-                aria-label={collapsed ? '일정 펼치기' : '지도 넓게 보기'}
+                aria-label={collapsed ? ui.t('일정 펼치기') : ui.t('지도 넓게 보기')}
                 onClick={() => collapse(!collapsed)}
               />
               {/* Hidden by CSS, not unmounted: a drag that starts here would lose its touch events. */}
               <button className={s.mini} onClick={() => collapse(false)}>
                 {shownTitle}
                 <small>
-                  {label(plan.start, 0, true).split(' ')[0]} –{' '}
-                  {label(plan.start, plan.days - 1, true).split(' ')[0]}
+                  {ui.label(plan.start, 0, true).split(' ')[0]} –{' '}
+                  {ui.label(plan.start, plan.days - 1, true).split(' ')[0]}
                 </small>
               </button>
               <div className={s.title}>
                 {title === undefined ? (
                   <h1>
                     <button
-                      aria-label={shownTitle + ' · 이름 수정'}
+                      aria-label={shownTitle + ui.t(' · 이름 수정')}
                       data-unnamed={unnamed}
                       onClick={() => rename(unnamed ? '' : plan.title)}
                     >
@@ -247,8 +249,8 @@ export default function Planner({
                   <label className={s.titleField}>
                     <input
                       autoFocus
-                      aria-label="여행 제목"
-                      placeholder="여행 이름을 지어주세요"
+                      aria-label={ui.t("여행 제목")}
+                      placeholder={ui.t("여행 이름을 지어주세요")}
                       maxLength={50}
                       value={title}
                       onChange={(e) => rename(e.target.value)}
@@ -264,20 +266,20 @@ export default function Planner({
                     <Icon name="edit" />
                   </label>
                 )}
-                <button onClick={() => show('week')}>계획표</button>
+                <button onClick={() => show('week')}>{ui.t("계획표")}</button>
               </div>
               <button className={s.dates} onClick={() => show('dates')}>
-                <strong>출발</strong>
-                {label(plan.start, 0, true)}
+                <strong>{ui.t("출발")}</strong>
+                {ui.label(plan.start, 0, true)}
                 <Icon name="arrow" />
-                <strong>도착</strong>
-                {label(plan.start, plan.days - 1, true)}
+                <strong>{ui.t("도착")}</strong>
+                {ui.label(plan.start, plan.days - 1, true)}
                 <Icon name="down" />
-                <small>{plan.days}일</small>
+                <small>{ui.days(plan.days)}</small>
               </button>
               <div className={s.strip} key={Math.floor(day / 7)}>
                 {days.map((i) => {
-                  const [date, weekday] = label(plan.start, i, true).split(' ');
+                  const [date, weekday] = ui.label(plan.start, i, true).split(' ');
                   return (
                     <button
                       key={i}
@@ -291,7 +293,7 @@ export default function Planner({
                             parent.scrollLeft = Math.floor(i / 7) * parent.clientWidth;
                         }
                       }}
-                      aria-label={i + 1 + '일차'}
+                      aria-label={ui.day(i + 1)}
                       aria-pressed={day === i}
                       onClick={() => (i === day ? show('colors') : jump(i))}
                     >
@@ -309,7 +311,7 @@ export default function Planner({
                       <span>
                         {preview.name}
                         <small>
-                          {preview.category}　·　{minutes(preview.duration)}
+                          {ui.t(preview.category)}　·　{ui.minutes(preview.duration)}
                         </small>
                       </span>
                     </button>
@@ -317,7 +319,7 @@ export default function Planner({
                       {time(preview.start)}
                       <small>{time(preview.start + preview.duration)}</small>
                     </button>
-                    <button aria-label="이동 취소" onClick={() => jump(preview.day)}>
+                    <button aria-label={ui.t("이동 취소")} onClick={() => jump(preview.day)}>
                       <Icon name="grip" />
                     </button>
                   </div>
@@ -325,10 +327,10 @@ export default function Planner({
                 {!plan.stops.length && (
                   <div className={s.emptyDay}>
                     {day === 0 && <Image src="/planner/oni_first_day.png" width={80} height={130} alt="" />}
-                    <h2>{day === 0 ? '첫날' : day + 1 + '일차'}, 어디부터 갈까요?</h2>
-                    <p>한옥이나 식당을 찾거나 지도에서 직접 골라요.</p>
+                    <h2>{day === 0 ? ui.t('첫날, 어디부터 갈까요?') : ui.day(day + 1) + ui.t(', 어디부터 갈까요?')}</h2>
+                    <p>{ui.t("한옥이나 식당을 찾거나 지도에서 직접 골라요.")}</p>
                     <button className={s.soft} onClick={createTrip}>
-                      공동 편집할 여행 만들기
+                      {ui.t("공동 편집할 여행 만들기")}
                     </button>
                   </div>
                 )}
@@ -347,7 +349,7 @@ export default function Planner({
                     >
                       {i !== day && (
                         <button className={s.day} onClick={() => jump(i)}>
-                          {i + 1}일차　<small>{label(plan.start, i, true)}</small>
+                          {ui.day(i + 1)}　<small>{ui.label(plan.start, i, true)}</small>
                         </button>
                       )}
                       {items.map((v, index) => (
@@ -372,9 +374,9 @@ export default function Planner({
                               <span>
                                 {v.name}
                                 <small>
-                                  {overlap.has(v.id) ? '시간 겹침 · ' : ''}
-                                  {v.category} · {minutes(v.duration)}
-                                  {v.cost > 0 && <b className={s.cost}>{v.cost.toLocaleString('ko-KR')}원</b>}
+                                  {overlap.has(v.id) ? ui.t('시간 겹침 · ') : ''}
+                                  {ui.t(v.category)} · {ui.minutes(v.duration)}
+                                  {v.cost > 0 && <b className={s.cost}>{v.cost.toLocaleString('ko-KR')}{ui.t("원")}</b>}
                                 </small>
                               </span>
                             </button>
@@ -384,7 +386,7 @@ export default function Planner({
                             </button>
                             <button
                               draggable
-                              aria-label={v.name + ' 순서 변경'}
+                              aria-label={v.name + ui.t(' 순서 변경')}
                               onDragStart={(e) => {
                                 dragging.current = v;
                                 e.dataTransfer.setData('text/plain', v.id);
@@ -406,7 +408,7 @@ export default function Planner({
                           {index < items.length - 1 && (
                             <button className={s.leg} onClick={() => open(v, 'travel')}>
                               <Icon name={v.mode === '도보' ? 'walk' : transport[modes.indexOf(v.mode)]} />
-                              {v.mode} {minutes(v.travel)}
+                              {ui.t(v.mode)} {ui.minutes(v.travel)}
                               <Icon name="expand" />
                             </button>
                           )}
@@ -421,41 +423,41 @@ export default function Planner({
                             }
                           >
                             {other
-                              ? '여기에 놓기　·　' +
+                              ? ui.t('여기에 놓기　·　') +
                                 (items.length
                                   ? items.at(-1)?.name +
-                                    ' 다음 ' +
+                                    ui.t(' 다음 ') +
                                     time(stats.end + (items.at(-1)?.travel ?? 0))
-                                  : '첫 장소')
-                              : items[items.indexOf(preview) + 1]?.name + ' 아래로 이동'}
+                                  : ui.t('첫 장소'))
+                              : items[items.indexOf(preview) + 1]?.name + ui.t(' 아래로 이동')}
                           </button>
-                          <button onClick={() => jump(preview.day)}>{other ? '이동 취소' : '취소'}</button>
-                          {other && <button onClick={() => open(preview, 'delete')}>일정에서 빼기</button>}
+                          <button onClick={() => jump(preview.day)}>{other ? ui.t('이동 취소') : ui.t('취소')}</button>
+                          {other && <button onClick={() => open(preview, 'delete')}>{ui.t("일정에서 빼기")}</button>}
                         </div>
                       ) : (
                         <button className={s.add} onClick={() => add(i)}>
-                          ＋ 장소 추가
+                          {ui.t("＋ 장소 추가")}
                         </button>
                       )}
-                      {!plan.stops.length && <small>나중에 내 플랜에서 이어서 편집할 수 있어요.</small>}
+                      {!plan.stops.length && <small>{ui.t("나중에 내 플랜에서 이어서 편집할 수 있어요.")}</small>}
                       {i === day && (
                         <>
                           {' '}
                           {last && (
                             <div role="status" className={s.toast}>
-                              {last.message} <button onClick={restore}>실행 취소</button>
+                              {last.message} <button onClick={restore}>{ui.t("실행 취소")}</button>
                             </div>
                           )}
                           {removed && !screen && (
                             <div role="status" className={s.toast}>
-                              {removed.stop.name}을 뺐어요.{' '}
+                              {removed.stop.name}{ui.t("을 뺐어요.")}{' '}
                               <button
                                 onClick={() => {
                                   change(put(plan, removed.stop, removed.index));
                                   jump(removed.stop.day);
                                 }}
                               >
-                                실행 취소
+                                {ui.t("실행 취소")}
                               </button>
                             </div>
                           )}
@@ -463,11 +465,11 @@ export default function Planner({
                       )}
                       {!!items.length && (
                         <div className={s.summary}>
-                          {time(items[0].start)} 출발　—　{time(stats.end)} 종료
+                          {time(items[0].start)} {ui.t("출발 —")}　{time(stats.end)} {ui.t("종료")}
                           <small>
-                            {items.length}곳 방문　·　
-                            {items.slice(0, -1).every((v) => v.mode === '도보') ? '걷는' : '이동'} 시간{' '}
-                            {minutes(stats.travel)}
+                            {items.length}{ui.t("곳 방문 ·")}　
+                            {items.slice(0, -1).every((v) => v.mode === '도보') ? ui.t('걷는') : ui.t('이동')} {ui.t("시간")}{' '}
+                            {ui.minutes(stats.travel)}
                           </small>
                         </div>
                       )}
@@ -476,33 +478,33 @@ export default function Planner({
                 })}
               </div>
             </section>
-            <section className={s.map} aria-label="여행 경로 지도" data-map-actions>
+            <section className={s.map} aria-label={ui.t("여행 경로 지도")} data-map-actions>
               <PlannerMap plan={plan} day={day} showNext={allDays} onSelect={(v) => open(v, 'detail')} hot={hot} onHover={point} />
               <button
                 className={s.tools}
                 data-over-map
                 aria-expanded={screen === 'tools'}
-                aria-label="지도 도구"
+                aria-label={ui.t("지도 도구")}
                 onClick={() => (screen === 'tools' ? close() : show('tools'))}
               >
                 <Icon name={screen === 'tools' ? 'close' : 'layers'} />
               </button>
-              <button className={s.oni} onClick={() => show('oni')} aria-label="온이와 대화하기">
+              <button className={s.oni} onClick={() => show('oni')} aria-label={ui.t("온이와 대화하기")}>
                 <Image src="/planner/oni_map.png" width={84} height={84} alt="" />
               </button>
               {screen === 'tools' && (
                 <div className={s.toolbox}>
                   <Link href="/map">
                     <Icon name="flame" />
-                    지도마루 열기
+                    {ui.t("지도마루 열기")}
                   </Link>
                   <button onClick={() => add(day)}>
                     <Icon name="pin-near" />
-                    주변 장소
+                    {ui.t("주변 장소")}
                   </button>
                   <button onClick={() => add(day)}>
                     <Icon name="tool-search" />
-                    관광지 검색
+                    {ui.t("관광지 검색")}
                   </button>
                 </div>
               )}
@@ -602,17 +604,17 @@ export default function Planner({
             />
           )}
           {screen === 'exclude' && stop && (
-            <Sheet variant="compact" title={stop.name + '를 뺄까요?'} close={close}>
+            <Sheet variant="compact" title={stop.name + ui.t('를 뺄까요?')} close={close}>
               <small>
                 {visits(plan, stop.day)
                   .filter((v) => v !== stop)
                   .map((v) => v.name)
                   .join(' · ')}
-                {visits(plan, stop.day).length > 1 ? '만 남아요.' : '방문 장소가 남지 않아요.'}
+                {visits(plan, stop.day).length > 1 ? ui.t('만 남아요.') : ui.t('방문 장소가 남지 않아요.')}
               </small>
               <div className={s.excludeActions}>
                 <button className={s.soft} onClick={() => show('move')}>
-                  취소
+                  {ui.t("취소")}
                 </button>
                 <button
                   className={s.primary}
@@ -621,14 +623,14 @@ export default function Planner({
                     show('excluded');
                   }}
                 >
-                  {stop.name} 제외
+                  {stop.name} {ui.t("제외")}
                 </button>
               </div>
             </Sheet>
           )}
           {screen === 'excluded' && removed && (
-            <Sheet variant="compact" title={removed.stop.name + '를 뺐어요'} close={close}>
-              <small>실행 취소로 일정을 복원할 수 있어요.</small>
+            <Sheet variant="compact" title={removed.stop.name + ui.t('를 뺐어요')} close={close}>
+              <small>{ui.t("실행 취소로 일정을 복원할 수 있어요.")}</small>
               <div className={s.excludeActions}>
                 <button
                   className={s.soft}
@@ -637,10 +639,10 @@ export default function Planner({
                     jump(removed.stop.day);
                   }}
                 >
-                  되돌리기
+                  {ui.t("되돌리기")}
                 </button>
                 <button className={s.primary} onClick={close}>
-                  확인
+                  {ui.t("확인")}
                 </button>
               </div>
             </Sheet>
@@ -660,12 +662,12 @@ export default function Planner({
             <Sheet
               variant="compact"
               title={
-                day + 1 + '일차　' + label(plan.start, day) + ' ' + label(plan.start, day, true).split(' ')[1]
+                ui.day(day + 1) + '　' + ui.label(plan.start, day) + ' ' + ui.label(plan.start, day, true).split(' ')[1]
               }
               close={close}
             >
               <small>
-                {current.length}곳{' '}
+                {current.length}{ui.t("곳")}{' '}
                 {current.length > 0 && ' · ' + time(current[0].start) + ' – ' + time(summary(current).end)}
               </small>
               {current.map((v) => (
@@ -673,10 +675,10 @@ export default function Planner({
                   {time(v.start)}
                   <Photo place={v} />
                   <b>{v.name}</b>
-                  <small>{minutes(v.duration)}</small>
+                  <small>{ui.minutes(v.duration)}</small>
                 </div>
               ))}
-              <small>{removed.stop.name}을 뺐어요.</small>
+              <small>{removed.stop.name}{ui.t("을 뺐어요.")}</small>
               <button
                 className={s.undoVisit}
                 onClick={() => {
@@ -684,7 +686,7 @@ export default function Planner({
                   jump(removed.stop.day);
                 }}
               >
-                실행 취소
+                {ui.t("실행 취소")}
               </button>
             </Sheet>
           )}
@@ -704,7 +706,7 @@ export default function Planner({
                 else if (savePlan(services, plan)) {
                   warn('');
                   show('saved');
-                } else warn('저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.');
+                } else warn(ui.t('저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.'));
               }}
             />
           )}
@@ -773,18 +775,18 @@ export default function Planner({
             />
           )}
           {screen === 'menu' && (
-            <Sheet title="여행 플래너" close={close}>
+            <Sheet title={ui.t("여행 플래너")} close={close}>
               <button className={s.soft} onClick={createTrip}>
-                새 여행 만들기
+                {ui.t("새 여행 만들기")}
               </button>
               <button className={s.choice} onClick={() => show('routes')}>
-                이 구간을 지나는 일정
+                {ui.t("이 구간을 지나는 일정")}
               </button>
               <button className={s.choice} onClick={() => add(day)}>
-                주변 장소
+                {ui.t("주변 장소")}
               </button>
               <button className={s.choice} onClick={() => show('colors')}>
-                날짜별 경로 색상
+                {ui.t("날짜별 경로 색상")}
               </button>
               <button
                 className={s.choice}
@@ -793,35 +795,35 @@ export default function Planner({
                   close();
                 }}
               >
-                {allDays ? '선택한 날짜만 보기' : '다음 날 경로 함께 보기'}
+                {allDays ? ui.t('선택한 날짜만 보기') : ui.t('다음 날 경로 함께 보기')}
               </button>
               <button className={s.choice} onClick={() => show('days')}>
-                날짜로 이동
+                {ui.t("날짜로 이동")}
               </button>
               <button className={s.choice} onClick={library}>
-                내 플랜
+                {ui.t("내 플랜")}
               </button>
               <Link href="/map" className={s.soft}>
-                지도마루 열기
+                {ui.t("지도마루 열기")}
               </Link>
             </Sheet>
           )}
           {screen === 'days' && <DayJump plan={plan} day={day} close={close} open={jump} />}
           {screen === 'team' && (
-            <Sheet title="함께 여행하는 사람" close={close}>
+            <Sheet title={ui.t("함께 여행하는 사람")} close={close}>
               <Image src="/planner/oni_twin.png" width={180} height={180} alt="" style={{ alignSelf: 'center' }} />
               <button className={s.primary} onClick={createTrip}>
-                공동 편집할 여행 만들기
+                {ui.t("공동 편집할 여행 만들기")}
               </button>
               <button className={s.choice} onClick={library}>
-                내 플랜
+                {ui.t("내 플랜")}
               </button>
               <button className={s.choice} onClick={() => show('menu')}>
-                여행 플래너 도구
+                {ui.t("여행 플래너 도구")}
               </button>
-              <p>이 브라우저에 저장한 일정은 공동 편집할 수 없어요. 계획표를 PDF로 저장해 공유하세요.</p>
+              <p>{ui.t("이 브라우저에 저장한 일정은 공동 편집할 수 없어요. 계획표를 PDF로 저장해 공유하세요.")}</p>
               <button className={s.primary} onClick={() => show('week')}>
-                계획표 보기
+                {ui.t("계획표 보기")}
               </button>
             </Sheet>
           )}

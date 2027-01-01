@@ -1,3 +1,4 @@
+import { usePlannerLocale } from './locale';
 import Image from 'next/image';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { Place } from '../domain/plan';
@@ -68,6 +69,7 @@ export function Sheet({
   large?: boolean;
   variant?: 'compact' | 'drawer' | 'login' | 'calendar';
 }) {
+  const ui = usePlannerLocale();
   const ref = usePlannerDialog();
   return (
     <dialog
@@ -87,7 +89,7 @@ export function Sheet({
       <div className={s.body} data-lenis-prevent>
         {variant !== 'drawer' && variant !== 'login' && variant !== 'calendar' && (
           <div className={s.heading}>
-            <button aria-label={variant ? '닫기' : '뒤로'} onClick={close}>
+            <button aria-label={variant ? ui.t('닫기') : ui.t('뒤로')} onClick={close}>
               <Icon name={variant ? 'close' : 'back'} />
             </button>
             <h2>{title}</h2>
