@@ -9,16 +9,16 @@ export type BackgroundId =
   | 'BACKGROUND_06' | 'BACKGROUND_07' | 'BACKGROUND_08' | 'BACKGROUND_09' | 'BACKGROUND_10';
 
 export const PROFILE_CHARACTER_PATHS: Record<CharacterId, string> = {
-  CHARACTER_01: '/images/profile/character_01.png',
-  CHARACTER_02: '/images/profile/character_02.png',
-  CHARACTER_03: '/images/profile/character_03.png',
-  CHARACTER_04: '/images/profile/character_04.png',
-  CHARACTER_05: '/images/profile/character_05.png',
-  CHARACTER_06: '/images/profile/character_06.png',
-  CHARACTER_07: '/images/profile/character_07.png',
-  CHARACTER_08: '/images/profile/character_08.png',
-  CHARACTER_09: '/images/profile/character_09.png',
-  CHARACTER_10: '/images/profile/character_10.png',
+  CHARACTER_01: '/images/profile/character_01.webp',
+  CHARACTER_02: '/images/profile/character_02.webp',
+  CHARACTER_03: '/images/profile/character_03.webp',
+  CHARACTER_04: '/images/profile/character_04.webp',
+  CHARACTER_05: '/images/profile/character_05.webp',
+  CHARACTER_06: '/images/profile/character_06.webp',
+  CHARACTER_07: '/images/profile/character_07.webp',
+  CHARACTER_08: '/images/profile/character_08.webp',
+  CHARACTER_09: '/images/profile/character_09.webp',
+  CHARACTER_10: '/images/profile/character_10.webp',
 };
 
 export const PROFILE_CHARACTER_NAMES: Record<CharacterId, string> = {
@@ -47,7 +47,7 @@ export const PROFILE_BACKGROUNDS: Record<BackgroundId, string> = {
   BACKGROUND_10: palette.juhong[50],     // 아이보리
 };
 
-const FALLBACK_CHARACTER_PATH = '/images/character/Oni_hi.png';
+export const FALLBACK_CHARACTER_PATH = PROFILE_CHARACTER_PATHS.CHARACTER_01;
 const FALLBACK_BACKGROUND = '#E8D5C0';
 
 export function resolveCharacterPath(id: string | undefined): string {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { resolveCharacterPath, resolveBackground } from './assets';
+import { FALLBACK_CHARACTER_PATH, resolveCharacterPath, resolveBackground } from './assets';
 
 interface OniAvatarProps {
   characterId?: string;
@@ -17,7 +17,7 @@ export function OniAvatar({ characterId, backgroundId, size = 48, className }: O
     setHasError(false);
   }, [src]);
 
-  const currentSrc = hasError ? '/images/character/Oni_hi.png' : src;
+  const currentSrc = hasError ? FALLBACK_CHARACTER_PATH : src;
 
   return (
     <div
